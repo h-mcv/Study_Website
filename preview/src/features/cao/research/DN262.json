@@ -1,0 +1,444 @@
+{
+  "code": "DN262",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Human Nutrition, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years, 240 ECTS"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "532"
+    },
+    {
+      "label": "Placement",
+      "value": "10 months in year 3; 60 credits"
+    },
+    {
+      "label": "Placement workload",
+      "value": "1,600 hours (module descriptor)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Subject focus",
+      "text": "Scientific study of nutrients, metabolism, food and population health rather than primarily cooking or meal planning.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Stages one and two",
+      "text": "The initial curriculum combines science and nutrition. Stage one has 50 fixed credits plus a chemistry choice; stage two lists 50 core credits, leaving electives to complete the stage.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Chemistry choice",
+      "text": "Students choose CHEM00020 or CHEM10040. UCD recommends the introductory route without an honours grade in higher-level school chemistry.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement assessment",
+      "text": "HNUT30170 uses research project 50%, host feedback 20% and tutor reviews 30%; tutor reviews must pass. The descriptor lists 1,600 hours and pass/fail component scales.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT30170&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement eligibility",
+      "text": "Complete specified nutrition research, nutrition and safety prerequisites. A signed host agreement must precede placement; unapproved hours do not count.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT30170&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final year",
+      "text": "A 15-credit research project and seven taught 5-credit modules form 50 core credits. Specialised study includes molecular, public health and clinical nutrition.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Study workload",
+      "text": "UCD estimates 40 hours weekly across taught, practical and independent activities. Examinations and ongoing assessment are both used.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Recognition and professional distinction",
+      "text": "UCD reports AfN accreditation. Confirm graduating-cohort eligibility with the association; this BSc is not itself a dietitian registration qualification.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "O6/H7 in English, Irish, maths, laboratory science and two additional recognised subjects, plus university matriculation rules.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career comparison",
+      "text": "Potential directions include food industry, nutrition research and health promotion. Compare DN425 for exercise physiology, and an approved dietetics programme for clinical dietitian registration.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Complete published named core and option rows, with terms and credit values."
+    },
+    {
+      "title": "Placement",
+      "value": "Research report/poster/proposal, supervisor assessment and compulsory tutor component."
+    },
+    {
+      "title": "Credit validation",
+      "value": "50/50/60/50 fixed core; chemistry choice and electives complete 240 credits."
+    }
+  ],
+  "caveats": [
+    "AfN course listing not independently matched in its current directory; university claim retained with qualification.",
+    "Individual taught module assessment weights not established.",
+    "No verified independent course-specific student feedback."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "HNUT10020",
+      "title": "Human Nutrition I - Understanding Nutrition",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "MATH10230",
+      "title": "Mathematics for Agriculture I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "MICR20010",
+      "title": "Agricultural Microbiology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDEV10020",
+      "title": "Information Skills",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "FDSC10010",
+      "title": "Food Diet and Health",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "BIOL10110",
+      "title": "Cell Biology & Genetics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "BMOL10030",
+      "title": "Biomedical Sciences: Understanding Human Disease",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "CHEM10010",
+      "title": "Introduction to the Chemistry of Biomolecules",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "HNUT10030",
+      "title": "Physiology for Nutrition",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PHYC10190",
+      "title": "Aspects of Physics for Agricultural Science",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "CHEM00020",
+      "title": "Introductory Chemistry",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "selection_group": "Chemistry",
+      "selection_rule": "Choose one; introductory route recommended without HL Chemistry honours"
+    },
+    {
+      "year": 1,
+      "code": "CHEM10040",
+      "title": "The Molecular World",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "selection_group": "Chemistry",
+      "selection_rule": "Choose one; introductory route recommended without HL Chemistry honours"
+    },
+    {
+      "year": 2,
+      "code": "FDSC20010",
+      "title": "Food Macronutrients",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "HNUT20020",
+      "title": "Nutrition and Health",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "HNUT20070",
+      "title": "Population Nutrition Research",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "STAT10050",
+      "title": "Practical Statistics",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "BMOL30020",
+      "title": "Molecular Basis of Disease",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "FDSC20020",
+      "title": "Nutritional Energy Metabolism",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "FDSC20030",
+      "title": "Food Analysis",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "HNUT20060",
+      "title": "Human Nutrition II - Nutrients in Life Stages",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "HNUT20080",
+      "title": "Laboratory Nutrition Research",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "RDEV20140",
+      "title": "Health, Welfare & Safety in Agriculture",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "FDSC20240",
+      "title": "Professional Skills Development",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "FDSC20110",
+      "title": "Food Diet and Health II - Making Healthy Food Choices",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "HNUT30170",
+      "title": "Professional Work Experience",
+      "ects": 60,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT30170&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Project 50%; host assessment 20%; tutor reports 30% (must pass)",
+      "workload": "1600 placement hours"
+    },
+    {
+      "year": 4,
+      "code": "DIET40030",
+      "title": "Project (Human Nutrition)",
+      "ects": 15,
+      "term": "Autumn–Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "HNUT40020",
+      "title": "Nutritional Metabolism",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "PHPS40610",
+      "title": "Risk Analysis in Food Safety",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "PHPS40740",
+      "title": "Public Health Nutrition",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "DIET40020",
+      "title": "Nutrition & Communication",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "DIET40040",
+      "title": "Molecular Nutrition",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "HNUT40220",
+      "title": "Clinical Nutrition",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "HNUT40240",
+      "title": "Food Regulation",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "FDSC30040",
+      "title": "Food Chemistry I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "RDEV30160",
+      "title": "Food Poverty and Policy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "PERS30010",
+      "title": "Applied Nutrition for Health, Exercise and Sport Performance",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT30170&TERMCODE=202600&p_tag=MODULE",
+    "https://www.associationfornutrition.org/degree-accreditation/accredited-programmes"
+  ]
+}
