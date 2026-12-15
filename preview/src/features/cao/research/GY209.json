@@ -1,0 +1,2156 @@
+{
+  "code": "GY209",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BComm (Global Experience), NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years / 240 ECTS"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "530"
+    },
+    {
+      "label": "Average intake",
+      "value": "70"
+    },
+    {
+      "label": "Final-year streams",
+      "value": "10"
+    },
+    {
+      "label": "Global year",
+      "value": "Three alternative 60-credit routes"
+    },
+    {
+      "label": "Classification",
+      "value": "30% year 2 / 70% final year (2026/27 handbook)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Programme structure",
+      "text": "Two foundation years, one approved global year, and a final year with a chosen discipline. The four stages each require 60 ECTS. Direct CAO entry is distinct from a competitive transfer from ordinary Commerce.",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year registration",
+      "text": "Ten 5-credit compulsory subjects plus one 10-credit option bundle. The dated handbook lists EC142/EC143 while the live GY209 page lists EC139/EC141. Retain the course-page codes and confirm the exact lecture group before registration.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Language choices",
+      "text": "Advanced German and intermediate Spanish require H4 in the language. Beginner Spanish ceased from 2026 entry. The current FAQ mentions Chinese in first year but it is absent from both registration menus; confirm availability. Continuing a language as a degree specialism normally means transferring programmes.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Second-year planning",
+      "text": "50 fixed credits and two 5-credit spring options. Future Business Law students should keep LW190 and LW290 available; finance students have AY208 as a prerequisite for advanced finance. Optional credits should be planned against final-year requirements.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Global year options",
+      "text": "Three alternative 60-credit blocks: full-year overseas study, combined study and work, or full-year international placement. A mixed year can include Irish employment and one semester abroad. International placement numbers are limited; full study abroad need not include an internship.",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Destination allocation",
+      "text": "Applicants rank three preferences. Limited partner seats are assigned using academic merit; an institution or destination is not guaranteed. Non-language students normally learn through English, and host module choices require academic approval.",
+      "source_url": "https://www.universityofgalway.ie/cairnes-global/outgoingstudents/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement recruitment",
+      "text": "The school arranges access to interviews through employer contacts; selection depends on results, CV and interview. A 2023/24 FAQ reports that all placements that year were paid, but future remuneration is not guaranteed. Most placements are Irish; some have been offered in Luxembourg.",
+      "source_url": "https://cairnes.universityofgalway.ie/business-public-policy-law/cairnes/currentstudents/bcommfaqs/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Study abroad cost",
+      "text": "Fees continue to be paid to Galway rather than the exchange host according to the school FAQ. Budget separately for flights, visas, insurance, rent and living expenses; host housing availability varies.",
+      "source_url": "https://cairnes.universityofgalway.ie/business-public-policy-law/cairnes/currentstudents/bcommfaqs/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final-year registration",
+      "text": "The 2026/27 handbook requires 20 ECTS shared core, 25 in one chosen stream and 15 electives. Balance 30 ECTS per semester and avoid timetable clashes. The same module cannot be used twice to create extra credit.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Accounting & Performance Measurement",
+      "text": "Five compulsory modules span taxation, two stages of management accounting and two of financial reporting. Additional tax or finance electives may be chosen. Compare GY207 for a dedicated accounting route and its separately documented professional exemptions.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Economics & Public Policy",
+      "text": "Two required policy modules plus three electives from the economics menu. The school recommends econometrics for those contemplating postgraduate economics. The EC3106 title differs between the stream and general elective pages; confirm before registration.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Marketing Management",
+      "text": "Five required strategy, analytics, digital and global marketing modules. Customer experience, communications and branding are additional choices. The public page calls MK3104 Marketing Research, while the 2026/27 stream handbook calls it Marketing Strategy.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Human Resource Management",
+      "text": "The five required modules combine critical HRM, global practice, work futures, employment relations and decision modelling. International business is an additional option.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Digital Business & Analytics",
+      "text": "Five required modules cover databases, business intelligence, decision models, innovation implementation and enterprise systems. Project management is optional. This is business-oriented analytics rather than a computer science degree.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Finance",
+      "text": "Five required modules cover banking, tax, entrepreneurial finance, corporate finance and markets. AY208 is a prerequisite for two of them; Taxation II requires Taxation I. This is a general Commerce degree with a finance stream, not a standalone quantitative finance award.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Business Law",
+      "text": "Choose five modules from eleven published alternatives. Most require Business Law I and II; EU Law II and Company Law II additionally follow their first modules. The stream and general elective lists differ for LW3159 and LW356 terms. Not a qualifying law degree by itself.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "International Business",
+      "text": "Five required modules mix global HR, analytics, international strategy, development economics and marketing. Unlike a degree in a named foreign language, advanced language study is not compulsory.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Enterprise",
+      "text": "Five required modules cover megatrends, venture finance, modelling, startup management and selling. Business Finance I is a prerequisite for entrepreneurial finance.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Management",
+      "text": "Five required modules cover global HR, supply chains, decision modelling, startup leadership and international business.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Academic regulations",
+      "text": "The 2026/27 handbook specifies a 40% module pass mark, stage completion before progression, and normally two academic years to pass year one. Compensation requires stage average at least 40%, every module at least 35%, and no more than 15 ECTS below 40%. Repeat marks are capped at 40% after first year.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Degree classification",
+      "text": "Handbook section 8.8 gives second-year 30% and final-year 70% weighting; honours thresholds are 70/60/50/40. The global year must be completed but does not appear in that stated weighting. Confirm route-specific exceptions.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Learning methods and workload",
+      "text": "School FAQ estimates 18–20 contact hours plus comparable independent study. Group assignments, presentations, examinations and business simulations develop both analytic and communication skills. Specific module percentages were not available from tested links.",
+      "source_url": "https://cairnes.universityofgalway.ie/business-public-policy-law/cairnes/currentstudents/bcommfaqs/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Practical skills sequence",
+      "text": "PwC partnership supports Skills for Success, Skills for Business and the final innovation and enterprise module. Skills for Success is optional on GY209; the latter two appear as core. Final-year work includes live business challenges.",
+      "source_url": "https://www.universityofgalway.ie/business-public-policy-law/cairnes/courses/undergrad/commerce.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "School-leaving entry requires two H5 and four O6/H7, covering Irish, English, another language, maths and two other accepted subjects, subject to exemptions. Two competitive QQI places are advertised; accepted business awards require five distinctions. The mathematics condition on the course page names GY201, so verify its application to GY209.",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fees",
+      "text": "For 2027/28 the published fee table lists €3,248 tuition, €2,350 contribution and €150 levy; full EU fee €5,748 and Free Fees-eligible contribution plus levy €2,500 before grants. Non-EU total €20,650.",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Scholarship and mentoring",
+      "text": "Deloitte global scholars travel bursaries and mentoring reward academic achievement. The partnership is not a universal payment or guaranteed job; awards depend on the published selection criteria.",
+      "source_url": "https://cairnes.universityofgalway.ie/business-public-policy-law/cairnes/engagement/deloitte/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career evidence",
+      "text": "The university names professional services, finance, multinational industry and technology employers. Possible roles include audit trainee, analyst, marketing or HR graduate, operations and business development. No course-specific employment probability or salary is established.",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional recognition",
+      "text": "The school describes triple-crown business school accreditation and the course page shows ACCA recognition. Institutional accreditation is distinct from professional exam exemptions. The exact exemption schedule for GY209 and selected modules remains unverified; GY207 advertises separate specific Chartered Accountants Ireland exemptions.",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-accounting.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Compare with GY201",
+      "text": "The normal Commerce route is three years; eligible students may compete to extend it into the global year. GY209 offers a four-year international structure from CAO entry, but individual host and placement preferences remain competitive.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/commerce.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Compare with UCD DN660 and DCU DC114",
+      "text": "GY209 does not require sustained language study and has an approved full-study or full-placement alternative. DN660 has one compulsory overseas year and a language minor; DC114 has two overseas years in Spain and a dual-award structure. Verify differences against those programmes before deciding.",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Independent discussion",
+      "text": "A November 2024 Galway Commerce discussion highlights later specialisation and the international year, while a commenter warns of quantitative content. An employer commenter reports favourable recruitment experiences; these are anonymous opinions about Galway Commerce generally, not a representative GY209 survey.",
+      "source_url": "https://www.reddit.com/r/galway/comments/1gttjbf/anyone_have_experience_with_commerce_degree_in/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Student support",
+      "text": "The handbook identifies academic skills and writing support, student advisers and Canvas materials. University-selected accounts describe international study and work experience as useful for choosing a career; distinguish these from independent feedback.",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+      "kind": "verified_summary"
+    }
+  ],
+  "details": [
+    {
+      "title": "Curriculum coverage",
+      "value": "167 pathway-tagged records including all ten dated stream menus and general electives; repeated stream membership does not represent extra credit."
+    },
+    {
+      "title": "Completion status",
+      "value": "Current published curriculum and academic regulations covered; individual assessment descriptors and professional exemption audit incomplete."
+    },
+    {
+      "title": "Assessment access",
+      "value": "Tested MG3119, MG3109 and EC3105 module URLs inaccessible; no invented percentages."
+    }
+  ],
+  "caveats": [
+    "Live first-year economics codes differ from handbook; confirm registration.",
+    "Chinese first-year FAQ conflicts with listed options; QQI additional mathematics wording names GY201.",
+    "MK3104 and EC3106 titles differ between publications; LW3159/LW356 terms differ across stream/elective tables.",
+    "Exact current individual module assessment weights, global-year pass assessment and GY209 professional exemptions not verified.",
+    "Independent feedback is about Galway Commerce generally; no representative course-specific outcomes found."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "code": "MG3116",
+      "title": "Management: Enterprise and Society",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "code": "EC139",
+      "title": "Principles of Microeconomics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "description": "Scarcity, markets, efficiency and market failure.",
+      "descriptor_source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "code": "AY104",
+      "title": "Introduction to Financial Accounting",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "description": "Preparing and interpreting business financial statements and accounting information.",
+      "descriptor_source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "code": "MA119",
+      "title": "Mathematics for Business",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "description": "Mathematical methods for business, including equations and functions.",
+      "descriptor_source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "code": "MS120",
+      "title": "Business Information Systems",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "description": "Business and societal uses of information systems.",
+      "descriptor_source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "code": "MK3106",
+      "title": "Introduction to Marketing",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "code": "ST1120",
+      "title": "Data Science for Business Analytics I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "description": "Introductory data analysis for business decision-making.",
+      "descriptor_source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "code": "MS1100",
+      "title": "Information Management for Business",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "description": "Managing information in organisations and addressing current information challenges.",
+      "descriptor_source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "code": "EC141",
+      "title": "Principles of Macroeconomics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "description": "Output, inflation, unemployment and economic growth.",
+      "descriptor_source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "code": "AY105",
+      "title": "Introduction to Management Accounting",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "description": "Using internal accounting information for management decisions.",
+      "descriptor_source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf"
+    },
+    {
+      "year": 1,
+      "term": "Full year",
+      "code": "SH140",
+      "title": "Intermediate Spanish Language",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+      "selection_group": "First-year option",
+      "selection_rule": "One 10-credit language or one linked 5+5 pair; H4 for advanced German/intermediate Spanish"
+    },
+    {
+      "year": 1,
+      "term": "Full year",
+      "code": "GR140",
+      "title": "German Language I (Beginners)",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+      "selection_group": "First-year option",
+      "selection_rule": "One 10-credit language or one linked 5+5 pair; H4 for advanced German/intermediate Spanish"
+    },
+    {
+      "year": 1,
+      "term": "Full year",
+      "code": "GR141",
+      "title": "German Language I (Advanced)",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+      "selection_group": "First-year option",
+      "selection_rule": "One 10-credit language or one linked 5+5 pair; H4 for advanced German/intermediate Spanish"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "code": "GA191",
+      "title": "Gaeilge & Scileanna Cumarsáide 1",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_group": "First-year option",
+      "selection_rule": "Pair GA191 with GA192, or MG3107 with LW190"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "code": "MG3107",
+      "title": "Skills for Success",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_group": "First-year option",
+      "selection_rule": "Pair GA191 with GA192, or MG3107 with LW190"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "code": "GA192",
+      "title": "Gaeilge & Scileanna Cumarsáide 2",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_group": "First-year option",
+      "selection_rule": "Pair with matching first-semester module"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "code": "LW190",
+      "title": "Business Law I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_group": "First-year option",
+      "selection_rule": "Pair with matching first-semester module"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "code": "MG3121",
+      "title": "Leading Individuals, Teams and Projects",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "code": "MK206",
+      "title": "Consumer Behaviour",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "code": "MG3108",
+      "title": "Skills for Business",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "code": "ST2120",
+      "title": "Data Science for Business Analytics II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "code": "AY207",
+      "title": "Management Accounting I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "code": "EC2100",
+      "title": "Applied Microeconomics for Business",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "MG3118",
+      "title": "HRM & Decent Work",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "MS2101",
+      "title": "Managing Digital Transformation",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "EC2101",
+      "title": "Macroeconomics and the Business Environment",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "AY208",
+      "title": "Business Finance I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "MG2101",
+      "title": "Entrepreneurial Venture Development",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "AY209",
+      "title": "International Financial Reporting I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "EC247",
+      "title": "Introduction to Financial Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "EC259",
+      "title": "Economics of Public Policy",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "CI200",
+      "title": "Doing Business in China - Language & Culture 1",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "LW290",
+      "title": "Business Law II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "MS2100",
+      "title": "Cybersecurity",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "MK2102",
+      "title": "Marketing & Sustainability",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "BSS2104",
+      "title": "Introduction to Sustainability 2",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "code": "MG3117",
+      "title": "Intercultural Encounters",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_rule": "Choose two (10 ECTS); consider future stream prerequisites"
+    },
+    {
+      "year": 3,
+      "term": "Full year",
+      "code": "SBE3110",
+      "title": "Full Year Global Study Programme",
+      "ects": 60,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_group": "Global year",
+      "selection_rule": "Choose one approved route; not 180 credits"
+    },
+    {
+      "year": 3,
+      "term": "Full year",
+      "code": "SBE3111",
+      "title": "Global Study and Experience Programme",
+      "ects": 60,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_group": "Global year",
+      "selection_rule": "Choose one approved route; not 180 credits"
+    },
+    {
+      "year": 3,
+      "term": "Full year",
+      "code": "SBE3112",
+      "title": "Full Year Work Placement with a Global Experience",
+      "ects": 60,
+      "status": "option",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+      "selection_group": "Global year",
+      "selection_rule": "Choose one approved route; not 180 credits"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3120",
+      "title": "Ethical, Responsible and Sustainable Business",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC423",
+      "title": "Ireland in the Global Economy",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3119",
+      "title": "Strategy",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3109",
+      "title": "Innovation, Creativity and Enterprise",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "AY308",
+      "title": "Taxation I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Accounting & Performance Measurement",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "AY321",
+      "title": "Management Accounting II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY207",
+      "pathway": "Accounting & Performance Measurement",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "AY325",
+      "title": "International Financial Reporting II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Accounting & Performance Measurement",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY322",
+      "title": "Management Accounting III",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY321",
+      "pathway": "Accounting & Performance Measurement",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY326",
+      "title": "International Financial Reporting III",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY325",
+      "pathway": "Accounting & Performance Measurement",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY314",
+      "title": "Business Finance II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Accounting & Performance Measurement",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY319",
+      "title": "Taxation II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY308",
+      "pathway": "Accounting & Performance Measurement",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC3101",
+      "title": "Microeconomics and Public Policy",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Both compulsory plus 15 ECTS from stream options",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC3102",
+      "title": "Macroeconomics and Public Policy",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Both compulsory plus 15 ECTS from stream options",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC3105",
+      "title": "Econometrics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC345",
+      "title": "Health Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC369",
+      "title": "Money and Banking",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC388",
+      "title": "Environmental and Natural Resource Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC3100",
+      "title": "Economics and Philosophy",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC3106",
+      "title": "Behavioural Finance",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC357",
+      "title": "Development Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC362",
+      "title": "Economics of Financial Markets",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC386",
+      "title": "Public Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC429",
+      "title": "Marine Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Economics & Public Policy",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MK3101",
+      "title": "Cases in Marketing Strategy",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Marketing Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MK3104",
+      "title": "Marketing Strategy",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Marketing Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MK3105",
+      "title": "Marketing Analytics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Marketing Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MK3103",
+      "title": "Digital Marketing Planning",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Marketing Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MK303",
+      "title": "Global Marketing",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Marketing Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MK3107",
+      "title": "Customer Experience Design",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Marketing Management",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MK314",
+      "title": "Media & Marketing Communications",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Marketing Management",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MK341",
+      "title": "Brand Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Marketing Management",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3123",
+      "title": "Critical Human Resource Management",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Human Resource Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3124",
+      "title": "Human Resource Management: Global Practice",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Human Resource Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3122",
+      "title": "Future of Work",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Human Resource Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG326",
+      "title": "Employee Relations: Rights and Obligations",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Human Resource Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MS222",
+      "title": "Decision Modelling and Analytics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Human Resource Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG323",
+      "title": "International Business",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Human Resource Management",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MS218",
+      "title": "Database Technologies",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Digital Business & Analytics",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MS414",
+      "title": "Business Intelligence and Analytics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Digital Business & Analytics",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MS222",
+      "title": "Decision Modelling and Analytics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Digital Business & Analytics",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MS4101",
+      "title": "Implementing Digital Innovation",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Digital Business & Analytics",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MS319",
+      "title": "Enterprise Systems",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Digital Business & Analytics",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MS325",
+      "title": "Contemporary Project Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Digital Business & Analytics",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC369",
+      "title": "Money and Banking",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Finance",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "AY308",
+      "title": "Taxation I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Finance",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3111",
+      "title": "Entrepreneurial Finance",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY208",
+      "pathway": "Finance",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY314",
+      "title": "Business Finance II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY208",
+      "pathway": "Finance",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC362",
+      "title": "Economics of Financial Markets",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Finance",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY319",
+      "title": "Taxation II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY308",
+      "pathway": "Finance",
+      "selection_rule": "Optional stream/elective module; count once",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW427",
+      "title": "European Union Law I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW229",
+      "title": "Company Law I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW423",
+      "title": "Advanced Business Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW356",
+      "title": "Industrial & Intellectual Property Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW383",
+      "title": "Information Technology Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW333",
+      "title": "Comparative Competition Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW428",
+      "title": "European Union Law II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW427",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters; term discrepancies in general elective list"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW231",
+      "title": "Company Law II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW229",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters; term discrepancies in general elective list"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW3159",
+      "title": "Lawyering, Technology and Innovation",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters; term discrepancies in general elective list"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW3152",
+      "title": "Law and Analytics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters; term discrepancies in general elective list"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW364",
+      "title": "International Trade Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "Business Law",
+      "selection_rule": "Choose 25 ECTS across both semesters; term discrepancies in general elective list"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3124",
+      "title": "Human Resource Management: Global Practice",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "International Business",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MS414",
+      "title": "Business Intelligence and Analytics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "International Business",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG323",
+      "title": "International Business",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "International Business",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC357",
+      "title": "Development Economics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "International Business",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MK303",
+      "title": "Global Marketing",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "International Business",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3113",
+      "title": "Megatrends",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Enterprise",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3111",
+      "title": "Entrepreneurial Finance",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY208",
+      "pathway": "Enterprise",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MS222",
+      "title": "Decision Modelling and Analytics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Enterprise",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3125",
+      "title": "Entrepreneurial Leadership and Management: Startup to Scaleup",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Enterprise",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3114",
+      "title": "Founder Selling",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Enterprise",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3124",
+      "title": "Human Resource Management: Global Practice",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3126",
+      "title": "Supply Chain Management",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MS222",
+      "title": "Decision Modelling and Analytics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3125",
+      "title": "Entrepreneurial Leadership and Management: Startup to Scaleup",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG323",
+      "title": "International Business",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "Management",
+      "selection_rule": "All five compulsory (25 ECTS)",
+      "cohort": "2026/27 final-year handbook"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "AY325",
+      "title": "International Financial Reporting II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "AY321",
+      "title": "Management Accounting II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY207",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC3101",
+      "title": "Microeconomics and Public Policy",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC3105",
+      "title": "Econometrics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC369",
+      "title": "Money and Banking",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC345",
+      "title": "Health Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "EC388",
+      "title": "Environmental and Natural Resource Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MS414",
+      "title": "Business Intelligence and Analytics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MS3110",
+      "title": "The Future of Technology in Work and Society I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MS321",
+      "title": "Web & Interactive Media Design",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3124",
+      "title": "Human Resource Management: Global Practice",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3126",
+      "title": "Supply Chain Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MK3107",
+      "title": "Customer Experience Design",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MK314",
+      "title": "Media & Marketing Communications",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW229",
+      "title": "Company Law I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW333",
+      "title": "Comparative Competition Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW3159",
+      "title": "Lawyering, Technology and Innovation",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW383",
+      "title": "Information Technology Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW423",
+      "title": "Advanced Business Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "LW427",
+      "title": "European Union Law I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "CI300",
+      "title": "Doing Business in China - Language & Culture I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3111",
+      "title": "Entrepreneurial Finance",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY208",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "MG3113",
+      "title": "Megatrends",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "ST311",
+      "title": "Applied Statistics I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "ST2120 or ST2217",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "code": "IE309",
+      "title": "Operations Research",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; no double counting or timetable clashes; MG3126 credits crosschecked against stream table"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY314",
+      "title": "Business Finance II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY208",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY322",
+      "title": "Management Accounting III",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY321",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "AY326",
+      "title": "International Financial Reporting III",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "AY325",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC3102",
+      "title": "Macroeconomics and Public Policy",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC357",
+      "title": "Development Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC362",
+      "title": "Economics of Financial Markets",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC386",
+      "title": "Public Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC3100",
+      "title": "Economics and Philosophy",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC429",
+      "title": "Marine Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "EC3106",
+      "title": "Behavioural Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MS4101",
+      "title": "Implementing Digital Innovation",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MS319",
+      "title": "Enterprise Systems",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "ME353",
+      "title": "Quality Systems",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3122",
+      "title": "Future of Work",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG323",
+      "title": "International Business",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MK303",
+      "title": "Global Marketing",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MK341",
+      "title": "Brand Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW428",
+      "title": "European Union Law II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW427",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW231",
+      "title": "Company Law II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW229",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW364",
+      "title": "International Trade Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW3152",
+      "title": "Law and Analytics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "LW356",
+      "title": "Industrial and Intellectual Property Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "LW190 and LW290",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3125",
+      "title": "Entrepreneurial Leadership and Management: Startup to Scaleup",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "MG3114",
+      "title": "Founder Selling",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "CI300",
+      "title": "Doing Business in China - Language & Culture I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "CI301",
+      "title": "Doing Business in China - Language & Culture II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "Language & Culture I",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "code": "ST312",
+      "title": "Applied Statistics II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+      "prerequisite": "ST2120 or ST2217",
+      "pathway": "General electives",
+      "selection_rule": "15 elective ECTS total; confirm conflicting EC3106 title and LW356 term"
+    }
+  ],
+  "sources": [
+    "https://universityofgalway.ie/courses/undergraduate-courses/commerce-global-experience.html",
+    "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Commerce-Student-Handbook-AY26-27.pdf",
+    "https://www.universityofgalway.ie/media/schoolofbusinessandeconomics/files/Final-Year-Streams-26-27.pdf",
+    "https://cairnes.universityofgalway.ie/business-public-policy-law/cairnes/currentstudents/bcommfaqs/",
+    "https://www.universityofgalway.ie/cairnes-global/outgoingstudents/",
+    "https://cairnes.universityofgalway.ie/business-public-policy-law/cairnes/engagement/deloitte/",
+    "https://www.reddit.com/r/galway/comments/1gttjbf/anyone_have_experience_with_commerce_degree_in/",
+    "https://universityofgalway.ie/courses/undergraduate-courses/commerce-accounting.html",
+    "https://www.universityofgalway.ie/courses/undergraduate-courses/commerce.html",
+    "https://www.universityofgalway.ie/business-public-policy-law/cairnes/courses/undergrad/commerce.html"
+  ]
+}
