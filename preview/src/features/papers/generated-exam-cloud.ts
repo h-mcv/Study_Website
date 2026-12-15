@@ -21,9 +21,13 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   current(signal);
   const paper=await encode(row.paperPdf),scheme=await encode(row.schemePdf);
   current(signal);
-  const {error}=await client.from(table).insert({user_id:owner,paper_id:row.id,cycle:row.paper.cycle,created_at:new Date(row.createdAt).toISOString(),metadata:{paper:row.paper,scheme:row.scheme,createdAt:row.createdAt},paper_base64:paper,scheme_base64:scheme}).abortSignal(signal);
+  const {data,error}=await client.from(table).insert({user_id:owner,paper_id:row.id,cycle:row.paper.cycle,created_at:new Date(row.createdAt).toISOString(),metadata:{paper:row.paper,scheme:row.scheme,createdAt:row.createdAt},paper_base64:paper,scheme_base64:scheme}).select('paper_id').single().abortSignal(signal);
   current(signal);
-  if(error&&error.code!=='23505')throw Error('Account PDF storage is unavailable.');
+  if(error?.code==='23505'){
+   const existing=await client.from(table).select('paper_base64,scheme_base64').eq('user_id',owner).eq('paper_id',row.id).single().abortSignal(signal);
+   current(signal);
+   if(existing.error||existing.data?.paper_base64!==paper||existing.data?.scheme_base64!==scheme)throw Error('Cloud paper identity conflict. Browser copy retained.');
+  }else if(error||data?.paper_id!==row.id)throw Error('Account PDF save could not be confirmed.');
  }
  async function sync(scope:string,cycle:'lc'|'jc',local:readonly SavedAiPaper[],signal:AbortSignal,onRestored:(row:SavedAiPaper)=>void){
   current(signal);
