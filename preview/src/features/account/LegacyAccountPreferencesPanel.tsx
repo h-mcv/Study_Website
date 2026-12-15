@@ -120,7 +120,7 @@ function ColourPicker({ label, value, onChoose }: {
 
   return <div className="settings-colour-row"><label className="settings-original-colour">{label}
     <NativeInput unstyled ref={inputRef} type="color" defaultValue={value}/>
-  </label><SettingsHelp label={label}>{label==='Site colour'?preferenceHelp.themeAccentColor:preferenceHelp.timetableAccentColor}</SettingsHelp></div>;
+  </label></div>;
 }
 
 export function LegacyAccountPreferencesPanel({

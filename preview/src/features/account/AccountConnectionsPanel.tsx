@@ -70,7 +70,7 @@ export function AccountConnectionsPanel({connections,disabled=false,spotifyManag
   {message&&<div className="settings-row"><span role="status">{message}</span><NativeButton type="button" className="button ghost" disabled={disabled||busy} onClick={()=>void perform(refresh)}>Check connected devices</NativeButton></div>}
  </section>;
  return <section className="planner-form" aria-label="Connected devices">
-  <div className="settings-title"><h3>Connected devices</h3><SettingsHelp label="Connected devices">Manage connections for this account; check status or disconnect a device.</SettingsHelp></div>
+  <div className="settings-title"><h3>Connected devices</h3></div>
   <NativeButton type="button" disabled={disabled||busy} onClick={()=>void perform(refresh)}>Check connected devices</NativeButton>
   {status&&<>
    <h4>Garmin watch</h4>

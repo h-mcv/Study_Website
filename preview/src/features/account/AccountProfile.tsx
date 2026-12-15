@@ -66,22 +66,22 @@ export function AccountProfile({ snapshot, revision, writer, disabled = false,on
           setDirty(previous=>new Set([...previous,field.name]));
       }}>
         <fieldset className={parity?"parity-profile-fields":undefined} disabled={disabled || busy || editing.revision !== revision}>
-          <div className="settings-compact-field"><label>First name<NativeInput name="firstName" defaultValue={editing.values.firstName} maxLength={160} /></label><SettingsHelp label="First name">Your given name as displayed in your profile.</SettingsHelp></div>
-          <div className="settings-compact-field"><label>Last name<NativeInput name="lastName" defaultValue={editing.values.lastName} maxLength={160} /></label><SettingsHelp label="Last name">Your surname as displayed in your profile.</SettingsHelp></div>
-          <div className="settings-compact-field"><label>Date of birth (optional)<NativeInput type="date" name="dob" defaultValue={editing.values.dob} /></label><SettingsHelp label="Date of birth">Optional profile field.</SettingsHelp></div>
-          {parity?<div className="settings-row parity-settings-choice"><div className="settings-title"><strong>Year</strong><SettingsHelp label="Year">Choose your current school year to tailor curriculum and advice.</SettingsHelp></div><div className="type-picker" role="group" aria-label="School year">{yearGroups.map(year=><label className="type-option parity-radio-choice" key={year}><NativeInput type="radio" name="yearGroup" value={year} defaultChecked={editing.values.yearGroup===year}/><span>{year} Year</span></label>)}</div></div>:<div className="settings-compact-field"><label>School year<NativeSelect name="yearGroup" defaultValue={editing.values.yearGroup}>
+          <label>First name<NativeInput name="firstName" defaultValue={editing.values.firstName} maxLength={160} /></label>
+          <label>Last name<NativeInput name="lastName" defaultValue={editing.values.lastName} maxLength={160} /></label>
+          <label>Date of birth (optional)<NativeInput type="date" name="dob" defaultValue={editing.values.dob} /></label>
+          {parity?<div className="settings-row parity-settings-choice"><div className="settings-title"><strong>Year</strong></div><div className="type-picker" role="group" aria-label="School year">{yearGroups.map(year=><label className="type-option parity-radio-choice" key={year}><NativeInput type="radio" name="yearGroup" value={year} defaultChecked={editing.values.yearGroup===year}/><span>{year} Year</span></label>)}</div></div>:<label>School year<NativeSelect name="yearGroup" defaultValue={editing.values.yearGroup}>
             <option value="" disabled>Not selected</option>
             {editing.values.yearGroup && !(yearGroups as readonly string[]).includes(editing.values.yearGroup) && <option value={editing.values.yearGroup}>Existing year</option>}
             {yearGroups.map(year=><option key={year} value={year}>{year} Year</option>)}
-          </NativeSelect></label><SettingsHelp label="School year">Your current school year determines the relevant curriculum and advice.</SettingsHelp></div>}
-          <div className="settings-compact-field"><label>Term starts<NativeInput type="date" name="termStart" defaultValue={editing.values.termStart} /></label><SettingsHelp label="Term starts">First day your school timetable applies.</SettingsHelp></div>
-          <div className="settings-compact-field"><label>Term ends<NativeInput type="date" name="termEnd" defaultValue={editing.values.termEnd} /></label><SettingsHelp label="Term ends">Last day your school timetable applies.</SettingsHelp></div>
+          </NativeSelect></label>}
+          <label>Term starts<NativeInput type="date" name="termStart" defaultValue={editing.values.termStart} /></label>
+          <label>Term ends<NativeInput type="date" name="termEnd" defaultValue={editing.values.termEnd} /></label>
           {Object.entries(preferenceOptions).map(([key, options])=><div className="settings-compact-field" key={key}><label>{labels[key as keyof typeof labels]}<NativeSelect name={key} defaultValue={editing.values[key]}>
             <option value="">Not selected</option>
             {editing.values[key] && !(options as readonly string[]).includes(editing.values[key]) && <option value={editing.values[key]}>Existing preference</option>}
             {options.map(value=><option key={value} value={value}>{value}</option>)}
           </NativeSelect></label><SettingsHelp label={labels[key as keyof typeof labels]}>{studyPreferenceHelp[key as keyof typeof studyPreferenceHelp]}</SettingsHelp></div>)}
-          <div className="settings-compact-field"><label>Study preference notes<NativeTextArea name="notes" defaultValue={editing.values.notes} maxLength={4000} rows={3}/></label><SettingsHelp label="Study preference notes">Optional additional constraints or preferences for study planning.</SettingsHelp></div>
+          <label>Study preference notes<NativeTextArea name="notes" defaultValue={editing.values.notes} maxLength={4000} rows={3}/></label>
           <NativeButton type="submit" className={parity?"button primary":undefined}>Save profile and preferences</NativeButton>
         </fieldset>
         {editing.revision !== revision && <p role="status">Saved data changed. Reopen this form to review the latest values before saving.</p>}
