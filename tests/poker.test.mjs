@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newHand,play,legal,publicHand,scoreFive,bestHand,handLabel,expire,shuffledDeck,observeBot,estimateBot,chooseBotAction,botAction} from '../supabase/functions/poker/engine.ts';
+import {newHand,play,legal,publicHand,scoreFive,bestHand,handLabel,expire,shuffledDeck,observeBot,estimateBot,chooseBotAction,botAction,botThinkDelay} from '../supabase/functions/poker/engine.ts';
+import {pokerHandGuide} from '../preview/src/features/games/poker-hand-guide.ts';
 const players=(stacks)=>stacks.map((stack,i)=>({id:String.fromCharCode(97+i),name:'Player '+(i+1),stack}));
 const c=(rank,suit)=>13*suit+rank-2;
 function arranged(draws){assert.equal(new Set(draws).size,draws.length);return [...Array.from({length:52},(_,i)=>i).filter(i=>!draws.includes(i)),...draws.toReversed()];}
@@ -115,4 +116,42 @@ test('AI-only games complete legally and conserve every chip',t=>{
  }
  times.sort((a,b)=>a-b);
  t.diagnostic('AI decisions: '+moves+'; median '+times[Math.floor(times.length/2)].toFixed(1)+'ms; p95 '+times[Math.floor(times.length*0.95)].toFixed(1)+'ms');
+});
+
+test('hand reference shows ten real example hands in descending strength',()=>{
+ assert.equal(pokerHandGuide.length,10);
+ const scores=pokerHandGuide.map(h=>scoreFive([...h.cards]));
+ assert.equal(handLabel(scores[0]),'Straight flush');
+ assert.equal(pokerHandGuide[0].name,'Royal flush');
+ for(let i=1;i<scores.length;i++){
+  assert.equal(handLabel(scores[i]),pokerHandGuide[i].name);
+  assert.ok(scores[i-1]>scores[i]);
+ }
+});
+test('AI pauses are variable, bounded, and do not depend on hidden cards',()=>{
+ let h=newHand(players([1000,1000]),-1,0);
+ assert.equal(botThinkDelay(h,'a',()=>0),1000);
+ assert.equal(botThinkDelay(h,'a',()=>1),2450);
+ const altered=structuredClone(h);altered.deck.reverse();altered.seats[0].hole.reverse();
+ assert.equal(botThinkDelay(h,'a',()=>0.4),botThinkDelay(altered,'a',()=>0.4));
+ h=play(h,'a','raise',100,1);
+ assert.equal(botThinkDelay(h,'b',()=>0),1350);
+ assert.equal(botThinkDelay(h,'b',()=>1),2800);
+});
+test('casual AI sees more affordable flops but still folds weak hands to large bets',t=>{
+ // A weak offsuit 7-2 is playable heads-up for the small blind completion,
+ // but not against a stack-sized raise. Use fixed samples for repeatability.
+ const h=newHand(players([1000,1000]),-1,0,arranged([c(14,0),c(7,0),c(13,1),c(2,1)]));
+ for(let i=0;i<8;i++)assert.equal(botAction(h,'a',seeded(i+100)).action,'call');
+ const raised=play(play(h,'a','call',0,1),'b','all-in',0,2);
+ for(let i=0;i<8;i++)assert.equal(botAction(raised,'a',seeded(i+100)).action,'fold');
+ const rng=seeded(826),stats={fold:0,call:0,raise:0};
+ for(let i=0;i<120;i++){
+  const h=newHand(players([1000,1000,1000,1000,1000,1000]),-1,0,shuffledDeck(n=>Math.floor(rng()*n)));
+  const move=botAction(h,h.seats[h.turn].id,rng);
+  stats[move.action]=(stats[move.action]??0)+1;
+  assert.doesNotThrow(()=>play(h,h.seats[h.turn].id,move.action,move.amount,1));
+ }
+ assert.ok(stats.fold<24,JSON.stringify(stats));
+ t.diagnostic('Unraised six-player first decisions (120): '+JSON.stringify(stats));
 });

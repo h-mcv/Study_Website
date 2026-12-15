@@ -77,6 +77,17 @@ try{
  assert.equal(await a.locator('.poker-own-cards .poker-card').count(),2);assert.equal(await b.locator('.poker-own-cards .poker-card').count(),2);
  assert.equal(await a.locator('.poker-mini-cards .poker-card-back').count(),2);assert.equal(await b.locator('.poker-mini-cards .poker-card-back').count(),2);
  assert.equal(await b.getByRole('button',{name:'Check / Call'}).isDisabled(),true);
+ const reference=b.getByRole('region',{name:'Poker hand rankings'});
+ const referenceButton=b.getByRole('button',{name:'Hand rankings',exact:true});
+ await referenceButton.click();await reference.waitFor();
+ assert.equal(await reference.locator('li').count(),10);
+ assert.equal(await reference.locator('.poker-card').count(),50);
+ await reference.getByText('1. Royal flush',{exact:true}).waitFor();
+ await reference.getByText('10. High card',{exact:true}).scrollIntoViewIfNeeded();
+ assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile hand guide must not overflow');
+ await b.keyboard.press('Escape');await reference.waitFor({state:'hidden'});
+ assert.equal(await referenceButton.getAttribute('aria-expanded'),'false');
+ await referenceButton.click();await reference.getByRole('button',{name:'Close hand rankings'}).click();await reference.waitFor({state:'hidden'});
  // Simulate a lost WebSocket. The UI must still catch up without manual refresh.
  await b.evaluate(()=>window.dispatchEvent(new CustomEvent('poker-connection',{detail:false})));
  await b.getByText('Reconnecting / syncing',{exact:true}).waitFor();
@@ -134,8 +145,15 @@ try{
  await a.getByText('Your turn',{exact:true}).waitFor();
  await a.getByRole('button',{name:'Fold',exact:true}).click();
  await a.getByText('Hand complete',{exact:true}).waitFor();
+ await a.getByRole('button',{name:'Hand rankings',exact:true}).click();
+ await a.getByRole('region',{name:'Poker hand rankings'}).waitFor();
+ await a.getByRole('button',{name:'Close hand rankings'}).click();
+ const aiStarted=performance.now();
  await a.getByRole('button',{name:'Next hand',exact:true}).click();
- await a.getByText(/Pre-flop|Flop|Hand complete/).first().waitFor();
+ await a.getByText('Alex is thinking…',{exact:true}).waitFor();
+ await a.getByText(/^(Your turn|Hand complete)$/).first().waitFor();
+ assert.ok(performance.now()-aiStarted>=900,'AI must visibly pause before acting');
+ console.log('Hand reference on mobile/live and desktop/AI, with visible AI pause, passed.');
  assert.deepEqual(errors,[]);
  console.log('Poker: two independent desktop/mobile clients, public/private discovery, card masking, event-driven sync, polling fallback, host departure/rejoin and AI controls passed. Local fixture event updates: '+durations.map(n=>Math.round(n)+'ms').join(', ')+'.');
 }finally{await browser.close();}

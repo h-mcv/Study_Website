@@ -46,3 +46,17 @@
 @media(max-width:500px){.poker-room-list-item{padding:9px;gap:8px}}
 
 .poker-saved-balance{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--sl-border,#85858566);border-radius:8px}.poker-saved-balance strong{font-variant-numeric:tabular-nums;font-size:1.15rem}.poker-saved-balance p{margin:4px 0 0}
+
+/* Compact in-game reference. The examples are fixed, not live cards. */
+.poker-top{position:relative}
+.poker-hand-reference{margin-inline-start:auto;display:flex;align-items:center}
+.poker-hand-guide{position:absolute;z-index:20;right:0;top:calc(100% + 6px);width:min(100%,390px);max-height:min(65vh,570px);overflow:auto;box-sizing:border-box;padding:12px;box-shadow:0 10px 32px #0004}
+.poker-hand-guide[hidden]{display:none}
+.poker-guide-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.poker-guide-heading small,.poker-guide-info small{display:block;font-size:.72rem;line-height:1.35}
+.poker-guide-list{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.poker-guide-list>li{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 0;border-top:1px solid var(--sl-border,#85858555)}
+.poker-guide-info{min-width:0;flex:1}
+.poker-guide-cards{display:flex;gap:3px;flex-shrink:0}
+.poker-guide-cards .poker-card{width:24px;height:34px;font-size:12px;border-radius:4px;box-shadow:none}
+@media(max-width:360px){.poker-hand-guide{padding:9px}.poker-guide-cards{gap:2px}.poker-guide-cards .poker-card{width:21px;height:31px;font-size:11px}}
