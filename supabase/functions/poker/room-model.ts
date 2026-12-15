@@ -10,7 +10,7 @@ const actions=new Set(['fold','check','call','raise','all-in']);
 const playing=(s:RoomState)=>!!s.hand&&s.hand.street!=='showdown';
 export function roomView(r:Room,uid:string){
  if(!r.members.includes(uid))throw Error('Not a room member');
- return {id:r.id,code:r.code,revision:r.revision,visibility:r.visibility,host:r.state.host,players:r.state.players.map(p=>{
+ return {id:r.id,code:r.code,revision:r.revision,serverNow:Date.now(),visibility:r.visibility,host:r.state.host,players:r.state.players.map(p=>{
   const seat=r.state.hand?.seats.find(s=>s.id===p.id);return {...p,stack:seat&&r.state.hand?.street!=='showdown'?seat.stack:p.stack};
  }),hand:r.state.hand?publicHand(r.state.hand,uid):null,me:uid};
 }
