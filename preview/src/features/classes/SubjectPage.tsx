@@ -1,3 +1,4 @@
+import {ClassroomGradeSummary} from '../insights/ClassroomGradeSummary';
 import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot';
@@ -89,6 +90,7 @@ export function SubjectOverview({subject,snapshot}:{subject:ClassRecord;snapshot
   <NativeButton unstyled type="button" className={'performance-summary-card '+level} onClick={()=>setDetails(true)}><span><strong>{label}</strong><span className="small subject-performance-reason">{reasons[0]}</span></span><span aria-hidden="true">›</span></NativeButton>
   {notes&&<p className="subject-guidance">{notes}</p>}
   <div className="subject-study-focus"><h3>What study is currently focused on</h3><p className="small">{focus}</p></div>
+  <ClassroomGradeSummary snapshot={snapshot} subjectId={subject.id}/>
   {details&&<SubjectDialog title={subject.name+' performance'} close={()=>setDetails(false)}>
    <div className="subject-event-detail"><div className={'performance-summary-card '+level}><strong>{label}</strong></div>
     <p className="small">{reasons.join(' ')}</p>

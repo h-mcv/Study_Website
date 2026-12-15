@@ -1,3 +1,13 @@
+import {GoogleBackgroundPanel} from './GoogleBackgroundPanel';
+import {useGoogleBackground} from './use-google-background';
+import {applyBackgroundGoogle} from './google-background-model';
+import {GoogleTasksSync} from './GoogleTasksSync';
+import {applyGoogleTaskCompletion} from './google-tasks-sync';
+import {GoogleClassroomGrades} from './GoogleClassroomGrades';
+import {applyGoogleGradeChanges} from './google-grades';
+import {GoogleCalendarExport} from './GoogleCalendarExport';
+import {GoogleImportPanel} from './GoogleImportPanel';
+import {applyGoogleImport} from './google-import';
 import {SettingsHelp} from './SettingsHelp';
 import {folderSubjects} from '../flashcards/folder-commands';
 import {SettingsProfile,StudyPreferencesSettings,StudyPreferencesDialog,settingsProfileForm} from './SettingsProfile';
@@ -522,6 +532,22 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const accountProfile=cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&<AccountProfile onPendingChange={setProfilePending} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>;
   const schoolChoice=cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&<SchoolChoicePanel onPendingChange={setSchoolPending} key={'schoolchoicepanel:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'School choice saved. Review the timetable and school periods.'});setSetupTimetable(true);setView('planner');if(presentation&&schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);presentation?.onCloseSettings?.();}}/>;
   const settingsBlocked=studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud;
+  const googleBackground=useGoogleBackground(client,cloud?.ownerId??null);
+  const lastGoogleApply=useRef('');
+  useEffect(()=>{
+   if(!googleBackground.enabled||!cloud||!account||cloud.snapshot.settings.onboarded!==true||!googleBackground.connections.length||settingsBlocked||busy||protectedPending||adminOpen||guidedActive||writer.isBusy()||session.getSnapshot()!==account)return;
+   const fingerprint=cloud.ownerId+':'+cloud.revision+':'+googleBackground.connections.map(row=>row.generation+':'+row.updated_at+':'+row.status).join(',');
+   if(lastGoogleApply.current===fingerprint)return;
+   const prepared=applyBackgroundGoogle(cloud.snapshot,googleBackground.connections);
+   lastGoogleApply.current=fingerprint;
+   if('error' in prepared||prepared.snapshot===cloud.snapshot)return;
+   void saveStudy(cloud.revision,current=>applyBackgroundGoogle(current,googleBackground.connections));
+  },[googleBackground.connections,googleBackground.enabled,cloud,account,settingsBlocked,busy,protectedPending,adminOpen,guidedActive,writer,session]);
+  async function reviewGoogleBackground(review:Parameters<typeof applyGoogleImport>[1]){
+   if(!cloud||!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Review the suggestions again.';
+   const result=await writer.commit(cloud.revision,current=>applyGoogleImport(current,review));
+   return result.status==='saved'?'':'message' in result?result.message:'The Google additions could not be confirmed. Refresh account data before retrying.';
+  }
   const settingsPanelPending=schoolPending||appearancePending||planningPending||maintenancePending||studyPrefsPending;
   const profileInSettings=settingsDialog&&cloud&&cloud.snapshot.settings.onboarded===true;
   const studySettings=<>
@@ -530,8 +556,28 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     onPendingChange={setStudyPrefsPending} onClose={presentation.onCloseSettings}/>}
    {presentation&&cloud&&!mobile&&<AccountPlanningModePanel key={'planning-mode:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setPlanningPending} disabled={!!settingsBlocked||appearancePending}/>}
   </>;
+  const googleAdvancedTools=<>
+   {cloud&&!mobile&&<GoogleCalendarExport key={'google-export:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account}/>}
+   {cloud&&!mobile&&<GoogleClassroomGrades key={'google-grades:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} onSave={async(add,remove)=>{
+    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
+    const result=await writer.commit(cloud.revision,current=>applyGoogleGradeChanges(current,add,remove));
+    return result.status==='saved'?'':'message' in result?result.message:'The grades could not be confirmed. Refresh account data before retrying.';
+   }}/>}
+   {cloud&&!mobile&&<GoogleTasksSync key={'google-task-sync:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account} onPull={async review=>{
+    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Compare again.';
+    const result=await writer.commit(cloud.revision,current=>applyGoogleTaskCompletion(current,review));
+    return result.status==='saved'?'':'message' in result?result.message:'The task updates could not be confirmed. Refresh account data before retrying.';
+   }}/>}
+   {cloud&&!mobile&&<GoogleImportPanel key={'google-import:'+cloud.ownerId} disabled={!!settingsBlocked||appearancePending||protectedPending} onImport={async review=>{
+     if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
+     const result=await writer.commit(cloud.revision,current=>applyGoogleImport(current,review));
+     return result.status==='saved'?'':'message' in result?result.message:'The Google import could not be confirmed. Refresh account data before retrying.';
+   }}/>}
+  </>;
   const connectionSettings=<SettingsSection title="Connected apps">
    {cloud&&!mobile&&<AccountConnectionsPanel key={'accountconnectionspanel:' + (cloud.ownerId)} connections={connections} spotifyManaged={spotifyEnabled} disabled={!!settingsBlocked||appearancePending}/>}
+   {cloud&&!mobile&&googleBackground.enabled&&<GoogleBackgroundPanel background={googleBackground} snapshot={cloud.snapshot} stage="settings" disabled={!!settingsBlocked||protectedPending} onImport={reviewGoogleBackground}/>}
+   {googleBackground.enabled?<details><summary>Advanced Google tools</summary>{googleAdvancedTools}</details>:googleAdvancedTools}
   </SettingsSection>;
   const helpSettings=<SettingsSection title="Help and feedback">
    {cloud&&!mobile&&(settingsDialog?<section className="card section parity-settings-section" aria-label="Workspace walkthrough">
@@ -640,7 +686,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {cloud&&!mobile&&<SchoolYearPanel onPendingChange={setYearPending} key={'schoolyearpanel:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School year saved. Existing records were retained; review the new timetable.'});setSetupTimetable(true);setView('planner');}}/>}
           {!settingsDialog&&view!=='settings'&&cloud&&!cloud.snapshot.settings.schoolId&&schoolChoice}
           {view==='settings'&&!mobile&&!settingsDialog&&accountSettings}
-          {cloud&&!mobile&&<GuidedAccountSetup onPendingChange={setSetupPending} key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');if(presentation){if(schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);else setDemo({owner:cloud.ownerId,chapter:'welcome',onboarding:true});}}}/>}
+          {cloud&&!mobile&&<GuidedAccountSetup googleBackground={googleBackground} googleIdentity={{client,owner:cloud.ownerId}} onPendingChange={setSetupPending} key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');if(presentation){if(schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);else setDemo({owner:cloud.ownerId,chapter:'welcome',onboarding:true});}}}/>}
           {!presentation?<nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
             {!mobile&&<><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>chooseView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>chooseView('community')}>Community</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='chat'} onClick={()=>chooseView('chat')}>Chat rooms</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>chooseView('sparky')}>Sparky</NativeButton>
@@ -659,6 +705,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {view!=='review'&&<NativeButton type="button" disabled={!cloud||mobileDraftPending} onClick={()=>chooseView('review')}>Saved study sessions</NativeButton>}
           {view!=='recovery'&&<NativeButton type="button" disabled={!cloud} onClick={()=>chooseView('recovery')}>Recovery copies</NativeButton>}
           </nav>}
+          {view==='planner'&&cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&googleBackground.enabled&&<GoogleBackgroundPanel background={googleBackground} snapshot={cloud.snapshot} stage="timetable" disabled={!!settingsBlocked||protectedPending} onImport={reviewGoogleBackground}/>}
           {view === 'planner' && cloud && <PlannerWorkspace key={'planner:'+cloud.ownerId} repository={planner} externalGuided openSchoolPeriods={setupPeriods===cloud.ownerId} onSchoolPeriodsClosed={()=>setSetupPeriods(null)} {...(presentation?{openInlineStudyMode:()=>setGuidedVisible(true),onOpenStudyTopic:openStudyTopic}:{})} onPendingChange={setPlannerPending} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:setupGuided?{initialView:'Focus timer' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
