@@ -1,0 +1,210 @@
+{
+  "code": "GY401",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Entry",
+      "value": "Common first year, 60 ECTS"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Mathematics",
+      "value": "H4 or competitive qualifying-exam route"
+    },
+    {
+      "label": "Pathways",
+      "value": "6 BE and 2 BSc programmes"
+    },
+    {
+      "label": "Duration",
+      "value": "Normally 4 years for BE; integrated ME route 5 years"
+    }
+  ],
+  "sections": [
+    {
+      "title": "First year",
+      "text": "Ten compulsory engineering modules total 60 credits. Common entry delays specialisation without adding an extra year to the ordinary engineering programme.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Six engineering pathways",
+      "text": "After passing first year, possible BE destinations are Civil, Biomedical, Electrical and Electronic, Electronic and Computer, Mechanical and Energy Systems Engineering.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Two science pathways",
+      "text": "BSc Computer Science and Information Technology and BSc Project and Construction Management are also listed as possible second-year destinations. These are distinct qualifications, not BE specialisations.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Allocation rules",
+      "text": "The transfer committee attempts to match preferences. If demand exceeds capacity, allocation is ranked by first-year overall exam performance; the school may impose additional requirements. First choice is not guaranteed.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment",
+      "text": "Coursework includes reports, drawing and quizzes; examination sessions and design projects complement practical work. Exact assessment percentages depend on module.",
+      "source_url": "https://eee.universityofgalway.ie/science-engineering/undergraduateprogrammes/engineering-undenominated.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement and awards",
+      "text": "For engineering routes the university advertises a shorter third-year paid placement on BE-only or an eight-month fourth-year paid placement for BE+ME. These terms should not be assumed for the two BSc destinations.",
+      "source_url": "https://eee.universityofgalway.ie/science-engineering/undergraduateprogrammes/engineering-undenominated.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional qualification",
+      "text": "The university describes its engineering awards as Engineers Ireland accredited. The integrated Level 9 pathway meets educational requirements for chartership, not automatic chartered status.",
+      "source_url": "https://eee.universityofgalway.ie/science-engineering/undergraduateprogrammes/engineering-undenominated.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry",
+      "text": "Two H5 and four O6/H7, including Irish, English, mathematics and accepted laboratory science or technology. H4 mathematics required unless a competitive maths qualifying exam alternative is available; passing alone does not assure an offer.",
+      "source_url": "https://eee.universityofgalway.ie/science-engineering/undergraduateprogrammes/engineering-undenominated.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "QQI route",
+      "text": "Four places advertised; eligible awards 5M3807, 5M2061 and 5M5010, at least five distinctions including an accepted maths module. Check annual quotas.",
+      "source_url": "https://eee.universityofgalway.ie/science-engineering/undergraduateprogrammes/engineering-undenominated.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Independent student discussion",
+      "text": "In a Galway engineering discussion, a self-described UL BE and Galway ME graduate praises theoretical content but reports less support and restricted workshop access; another commenter confirms the common foundation. These are individual accounts, not verified measures of programme quality.",
+      "source_url": "https://www.reddit.com/r/nuigalway/comments/1trc0x4/how_is_general_engineering_in_uni_of_galway/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Choosing direct versus common entry",
+      "text": "Students sure of a discipline should compare its direct CAO route against common entry, particularly if concerned about competitive year-two allocation. Explore module and placement differences with UL common entry as well.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Coverage",
+      "value": "Complete first-year 2026/27 credit table, visually checked."
+    },
+    {
+      "title": "Pathway allocation",
+      "value": "8 possible destinations; contingent on successful exams and capacity."
+    },
+    {
+      "title": "Later modules",
+      "value": "Depend on selected destination, so no fictitious common years 2–5."
+    }
+  ],
+  "caveats": [
+    "Exact allocation cutoffs and demand by discipline not published in the handbook.",
+    "Module-specific assessment weighting not verified.",
+    "Anonymous online accounts are not representative."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "CH140",
+      "title": "Engineering Chemistry",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "CT1110",
+      "title": "Engineering Computing I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "EI160",
+      "title": "Engineering Graphics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "MA140",
+      "title": "Engineering Calculus",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "MP120",
+      "title": "Engineering Mechanics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "CT1111",
+      "title": "Engineering Computing II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "EI150",
+      "title": "Engineering Design",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "MM140",
+      "title": "Engineering Mathematical Methods",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "PH140",
+      "title": "Engineering Physics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "EI140",
+      "title": "Fundamentals of Engineering",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    }
+  ],
+  "sources": [
+    "https://eee.universityofgalway.ie/science-engineering/undergraduateprogrammes/engineering-undenominated.html",
+    "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+    "https://www.reddit.com/r/nuigalway/comments/1trc0x4/how_is_general_engineering_in_uni_of_galway/"
+  ]
+}
