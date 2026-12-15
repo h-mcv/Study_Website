@@ -683,7 +683,8 @@ try{
   await games.getByRole('group',{name:'Ultimate Tic-Tac-Toe board',exact:true}).waitFor();
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();
   const helloUrl='https://hello-private-connections.lovable.app/app/chat/';
-  if(variant==='lc')await account.page.route(helloUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Hello fixture</title><h1>Hello chat fixture</h1>'}));
+  const helloEmbedUrl='https://hello-private-connections.lovable.app/app/chat?embed=true';
+  if(variant==='lc')await account.page.route(helloEmbedUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Hello fixture</title><h1>Hello chat fixture</h1>'}));
   await nav.getByRole('link',{name:'Chat',exact:true}).click();
   if(variant==='lc'){
    const services=account.page.getByRole('group',{name:'Chat service',exact:true});
@@ -692,7 +693,11 @@ try{
    const frame=account.page.locator('iframe[title="Hello chat"]');
    await frame.waitFor();
    assert.equal(await hello.getAttribute('aria-pressed'),'true');
-   assert.equal(await frame.getAttribute('src'),helloUrl);
+   assert.equal(await frame.getAttribute('src'),helloEmbedUrl);
+   const sandbox=(await frame.getAttribute('sandbox')).split(/\s+/);
+   assert.ok(sandbox.includes('allow-storage-access-by-user-activation'));
+   assert.ok(sandbox.includes('allow-downloads'));
+   assert.ok(!sandbox.includes('allow-top-navigation'));
    assert.equal(await frame.getAttribute('referrerpolicy'),'no-referrer');
    const external=account.page.getByRole('link',{name:/Open Hello in new tab/});
    assert.equal(await external.getAttribute('href'),helloUrl);
