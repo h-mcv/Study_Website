@@ -3,7 +3,7 @@ import {reviewedCardIndex} from './reviewed-card-index.ts';
 import { readStudyDecks,mixedRecallCards } from './backup-decks.ts';
 import { buildQuestionIndex,type ReadySavedReview } from './legacy-review-sessions.ts';
 import { isWritableQuestion } from './review-checkpoint.ts';
-import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
+import { canStoreStudyCard,studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
 import { reviewRecording } from './music-review-source.ts';
 import {chooseQuestionIntent,chooseQuestionTarget,type IntentSource} from '../learning/question-intent.ts';
