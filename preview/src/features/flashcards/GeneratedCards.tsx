@@ -1,3 +1,4 @@
+import {GoogleDriveFileButton} from '../account/GoogleDriveFileButton';
 import {CreationDestination} from './creation-destination';
 import {useContext,useEffect,useId,useMemo,useRef,useState} from 'react';
 import {generatedDraftStore,type GeneratedDraftValues} from './generated-draft-store.ts';
@@ -139,6 +140,7 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
        <img src={'data:image/jpeg;base64,'+image.data} alt={'Prepared source '+(index+1)}/>
        <NativeButton type="button" className="button ghost danger" aria-label={'Remove photo '+(index+1)} disabled={locked} onClick={()=>setImages(old=>old.filter((_,i)=>i!==index))}>✕</NativeButton>
       </div>)}</div>
+      <GoogleDriveFileButton disabled={locked||images.length>=maximumSourceImages} onFile={next=>{if(next.type==='application/pdf'){setFile(next);setStart('1');setEnd('1');}else return choosePhotos([next]);}}/>
       {images.length>0&&<p className="small">{images.length} file{images.length===1?'':'s'} added.</p>}
       {file&&<div className="card section"><strong>{file.name}</strong><div className="form-grid">
        <label className="field">First PDF page<NativeInput type="number" min={1} max={1000} value={start} onChange={event=>setStart(event.currentTarget.value)} disabled={locked}/></label>
@@ -190,6 +192,7 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
  <TextArea label="Source notes" value={notes} onChange={event=>setNotes(event.target.value)} maxLength={18000} rows={6} disabled={locked}/>
  <label className="sl-field"><span className="sl-label">Source photos (up to four)</span><NativeInput type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={locked||images.length>=maximumSourceImages} onChange={event=>{const selected=Array.from(event.target.files??[]);event.target.value='';if(selected.length)void choosePhotos(selected);}}/></label>
  {images.map((image,index)=><div className="sl-card sl-stack" key={index}><img src={'data:image/jpeg;base64,'+image.data} alt={'Prepared notes photo '+(index+1)} style={{maxWidth:'100%',maxHeight:220,objectFit:'contain'}}/><Button variant="outline" disabled={locked} onClick={()=>setImages(old=>old.filter((_,i)=>i!==index))}>Remove source image {index+1}</Button></div>)}
+ <GoogleDriveFileButton disabled={locked||images.length>=maximumSourceImages} onFile={next=>{if(next.type==='application/pdf'){setFile(next);setStart('1');setEnd('1');}else return choosePhotos([next]);}}/>
  <label className="sl-field"><span className="sl-label">Local PDF notes (text or scanned pages)</span><NativeInput type="file" accept="application/pdf" disabled={locked} onChange={event=>{setFile(event.target.files?.[0]??null);event.target.value='';}}/></label>
  {file&&<><p>{file.name}</p><div className="planner-fields"><TextInput label="First PDF page" type="number" min={1} max={1000} value={start} onChange={event=>setStart(event.target.value)} disabled={locked}/><TextInput label="Last PDF page" type="number" min={1} max={1000} value={end} onChange={event=>setEnd(event.target.value)} disabled={locked}/></div><div className="sl-row"><Button variant="outline" disabled={locked} onClick={()=>void readPdf()}>Extract PDF text locally</Button><Button variant="outline" disabled={locked} onClick={()=>void readPdf(true)}>Prepare PDF pages as images</Button><Button variant="outline" disabled={locked} onClick={()=>setFile(null)}>Remove PDF</Button></div></>}
  <p className="sl-help">Only selected notes and prepared images are sent when you generate cards. Each image is processed separately and checked in a second AI pass where available. Do not include names or private details. Original PDFs stay local. Source text and reviewed edits are saved locally for this account when device storage is available. Original files and prepared image bytes are not retained.</p>
