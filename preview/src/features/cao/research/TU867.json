@@ -1,0 +1,382 @@
+{
+  "code": "TU867",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Hons) Medical Science, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years, 240 ECTS"
+    },
+    {
+      "label": "2026 CAO range",
+      "value": "532–613"
+    },
+    {
+      "label": "Places",
+      "value": "65"
+    },
+    {
+      "label": "Campus",
+      "value": "Grangegorman"
+    },
+    {
+      "label": "Clinical placement",
+      "value": "30 weeks in year 3"
+    },
+    {
+      "label": "Recognition",
+      "value": "CORU approved qualification"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Professional purpose",
+      "text": "Training for diagnostic pathology laboratory work rather than a medical degree or general biomedical research qualification.",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Curriculum sequence",
+      "text": "Core biological and physical science develops into clinical biochemistry, cellular pathology, blood science, microbiology and transfusion diagnostics.",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical training",
+      "text": "A 30-week hospital pathology placement occupies the third year; the university placement registry corroborates the duration.",
+      "source_url": "https://www.tudublin.ie/for-students/career-development-centre/placement-registry/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Advanced study",
+      "text": "Final-year specialisation menu covers six laboratory fields alongside molecular diagnostics, professional practice and research.",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "International research",
+      "text": "Students may apply for a 12-week overseas research project. Published partners include universities in Belgium, France, Portugal, Spain and Sweden.",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Regulatory recognition",
+      "text": "CORU lists both TU Dublin Medical Science and its earlier Biomedical Science award. Graduation supports application for registration; it does not automatically register a graduate.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/medical-scientists/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry requirements",
+      "text": "Six subjects with two H5, maths O4/H7, English or Irish O6/H7 and H4 in Physics, Chemistry, joint Physics/Chemistry or Biology. QQI 5/6 and advanced entry not accepted according to the course page.",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical conditions",
+      "text": "Garda vetting required; non-native English speakers must meet the specified language threshold. Confirm placement health requirements with the university.",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "The approved UCC/MTU pathway requires the listed degree and clinical diploma combination. Non-approved biomedical science degrees do not alone establish eligibility for medical scientist registration.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/medical-scientists/",
+      "kind": "analysis"
+    },
+    {
+      "title": "Independent discussion",
+      "text": "A PharmaEire thread highlights the practical importance of checking CORU when choosing between hospital diagnostics and industrial science. It is anonymous sector discussion, not verified TU867 student satisfaction evidence.",
+      "source_url": "https://www.reddit.com/r/PharmaEire/comments/1jrnsdc",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Published four-year semester menu; recurring year-long entries grouped once."
+    },
+    {
+      "title": "Credit coverage",
+      "value": "240 degree credits confirmed, individual module credits not established."
+    },
+    {
+      "title": "Professional comparison",
+      "value": "CORU approval directly checked."
+    }
+  ],
+  "caveats": [
+    "Exact module credits and assessment weights outstanding.",
+    "Clinical employer allocation, pay and international recognition not guaranteed.",
+    "No reliable independent TU867-specific reviews or graduate outcomes located."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "title": "Professional Communication & Teamwork",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Practical Laboratory Skills",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to Histology and Physiology",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Cellular Dynamics - Biochemical Processes",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to Chemistry",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Maths & Stats for Health Sciences",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Physics for Health Science",
+      "term": "Both semesters",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to Medical Science",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Infection and Immunity",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Organ System Physiology",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "title": "Cellular Dynamics - Molecular Genetics",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 1,
+      "code": "MATH 1013",
+      "title": "Biostatistics for Medical Sciences",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Introduction to Bioinformatics",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Biological Basis of Disease",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Cell and Molecular Biology",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Biochemistry of Metabolism",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Immunology",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Control and Integrative Physiology",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Professional and Research Skills",
+      "term": "Both semesters",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Clinical Biochemistry",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Cellular Pathology",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Haematology",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Medical Microbiology",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 2,
+      "title": "Blood Transfusion",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 3,
+      "title": "Professional Placement",
+      "term": "Both semesters",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 3,
+      "title": "Professional Development & Quality Management",
+      "term": "Both semesters",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 4,
+      "title": "Professional Practice",
+      "term": "Both semesters",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 4,
+      "title": "Applied Molecular Diagnostics",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 4,
+      "title": "Specialised Topics in Blood Transfusion",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "selection_rule": "Published electives; quota unverified"
+    },
+    {
+      "year": 4,
+      "title": "Specialised Topics in Clinical Biochemistry",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "selection_rule": "Published electives; quota unverified"
+    },
+    {
+      "year": 4,
+      "title": "Specialised Topics in Cellular Pathology",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "selection_rule": "Published electives; quota unverified"
+    },
+    {
+      "year": 4,
+      "title": "Specialised Topics in Immunology",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "selection_rule": "Published electives; quota unverified"
+    },
+    {
+      "year": 4,
+      "title": "Specialised Topics in Medical Microbiology",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "selection_rule": "Published electives; quota unverified"
+    },
+    {
+      "year": 4,
+      "title": "Specialised Topics in Haematology",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+      "selection_rule": "Published electives; quota unverified"
+    },
+    {
+      "year": 4,
+      "title": "Research Project",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    },
+    {
+      "year": 4,
+      "title": "Research Methods and Data Analysis",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/"
+    }
+  ],
+  "sources": [
+    "https://www.tudublin.ie/study/undergraduate/courses/medical-science-tu867/",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/medical-scientists/",
+    "https://www.tudublin.ie/for-students/career-development-centre/placement-registry/",
+    "https://www.reddit.com/r/PharmaEire/comments/1jrnsdc"
+  ]
+}
