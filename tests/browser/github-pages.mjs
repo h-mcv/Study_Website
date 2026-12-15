@@ -101,6 +101,30 @@ try{
  await explorer.getByRole('heading',{name:'Modules and curriculum',exact:true}).waitFor();
  await explorer.getByText('Foundations of Law I',{exact:true}).first().waitFor();
  assert.equal(await explorer.locator('a[href^="https://"]').count(),0);
+ // Exercise the real compiled Pages shell with a controlled cross-origin Hello fixture.
+ const helloEmbed='https://hello-private-connections.lovable.app/app/chat?embed=true';
+ await page.route(helloEmbed,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><h1>Hello full-page fixture</h1>'}));
+ const originalViewport=page.viewportSize();
+ for(const viewport of [{width:1440,height:1000},{width:800,height:720}]){
+  await page.setViewportSize(viewport);
+  await page.goto(origin+base+'chat-rooms/');
+  const helloFrame=page.locator('iframe[title="Hello chat"]');
+  await page.frameLocator('iframe[title="Hello chat"]').getByRole('heading',{name:'Hello full-page fixture'}).waitFor();
+  await page.getByRole('group',{name:'Chat service',exact:true}).waitFor();
+  const bounds=await helloFrame.boundingBox(), main=await page.locator('main#content').boundingBox();
+  assert.ok(bounds&&main,'Hello and main workspace must be visible');
+  assert.ok(Math.abs(bounds.width-main.width)<=3,'Hello must fill the available workspace width');
+  assert.ok(bounds.height>=viewport.height*.75,'Hello must occupy most of the viewport height');
+  assert.ok(Math.abs(bounds.y+bounds.height-viewport.height)<=5,'Hello must reach the bottom of the viewport');
+  assert.equal(await helloFrame.evaluate(el=>getComputedStyle(el).borderTopWidth),'0px','Hello must not look like a nested card');
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Chat',exact:true}).waitFor();
+  await page.getByRole('group',{name:'Chat service',exact:true}).getByRole('button',{name:'StudyLC Chat',exact:true}).click();
+  await page.getByRole('button',{name:'Sign in to StudyLC',exact:true}).waitFor();
+  assert.equal(await helloFrame.count(),0);
+  assert.ok(await page.locator('.parity-guest-banner').isVisible(),'Native chat must restore normal guest layout');
+ }
+ if(originalViewport)await page.setViewportSize(originalViewport);
+ await page.unroute(helloEmbed);
  await page.goto(origin+base+'tests-and-exams/');
  const importer=page.getByRole('region',{name:'Marked exam import',exact:true});
  await importer.getByRole('button',{name:'Upload marked exam',exact:true}).click();
