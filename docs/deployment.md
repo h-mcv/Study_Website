@@ -58,3 +58,7 @@ python3 serve-parity-preview.py hub --port 8002
 
 Open the printed localhost address. It uses the original-style presentation for LC/JC, supports clean URLs and direct aliases, and is noindex/account-free. This does not certify actual hosted routing, sign-in or installed-device upgrades. Never upload the artifact as production. The separate staging-account and production-approval gates still apply.
 
+
+## GitHub Pages backup
+
+The `Deploy React to GitHub Pages` workflow builds the LC React workspace from `main`, uses the `/Study_Website/` base, generates directory-index routes and legacy aliases, verifies typechecking and real browser navigation, and publishes only `dist-pages/`. In repository **Settings → Pages → Build and deployment → Source**, select **GitHub Actions** (not Deploy from a branch). Then run the workflow on `main` or push a new commit. The previous Jekyll site is not the compiled application. The Pages build is intentionally guest-only, noindex and online-only on mobile: no Supabase credentials, production account-origin expansion, AI account requests, or root-scoped service worker are enabled. Sign in on the official Vercel host; browser-local storage on GitHub Pages is separate. StudyJC remains available on its official host. Verify deployment SHA via `pages-build.json` and the workflow's browser check.
