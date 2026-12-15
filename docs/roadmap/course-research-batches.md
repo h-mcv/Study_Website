@@ -70,3 +70,9 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - Catalogue admissions clarified for CK304, TR064; TR063 H3 mathematics added and contradictory additional-subject requirement flagged. No canonical points or comparison changes.
 - Credit reconciliation and unique module rows, JSON parsing, course identity and source mappings checked. Relevant PDF screenshots inspected. No local build or browser test.
 - Prior checkpoint 35 fully expanded; 28 further partial; 83 awaiting expansion (63/146 touched). Next descending 544-point courses; check earlier expanded list first (AU975, CK606, DC119, DC190, DC204, DN710, GY303, LM077, LM106, SE525).
+
+## 2026-12-15 — batch 61
+
+- AU975, CK606, DC119 public research profiles. ATU: PSI conditional accreditation, dated clinical assessment/progression evidence and CAO entry alert; full module catalogue inaccessible. CK606: current year one and explicitly historical years 2–4, studio and registration pathway. DC119: complete DCU years 1–2 menus, current award and progression regulations, overseas placeholders and optional DCU-only final-year menu. Internship duration conflict flagged. No invented host credits.
+- Validation: JSON parse, canonical course code/points, unique module rows, source mappings, architecture four 60-credit totals, DCU core totals 65/35/40 with option quotas. PDF screenshots inspected for CAO alert and PSI report. No catalogue or comparison changes. No local build/browser test.
+- Prior workflow baseline 35 fully expanded; 31 further partial, 80 awaiting expansion (66/146 touched). Next DC190, DC204, DN710, GY303, LM077, LM106, SE525, subject to prior coverage.

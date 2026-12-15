@@ -1,0 +1,773 @@
+{
+  "code": "DC119",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Awards",
+      "value": "DCU BA Global Business + Brock BBA (Co-op), subject to completion"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Location",
+      "value": "Years 1–2 Dublin; years 3–4 Ontario"
+    },
+    {
+      "label": "Year 1 credits",
+      "value": 75
+    },
+    {
+      "label": "Year 2 credits",
+      "value": 45
+    },
+    {
+      "label": "Final classification (2026/27)",
+      "value": "Year 2 20%, year 3 20%, year 4 60%"
+    },
+    {
+      "label": "Maths requirement",
+      "value": "O4/H6"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Double-degree structure",
+      "text": "The standard route combines two years at DCU and two at Brock. Successful completion yields both awards; returning to DCU for final year produces only the Irish qualification.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/business-school/global-business-canada"
+    },
+    {
+      "title": "Partner confirmation",
+      "text": "DCU's 2025 announcement confirms the BA/BBA co-op partnership and wider exchange agreement. Brock's own page also describes the double-degree route, but its outbound Canadian student fee arrangement must not be copied to Irish entrants.",
+      "kind": "verified_summary",
+      "source_url": "https://business.dcu.ie/dcu-business-school-and-brock-university-expands-student-exchange-opportunities/"
+    },
+    {
+      "title": "First-year workload",
+      "text": "The registration schedule lists 65 compulsory and 10 optional ECTS. Students choose either two business units or a matched pair of language units. Languages are optional for the Canadian route.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "title": "Second-year structure",
+      "text": "Five 5-credit business subjects, a 10-credit placement module and two 5-credit choices total 45. Language continuation requires prior appropriate study.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time"
+    },
+    {
+      "title": "Academic regulations",
+      "text": "The 2026/27 rules require 75 and 45 credits in years one and two, respectively, and normally 60 subsequently. Carrying failed modules is prohibited. Final award weighting is 20/20/60 across years two to four.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Non-compensation and resits",
+      "text": "Specified language units and placement units cannot be compensated. BAA1013, BAA1020 and the overseas registration modules lack the ordinary August coursework resit. Confirm overseas partner remediation procedures separately.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Canadian study",
+      "text": "DCU registration lists BAA1021 and BAA1025 as administrative overseas modules. They do not identify the actual Brock classes. Request an incoming DCU student curriculum map before choosing specialisations.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-3-full-time"
+    },
+    {
+      "title": "Optional Irish final year",
+      "text": "The DCU return route includes 40 compulsory credits and 20 specialist credits. Specialist choices include finance, economics, HR, operations, marketing and analytics/AI; marketing uses two year-long modules rather than mixed semester pairs. These are not Brock modules.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time"
+    },
+    {
+      "title": "Placement duration conflict",
+      "text": "The DCU course FAQ describes four months in Ireland and six overseas; the INTRA office describes six months after both years two and three. Verify exact Canada-route placement calendars. No particular employer or pay level is guaranteed.",
+      "kind": "verification_note",
+      "source_url": "https://www.dcu.ie/intra/intra-programme-ba-global-business"
+    },
+    {
+      "title": "International practicalities",
+      "text": "Ask both universities about tuition liability, accommodation, travel, health insurance, Canadian study/work permissions and how placement eligibility is handled. The Brock page is written primarily for Canadian entrants and should not be used to calculate Irish student costs.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://brocku.ca/goodman/programs/international-double-degree/"
+    },
+    {
+      "title": "Comparison and careers",
+      "text": "Compare DCU Global Business USA/France/Spain and UCD Commerce International by overseas duration, second award, language demand and cost. The Canada route offers a longer immersion and more logistical commitment than a single exchange year. DCU cites finance and international affairs careers, but no course-specific outcome denominator.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/business-school/global-business-canada"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit reconciliation",
+      "value": "65 + 10 = 75 in year 1; 35 + 10 = 45 in year 2; return-route year 4 40 + 20 = 60."
+    },
+    {
+      "title": "Registration tables",
+      "value": "Years 1–2 registration instructions last updated July 2024; credit totals verified against 2026/27 regulations."
+    },
+    {
+      "title": "Overseas curriculum",
+      "value": "Brock-specific incoming-student module map not located; registration placeholders kept distinct."
+    }
+  ],
+  "caveats": [
+    "Full Canadian module credits, individual assessment percentages and Irish-origin tuition arrangements not verified.",
+    "Internship duration conflicts across DCU sources; clarify before relying on dates.",
+    "No representative student-experience or course-specific graduate outcomes dataset."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ECO1001",
+      "title": "Introduction to Microeconomics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "MNA1008",
+      "title": "The Global Business Environment",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "MTH1027",
+      "title": "Mathematics for Economics & Business",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "PSY1093",
+      "title": "Psychology in Organisations",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "ACC1001",
+      "title": "Financial Accounting for Decision Making",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "ECO1002",
+      "title": "Introduction to Macroeconomics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "FBA1040",
+      "title": "Principles of Finance 1",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "MAD1001",
+      "title": "Introduction to Marketing",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "POL1015",
+      "title": "Introduction to US History & Politics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "BAA1012",
+      "title": "Business Analytics 1",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "BAA1041",
+      "title": "Critical Thinking for Business",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "ENI1012",
+      "title": "Life",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "PHY1026",
+      "title": "Modern Technology: Electronics & Communications",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+      "selection_group": "Business option",
+      "selection_rule": "Take both instead of language",
+      "term": "Semester 2"
+    },
+    {
+      "year": 1,
+      "code": "MNA1091",
+      "title": "Being a Manager",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+      "selection_group": "Business option",
+      "selection_rule": "Take both instead of language",
+      "term": "Full year"
+    },
+    {
+      "year": 1,
+      "code": "FRE1000",
+      "title": "Intermediate French Language Skills 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+      "selection_rule": "Choose one language and continue it in semester 2; no compensation"
+    },
+    {
+      "year": 1,
+      "code": "GER1000",
+      "title": "Intermediate German Language Skills 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+      "selection_rule": "Choose one language and continue it in semester 2; no compensation"
+    },
+    {
+      "year": 1,
+      "code": "SPA1000",
+      "title": "Intermediate Spanish Language Skills 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+      "selection_rule": "Choose one language and continue it in semester 2; no compensation"
+    },
+    {
+      "year": 1,
+      "code": "FRE1001",
+      "title": "Intermediate French Language Skills 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+      "selection_rule": "Continue same language; no compensation"
+    },
+    {
+      "year": 1,
+      "code": "GER1001",
+      "title": "Intermediate German Language Skills 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+      "selection_rule": "Continue same language; no compensation"
+    },
+    {
+      "year": 1,
+      "code": "SPA1001",
+      "title": "Intermediate Spanish Language Skills 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+      "selection_rule": "Continue same language; no compensation"
+    },
+    {
+      "year": 2,
+      "code": "ACC1000",
+      "title": "Management Accounting for Decision Making",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "BAA1014",
+      "title": "Business Analytics 2",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "ECO1007",
+      "title": "Intermediate Macroeconomics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "FBA1005",
+      "title": "Principles of Finance 2",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "MAD1004",
+      "title": "Marketing Research & Customer Experience in Action",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "BAA1013",
+      "title": "INTRA",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time",
+      "exam_coursework": "No compensation or ordinary August resit (2026/27 regulations)"
+    },
+    {
+      "year": 2,
+      "code": "FRE1007",
+      "title": "Intermediate French Language Skills 3",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time",
+      "selection_rule": "Choose two; language requires previous appropriate study"
+    },
+    {
+      "year": 2,
+      "code": "GER1010",
+      "title": "Intermediate German Language Skills 3",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time",
+      "selection_rule": "Choose two; language requires previous appropriate study"
+    },
+    {
+      "year": 2,
+      "code": "HIS1000",
+      "title": "The Making of Contemporary Europe",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time",
+      "selection_rule": "Choose two; language requires previous appropriate study"
+    },
+    {
+      "year": 2,
+      "code": "MAD1005",
+      "title": "International Marketing",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time",
+      "selection_rule": "Choose two; language requires previous appropriate study"
+    },
+    {
+      "year": 2,
+      "code": "MNA1098",
+      "title": "Managing Change & Digital Transformation",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time",
+      "selection_rule": "Choose two; language requires previous appropriate study"
+    },
+    {
+      "year": 2,
+      "code": "SPA1010",
+      "title": "Intermediate Spanish Language Skills 3",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-2-full-time",
+      "selection_rule": "Choose two; language requires previous appropriate study"
+    },
+    {
+      "year": 3,
+      "code": "BAA1021",
+      "title": "Year Abroad (EB)",
+      "term": "Full year",
+      "status": "host registration",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-3-full-time",
+      "pathway": "Brock",
+      "exam_coursework": "No ordinary August resit"
+    },
+    {
+      "year": 4,
+      "code": "BAA1025",
+      "title": "Year Abroad (EB Level 4)",
+      "term": "Full year",
+      "status": "host registration",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Brock",
+      "exam_coursework": "No ordinary August resit"
+    },
+    {
+      "year": 4,
+      "code": "BAA1003",
+      "title": "New Enterprise Development Project",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award"
+    },
+    {
+      "year": 4,
+      "code": "BAA1010",
+      "title": "Business Project",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award"
+    },
+    {
+      "year": 4,
+      "code": "BAA1019",
+      "title": "Business Strategy",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award"
+    },
+    {
+      "year": 4,
+      "code": "ECO1019",
+      "title": "Innovation Economics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "BAA1029",
+      "title": "Ethics for Business & Technology",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "ECO1011",
+      "title": "Economic Estimation & Inference",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Economics",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "ECO1017",
+      "title": "Intermediate Microeconomics 1",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Economics",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "ECO1013",
+      "title": "International Economics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Economics",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "ECO1024",
+      "title": "Environmental Economics in Action",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Economics",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "FBA1007",
+      "title": "International Finance",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Finance",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "FBA1008",
+      "title": "Financial Theory",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Finance",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "ECO1012",
+      "title": "Econometrics & Forecasting",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Finance",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "FBA1010",
+      "title": "Risk Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Finance",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "MNA1004",
+      "title": "Employee Relations Procedures",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "HR Management",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "MNA1047",
+      "title": "Talent Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "HR Management",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "MNA1049",
+      "title": "Cross-cultural Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "HR Management",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "MNA1132",
+      "title": "Organisational Psychology",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "HR Management",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "MNA1094",
+      "title": "Supply Chain Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Operations",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "MNA1095",
+      "title": "International Service Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Operations",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "MNA1017",
+      "title": "Business Processes & Lean Thinking",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Operations",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "MNA1096",
+      "title": "Project Management",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Operations",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "BAA1117",
+      "title": "Data Wrangling & Visual Analytics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Business Analytics & AI",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "BAA1118",
+      "title": "Foundations of Programming for Analytics & AI",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Business Analytics & AI",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 1"
+    },
+    {
+      "year": 4,
+      "code": "BAA1119",
+      "title": "Advanced Programming for Analytics & AI",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Business Analytics & AI",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "BAA1120",
+      "title": "Workflow and AI-Powered Portfolio",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Business Analytics & AI",
+      "selection_rule": "Choose paired modules within one specialism per semester; 20 ECTS in total",
+      "term": "Semester 2"
+    },
+    {
+      "year": 4,
+      "code": "MAD1013",
+      "title": "Entrepreneurial Marketing Strategy",
+      "ects": 10,
+      "term": "Full year",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Marketing",
+      "selection_rule": "Both year-long modules"
+    },
+    {
+      "year": 4,
+      "code": "MAD1014",
+      "title": "Advertising in the Digital Age",
+      "ects": 10,
+      "term": "Full year",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+      "pathway": "Return to DCU; single award",
+      "selection_group": "Marketing",
+      "selection_rule": "Both year-long modules"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/business-school/global-business-canada",
+    "https://www.dcu.ie/special-instructions/ebc-1-full-time",
+    "https://www.dcu.ie/special-instructions/ebc-2-full-time",
+    "https://www.dcu.ie/special-instructions/ebc-3-full-time",
+    "https://www.dcu.ie/special-instructions/ebc-4-full-time",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://www.dcu.ie/intra/intra-programme-ba-global-business",
+    "https://brocku.ca/goodman/programs/international-double-degree/",
+    "https://business.dcu.ie/dcu-business-school-and-brock-university-expands-student-exchange-opportunities/"
+  ]
+}

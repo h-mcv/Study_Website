@@ -1,0 +1,396 @@
+{
+  "code": "CK606",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Hons) Architecture, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Further qualification",
+      "value": "1-year MArch"
+    },
+    {
+      "label": "Design studio credits (2022/23 plan)",
+      "value": 120
+    },
+    {
+      "label": "Final-year dissertation credits (historical)",
+      "value": 15
+    },
+    {
+      "label": "Indicative first-year maximum",
+      "value": 45
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course identity",
+      "text": "Joint UCC/MTU degree taught through Cork Centre for Architectural Education. Four undergraduate years are followed by a separate one-year MArch rather than UCD's three-plus-two structure.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "title": "First-year curriculum",
+      "text": "The current course page confirms eight modules and 60 ECTS. Half the credits are design studio, with the balance in structural/material studies, technology studio and architectural history.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "title": "Studio learning",
+      "text": "Students have dedicated workstations; individual drawing-board tutorials and public reviews of design projects are central to learning. Expect iteration, criticism, model making and presentation in addition to academic reading.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "title": "Historical second year",
+      "text": "The 2022/23 calendar shows housing and modernity, environmental design, materials and two 15-credit design studios. All eight units total 60 ECTS; not asserted as the 2027 timetable.",
+      "kind": "verified_summary",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html"
+    },
+    {
+      "title": "Historical third year",
+      "text": "The 60-credit plan adds conservation, landscape, city culture and environmental design to the studio sequence. Two design modules account for half the year.",
+      "kind": "verified_summary",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html"
+    },
+    {
+      "title": "Historical final year",
+      "text": "The calendar lists two design studios (30 ECTS), two dissertation units (15), architectural technology and professional practice (15). Progression required passing the preceding university examination.",
+      "kind": "verified_summary",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html"
+    },
+    {
+      "title": "Professional qualification",
+      "text": "RIAI lists the four-year degree plus one-year masters pathway; professional registration also requires relevant practical experience and the recognised professional examination. The undergraduate degree alone is not sufficient.",
+      "kind": "verified_summary",
+      "source_url": "https://www.riai.ie/careers-in-architecture/education/accredited-programmes"
+    },
+    {
+      "title": "Admissions",
+      "text": "Normal Leaving Certificate entry requires English, Irish (unless exempt), maths O6/H7 plus general matriculation. The portfolio described on the course page applies to mature entry; do not impose it on ordinary school-leaver admission. Advanced year-four entry excludes architectural technology and interior architecture qualifications.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "title": "Mobility",
+      "text": "MTU describes Erasmus links with Estonia, Austria and Italy. Current destinations, selection, timetable and recognition of credits must be checked before applying.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mtu.ie/courses/ck606/"
+    },
+    {
+      "title": "Career evidence",
+      "text": "UCC gives examples of graduate employment at architectural practices including Henry J Lyons, Scott Tallon Walker and the Office of Public Works. These examples do not establish an employment rate or salary.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "title": "Student fit",
+      "text": "Compare DN100 for a three-year undergraduate route with a two-year masters and TU Dublin for its own recognised pathway. Ask about studio hours, feedback, material expenses, portfolio assessment, progression to masters and access to workshops. The course is design-intensive, not equivalent to structural engineering.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.ucc.ie/en/architecture/prospectivestudents/schoolleavers/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit audit",
+      "value": "Each undergraduate year in the current year-one/historical later-year table totals 60 ECTS; 30 design studio credits each year."
+    },
+    {
+      "title": "Cohort scope",
+      "value": "Year 1 matches current public course page; years 2–4 are 2022/23 historical."
+    },
+    {
+      "title": "Professional route",
+      "value": "Four years BSc + one year MArch, then practical experience and professional examination."
+    }
+  ],
+  "caveats": [
+    "Current full years 2–4 timetable and marks/standards not independently confirmed.",
+    "Assessment percentages, MArch progression criteria and graduate outcome denominators outstanding."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "AT1001",
+      "title": "Design Studio 1",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "year": 1,
+      "code": "AT1005",
+      "title": "Design Studio 2",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "year": 1,
+      "code": "AT1003",
+      "title": "Construction, Materials and Structures 1",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "year": 1,
+      "code": "AT1006",
+      "title": "Construction, Materials and Structures 2",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "year": 1,
+      "code": "AT1009",
+      "title": "Applied Technology Studio 1",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "year": 1,
+      "code": "AT1010",
+      "title": "Applied Technology Studio 2",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "year": 1,
+      "code": "AT1004",
+      "title": "History and Theory of Architecture 1",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "year": 1,
+      "code": "AT1008",
+      "title": "History and Theory of Architecture 2",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck606/"
+    },
+    {
+      "year": 2,
+      "code": "AT2001",
+      "title": "Design Studio 3",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "AT2002",
+      "title": "Applied Technology Studio 3",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "AT2003",
+      "title": "Construction, Materials and Structure 3",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "AT2004",
+      "title": "History and Theory of Architecture 3: Modernity and Housing",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "AT2005",
+      "title": "Design Studio 4",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "AT2006",
+      "title": "Environmental Design I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "AT2007",
+      "title": "Applied Technology Studio 4",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "AT2008",
+      "title": "History and Theory of Architecture 4: Contemporary Architecture",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 3,
+      "code": "AT3001",
+      "title": "Design Studio 5",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 3,
+      "code": "AT3002",
+      "title": "Conservation: Theory and Practice",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 3,
+      "code": "AT3003",
+      "title": "Applied Technology Studio 5",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 3,
+      "code": "AT3004",
+      "title": "History and Theory of Architecture 5: Landscape",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 3,
+      "code": "AT3005",
+      "title": "Design Studio 6",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 3,
+      "code": "AT3006",
+      "title": "Environmental Design II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 3,
+      "code": "AT3007",
+      "title": "Applied Technology Studio 6",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 3,
+      "code": "AT3008",
+      "title": "History and Theory of Architecture 6: The City and its Culture",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "AT4002",
+      "title": "Dissertation I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "AT4003",
+      "title": "Architectural Technology: Current Practice",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "AT4004",
+      "title": "Design Studio 8",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "AT4005",
+      "title": "Dissertation 2",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "AT4006",
+      "title": "Professional Practice and Management (Architecture)",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "AT4007",
+      "title": "Architectural Technology 2: Design Integration",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "AT4008",
+      "title": "Design Studio 7 (Architecture)",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+      "cohort": "2022/23 historical"
+    }
+  ],
+  "sources": [
+    "https://www.ucc.ie/en/ck606/",
+    "https://reg.ucc.ie/curriculum/archive/20222023/calendar/engineering/eng007.html",
+    "https://www.mtu.ie/courses/ck606/",
+    "https://www.riai.ie/careers-in-architecture/education/accredited-programmes",
+    "https://www.ucc.ie/en/architecture/prospectivestudents/schoolleavers/"
+  ]
+}

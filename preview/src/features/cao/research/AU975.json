@@ -1,0 +1,162 @@
+{
+  "code": "AU975",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Pharmacy (Hons) exit after 4 years; integrated MPharm after 5"
+    },
+    {
+      "label": "Campus",
+      "value": "Sligo"
+    },
+    {
+      "label": "First intake",
+      "value": "September 2025: 30 students"
+    },
+    {
+      "label": "PSI accreditation",
+      "value": "August 2025–August 2030, with conditions"
+    },
+    {
+      "label": "2026 maths minimum",
+      "value": "O4/H6"
+    }
+  ],
+  "sections": [
+    {
+      "title": "New programme and regulatory status",
+      "text": "The February 2026 CAO alert confirms the first cohort enrolled in September 2025. The PSI register currently records conditional accreditation for five years. A new course cannot yet have five-year graduate outcomes.",
+      "kind": "verified_summary",
+      "source_url": "https://www2.cao.ie/alertlists/AU_alert_10220261642.pdf"
+    },
+    {
+      "title": "Accreditation conditions",
+      "text": "The regulator's 2025 report sets conditions concerning staffing, placement quality assurance and facilities, with a second-year compliance visit. The January review was deferred before the July reassessment. Do not equate historical conditions with current failure or assume they have all been closed.",
+      "kind": "verified_summary",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf"
+    },
+    {
+      "title": "Professional qualification",
+      "text": "The four-year exit is not the registration qualification. Completing the accredited MPharm and satisfying individual PSI registration requirements is the professional pathway.",
+      "kind": "verified_summary",
+      "source_url": "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/five-year-integrated-pharmacy-degree"
+    },
+    {
+      "title": "Admissions",
+      "text": "The 2026 alert requires English O6/H7, maths O4/H6, H4 chemistry or combined physics/chemistry and H4 in another accepted science, geography, applied mathematics or computing subject. Combined physics/chemistry cannot be reused with chemistry or physics for the second requirement.",
+      "kind": "verified_summary",
+      "source_url": "https://www2.cao.ie/alertlists/AU_alert_10220261642.pdf"
+    },
+    {
+      "title": "Curriculum design",
+      "text": "The 2025 accreditation documentation describes integrated science and pharmacy practice using disease and medicine themes, practical case work and electronic healthcare tools. The full current module schedule was not accessible.",
+      "kind": "verified_summary",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf"
+    },
+    {
+      "title": "Professional skills and assessment",
+      "text": "The report describes clinical simulations, OSCEs throughout the programme, and an ongoing mandatory personal-development e-portfolio. Assessment moves from factual knowledge toward applied judgement and patient-care competency.",
+      "kind": "verified_summary",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf"
+    },
+    {
+      "title": "Calculation progression",
+      "text": "The report identifies compulsory pass gates in first-year pharmaceutical chemistry, year-three calculations and the final-year PHSC09004 assessment. Calculations are written responses, not multiple choice. Standard setting uses a modified Angoff procedure; no fixed pass percentage inferred.",
+      "kind": "verified_summary",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf"
+    },
+    {
+      "title": "Research preparation",
+      "text": "Research modules are planned in years four and five, building on earlier laboratory reports, source appraisal and evidence-based tasks. Individual project credit values and assessment weightings were not published in the material inspected.",
+      "kind": "verified_summary",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf"
+    },
+    {
+      "title": "Practice placements",
+      "text": "The report describes an early placement within Pharmacy Practice 2. National MPharm requirements include four months in year four and eight months in year five; final-year practice is patient facing. Confirm ATU's actual placement allocation, supervision and expenses.",
+      "kind": "verified_summary",
+      "source_url": "https://careerhub.hse.ie/pathways_pharmacist/"
+    },
+    {
+      "title": "Choosing a pharmacy course",
+      "text": "Compare ATU with SETU and Galway (also newer conditional programmes) and longer-established UCC, Trinity and RCSI. Consider access to laboratories and placement networks, the current status of accreditation conditions and fifth-year fees. A low or high historical points threshold does not indicate educational quality.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/accreditation-and-standards/accreditation"
+    },
+    {
+      "title": "Practical questions",
+      "text": "Request the current five-year module handbook, assessment calendar, fee schedule and placement policy before committing. Ask about resits for clinical skills and calculations, and how the first cohorts are supported.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf"
+    }
+  ],
+  "details": [
+    {
+      "title": "Verified admission source",
+      "value": "CAO ATU alert, 10 February 2026, page 1."
+    },
+    {
+      "title": "Regulatory evidence",
+      "value": "PSI report pages 29, 30 and 37 inspected visually. Conditions and plans dated 2025."
+    },
+    {
+      "title": "Current accreditation listing",
+      "value": "PSI register lists accredited with conditions; individual status of conditions not confirmed."
+    }
+  ],
+  "caveats": [
+    "ATU course link and attempted module catalogue inaccessible; no fabricated credits or comprehensive module list.",
+    "No independently verified current fifth-year fee, cohort timetable, graduate outcomes or condition-by-condition compliance status."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "PHSC06013",
+      "title": "Pharmacy Practice 1",
+      "status": "named module in 2025 accreditation report",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf",
+      "source_page": 30
+    },
+    {
+      "year": 1,
+      "title": "Pharmaceutical Chemistry and Analysis of Drug Molecules",
+      "status": "named module in 2025 accreditation report",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf",
+      "source_page": 37,
+      "exam_coursework": "Must pass for progression into year 2"
+    },
+    {
+      "year": 2,
+      "title": "Pharmacy Practice 2",
+      "status": "named module in 2025 accreditation report",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf",
+      "source_page": 29,
+      "exam_coursework": "Practice placement and workbook"
+    },
+    {
+      "year": 3,
+      "title": "Mandatory pharmaceutical calculations test",
+      "status": "assessment requirement (not a module)",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf",
+      "source_page": 37,
+      "exam_coursework": "Must pass; constructed-response calculations"
+    },
+    {
+      "year": 5,
+      "code": "PHSC09004",
+      "title": "Module containing final calculations test (title unverified)",
+      "status": "named code in 2025 accreditation report",
+      "source_url": "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf",
+      "source_page": 37,
+      "exam_coursework": "Must-pass calculations test"
+    }
+  ],
+  "sources": [
+    "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/accreditation-and-standards/accreditation",
+    "https://www.psi.ie/sites/default/files/document/Atlantic_Technological_University%20_Accreditation_Report_2025.pdf",
+    "https://www2.cao.ie/alertlists/AU_alert_10220261642.pdf",
+    "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/five-year-integrated-pharmacy-degree",
+    "https://careerhub.hse.ie/pathways_pharmacist/"
+  ]
+}
