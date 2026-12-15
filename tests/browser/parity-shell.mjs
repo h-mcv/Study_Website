@@ -185,7 +185,7 @@ try{
   await guest.page.getByRole('link',{name:/Scientific calculator/}).click();
   await guest.page.getByRole('navigation',{name:'Main navigation'}).waitFor();
   if(variant==='lc'){
-   const guestChatUrl='https://hello-private-connections.lovable.app/chat?embed=true';
+   const guestChatUrl='https://hello-private-connections.lovable.app/app/chat?embed=true';
    await guest.page.route(guestChatUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><h1>Hello guest fixture</h1>'}));
    const guestSidebar=guest.page.getByRole('navigation',{name:'Main navigation'});
    await guestSidebar.getByRole('link',{name:'Chat',exact:true}).click();
@@ -698,8 +698,8 @@ try{
   await games.getByRole('group',{name:'Ultimate Tic-Tac-Toe board',exact:true}).waitFor();
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();
   const helloUrl='https://hello-private-connections.lovable.app/app/chat/';
-  const helloEmbedUrl='https://hello-private-connections.lovable.app/chat?embed=true';
-  if(variant==='lc')await account.page.route(helloEmbedUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Hello fixture</title><h1>Hello chat fixture</h1>'}));
+  const helloEmbedUrl='https://hello-private-connections.lovable.app/app/chat?embed=true';
+  if(variant==='lc')await account.page.route(helloEmbedUrl,route=>route.fulfill({contentType:'text/html',body:`<!doctype html><title>Hello fixture</title><h1>Hello chat fixture</h1><script>window.addEventListener('message',event=>{if(event.origin==='https://studylc.vercel.app'&&event.source===parent&&event.data?.type==='hello:connect'){parent.postMessage({protocol:'hello.embed',version:1,type:'hello:state',data:{authStatus:'signed_in',unreadCount:7,theme:'dark'}},'https://studylc.vercel.app');}});</script>`}));
   await nav.getByRole('link',{name:'Chat',exact:true}).click();
   if(variant==='lc'){
    const services=account.page.getByRole('group',{name:'Chat service',exact:true});
@@ -710,16 +710,23 @@ try{
    assert.equal(await hello.getAttribute('aria-pressed'),'true');
    assert.equal(await frame.getAttribute('src'),helloEmbedUrl);
    const sandbox=(await frame.getAttribute('sandbox')).split(/\s+/);
-   assert.ok(sandbox.includes('allow-storage-access-by-user-activation'));
+   assert.ok(sandbox.includes('allow-same-origin'));
    assert.ok(sandbox.includes('allow-downloads'));
    assert.ok(!sandbox.includes('allow-top-navigation'));
    assert.equal(await frame.getAttribute('referrerpolicy'),'no-referrer');
    const external=account.page.getByRole('link',{name:/Open Hello in new tab/});
    assert.equal(await external.getAttribute('href'),helloUrl);
    assert.equal(await external.getAttribute('target'),'_blank');
-   await account.page.frameLocator('iframe[title="Hello chat"]').getByRole('heading',{name:'Hello chat fixture'}).waitFor();
+   const helloHeading=account.page.frameLocator('iframe[title="Hello chat"]').getByRole('heading',{name:'Hello chat fixture'});
+   await helloHeading.waitFor();
+   if(production){
+    await account.page.getByText('Signed in to Hello.',{exact:true}).waitFor();
+    await account.page.locator('[aria-label="7 unread Hello messages"]').waitFor();
+    assert.equal(await account.page.getByRole('region',{name:'Hello chat',exact:true}).evaluate(node=>node.style.colorScheme),'dark');
+   }
    assert.equal(await account.page.locator('[data-chat-workspace]').count(),0);
    await native.click();
+   await account.page.locator('[aria-label="7 unread Hello messages"]').waitFor({state:'detached'});
    await frame.waitFor({state:'detached'});
    await account.page.locator('[data-chat-workspace]').waitFor();
    await hello.click();
