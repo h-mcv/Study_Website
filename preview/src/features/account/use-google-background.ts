@@ -67,7 +67,8 @@ export function useGoogleBackground(client:SupabaseClient,owner:string|null){
  async function disconnect(id:string){
   if(!owner||!window.confirm('Disconnect this Google account? Automatic imports will stop. Previously imported study records will remain.'))return;
   try{const result=await invoke('disconnect',{id});if(current.current!==owner)return;
-   setState(old=>({...old,message:result.removed===true?(result.revoked===true?'Google disconnected.':'Disconnected in StudyLC. You may also need to remove permission in your Google account.'):'Connection was not found.'}));
+   if(result.removed===true)connections.current=connections.current.filter(row=>row.id!==id);
+   setState(old=>({...old,connections:result.removed===true?old.connections.filter(row=>row.id!==id):old.connections,message:result.removed===true?(result.revoked===true?'Google disconnected.':'Disconnected in StudyLC. You may also need to remove permission in your Google account.'):'Connection was not found.'}));
    void refresh();
   }catch(e){if(current.current===owner)setState(old=>({...old,message:e instanceof Error?e.message:'Could not disconnect Google.'}));}
  }
