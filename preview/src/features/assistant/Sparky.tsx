@@ -1,3 +1,4 @@
+import {assistantToolContext,prepareAssistantTool,toolReferencesVisible,type AssistantToolCall} from './assistant-tools';
 import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Button, Checkbox, TextArea } from '../../ui/controls';
@@ -12,7 +13,7 @@ import {TimetableImport} from './TimetableImport';
 import { buildSparkyRequest, decodeSparkyAnswer, localStudyDate, sparkyContext, sparkyTaskCommand, sparkyCompletionCommand, sparkyRescheduleCommand, sparkyStudyCommand, type SparkyExchange, type SparkyProposal } from './sparky-model';
 
 type Request=ReturnType<typeof createStudyAiJson>;
-type Source={snapshot:LegacyStudySnapshot;revision:string;commit:(revision:string,command:PlannerCommand)=>Promise<PlannerWrite>};
+type Source={snapshot:LegacyStudySnapshot;revision:string;commit:(revision:string,command:PlannerCommand)=>Promise<PlannerWrite>;commitTool?:(revision:string,call:AssistantToolCall,today:string)=>Promise<boolean>;allowCao?:boolean};
 const requestErrors:Record<string,string>={blocked:'Sign in to a verified study account first.',cancelled:'Request cancelled.',unavailable:'The AI service is unavailable. Try again later.','rate-limited':'Sparky is busy. Try again later.','invalid-request':'This request is too large or invalid.','invalid-response':'Sparky did not return a valid response. Try again.'};
 
 export default function Sparky({request,source,originalUrl,onPendingChange,onUsed}:{request?:Request;source?:Source;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined;onUsed?:(()=>void)|undefined}){
@@ -23,10 +24,11 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
  const [busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [importPending,setImportPending]=useState(false);
  const [proposal,setProposal]=useState<{revision:string;task:SparkyProposal}|null>(null);
+ const [toolProposal,setToolProposal]=useState<{revision:string;call:AssistantToolCall;label:string;today:string}|null>(null);
  const pending=useRef<AbortController|null>(null),writePending=useRef(false),alive=useRef(true);
  const sourceRef=useRef(source);sourceRef.current=source;
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;pending.current?.abort();pending.current=null;};},[]);
- useEffect(()=>{onPendingChange?.(busy||saving||!!proposal||importPending);return()=>onPendingChange?.(false);},[busy,saving,proposal,importPending,onPendingChange]);
+ useEffect(()=>{onPendingChange?.(busy||saving||!!proposal||!!toolProposal||importPending);return()=>onPendingChange?.(false);},[busy,saving,proposal,toolProposal,importPending,onPendingChange]);
  useEffect(()=>{
   if(!photoRequest||lastPhotoRequest.current===photoRequest)return;
   lastPhotoRequest.current=photoRequest;
@@ -34,14 +36,14 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
  },[photoRequest,history]);
  useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight;},[history,busy,photoHintAfter]);
  function cancel(){pending.current?.abort();pending.current=null;setBusy(false);}
- function clear(){cancel();setHistory([]);setPhotoHintAfter(undefined);setQuestion('');setProposal(null);setError('');setMessage('');}
+ function clear(){cancel();setHistory([]);setPhotoHintAfter(undefined);setQuestion('');setProposal(null);setToolProposal(null);setError('');setMessage('');}
  async function send(){
   if(importPending||!request||pending.current||writePending.current||!question.trim())return;
   const text=question.trim(),revision=source?.revision,today=localStudyDate(),sharedContext=!!(share&&source);
-  let input:ReturnType<typeof buildSparkyRequest>,context:ReturnType<typeof sparkyContext>|undefined;
-  try{context=share&&source?sparkyContext(source.snapshot,today):undefined;input=buildSparkyRequest(text,today,history,context,!!source);}
+  let input:ReturnType<typeof buildSparkyRequest>,context:ReturnType<typeof sparkyContext>|undefined,tools:ReturnType<typeof assistantToolContext>|undefined;
+  try{context=share&&source?sparkyContext(source.snapshot,today):undefined;tools=share&&source?.commitTool?assistantToolContext(source.snapshot):undefined;input=buildSparkyRequest(text,today,history,context,!!source,tools,source?.allowCao!==false);}
   catch(e){setError(e instanceof Error?e.message:'Could not prepare this request.');return;}
-  const controller=new AbortController();pending.current=controller;setBusy(true);setError('');setMessage('');setProposal(null);
+  const controller=new AbortController();pending.current=controller;setBusy(true);setError('');setMessage('');setProposal(null);setToolProposal(null);
   try{
    const result=await request(input,decodeSparkyAnswer,controller.signal);
    if(pending.current!==controller||controller.signal.aborted)return;
@@ -49,6 +51,14 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
    const answer=result.value;
    try{onUsed?.();}catch{/* Activity cannot block the reply. */}
    setHistory(old=>[...old,{question:text,answer,sharedContext}].slice(-30));setQuestion('');
+   if(answer.tool){
+    if(!tools||!source?.commitTool||revision===undefined||sourceRef.current?.revision!==revision||!toolReferencesVisible(answer.tool,tools)){
+     setMessage('This action needs current shared study context. Enable it and ask again.');return;
+    }
+    const prepared=prepareAssistantTool(answer.tool,source.snapshot,today,source.allowCao!==false);
+    if(!prepared){setMessage('This action or its target is not available. No changes were made.');return;}
+    setToolProposal({revision,call:answer.tool,label:prepared.label,today});return;
+   }
    const action=answer.proposal;
    if(action&&revision!==undefined){
     if(action.kind==='schedule-study'){if(context)setProposal({revision,task:action});else setMessage('Select study context before requesting a scheduled session.');}
@@ -61,7 +71,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
  const command=proposal&&source&&source.revision===proposal.revision?(proposal.task.kind==='schedule-study'?sparkyStudyCommand(proposal.task,source.snapshot):proposal.task.kind==='create-task'?sparkyTaskCommand(proposal.task,source.snapshot):proposal.task.kind==='reschedule-task'?sparkyRescheduleCommand(proposal.task,source.snapshot):sparkyCompletionCommand(proposal.task,source.snapshot)):null;
  async function confirm(){
   if(!proposal||!source||sourceRef.current!==source||source.revision!==proposal.revision||!command||writePending.current||pending.current)return;
-  writePending.current=true;setSaving(true);setProposal(null);setError('');setMessage('');
+  writePending.current=true;setSaving(true);setProposal(null);setToolProposal(null);setError('');setMessage('');
   try{
    const result=await source.commit(proposal.revision,command);
    if(!alive.current)return;
@@ -72,7 +82,22 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
   }catch{if(alive.current)setError('The task was not confirmed as saved. Check your tasks before retrying.');}
   finally{writePending.current=false;if(alive.current)setSaving(false);}
  }
- const contextChoice=source&&<Checkbox label="Include a limited summary of my study data" description="Shares subject names, up to 20 unfinished tasks, 15 upcoming exam sittings and three days of timetable events. Does not send account IDs, raw notes, flashcards or profile settings." checked={share} onChange={setShare} disabled={busy||saving||importPending}/>;
+ async function confirmTool(){
+  if(!toolProposal||!source?.commitTool||sourceRef.current!==source||source.revision!==toolProposal.revision||toolProposal.today!==localStudyDate()||writePending.current||pending.current)return;
+  writePending.current=true;setSaving(true);setToolProposal(null);setError('');setMessage('');
+  try{
+   const saved=await source.commitTool(toolProposal.revision,toolProposal.call,toolProposal.today);
+   if(alive.current){if(saved)setMessage('Confirmed and saved to your study account.');else setError('The change was not confirmed. Review the account status before retrying.');}
+  }catch{if(alive.current)setError('The change was not confirmed. Refresh and review your account before retrying.');}
+  finally{writePending.current=false;if(alive.current)setSaving(false);}
+ }
+ const toolCard=toolProposal&&<section className="sl-card sl-stack" aria-label="Proposed assistant action">
+  <h3>Review assistant action</h3><strong>{toolProposal.label}</strong>
+  <dl>{Object.entries(toolProposal.call.args).filter(([key])=>!['task','event','reminder','holiday','deck','course','subject'].includes(key)).map(([key,value])=><div key={key}><dt>{key}</dt><dd style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{key==='cards'&&Array.isArray(value)?value.map((card,index)=><p key={index}>{index+1}. {String(card.front)} — {String(card.back)}</p>):typeof value==='object'?JSON.stringify(value):String(value)}</dd></div>)}</dl>
+  <p className="sl-help">Only this action will be saved. If the account changes, ask again.</p>
+  <div className="sl-row"><Button disabled={!source?.commitTool||source.revision!==toolProposal.revision||toolProposal.today!==localStudyDate()||busy||saving} onClick={()=>void confirmTool()}>Confirm action</Button><Button variant="outline" disabled={saving} onClick={()=>setToolProposal(null)}>Discard proposal</Button></div>
+ </section>;
+ const contextChoice=source&&<Checkbox label="Include a limited summary of my study data" description="Shares a bounded summary of subjects, tasks, exam sittings and timetable, plus reminder text, deck names and CAO choices when tools are available. Does not send account IDs, raw notes, existing card contents or full settings." checked={share} onChange={setShare} disabled={busy||saving||importPending}/>;
  const proposalCard=proposal&&<section className="sl-card sl-stack" aria-label="Proposed task">
    <h3>{proposal.task.kind==='schedule-study'?'Review study session':proposal.task.kind==='complete-task'?'Review task completion':proposal.task.kind==='reschedule-task'?'Review deadline change':'Review task before saving'}</h3>
    <dl><dt>Title</dt><dd>{proposal.task.title}</dd>{proposal.task.kind==='create-task'&&<><dt>Type</dt><dd>{proposal.task.category==='homework'?'Homework':'Project'}</dd></>}<dt>Subject</dt><dd>{proposal.task.subject||'No subject'}</dd>{proposal.task.kind==='schedule-study'?<><dt>Date</dt><dd>{proposal.task.date}</dd><dt>Time</dt><dd>{proposal.task.start}–{proposal.task.end}</dd>{proposal.task.notes&&<><dt>Notes</dt><dd>{proposal.task.notes}</dd></>}</>:<><dt>Deadline</dt><dd>{proposal.task.due??'No deadline'}</dd></>}{proposal.task.kind==='reschedule-task'&&<><dt>New deadline</dt><dd>{proposal.task.newDue}</dd></>}{proposal.task.kind==='create-task'&&<><dt>Estimated minutes</dt><dd>{proposal.task.minutes||'Not estimated'}</dd><dt>Online task</dt><dd>{proposal.task.online?'Yes':'No'}</dd>{proposal.task.notes&&<><dt>Notes</dt><dd style={{whiteSpace:'pre-wrap'}}>{proposal.task.notes}</dd></>}</>}</dl>
@@ -83,21 +108,21 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
  if(closeDock)return <section className="legacy-sparky-content" aria-label="Sparky assistant">
   <header className="legacy-sparky-header"><h3><img src={sparkyIcon} alt=""/>Sparky</h3><div>
    <NativeButton unstyled type="button" aria-label="Clear chat" title="Clear chat" disabled={saving||importPending} onClick={()=>{if(!history.length||window.confirm('Clear this chat? This only clears the conversation — nothing in your planner changes.'))clear();}}>🗑</NativeButton>
-   <NativeButton unstyled type="button" aria-label="Close Sparky" disabled={busy||saving||!!proposal||importPending} onClick={closeDock}>×</NativeButton>
+   <NativeButton unstyled type="button" aria-label="Close Sparky" disabled={busy||saving||!!proposal||!!toolProposal||importPending} onClick={closeDock}>×</NativeButton>
   </div></header>
   <div ref={scroll} className="legacy-sparky-history" aria-label="Sparky conversation" aria-live="polite">
    {!history.length&&<p className="legacy-sparky-message assistant">Hi, I'm Sparky! Ask me anything about your planner, or attach a photo of a timetable or exam schedule and I'll help you add it.</p>}
    {photoHintAfter!==undefined&&(!photoHintAfter||!history.includes(photoHintAfter))&&photoHint}
    {history.map((exchange,index)=><div className="legacy-sparky-exchange" key={index}><p className="legacy-sparky-message user">{exchange.question}</p><p className="legacy-sparky-message assistant">{exchange.answer.reply}</p>{photoHintAfter===exchange&&photoHint}</div>)}
    {busy&&<p className="legacy-sparky-message assistant" role="status">Sparky is thinking…</p>}
-   {proposalCard}
+   {proposalCard}{toolCard}
    {saving&&<p role="status">Confirming the task save…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
    {request&&<details className="legacy-sparky-context"><summary>Study context and privacy</summary>
      <p className="small">Sparky sends your question and up to two recent exchanges when you press Send. Chat stays in memory in this workspace. Review and confirm any proposed account changes.</p>{contextChoice}
    </details>}
   </div>
   <div className="legacy-sparky-footer">
-   {(request||importPending)&&<TimetableImport compact {...(source?{source}:{})} {...(request?{request}:{})} onPendingChange={setImportPending} disabled={busy||saving||!!proposal}/>}
+   {(request||importPending)&&<TimetableImport compact {...(source?{source}:{})} {...(request?{request}:{})} onPendingChange={setImportPending} disabled={busy||saving||!!proposal||!!toolProposal}/>}
    <form className="legacy-sparky-composer" onSubmit={event=>{event.preventDefault();void send();}}>
     <NativeInput unstyled aria-label="Ask Sparky" placeholder="Ask Sparky, or attach a timetable photo..." value={question} onChange={event=>setQuestion(event.target.value)} maxLength={5000} disabled={busy||saving||importPending}/>
     {busy?<NativeButton unstyled type="button" className="legacy-sparky-send" aria-label="Cancel request" onClick={cancel}>×</NativeButton>:<NativeButton unstyled className="legacy-sparky-send" aria-label="Send" disabled={!request||saving||importPending||!question.trim()}>➤</NativeButton>}
@@ -115,13 +140,13 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
    {!history.length&&<p>What would you like help with today?</p>}
    {history.map((exchange,index)=><article className="sl-card sl-stack" key={index}><h3>You</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.question}</p><h3>Sparky</h3>{exchange.sharedContext&&<span className="sl-help">Used your selected planner summary</span>}<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.answer.reply}</p></article>)}
   </div>
-  {proposalCard}
-  {(request||importPending)&&<TimetableImport {...(source?{source}:{})} {...(request?{request}:{})} onPendingChange={setImportPending} disabled={busy||saving||!!proposal}/>}
+  {proposalCard}{toolCard}
+  {(request||importPending)&&<TimetableImport {...(source?{source}:{})} {...(request?{request}:{})} onPendingChange={setImportPending} disabled={busy||saving||!!proposal||!!toolProposal}/>}
   <form className="sl-stack" onSubmit={event=>{event.preventDefault();void send();}}>
    <TextArea label="Ask Sparky" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={5000} rows={4} disabled={busy||saving||importPending} showCount/>
    <div className="sl-row"><Button type="submit" disabled={!request||busy||saving||importPending||!question.trim()}>{busy?'Thinking…':'Send'}</Button>{busy&&<Button variant="outline" onClick={cancel}>Cancel request</Button>}<Button variant="outline" disabled={saving} onClick={()=>{if(!history.length||window.confirm('Clear this conversation?'))clear();}}>Clear conversation</Button></div>
   </form>
   {busy&&<p role="status">Sparky is thinking…</p>}{saving&&<p role="status">Confirming the task save…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
-  <p className="sl-help">Sparky supports general chat, optional limited planner context and confirmed creation, completion or deadline changes for one homework/project task. Existing-task actions require selected study context. With shared context, Sparky can also propose one dated self-study session without moving existing events. You can also review and import new dated or weekly timetable events from a photo or text. Editing existing timetable events, deletion, wardrobe and tours remain separate.</p>
+  <p className="sl-help">With shared study context, Sparky can propose targeted changes to tasks, reminders, timetable, holidays, subjects, exams, study plans, private flashcard decks and CAO choices. Review each action before saving. Timetable photo imports remain available.</p>
  </section>;
 }
