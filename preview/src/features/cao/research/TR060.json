@@ -1,0 +1,414 @@
+{
+  "code": "TR060",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Moderatorship), NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Advertised places (course page)",
+      "value": 235
+    },
+    {
+      "label": "Specialisation choices",
+      "value": 11
+    },
+    {
+      "label": "First and second year",
+      "value": "40 compulsory + 20 optional ECTS each"
+    },
+    {
+      "label": "CAO discrepancy",
+      "value": "Catalogue 553 / 544; Trinity course page 543 unspecified round"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Common-entry design",
+      "text": "Two years of broad biological science precede a named specialisation. This allows time to discover interests but does not guarantee a particular third-year subject.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/science/undergraduate/tr060-biological-and-biomedical-science/"
+    },
+    {
+      "title": "Year 1 credit structure",
+      "text": "The 2026/27 handbook specifies four 10-credit core units and one 10-credit open choice each semester. Physics and science communication each have two semester variants; neither subject can be selected twice.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "title": "Year 2 credit structure",
+      "text": "Five core units total 40 ECTS. Choose a further 10 credits in each semester. Prerequisites apply to molecular nutrition, microbes/immunity and sedimentary environments.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf"
+    },
+    {
+      "title": "Quantitative and scientific skills",
+      "text": "Compulsory chemistry and mathematics in first year are followed by statistics and computation. Students should expect data interpretation and laboratory science, not only memorisation of human biology.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/biological-and-biomedical-sciences/"
+    },
+    {
+      "title": "Specialisation allocation",
+      "text": "The first-year handbook states that students compete for places after second year and that open choices do not affect allocation or eligibility. This does not remove prerequisites for individual open modules.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "title": "Eleven moderatorships",
+      "text": "Biochemistry, botany, environmental science, genetics, human genetics, immunology, microbiology, molecular medicine, neuroscience, physiology and zoology. Subsequent modules and research supervisors depend on the assigned subject.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/science/undergraduate/tr060-biological-and-biomedical-science/"
+    },
+    {
+      "title": "Assessment example",
+      "text": "The Fundamentals of Behaviour module uses a two-hour paper for 70% and practical tasks for 30%; its practicals include an independently arranged zoo observation. Sustainable Agriculture also uses a 70/30 split. Dynamic Earth uses a two-hour exam at 60% and practical digital activities at 40%.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf"
+    },
+    {
+      "title": "Research opportunities",
+      "text": "The biochemistry specialisation gives an example of a nine-week individual lab project and small-group tutorials. Other specialisations have their own final-year research formats; do not generalise this one to the whole stream.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/biochemistry-biological-and-biomedical-sciences/"
+    },
+    {
+      "title": "Admissions",
+      "text": "Maths H6/O4 plus two eligible H4 science, maths, computing or geography subjects, with specified combination exclusions. The catalogue already records these; check current matriculation.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/biological-and-biomedical-sciences/"
+    },
+    {
+      "title": "Choosing a science route",
+      "text": "Analysis: compare TR056 for an explicitly human-disease curriculum, DN200 for broader initial science choice and MT871 if clinical laboratory qualification is the goal. Compare actual third-year allocation and research access rather than assuming this BSc confers clinical registration.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.tcd.ie/science/undergraduate/tr060-biological-and-biomedical-science/"
+    },
+    {
+      "title": "Career routes",
+      "text": "Research and industry, biotechnology and pharmaceutical work are plausible routes; teaching, patent work and clinical professions require checking separate qualification requirements. No employment rates inferred.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/science/undergraduate/tr060-biological-and-biomedical-science/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit reconciliation",
+      "value": "Years 1 and 2 each 40 mandatory and 20 selected ECTS; 30 per semester."
+    },
+    {
+      "title": "Source code discrepancy",
+      "value": "CHU22205 appears in the second-year selection table; CHU22005 in a subsequent overview. Retain the former and flag."
+    },
+    {
+      "title": "Allocation",
+      "value": "Named moderatorship is competitive after second year; exact ranking formula and places per subject not established."
+    }
+  ],
+  "caveats": [
+    "Years 3–4 curricula differ among eleven moderatorships; individual complete module tables and allocation thresholds remain outstanding.",
+    "Exact award classification, comprehensive assessment percentages and outcome rates not verified.",
+    "Trinity course-page points differ from canonical catalogue; no silent change."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BYU11101",
+      "title": "From Molecules to Cells",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 1,
+      "code": "BYU11102",
+      "title": "Organisms to Ecosystems",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 1,
+      "code": "CHU11B01",
+      "title": "Chemistry for Life Sciences",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 1,
+      "code": "MAU11002",
+      "title": "Mathematics, Statistics, and Computation 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 1,
+      "code": "GSU11001",
+      "title": "Spaceship Earth: Introduction to Earth Systems Science",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester"
+    },
+    {
+      "year": 1,
+      "code": "GSU11005",
+      "title": "Introduction to Geology",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester"
+    },
+    {
+      "year": 1,
+      "code": "PYU11F10",
+      "title": "Foundation Physics for Life and Earth Sciences 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester",
+      "selection_group": "Foundation physics; take once only"
+    },
+    {
+      "year": 1,
+      "code": "PYU11F20",
+      "title": "Foundation Physics for Life and Earth Sciences 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester",
+      "selection_group": "Foundation physics; take once only"
+    },
+    {
+      "year": 1,
+      "code": "EDU11001",
+      "title": "Science Communication 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester",
+      "selection_group": "Science communication; take once only"
+    },
+    {
+      "year": 1,
+      "code": "EDU10002",
+      "title": "Science Communication 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester",
+      "selection_group": "Science communication; take once only"
+    },
+    {
+      "year": 2,
+      "code": "BYU22201",
+      "title": "From Molecules to Cells II",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 2,
+      "code": "BYU22202",
+      "title": "From Cells to Organisms",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 2,
+      "code": "BYU22203",
+      "title": "From Organisms to Ecosystems II",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 2,
+      "code": "BYU22S01",
+      "title": "Statistics and Computation",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 2,
+      "code": "PIU22991",
+      "title": "History, Philosophy and Ethics of Science",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5
+    },
+    {
+      "year": 2,
+      "code": "BYU22209",
+      "title": "Fundamentals of Behaviour",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester; prerequisites apply",
+      "exam_coursework": {
+        "exam": 70,
+        "coursework": 30,
+        "exam_duration_hours": 2
+      },
+      "contact_hours": 19,
+      "self_directed_practical_hours": 9
+    },
+    {
+      "year": 2,
+      "code": "BYU22210",
+      "title": "Sustainable Agriculture and the Bioeconomy",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester; prerequisites apply",
+      "exam_coursework": {
+        "exam": 70,
+        "coursework": 30
+      }
+    },
+    {
+      "year": 2,
+      "code": "BYU22208",
+      "title": "Molecular Nutrition",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Requires BYU11101 and CHU11B01"
+    },
+    {
+      "year": 2,
+      "code": "GSU22205",
+      "title": "Sedimentary Processes & Environments",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Requires GSU11005"
+    },
+    {
+      "year": 2,
+      "code": "BYU22206",
+      "title": "Microbes, Immune Systems, and their Interaction",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Requires BYU11101"
+    },
+    {
+      "year": 2,
+      "code": "BYU22207",
+      "title": "Genomes, Disease and Diversity",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester; prerequisites apply"
+    },
+    {
+      "year": 2,
+      "code": "CHU22205",
+      "title": "Chemistry for Biologists",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester; prerequisites apply",
+      "verification_note": "Semester overview elsewhere shows CHU22005; module selection table and descriptor use CHU22205."
+    },
+    {
+      "year": 2,
+      "code": "GGU22006",
+      "title": "Physical Geography: Dynamic Earth",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+      "cohort": "2026/27",
+      "source_page": 5,
+      "selection_rule": "Choose 10 credits per semester; prerequisites apply",
+      "exam_coursework": {
+        "exam": 60,
+        "coursework": 40,
+        "exam_duration_hours": 2
+      }
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/biological-and-biomedical-sciences/",
+    "https://www.tcd.ie/science/undergraduate/tr060-biological-and-biomedical-science/",
+    "https://www.tcd.ie/media/tcd/science/pdfs/TR060-JF-Booklet-2026-2027---Final.pdf",
+    "https://www.tcd.ie/media/tcd/science/pdfs/TR060-SF-Programme-Handbook-26-27-HM-.pdf",
+    "https://www.tcd.ie/courses/undergraduate/courses/biochemistry-biological-and-biomedical-sciences/"
+  ]
+}

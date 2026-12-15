@@ -1,0 +1,725 @@
+{
+  "code": "TR090",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BBS (Lang.), NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Advertised places",
+      "value": 13
+    },
+    {
+      "label": "Leaving Certificate",
+      "value": "H3 Spanish and O2/H4 Mathematics"
+    },
+    {
+      "label": "2026/27 credit split",
+      "value": "Year 1 30 business / 30 Spanish; year 2 40 / 20; final year 20 business / 20 Spanish / 20 joint capstone"
+    },
+    {
+      "label": "Year abroad",
+      "value": "Compulsory year 3"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Programme purpose",
+      "text": "Builds business competence and Spanish for academic and professional contexts; Spanish and Latin-American culture are studied alongside management rather than exclusively vocational language exercises.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/business-studies-and-spanish/"
+    },
+    {
+      "title": "First-year curriculum",
+      "text": "The dated handbook allocates 30 business credits and 30 Spanish credits. The latter include ten-credit language and culture units plus five-credit film and literature units.",
+      "kind": "verified_summary",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf"
+    },
+    {
+      "title": "Second-year curriculum",
+      "text": "Eight business subjects give 40 ECTS. Spanish language and two contemporary-life-and-culture units give 20. The 2027 entry website retains the module menu but changes some business semester labels; use the cohort-specific plan.",
+      "kind": "verified_summary",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf"
+    },
+    {
+      "title": "2027 entry change",
+      "text": "The business school explicitly publishes a new entrant structure for 2027/28. Later options are indicative, not a guaranteed timetable four years in advance. The current final-year elective list is different from the new entrant page.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/"
+    },
+    {
+      "title": "Compulsory exchange",
+      "text": "Year three is spent in a university or recognised business school in the target-language country, with approved business and language modules. Most exams and teaching are in Spanish. Check allocations, partner rules, housing, costs and grants before acceptance.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/business-studies-and-spanish/"
+    },
+    {
+      "title": "Final-year capstone",
+      "text": "For the 2026/27 cohort, strategic management and the Spanish case study together constitute a 20-credit capstone. Another 20 credits are Spanish written/oral modules, and 20 business options. A second capstone is not permitted.",
+      "kind": "verified_summary",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf"
+    },
+    {
+      "title": "Elective prerequisites",
+      "text": "Derivatives and sustainable finance require introductory finance; advanced marketing requires specified third-year marketing units. Audit requires accounting prerequisites. Exchange choices should account for later eligibility and timetable conflicts.",
+      "kind": "verified_summary",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf"
+    },
+    {
+      "title": "Admissions",
+      "text": "The updated November 2026 page states H3 Spanish and O2/H4 Mathematics; this supersedes the older O4/H6 mathematics threshold for new entrants. General matriculation also applies.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/business-studies-and-spanish/"
+    },
+    {
+      "title": "Career and student perspective",
+      "text": "The course page mentions consultancy, international organisations, marketing and analyst roles, and a selected student testimonial describes increasing spoken confidence through interactive lessons. Neither establishes typical employment or satisfaction rates.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/business-studies-and-spanish/"
+    },
+    {
+      "title": "Comparing related degrees",
+      "text": "Compare TR085 if French is the stronger language, or DN660 for UCD's different commerce/language approach. Choose BESS for greater social-science breadth. Compulsory international study and sustaining advanced Spanish academic writing are central trade-offs.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/business-studies-and-spanish/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit audit",
+      "value": "2026/27 Year 1 and 2 each 60 ECTS; final year 40 compulsory (including both capstone units) + 20 business choices."
+    },
+    {
+      "title": "2027 versus 2026 semester changes",
+      "value": "Finance is listed in semester 1 in the 2026/27 handbook and semester 2 in 2027 plan; accounting and qualitative methods also shift. Check cohort timetable."
+    },
+    {
+      "title": "Current and future menus",
+      "value": "Separate rows for final-year business options by cohort; no assumption that both lists apply to one student."
+    }
+  ],
+  "caveats": [
+    "Spanish module-level assessment percentages and award classification not verified.",
+    "No guaranteed internship in the new course structure; partner and exchange progression details remain outstanding.",
+    "No independent representative student experience or graduate destination dataset."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BUU11530",
+      "title": "Quantitative Methods for Business",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 1,
+      "code": "BUU11570",
+      "title": "Enacting Sustainable Development",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 1,
+      "code": "BUU11580",
+      "title": "Fundamentals of Management and Organisation",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 1,
+      "code": "ECU11031",
+      "title": "Introduction to Economic Policy A",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 1,
+      "code": "ECU11032",
+      "title": "Introduction to Economic Policy B",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 1,
+      "code": "SPU1153Y",
+      "title": "First Year Spanish (BSL)",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 1,
+      "code": "SPU1108Y",
+      "title": "Introduction to Iberoamerican Cultures",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 1,
+      "code": "SPU11031",
+      "title": "Introduction to Spanish and Latin-American Cinema",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 1,
+      "code": "SPU11032",
+      "title": "Introduction to Spanish and Latin-American Literature",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 34
+    },
+    {
+      "year": 2,
+      "code": "BUU22510",
+      "title": "Organisational Behaviour",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "BUU22550",
+      "title": "Introduction to Finance",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "BUU22570",
+      "title": "Creative Thinking, Innovation and Entrepreneurial Action",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "BUU22593",
+      "title": "Qualitative Research Methods",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "BUU22520",
+      "title": "Principles of Marketing",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "BUU22530",
+      "title": "Introduction to Accounting",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "BUU22560",
+      "title": "Introduction to Operations Management",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "BUU22594",
+      "title": "Organisational Change for Sustainable Futures",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "SPU2253Y",
+      "title": "Second Year Spanish",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "SPU22011",
+      "title": "Contemporary Spanish Life and Culture I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 2,
+      "code": "SPU22012",
+      "title": "Contemporary Spanish Life and Culture II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "35–36"
+    },
+    {
+      "year": 4,
+      "code": "BUU44501",
+      "title": "Strategic Management: Theory and Practice",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "36–37",
+      "selection_group": "Capstone part A"
+    },
+    {
+      "year": 4,
+      "code": "SPU44CSY",
+      "title": "Spanish BSL Case Study",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "36–37",
+      "selection_group": "Capstone part B"
+    },
+    {
+      "year": 4,
+      "code": "SPU4450Y",
+      "title": "Spanish Language for Business",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "36–37"
+    },
+    {
+      "year": 4,
+      "code": "SPU4451Y",
+      "title": "Spanish Oral for Business",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": "36–37"
+    },
+    {
+      "year": 4,
+      "code": "BUU44710",
+      "title": "International Entrepreneurship",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44552",
+      "title": "Digital Marketing",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable",
+      "prerequisite": "BUU33700 and BUU33710"
+    },
+    {
+      "year": 4,
+      "code": "BUU44708",
+      "title": "Nature Literacy for Business and Society",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44701",
+      "title": "Managing People and Leading Change",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44712",
+      "title": "Digital Entrepreneurship & AI",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable",
+      "prerequisite": "BUU22570"
+    },
+    {
+      "year": 4,
+      "code": "BUU44670",
+      "title": "Audit and Assurance",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable",
+      "prerequisite": "BUU22530 and BUU33531/2"
+    },
+    {
+      "year": 4,
+      "code": "BUU44510",
+      "title": "International Business and the Global Economy",
+      "ects": 10,
+      "term": "Full year",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44700",
+      "title": "Sustainable Finance",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable",
+      "prerequisite": "BUU22550"
+    },
+    {
+      "year": 4,
+      "code": "BUU44709",
+      "title": "Supply Chain Design and Planning for Sustainability",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44551",
+      "title": "Advances in Marketing Theory & Practice",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable",
+      "prerequisite": "BUU33700 and BUU33710"
+    },
+    {
+      "year": 4,
+      "code": "BUU44714",
+      "title": "Natural Capital Approaches",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44650",
+      "title": "Derivatives",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable",
+      "prerequisite": "BUU22550"
+    },
+    {
+      "year": 4,
+      "code": "BUU44702",
+      "title": "New Product Development",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44660",
+      "title": "Company & Business Law",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44716",
+      "title": "Corporate Innovation",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf",
+      "cohort": "2026/27 handbook",
+      "source_page": 37,
+      "selection_rule": "Select 20 ECTS subject to prerequisites and timetable"
+    },
+    {
+      "year": 4,
+      "code": "BUU44501",
+      "title": "Strategic Management: Theory and Practice",
+      "ects": 10,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44510",
+      "title": "International Business & The Global Economy",
+      "ects": 10,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44531",
+      "title": "Financial Reporting and Analysis I",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44532",
+      "title": "Financial Reporting and Analysis II",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44551",
+      "title": "Advances in Marketing Theory and Practice",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44552",
+      "title": "Digital Marketing",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44624",
+      "title": "Organising for Social Impact",
+      "ects": 10,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44640",
+      "title": "International Finance",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44650",
+      "title": "Derivatives",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44660",
+      "title": "Company & Business Law",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44670",
+      "title": "Audit and Assurance",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44700",
+      "title": "Sustainable Finance",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44701",
+      "title": "Managing People and Leading Change",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44702",
+      "title": "New Product Development",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    },
+    {
+      "year": 4,
+      "code": "BUU44706",
+      "title": "Natural Capital Accounting",
+      "ects": 5,
+      "status": "published menu",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "pathway": "2027 entry illustrative year 4",
+      "selection_rule": "BUU44501 mandatory; remaining business options not cumulative; availability subject to change"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/business-studies-and-spanish/",
+    "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+    "https://t4hosting.tcd.ie/media/tcd/business/pdfs/UG-Handbook-2627-BSL-Final.pdf"
+  ]
+}

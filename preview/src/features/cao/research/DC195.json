@@ -1,0 +1,597 @@
+{
+  "code": "DC195",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award routes",
+      "value": "BEng or integrated BEng/MEng"
+    },
+    {
+      "label": "Integrated pathway threshold",
+      "value": "50% combined first/second-year marks; selection still applies"
+    },
+    {
+      "label": "BEng year 4 project",
+      "value": 15
+    },
+    {
+      "label": "Normal progression credits",
+      "value": 60
+    },
+    {
+      "label": "Integrated award weights (2026/27)",
+      "value": "0/5/10/20/65%"
+    },
+    {
+      "label": "Work placement",
+      "value": "Course page describes 8 months; module menu gives 6–10 months"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Programme identity",
+      "text": "Combines mechanics, thermofluid systems, simulation, manufacturing and product design. Direct-entry students have priority for mechanical/manufacturing allocation over oversubscribed common-entry choices.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "title": "First-year assessment profile",
+      "text": "The DCU shared first-year table gives ten compulsory modules totalling 60 ECTS. Six units are listed as fully coursework-assessed; software and statics use 40% coursework and 60% exam. Engineering Mathematics II is 30/70.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/getting-started"
+    },
+    {
+      "title": "Workload and equipment",
+      "text": "DCU estimates 125 effort hours per five credits and 45–50 hours per week for the full-time first year. Specialist design and simulation software may need stronger computing equipment; check campus lab access and current requirements.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/getting-started"
+    },
+    {
+      "title": "Industrial learning",
+      "text": "The published sequence places INTRA in third year. Students should ask how placements are sourced, what happens when an employer cannot be found, whether pay is standard, and whether an overseas placement is feasible.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "title": "Transfer to integrated master’s",
+      "text": "A 50% aggregate in the first two years is a minimum, not a promise of transfer. Capacity, academic history and suitability can affect approval. The BEng remains the alternative pathway.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Classification and exit",
+      "text": "The integrated programme assigns years 1–5 weights of 0, 5, 10, 20 and 65 percent; both awards receive the five-year classification. Its exceptional fourth-year exit uses a separate 15-credit summer project and 0/10/15/75 weighting. The ordinary CAM regulations list prior-year contributions of 10% and 15%; do not conflate ordinary and exceptional routes.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Reassessment",
+      "text": "The CAM rules exclude ordinary August resits for technical drawing, product design, INTRA and final project. Several mathematics, materials and automation modules lack a coursework-component resit. For Engineering Mathematics III the higher of the exam result and combined result applies.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Integrated fifth-year pathways",
+      "text": "Two 60-credit route tables: Sustainable Systems and Energy, or Simulation-driven Design. Each requires a 15-credit project; simulation students choose one 7.5-credit specialist module. The separate postgraduate MEng has different credits and majors.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time"
+    },
+    {
+      "title": "Alternative entry",
+      "text": "The 2026 QQI table records two places and a 390 cut-off with random selection marker. This is historical and does not guarantee future eligibility.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/studentrecruitment/qqi-fet-2026-entry"
+    },
+    {
+      "title": "Student fit",
+      "text": "Compare DC200 if undecided about branch, GY405 if interested in Galway's alternative BE/ME route, or DC194 if environmental systems are the primary interest. Mechanical/manufacturing involves modelling and physical design, not just hands-on workshop work.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit checks",
+      "value": "First-year shared modules total 60; sustainable integrated year 5 60; simulation 52.5 compulsory plus one 7.5 option."
+    },
+    {
+      "title": "Regulatory caveat",
+      "value": "First-year Getting Started assessment table and current resit category for EEG1007 are inconsistent; both preserved."
+    },
+    {
+      "title": "Ordinary exit award",
+      "value": "CAM permits a conditional Mechanical & Manufacturing Technology BSc exit in specific circumstances after fourth-year attempts, requiring 15 passed fourth-year credits."
+    }
+  ],
+  "caveats": [
+    "Full year 2–4 credit and assessment tables not found; topic entries deliberately omit unknown credits.",
+    "Year 5 registration page last updated July 2024; credits cross-checked against 2026/27 rules, semesters subject to change.",
+    "No independently verified graduate employment rate."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "EEG1000",
+      "title": "Fundamentals of Professional Development",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 70,
+        "exam": 30
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1001",
+      "title": "Project and Technical Drawing",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      },
+      "resit": "No August resit under 2026/27 CAM rules"
+    },
+    {
+      "year": 1,
+      "code": "EEG1002",
+      "title": "Software Development for Engineers",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 40,
+        "exam": 60
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1003",
+      "title": "Engineering Mechanics: Statics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 40,
+        "exam": 60
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1004",
+      "title": "Introduction to Electronics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1005",
+      "title": "Numerical Problem Solving for Engineers",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1006",
+      "title": "Materials Engineering",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1007",
+      "title": "Engineering Mathematics 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      },
+      "verification_note": "Resit regulations list category 3 despite introductory assessment table listing coursework only."
+    },
+    {
+      "year": 1,
+      "code": "EEG1008",
+      "title": "Engineering Mathematics 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 30,
+        "exam": 70
+      }
+    },
+    {
+      "year": 1,
+      "code": "FSH104",
+      "title": "Basic Sciences for Engineering",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Getting Started published table; confirm current registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 2,
+      "title": "Design and Solid Modelling",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 2,
+      "title": "Engineering Mechanics: Dynamics",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 2,
+      "title": "Thermofluid Mechanics",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 2,
+      "title": "Thermodynamics: Energy",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 2,
+      "title": "Manufacturing Processes",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 2,
+      "code": "MEC1004",
+      "title": "Mechanics of Materials",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing",
+      "verification_note": "Regulations identify Mechanics of Materials II under this code."
+    },
+    {
+      "year": 2,
+      "title": "Engineering Computation",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 2,
+      "code": "EEG1009",
+      "title": "Engineering Mathematics III",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing",
+      "exam_coursework": "Higher of exam-only mark or weighted exam/coursework result under CAM regulations"
+    },
+    {
+      "year": 2,
+      "title": "Pneumatics and Hydraulics",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "code": "MEC1015",
+      "title": "Measurement and Signal Processing",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "code": "MEC1017",
+      "title": "Product Design",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "title": "Mechanics of Machines",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "title": "Data Analytics for Engineers",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "title": "Product Development and Regulatory Compliance",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "title": "Project and Quality Management",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "title": "Fundamentals of Control",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "title": "Lean and Six Sigma Manufacturing",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 3,
+      "code": "MEC1025",
+      "title": "INTRA",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing",
+      "pathway": "BEng",
+      "resit": "No August resit"
+    },
+    {
+      "year": 4,
+      "code": "MEC1030",
+      "title": "Fourth Year Project",
+      "ects": 15,
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng",
+      "resit": "No August resit"
+    },
+    {
+      "year": 4,
+      "title": "Finite Element Design Analysis",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 4,
+      "title": "Heat and Mass Transfer",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 4,
+      "title": "Mechanical Engineering System Simulation",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 4,
+      "code": "MEC1043",
+      "title": "Manufacturing Automation",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 4,
+      "title": "Advanced Engineering Materials and Manufacturing Processes",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 4,
+      "title": "Robotics",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 4,
+      "title": "Operations Research Methods",
+      "status": "course-page topics",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing"
+    },
+    {
+      "year": 5,
+      "code": "MEC1051",
+      "title": "Project Sustainable Systems & Energy",
+      "ects": 15,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Sustainable Systems and Energy",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "EEN1079",
+      "title": "Energy System Decarbonisation",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Sustainable Systems and Energy",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1057",
+      "title": "Research Practice & Methodology",
+      "ects": 7.5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Sustainable Systems and Energy",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1058",
+      "title": "Energy Auditing & Energy Management",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Sustainable Systems and Energy",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1071",
+      "title": "Manufacturing Systems Simulation",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Sustainable Systems and Energy",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1059",
+      "title": "Advanced Sustainable Energy Systems",
+      "ects": 7.5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Sustainable Systems and Energy",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1060",
+      "title": "Whole Life Cycle Analysis",
+      "ects": 7.5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Sustainable Systems and Energy",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1050",
+      "title": "MEng Project",
+      "ects": 15,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Simulation-driven Design",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1039",
+      "title": "Finite Element Analysis",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Simulation-driven Design",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1040",
+      "title": "Heat and Mass Transfer",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Simulation-driven Design",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1057",
+      "title": "Research Practice & Methodology",
+      "ects": 7.5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Simulation-driven Design",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1071",
+      "title": "Manufacturing Systems Simulation",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Simulation-driven Design",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1056",
+      "title": "Computational Thermo-Fluid Dynamics",
+      "ects": 7.5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Simulation-driven Design",
+      "cohort": "Registration table; 2026/27 regulations confirm codes/credits"
+    },
+    {
+      "year": 5,
+      "code": "MEC1054",
+      "title": "Advanced FEA",
+      "ects": 7.5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Simulation-driven Design",
+      "selection_rule": "Select one"
+    },
+    {
+      "year": 5,
+      "code": "MEC1061",
+      "title": "Turbomachinery",
+      "ects": 7.5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/camim-5-full-time",
+      "pathway": "Integrated MEng: Simulation-driven Design",
+      "selection_rule": "Select one"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechanical-and-manufacturing",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://www.dcu.ie/getting-started",
+    "https://www.dcu.ie/special-instructions/camim-5-full-time",
+    "https://www.dcu.ie/studentrecruitment/qqi-fet-2026-entry"
+  ]
+}

@@ -54,3 +54,12 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - MI008: eight-semester published subject menu, dual accreditation, Gaeltacht progression and placement timetable/assessment; module codes and credits unavailable.
 - Four more profiles substantially expanded, not exhaustively verified. Prior checkpoint 35 fully expanded; 20 partial, 91 awaiting expansion (55/146 touched). Next TR060, DC195, TR090; verify earlier research coverage.
 - JSON parse, code/points, unique module rows, sources, credit totals checked. No catalogue or comparison changes. No local build/browser test.
+
+## 2026-12-15 — batch 59
+
+- TR060: full 2026/27 first and second year core and open-module menus from visually checked handbook tables; specialisation allocation, assessment examples and research. Eleven specialised years 3–4 curricula remain outstanding.
+- DC195: first-year credits and percentage assessments, later-year topics, 2026/27 progression/resit/classification rules, two integrated fifth-year pathway tables. Ordinary and exceptional BEng exit distinguished.
+- TR090: 2026/27 handbook credit structure, 2027 entry plan and cohort-specific options, elective prerequisites, exchange and structured entry requirement update. Handbook table screenshots checked.
+- DN720: full core module list, selected option rows and dissertation marking and hours. International year distinguished from normal three-year curriculum.
+- Four profiles substantially expanded; 35 fully expanded (earlier checkpoint), 24 further partial, 87 awaiting expansion (59/146 touched). Next TR023, CK304, TR063, TR064, subject to prior coverage.
+- Validation: JSON parse, canonical course code/points, unique year/pathway module rows, credit checks, verified section/module source URLs, unrelated catalogue rows unchanged. No local build/browser test. Remaining evidence gaps explicitly recorded.

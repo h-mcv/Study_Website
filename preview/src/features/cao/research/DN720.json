@@ -1,0 +1,761 @@
+{
+  "code": "DN720",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Psychology"
+    },
+    {
+      "label": "Duration",
+      "value": "3 years; 4-year BSc International option"
+    },
+    {
+      "label": "Weekly scheduled teaching",
+      "value": "Up to 20 hours"
+    },
+    {
+      "label": "Research project design and dissertation",
+      "value": 15
+    },
+    {
+      "label": "Stage 1 core ECTS",
+      "value": 40
+    },
+    {
+      "label": "Stage 2 core ECTS",
+      "value": 40
+    },
+    {
+      "label": "Final stage core ECTS",
+      "value": 50
+    },
+    {
+      "label": "Recognition",
+      "value": "UCD states PSI recognition"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course identity",
+      "text": "Psychology combines the study of behaviour and cognition with empirical methods; it is not professional clinical qualification by itself. Laboratory work, statistics and critical reading are central.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "title": "First-stage curriculum",
+      "text": "Seven core units total 40 credits; choose at least three five-credit options, then complete the remaining elective credit. Choices allow breadth in philosophy, economics, social science and other disciplines.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "title": "Second-stage curriculum",
+      "text": "Six core units total 40 credits, including two ten-credit research design modules. At least two options are required; additional options can replace electives. The core includes practical scientific work.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "title": "Final-stage curriculum",
+      "text": "Eight core units total 50 credits. Advanced neuroscience, cognition, social psychology and personality accompany research design, analysis and dissertation. Optional modules can replace the remaining electives.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "title": "Dissertation assessment",
+      "text": "The ten-credit PSY30490 descriptor allocates 10% to preregistration and 90% to a must-pass empirical research report. The design and ethics work belongs to the preceding autumn module. In-module reassessment is listed; passed components are not carried forward.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=PSY30490&p_tag=MODULE"
+    },
+    {
+      "title": "Dissertation workload",
+      "text": "The descriptor estimates 230 effort hours: 130 autonomous, 76 specified activities, 4 lecture, 10 computer lab, 2 online and 8 supervision. Regular feedback and one timely submitted draft review (excluding discussion) are described.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=PSY30490&p_tag=MODULE"
+    },
+    {
+      "title": "Study abroad",
+      "text": "An optional international year extends the degree to four years; destinations described include European countries and the US. The ordinary third-year curriculum is shown here, not a host-university timetable.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "title": "Professional training",
+      "text": "UCD states that the degree is recognised by the Psychological Society of Ireland. Professional psychology careers require further recognised training; the undergraduate degree does not make graduates clinical psychologists.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "title": "Research and employment",
+      "text": "Data analysis and empirical reasoning are relevant to research, public service, marketing and HR. Ask for actual graduate outcome statistics and postgraduate acceptance rates rather than treating examples as guaranteed.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "title": "Course comparison",
+      "text": "Compare Trinity Psychology or UCC Applied Psychology by the research methods sequence, options, dissertation supervision and accreditation. MI008 is appropriate when primary teaching is an equally important goal; the professional and Irish-language requirements are different.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit reconciliation",
+      "value": "Stage 1: 40 core + minimum 15 options + 5 other. Stage 2: 40 core + minimum 10 options + 10 other. Stage 3: 50 core + 10 elective/option."
+    },
+    {
+      "title": "Research sequence",
+      "value": "PSY30500 research design (5) → PSY30490 dissertation (10); PSY30480 data and analysis (10) is additional core."
+    },
+    {
+      "title": "International route",
+      "value": "Catalogue duplicates final professional core modules in stage 4; not an additional set for the ordinary three-year route."
+    }
+  ],
+  "caveats": [
+    "All core rows checked; option lists are selected, not exhaustive.",
+    "No complete per-module assessment inventory or final classification rule verified.",
+    "PSI recognition stated by UCD, not independently checked against the current regulator register."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "PSY10060",
+      "title": "Brain and Behaviour",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PSY10080",
+      "title": "Introduction to Social Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PSY10130",
+      "title": "Key Skills and Concepts in Psychology",
+      "ects": 10,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PSY10050",
+      "title": "Introduction to Psychology",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PSY10040",
+      "title": "Introduction to Psychology of Perception and Cognition",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PSY10090",
+      "title": "Introduction to Applied Psychology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PSY10100",
+      "title": "Research Methods & Statistics I",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ARCH10160",
+      "title": "The Human Past",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "CHEN10040",
+      "title": "Introduction to Engineering Computing",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "ECON10770",
+      "title": "Introduction to Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "IS10010",
+      "title": "Introduction to Communication & Media Studies",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "PHIL10160",
+      "title": "Critical Thinking",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "POL10160",
+      "title": "Foundations of Contemporary Politics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "POL10170",
+      "title": "Foundations in Political Research",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "SOC10010",
+      "title": "Theorising Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "SPOL10030",
+      "title": "Understanding Social Problems and Policies",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "PHIL10040",
+      "title": "Introduction to Ethics",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "ARCH10150",
+      "title": "Anthropology: an introduction",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "ECON10010",
+      "title": "Principles of Microeconomics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "ECON10020",
+      "title": "Principles of Macroeconomics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "ECON10040",
+      "title": "Economics and Sustainability",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "LAW10260",
+      "title": "Criminal Procedure",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "PHIL10030",
+      "title": "Introduction to Modern Philosophy",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "PHIL10100",
+      "title": "Existentialism and Humanism",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 1,
+      "code": "POL10120",
+      "title": "Foundations in Global Development",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum three from full list"
+    },
+    {
+      "year": 2,
+      "code": "PSY20020",
+      "title": "Child & Adolescent Development",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PSY20150",
+      "title": "Foundations of Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PSY20270",
+      "title": "Research Design and Skills 2",
+      "ects": 10,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PSY20240",
+      "title": "Language, Perception & Social Cognition",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PSY20250",
+      "title": "Careers in and with Psychology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PSY30520",
+      "title": "Research Design and Skills 3",
+      "ects": 10,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PHIL20640",
+      "title": "Philosophy of Mind and AI",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY20100",
+      "title": "Introduction to Disability Studies",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY20170",
+      "title": "Clinical Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY20260",
+      "title": "Psychological Disorder, Difference & Diversity in Social Context",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PHIL10020",
+      "title": "Mind, Language and Meaning",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PHIL20710",
+      "title": "Body, Mind, World",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY20110",
+      "title": "Introduction to Health Psychology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY20180",
+      "title": "The Science + Art of Therapy",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY20220",
+      "title": "Psychology of Ageing",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY30080",
+      "title": "Psychology and Crime",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY30380",
+      "title": "Youth Mental Health",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY30440",
+      "title": "How to Change Behaviour",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 2,
+      "code": "PSY30470",
+      "title": "Mindfulness for Life",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "Minimum two; advanced modules may be demanding"
+    },
+    {
+      "year": 3,
+      "code": "PSY30050",
+      "title": "Behavioural Neuroscience",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PSY30340",
+      "title": "Human Intelligence and Personality",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PSY30410",
+      "title": "Advanced Cognitive Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PSY30480",
+      "title": "Research Data & Analysis 3",
+      "ects": 10,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PSY30500",
+      "title": "Research Project Design",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PSY30040",
+      "title": "Lifespan Developmental Psychology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PSY30140",
+      "title": "Advanced Social Psychology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PSY30490",
+      "title": "Research Project Dissertation",
+      "ects": 10,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "exam_coursework": {
+        "preregistration": 10,
+        "dissertation": 90
+      },
+      "must_pass": "Dissertation",
+      "workload_hours": 230,
+      "assessment_source": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=PSY30490&p_tag=MODULE"
+    },
+    {
+      "year": 3,
+      "code": "PHIL20640",
+      "title": "Philosophy of Mind and AI",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY20100",
+      "title": "Introduction to Disability Studies",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY20170",
+      "title": "Clinical Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY20260",
+      "title": "Psychological Disorder, Difference & Diversity in Social Context",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY30400",
+      "title": "Cross-Cultural Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "ECON30500",
+      "title": "Field Experiments Social Science",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY20110",
+      "title": "Introduction to Health Psychology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY20180",
+      "title": "The Science + Art of Therapy",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY20220",
+      "title": "Psychology of Ageing",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY30080",
+      "title": "Psychology and Crime",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY30380",
+      "title": "Youth Mental Health",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY30440",
+      "title": "How to Change Behaviour",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    },
+    {
+      "year": 3,
+      "code": "PSY30470",
+      "title": "Mindfulness for Life",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+      "selection_rule": "In place of electives; check prior credit"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PCS2&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=PSY30490&p_tag=MODULE"
+  ]
+}
