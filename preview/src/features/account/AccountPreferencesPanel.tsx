@@ -2,10 +2,11 @@ import { useContext,useEffect,useRef, useState, type FormEvent } from 'react';
 import {readPlanningMode,type PlanningMode} from '../planner/study-plan-generation';
 import {applyPlannerCommand} from '../planner/planner-commands';
 import {ParityContext} from '../../parity/presentation';
+import {SettingsSection} from './SettingsSection';
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
-import { accountPreferenceChoices, accountPreferenceFlags, accountPreferenceColors, applyAccountPreferences, readAccountPreferences, type AccountPreferences, type AccountPreferencePatch, type PreferenceKey } from './account-preferences.ts';
+import { accountPreferenceChoices, accountPreferenceColors, applyAccountPreferences, readAccountPreferences, type AccountPreferences, type AccountPreferencePatch, type PreferenceKey } from './account-preferences.ts';
 
 export { LegacyAccountPreferencesPanel } from './LegacyAccountPreferencesPanel';
 
@@ -58,7 +59,7 @@ export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false
   }finally{pending.current=false;setBusy(false);}
  }
  return <section className={parity?"planner-form card parity-settings-section":"planner-form"} aria-label="Saved appearance and accessibility preferences">
-  <h3>Appearance and accessibility preferences</h3>
+  <h3 className="settings-category-heading">Appearance and accessibility preferences</h3>
   <p>{deviceOnly?'Appearance, sidebar and timetable preferences are saved in the browser planner.':'Appearance, sidebar and timetable preferences are saved in the original account format and apply to the verified account.'} Flashcard focus hides navigation during study; term speech uses a local browser voice when available. Study reminders and replayable walkthroughs are available. Chat and multiplayer alerts require an enabled preference. {!deviceOnly&&' Signed-in activity reports use a limited set of generic feature names, not your study content or messages.'}</p>
   {!edit?<NativeButton type="button" disabled={disabled} onClick={open}>Edit appearance and accessibility</NativeButton>:<form onSubmit={save}>
    <fieldset disabled={disabled||busy||edit.revision!==revision}>
@@ -66,7 +67,7 @@ export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false
      {accountPreferenceChoices[key].map(value=><option key={value} value={value}>{optionLabels[value]}</option>)}
     </NativeSelect></label>)}
     {accountPreferenceColors.filter(key=>!parity||(key==='themeAccentColor'?edit.draft.theme==='color':edit.draft.timetableStyle==='monochrome')).map(key=><label className={parity?"settings-row":undefined} key={key}>{colorLabels[key]}<NativeInput type="color" value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value)}/></label>)}
-    {accountPreferenceFlags.map(key=><label className={parity?"settings-row parity-settings-toggle":undefined} key={key}><NativeInput type="checkbox" checked={edit.draft[key]} onChange={event=>change(key,event.currentTarget.checked)}/>{flagLabels[key]}</label>)}
+    {([{title:'Flashcard preferences',keys:['flashcardTtsEnabled','flashcardFocusMode']},{title:'Notifications',keys:['notificationsEnabled','chatNotificationsEnabled']},{title:'Accessibility',keys:['dyslexiaMode']}] as const).map(group=><SettingsSection key={group.title} title={group.title}>{group.keys.map(key=><label className={parity?"settings-row parity-settings-toggle":undefined} key={key}><NativeInput type="checkbox" checked={edit.draft[key]} onChange={event=>change(key,event.currentTarget.checked)}/>{flagLabels[key]}</label>)}</SettingsSection>)}
     <NativeButton type="submit">Save appearance preferences</NativeButton>
    </fieldset>
    {edit.revision!==revision&&<p role="status">Saved data changed. Reopen this form before saving.</p>}

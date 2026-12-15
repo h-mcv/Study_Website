@@ -11,6 +11,7 @@ import {
   type AccountPreferences
 } from './account-preferences';
 import './legacy-account-preferences.css';
+import {SettingsSection} from './SettingsSection';
 
 const themeChoices = [
   { id: 'light', label: '☀ Light' },
@@ -47,7 +48,7 @@ const switches: Record<PreferenceFlag, { title: string; description: string; lab
   },
   chatNotificationsEnabled: {
     title: 'Chat notifications',
-    description: 'Desktop notifications when you get a new direct message or chat room message. In-app toasts and unread badges always show, regardless of this setting.',
+    description: 'Desktop notifications when you get a new direct message or chat room message. Unread badges remain available regardless of this setting.',
     label: 'Enable desktop notifications for chat'
   },
   dyslexiaMode: {
@@ -122,7 +123,7 @@ function ColourPicker({ label, value, onChoose }: {
 }
 
 export function LegacyAccountPreferencesPanel({
-  snapshot, revision, writer, disabled = false, onPendingChange, between
+  snapshot, revision, writer, disabled = false, onPendingChange, between, grouped = false
 }: {
   snapshot: LegacyStudySnapshot;
   revision: string;
@@ -130,6 +131,7 @@ export function LegacyAccountPreferencesPanel({
   disabled?: boolean;
   onPendingChange?: (pending: boolean) => void;
   between?: ReactNode;
+  grouped?: boolean;
 }) {
   const preferences = readAccountPreferences(snapshot.settings);
   const pending = useRef(false);
@@ -176,8 +178,7 @@ export function LegacyAccountPreferencesPanel({
     if (preferences[key].toLowerCase() !== value.toLowerCase()) void save({ [key]: value });
   }
 
-  return <>
-    <fieldset className="settings-original-preferences" disabled={locked} aria-label="Appearance and layout">
+  const appearance = <fieldset className="settings-original-preferences" disabled={locked} aria-label="Appearance and layout">
       <ChoiceRow title="Appearance" description="Light, a darker surface after sunset, or a colour of your own — Colour also tints the timetable's classes to match."
         choices={themeChoices} selected={preferences.theme} onChoose={chooseTheme}>
         {preferences.theme === 'color' && <ColourPicker label="Site colour" value={preferences.themeAccentColor}
@@ -199,10 +200,9 @@ export function LegacyAccountPreferencesPanel({
       <ChoiceRow title="Sidebar" description="How the sidebar behaves."
         choices={sidebarChoices} selected={preferences.sidebarMode}
         onChoose={sidebarMode => { if (preferences.sidebarMode !== sidebarMode) void save({ sidebarMode }); }}/>
-    </fieldset>
-    {between}
-    <fieldset className="settings-original-preferences" disabled={locked} aria-label="Notifications and accessibility">
-      {accountPreferenceFlags.map(key => {
+    </fieldset>;
+  const renderFlags=(flags:readonly PreferenceFlag[],label='Notifications and accessibility')=>    <fieldset className="settings-original-preferences" disabled={locked} aria-label={label}>
+      {flags.map(key => {
         const { title, description, label } = switches[key];
         return <section className="settings-row card settings-original-switch" key={key}>
           <div><strong>{title}</strong><span className="small">{description}</span></div>
@@ -216,7 +216,14 @@ export function LegacyAccountPreferencesPanel({
           </label>
         </section>;
       })}
-    </fieldset>
+    </fieldset>;
+  return <>
+    {grouped?<>
+      <SettingsSection title="Appearance">{appearance}</SettingsSection>
+      <SettingsSection title="School and study settings">{between}{renderFlags(['flashcardTtsEnabled','flashcardFocusMode'],'Flashcard preferences')}</SettingsSection>
+      <SettingsSection title="Notifications">{renderFlags(['notificationsEnabled','chatNotificationsEnabled'],'Notification preferences')}</SettingsSection>
+      <SettingsSection title="Accessibility">{renderFlags(['dyslexiaMode'],'Accessibility preferences')}</SettingsSection>
+    </>:<>{appearance}{between}{renderFlags(accountPreferenceFlags)}</>}
     {currentFailure && <p className="small" role="status">{currentFailure.message}</p>}
   </>;
 }

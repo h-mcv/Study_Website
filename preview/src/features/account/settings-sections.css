@@ -1,0 +1,5 @@
+.settings-category { display: grid; gap: 8px; min-width: 0; }
+.settings-category + .settings-category { margin-top: 12px; }
+.settings-category-heading { margin: 0 0 3px; padding: 8px 0 5px; font-size: 15px; font-weight: 750; color: var(--text, inherit); border-bottom: 1px solid var(--line, #8883); }
+.settings-category > fieldset { min-width: 0; }
+.settings-category > .settings-category-heading:first-child { margin-top: 0; }
