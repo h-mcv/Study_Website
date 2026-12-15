@@ -1,0 +1,326 @@
+{
+  "code": "TR061",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BA Moderatorship, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "534 (catalogue)"
+    },
+    {
+      "label": "Places",
+      "value": "90 (Trinity course page)"
+    },
+    {
+      "label": "Specialisations",
+      "value": "5"
+    },
+    {
+      "label": "First two years",
+      "value": "60 ECTS per year"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Specialisations",
+      "text": "Chemistry, chemistry with biosciences, molecular modelling, medicinal chemistry or nanoscience. Ranking and student preference determine allocation, not CAO entry alone.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/chemical-sciences/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year structure",
+      "text": "20 ECTS chemistry and 20 mathematics plus a linked biology/foundation physics pair or a full physics pair. Biology opens biosciences and medicinal chemistry; the full physics route preserves nanoscience.",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Second-year structure",
+      "text": "30 compulsory credits, a 5-credit choice in each semester, and a linked 20-credit biology or physics pair. Five patterns are published; all total 60 credits.",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Prerequisites",
+      "text": "The physics pair requires both Fourier analysis and vector calculus and the full first-year physics pair. Second-year biology requires first-year BYU11101. Check module choices against intended specialisation.",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Nanoscience allocation",
+      "text": "26 places in the combined TR061/TR063 moderatorship; 10 reserved for each entry stream and six allocated across both by academic performance. Eligibility does not guarantee a place.",
+      "source_url": "https://www.tcd.ie/nanoscience/how-to-study-nanoscience/chemistry-module-choices/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Mathematics assessment",
+      "text": "The first-year MAU11S01 and MAU11S02 descriptors allocate 20% continuous assessment and 80% exam, with a 40% module pass threshold and reassessment conditions.",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Research",
+      "text": "A final-year capstone may take place in Trinity or another research or industrial laboratory; this is not a guaranteed commercial placement.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/chemical-sciences/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry",
+      "text": "Maths O4/H6 and H4 in two accepted science or maths-related subjects, including computer science and geography. Certain combinations are excluded (e.g. mathematics with applied mathematics for the two-subject requirement).",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/chemical-sciences/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Student experience",
+      "text": "A self-described first-year student in December 2025 reports substantial lab-report preparation and the importance of explaining results and errors; their chemistry report took about six hours and biology write-ups two to three. Individual workload varies; informal mark estimates not adopted.",
+      "source_url": "https://www.reddit.com/r/TCD/comments/1pim7ez/what_homework_do_you_get_in_chemical_sciences/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Points caution",
+      "text": "The university page reports 521 for 2026 without identifying the round. The existing catalogue records 534 Round 1, preserved until an official round-specific reconciliation.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/chemical-sciences/",
+      "kind": "verified_summary"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Complete first- and second-year compulsory and linked option menus from 2026/27 handbooks."
+    },
+    {
+      "title": "Credit check",
+      "value": "40+20 first year; 30+10+20 second year."
+    },
+    {
+      "title": "Decision point",
+      "value": "Module choices in year one constrain access to later degrees."
+    }
+  ],
+  "caveats": [
+    "Five specialisations' complete advanced-year module tables not yet included.",
+    "First-year foundation physics code differs between overview/contents; registration table code retained.",
+    "Independent account is anonymous and from 2025/26."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "CHU11101",
+      "title": "General and Physical Chemistry",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "year": 1,
+      "code": "MAU11S01",
+      "title": "Mathematics for Scientists 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+      "exam_coursework": {
+        "exam": 80,
+        "coursework": 20
+      }
+    },
+    {
+      "year": 1,
+      "code": "CHU11102",
+      "title": "Introduction to Inorganic and Organic Chemistry",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "year": 1,
+      "code": "MAU11S02",
+      "title": "Mathematics for Scientists 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+      "exam_coursework": {
+        "exam": 80,
+        "coursework": 20
+      }
+    },
+    {
+      "year": 1,
+      "code": "BYU11101",
+      "title": "From Molecules to Cells",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+      "selection_group": "JF.1",
+      "selection_rule": "Take with PYU11F20"
+    },
+    {
+      "year": 1,
+      "code": "PYU11F20",
+      "title": "Foundation Physics for Life and Earth Scientists 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+      "selection_group": "JF.1"
+    },
+    {
+      "year": 1,
+      "code": "PYU11P10",
+      "title": "Physics 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+      "selection_group": "JF.2"
+    },
+    {
+      "year": 1,
+      "code": "PYU11P20",
+      "title": "Physics 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+      "selection_group": "JF.2",
+      "selection_rule": "Take both physics modules"
+    },
+    {
+      "year": 2,
+      "code": "CHU22201",
+      "title": "Chemistry 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "MAU22S01",
+      "title": "Multivariable Calculus for Science",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "CHU22202",
+      "title": "Chemistry 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "PIU22992",
+      "title": "History, Philosophy and Ethics of Science",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "CHU22M03",
+      "title": "Introduction to Medicinal Chemistry",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "selection_group": "Semester 1 required choice",
+      "selection_rule": "Choose one; physics requires MAU22S03"
+    },
+    {
+      "year": 2,
+      "code": "MAU22S03",
+      "title": "Fourier Analysis for Science",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "selection_group": "Semester 1 required choice",
+      "selection_rule": "Choose one; physics requires MAU22S03"
+    },
+    {
+      "year": 2,
+      "code": "CHU22204",
+      "title": "Introduction to Environmental and Sustainable Chemistry",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "selection_group": "Semester 2 required choice",
+      "selection_rule": "Choose one; physics requires MAU22S02"
+    },
+    {
+      "year": 2,
+      "code": "MAU22S02",
+      "title": "Vector Calculus for Science",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "selection_group": "Semester 2 required choice",
+      "selection_rule": "Choose one; physics requires MAU22S02"
+    },
+    {
+      "year": 2,
+      "code": "BYU22C01",
+      "title": "From Molecules to Cells II",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "selection_group": "Biology pair"
+    },
+    {
+      "year": 2,
+      "code": "BYU22202",
+      "title": "From Cells to Organisms",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "selection_group": "Biology pair"
+    },
+    {
+      "year": 2,
+      "code": "PYU22P10",
+      "title": "Physics 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "selection_group": "Physics pair"
+    },
+    {
+      "year": 2,
+      "code": "PYU22P20",
+      "title": "Physics 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+      "selection_group": "Physics pair"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/chemical-sciences/",
+    "https://www.tcd.ie/media/tcd/science/pdfs/TR061-Booklet-2026-2027---Final.pdf",
+    "https://www.tcd.ie/media/tcd/science/pdfs/TR061-SF-Booklet-26-27.pdf",
+    "https://www.tcd.ie/nanoscience/how-to-study-nanoscience/chemistry-module-choices/",
+    "https://www.reddit.com/r/TCD/comments/1pim7ez/what_homework_do_you_get_in_chemical_sciences/"
+  ]
+}
