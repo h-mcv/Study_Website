@@ -220,7 +220,10 @@ try{
   await grid.getByRole('button',{name:'Oxygen (O)',exact:true}).click();
   await guest.page.locator('.periodic-detail').getByText('Oxygen',{exact:true}).waitFor();
   await guest.page.getByRole('textbox',{name:'Find element'}).fill('Oxygen');
-  assert.equal(await grid.locator('.dimmed').count(),117);
+  assert.equal(await grid.locator('.periodic-card.dim').count(),117);
+  await guest.page.goto(origin+'/word-counter');
+  await guest.page.getByRole('textbox',{name:'Your text',exact:true}).fill('The student studies. The student writes.');
+  await guest.page.locator('.stat').filter({hasText:'Words'}).filter({hasNotText:'Words/sentence'}).getByText('6',{exact:true}).waitFor();
   if(variant==='lc'){
    await guest.page.goto(origin+'/cao-points-calculator');
    await guest.page.getByRole('button',{name:'Yes',exact:true}).click();
@@ -340,9 +343,7 @@ try{
   await guest.page.getByRole('button',{name:'Settings',exact:true}).click();
   {
    const planning=localSettings.getByRole('region',{name:'Study planning preference',exact:true});
-   await planning.getByRole('button',{name:'Edit study planning mode',exact:true}).click();
    await planning.getByRole('button',{name:/My own timetable/}).click();
-   await planning.getByRole('button',{name:'Save planning mode',exact:true}).click();
    await planning.getByText(/^Study planning mode saved/).waitFor();
    await guestNav.getByRole('link',{name:'Study',exact:true}).click();
    const localStudy=guest.page.getByRole('region',{name:'Dated study plan',exact:true});
@@ -782,11 +783,9 @@ try{
   await theme.getByRole('button',{name:/Light/,pressed:true}).waitFor();
   await settingsModal.getByRole('group',{name:'Sidebar',exact:true}).getByRole('button',{name:'Always expanded',pressed:true}).waitFor();
   const planning=account.page.getByRole('region',{name:'Study planning preference',exact:true});
-  await planning.getByRole('button',{name:'Edit study planning mode',exact:true}).click();
   const planningChoices=planning.getByRole('group',{name:'Study planning mode',exact:true});
-  await planningChoices.getByRole('button',{name:/Subject only/}).click();
-  await planning.getByRole('button',{name:'Cancel planning edit',exact:true}).click();
-  await planning.getByRole('button',{name:'Edit study planning mode',exact:true}).waitFor();
+  await planningChoices.getByRole('button',{name:/Subject only/,pressed:false}).waitFor();
+  await planningChoices.getByRole('button',{name:/Topic by topic/,pressed:true}).click();
   const maintenance=account.page.getByRole('region',{name:'Sample data and planner reset',exact:true});
   await maintenance.getByRole('button',{name:'Add sample week',exact:true}).click();
   const sample=maintenance.getByRole('region',{name:'Review sample week',exact:true});
@@ -808,6 +807,19 @@ try{
 
   if(production)assert.equal(await account.page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
   await account.ctx.close();
+  const planningAccount=await context(true,snapshot,{...snapshot,settings:{...snapshot.settings,studyPlanningMode:'subject',studyEngineDisabled:false}});
+  await planningAccount.page.goto(origin);
+  await planningAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
+  await planningAccount.page.getByRole('button',{name:'Settings',exact:true}).click();
+  const savedPlanning=planningAccount.page.getByRole('group',{name:'Study planning mode',exact:true});
+  await savedPlanning.getByRole('button',{name:/Subject only/,pressed:false}).click();
+  await savedPlanning.getByRole('button',{name:/Subject only/,pressed:true}).waitFor();
+  assert.equal(planningAccount.studyWrites.length,1);
+  await planningAccount.page.reload();
+  await planningAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
+  await planningAccount.page.getByRole('button',{name:'Settings',exact:true}).click();
+  await savedPlanning.getByRole('button',{name:/Subject only/,pressed:true}).waitFor();
+  await planningAccount.ctx.close();
   const taskFixture={id:'fixture-worksheet',type:'homework',title:'Algebra worksheet',subjectId:'fixture-maths',due:'2099-01-15',minutes:30,details:'Questions one to eight',online:false,important:false,done:false};
   const searchState={...snapshot,subjects:snapshot.subjects.map(subject=>({...subject,active:true})),tasks:[taskFixture],examTasks:[{id:'bright-coursework',subjectId:'fixture-maths',title:'Bright portfolio',dueDate:'2099-02-01',notes:''}]};
   const expectedTask={...taskFixture,title:'Algebra worksheet revised'};

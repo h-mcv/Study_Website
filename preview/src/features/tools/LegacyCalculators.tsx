@@ -1,11 +1,12 @@
-import { useContext,useState, type FormEvent, type ReactNode } from 'react';
-import {NativeTextArea} from '../../ui/native-controls';
+import { useContext,useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
 import {ParityContext} from '../../parity/presentation';
 import { Button, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
 import { LineChart } from '../../../design-system/react-ui/charts';
 import { acidity, convertUnits, ELEMENTS, fleschLabel, molarity, numberValue, optionalNumber, PERIODIC_CATEGORIES, periodicPos, quadratic, readability, significantFigures, simultaneous, solveMotion, solveTriangle, statistics, legacyStatistics, UNIT_CATEGORIES, UNITS_DEFAULT_PAIR, unitOptions, type UnitCategory } from './legacy-calculations';
 import {LegacyChemistryCalculator,LegacySignificantFigures,LegacyMotionSolver,LegacyQuadraticSolver,LegacySimultaneousSolver,LegacyTriangleSolver} from './LegacyEquationTools';
 const fmt=(n:number|null)=>n===null?'Unavailable':Number(n.toPrecision(8)).toString();
+const originalNumber=(n:number|null)=>n===null||!Number.isFinite(n)?'—':String(Math.round(n*1e6)/1e6);
 type Field={name:string;label:string;initial?:string};
 type Result=readonly (readonly [string,string])[];
 function Results({rows}:{rows:Result}){const parity=!!useContext(ParityContext);return <div className={parity?"stats parity-tool-results":"app-tool-grid"} aria-live="polite">{rows.map(([label,value])=><div className={parity?"card stat":"sl-card sl-stack"} key={label}><span className={parity?"label":"sl-help"}>{label}</span><strong className={parity?"value":"sl-metric"}>{value}</strong></div>)}</div>;}
@@ -49,13 +50,53 @@ export function UnitConverter(){
  let result:string;try{result=fmt(convertUnits(numberValue(value),category,from,to));}catch(e){result=e instanceof Error?e.message:'Invalid value';}
  const options=unitOptions(category).map(id=>({id,label:category==='temperature'?(({C:'°C',F:'°F',K:'K'} as Record<string,string>)[id]??id):id}));
  const changeCategory=(id:string)=>{if(!Object.hasOwn(UNIT_CATEGORIES,id))return;const c=id as UnitCategory;setCategory(c);setFrom(UNITS_DEFAULT_PAIR[c][0]!);setTo(UNITS_DEFAULT_PAIR[c][1]!);};
- if(parity)return <div className="parity-tool-page"><div className="page-header"><div><h1>Unit Converter</h1><p className="muted">Convert between common units used across school subjects.</p></div></div><section className="card section sl-stack"><Segmented label="Category" options={Object.entries(UNIT_CATEGORIES).map(([id,d])=>({id,label:d.label}))} value={category} onChange={changeCategory}/><div className="parity-unit-fields"><TextInput label="Value" value={value} inputMode="decimal" onChange={e=>setValue(e.target.value)} maxLength={60}/><SelectField label="From unit" options={options} value={from} onChange={setFrom}/><Button variant="outline" aria-label="Swap from and to units" onClick={()=>{setFrom(to);setTo(from);}}>⇄</Button><SelectField label="To unit" options={options} value={to} onChange={setTo}/></div></section><section className="card section" aria-live="polite">{!value.trim()?<p className="empty">Enter a number to convert.</p>:<><div className="cao-calc-total"><strong>{result}</strong><span className="small">{options.find(o=>o.id===to)?.label}</span></div><p className="small">{value} {options.find(o=>o.id===from)?.label} = {result} {options.find(o=>o.id===to)?.label}</p></>}</section><p className="small">Pints, gallons and fluid ounces are imperial (UK) units.</p></div>;
+ if(parity){
+  const entered=Number.parseFloat(value);
+  let converted:number|null=null;
+  try{if(Number.isFinite(entered))converted=convertUnits(entered,category,from,to);}catch{/* Invalid values keep the original empty result. */}
+  const fromLabel=options.find(option=>option.id===from)?.label,toLabel=options.find(option=>option.id===to)?.label;
+  return <div className="parity-tool-page parity-units">
+   <div className="page-header"><div><h1>Unit Converter</h1><p className="muted">Convert between common units used across school subjects.</p></div></div>
+   <section className="card section">
+    <div className="row unit-category-buttons" role="group" aria-label="Category">{Object.entries(UNIT_CATEGORIES).map(([id,item])=>
+     <NativeButton type="button" className={'button '+(category===id?'primary':'ghost')} key={id} aria-pressed={category===id} onClick={()=>changeCategory(id)}>{item.label}</NativeButton>)}
+    </div>
+    <div className="row parity-unit-native">
+     <label className="field unit-value">Value<NativeInput value={value} inputMode="decimal" autoComplete="off" maxLength={60} onChange={event=>setValue(event.currentTarget.value)}/></label>
+     <label className="field">From<NativeSelect aria-label="From" value={from} onChange={event=>setFrom(event.currentTarget.value)}>
+      {options.map(option=><option key={option.id} value={option.id}>{option.label}</option>)}
+     </NativeSelect></label>
+     <NativeButton type="button" className="button ghost" aria-label="Swap from and to units" onClick={()=>{setFrom(to);setTo(from);}}>⇄</NativeButton>
+     <label className="field">To<NativeSelect aria-label="To" value={to} onChange={event=>setTo(event.currentTarget.value)}>
+      {options.map(option=><option key={option.id} value={option.id}>{option.label}</option>)}
+     </NativeSelect></label>
+    </div>
+   </section>
+   <section className="card section" aria-live="polite">
+    {!Number.isFinite(entered)?<p className="empty">Enter a number to convert.</p>:converted===null?<p className="empty">Choose valid units.</p>:<>
+     <div className="cao-calc-total"><strong>{originalNumber(converted)}</strong><span className="small">{toLabel}</span></div>
+     <p className="small unit-conversion-result">{originalNumber(entered)} {fromLabel} = {originalNumber(converted)} {toLabel}</p>
+    </>}
+   </section>
+  </div>;
+ }
  return <><h1>Unit converter</h1><section className="study-panel sl-stack"><SelectField label="Category" options={Object.entries(UNIT_CATEGORIES).map(([id,d])=>({id,label:d.label}))} value={category} onChange={id=>{if(!Object.hasOwn(UNIT_CATEGORIES,id))return;const c=id as UnitCategory;setCategory(c);setFrom(UNITS_DEFAULT_PAIR[c][0]!);setTo(UNITS_DEFAULT_PAIR[c][1]!);}}/><TextInput label="Value" value={value} onChange={e=>setValue(e.target.value)} maxLength={60}/><div className="planner-fields"><SelectField label="From unit" options={options} value={from} onChange={setFrom}/><SelectField label="To unit" options={options} value={to} onChange={setTo}/></div><Button variant="outline" onClick={()=>{setFrom(to);setTo(from);}}>Swap units</Button><Results rows={[[to,result]]}/><p className="sl-help">Uses the original conversion factors. Pint, gallon and fluid ounce are imperial (UK) units.</p></section></>;
 }
 export function WordCounter(){
  const parity=!!useContext(ParityContext);
  const [text,setText]=useState(''),r=readability(text);
- if(parity){const minutes=(value:number)=>value<1?' < 1 min':Math.round(value)+' min';return <div className="parity-tool-page"><div className="page-header"><div><h1>Word Counter &amp; Readability</h1><p className="muted">Paste your essay or answer to check it against a word limit and see how readable it is.</p></div></div><section className="card section"><TextArea label="Your text" value={text} placeholder="Paste or type your essay or answer here…" onChange={event=>setText(event.target.value)} maxLength={100000} rows={10}/></section><section className="card section" aria-live="polite">{r?<><Results rows={[['Words',String(r.wordCount)],['Characters',String(r.charCount)],['Sentences',String(r.sentenceCount)],['Paragraphs',String(r.paragraphCount)],['Reading time',minutes(r.readingTimeMin)],['Speaking time',minutes(r.speakingTimeMin)],['Words/sentence',fmt(r.avgWordsPerSentence)],['Readability',fleschLabel(r.fleschScore)]]}/><p className="small">Flesch reading ease: {fmt(Math.max(0,Math.min(100,r.fleschScore)))} · Estimated grade level: {fmt(Math.max(0,r.fkGrade))}. Syllable counts are estimated, so treat this as a guide rather than an exact score.</p></>:<p className="empty">Paste or type your text above to see word counts and a readability score.</p>}</section></div>;}
+ if(parity){
+  const minutes=(value:number)=>value<1?'< 1 min':Math.round(value)+' min';
+  return <div className="parity-tool-page parity-word-counter">
+   <div className="page-header"><div><h1>Word Counter &amp; Readability</h1><p className="muted">Paste your essay or answer to check it against a word limit and see how readable it is.</p></div></div>
+   <section className="card section"><NativeTextArea unstyled aria-label="Your text" value={text} placeholder="Paste or type your essay or answer here…" onChange={event=>setText(event.currentTarget.value)} maxLength={100000}/></section>
+   <section className="card section" aria-live="polite">{r?<>
+    <Results rows={[['Words',String(r.wordCount)],['Characters',String(r.charCount)],['Sentences',String(r.sentenceCount)],['Paragraphs',String(r.paragraphCount)]]}/>
+    <Results rows={[['Reading time',minutes(r.readingTimeMin)],['Speaking time',minutes(r.speakingTimeMin)],['Words/sentence',originalNumber(r.avgWordsPerSentence)],['Readability',fleschLabel(r.fleschScore)]]}/>
+    <p className="small">Flesch reading ease: {originalNumber(Math.max(0,Math.min(100,r.fleschScore)))} · Estimated grade level: {originalNumber(Math.max(0,r.fkGrade))}. Syllable counts are estimated, so treat this as a guide rather than an exact score.</p>
+   </>:<p className="empty">Paste or type your text above to see word counts and a readability score.</p>}</section>
+  </div>;
+ }
  return <><h1>Word counter</h1><section className="study-panel sl-stack"><TextArea label="Your text" value={text} onChange={event=>setText(event.target.value)} maxLength={100000} rows={10} showCount/><Button variant="outline" onClick={()=>setText('')}>Clear text</Button>{r?<><Results rows={[['Words',String(r.wordCount)],['Characters',String(r.charCount)],['Sentences',String(r.sentenceCount)],['Paragraphs',String(r.paragraphCount)],['Reading time',fmt(r.readingTimeMin)+' min'],['Speaking time',fmt(r.speakingTimeMin)+' min'],['Flesch reading ease',fmt(Math.max(0,Math.min(100,r.fleschScore)))],['Readability',fleschLabel(r.fleschScore)]]}/><p className="sl-help">English-language readability uses estimated syllable counts, 200 reading words/min and 130 speaking words/min. No text leaves this page.</p></>:<p>Enter text to see its statistics.</p>}</section></>;
 }
 export function StatisticsCalculator(){
@@ -67,7 +108,7 @@ export function StatisticsCalculator(){
 function LegacyStatistics({text,setText}:{text:string;setText:(value:string)=>void}){
  let values:ReturnType<typeof legacyStatistics>|undefined;
  try{values=legacyStatistics(text);}catch{/* The original uses the empty result for input with no finite numbers. */}
- const display=(value:number|null)=>value===null||!Number.isFinite(value)?'—':String(Math.round(value*1e6)/1e6);
+ const display=originalNumber;
  return <div className="parity-tool-page parity-statistics">
   <div className="page-header"><div><h1>Statistics Calculator</h1><p className="muted">Paste or type a list of numbers to get an instant summary.</p></div></div>
   <section className="card section">
@@ -108,6 +149,38 @@ export function PeriodicTable(){
  const q=query.trim().toLowerCase(),matches=ELEMENTS.filter(e=>(category==='all'||e.cat===category)&&(!q||e.name.toLowerCase().includes(q)||e.sym.toLowerCase()===q||String(e.z)===q));
  const selectedElement=ELEMENTS.find(e=>e.z===selected);
  const element=selectedElement??ELEMENTS[0]!;
- if(parity){const color=(cat:string)=>PERIODIC_CATEGORIES.find(c=>c.id===cat)?.color??'currentColor';return <div className="parity-tool-page"><div className="page-header"><div><h1>Periodic Table</h1><p className="muted">All 118 elements — search by name, symbol or atomic number.</p></div></div><section className="card section sl-stack"><TextInput label="Find element" placeholder="Search by name, symbol or atomic number…" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/><div className="parity-periodic-legend" role="group" aria-label="Element category">{[{id:'all',label:'All',color:'var(--primary)'},...PERIODIC_CATEGORIES].map(c=><Button key={c.id} variant="outline" size="sm" className={'periodic-legend-chip'+(category===c.id?' active':'')} style={{borderColor:c.color}} aria-pressed={category===c.id} onClick={()=>setCategory(c.id)}>{c.label}</Button>)}</div><p className="small" role="status">{matches.length} matching elements</p></section><section className="card section">{selectedElement?<div className="periodic-detail"><strong className="periodic-detail-sym" style={{color:color(element.cat)}}>{element.sym}</strong><div><strong>{element.name}</strong><p className="small">Atomic number {element.z} · atomic mass {element.mass} · {PERIODIC_CATEGORIES.find(c=>c.id===element.cat)?.label??element.cat}</p></div></div>:<p className="empty">Select an element below to see details, or search above.</p>}</section><section className="card section"><div className="periodic-scroll" role="region" aria-label="Periodic table grid" tabIndex={0}><div className="periodic-grid parity-periodic-grid">{ELEMENTS.map(e=>{const p=periodicPos(e.z);return <Button key={e.z} variant="outline" size="sm" className={'parity-element'+(matches.includes(e)?'':' dimmed')} aria-pressed={e.z===selected} aria-label={e.name+' ('+e.sym+')'} onClick={()=>setSelected(e.z)} style={{gridRow:p.row,gridColumn:p.col,borderColor:color(e.cat),backgroundColor:'color-mix(in srgb,'+color(e.cat)+' 13%,var(--surface))'}}><span>{e.z}</span><strong>{e.sym}</strong><small>{e.mass}</small></Button>;})}<span className="parity-periodic-placeholder" style={{gridRow:6,gridColumn:3}}>57–71</span><span className="parity-periodic-placeholder" style={{gridRow:7,gridColumn:3}}>89–103</span></div></div></section></div>;}
+ if(parity){
+  const color=(id:string)=>PERIODIC_CATEGORIES.find(item=>item.id===id)?.color??'var(--muted)';
+  const colourStyle=(id:string)=>({'--cat-color':color(id)} as CSSProperties);
+  function card(item:typeof ELEMENTS[number],offset=0){
+   const location=periodicPos(item.z);
+   return <NativeButton key={item.z} unstyled type="button" className={'periodic-card'+(selected===item.z?' selected':'')+(matches.includes(item)?'':' dim')}
+    aria-pressed={selected===item.z} aria-label={item.name+' ('+item.sym+')'} title={item.name}
+    style={{...colourStyle(item.cat),gridRow:location.row-offset,gridColumn:location.col}} onClick={()=>setSelected(item.z)}>
+    <span className="periodic-z">{item.z}</span><span className="periodic-sym">{item.sym}</span><span className="periodic-mass">{item.mass}</span>
+   </NativeButton>;
+  }
+  return <div className="parity-tool-page parity-periodic">
+   <div className="page-header"><div><h1>Periodic Table</h1><p className="muted">All 118 elements — search by name, symbol or atomic number.</p></div></div>
+   <section className="card section">
+    <NativeInput aria-label="Find element" placeholder="Search by name, symbol or atomic number…" value={query} onChange={event=>setQuery(event.currentTarget.value)}/>
+    <div className="row periodic-legend" role="group" aria-label="Element category">
+     {[{id:'all',label:'All'},...PERIODIC_CATEGORIES].map(item=><NativeButton key={item.id} unstyled type="button"
+      className={'periodic-legend-chip'+(category===item.id?' active':'')} style={colourStyle(item.id)} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}>{item.label}</NativeButton>)}
+    </div>
+    {(q||category!=='all')&&!matches.length&&<p className="small periodic-no-matches">No elements match — the rest of the table is shown dimmed below.</p>}
+   </section>
+   <section className="card section">{selectedElement?<div className="periodic-detail" style={colourStyle(element.cat)}>
+    <div className="periodic-detail-sym">{element.sym}</div><div><strong>{element.name}</strong>
+     <span className="small">Atomic number {element.z} · atomic mass {element.mass} · {PERIODIC_CATEGORIES.find(item=>item.id===element.cat)?.label??element.cat}</span></div>
+   </div>:<p className="empty">Select an element below to see details, or search above.</p>}</section>
+   <section className="card section"><div className="periodic-shape-wrap" role="region" aria-label="Periodic table grid" tabIndex={0}>
+    <div className="periodic-shape">{ELEMENTS.filter(item=>periodicPos(item.z).row<=7).map(item=>card(item))}
+     <div className="periodic-placeholder" style={{gridColumn:3,gridRow:6}}>57–71</div><div className="periodic-placeholder" style={{gridColumn:3,gridRow:7}}>89–103</div>
+    </div>
+    <div className="periodic-shape periodic-shape-footer">{ELEMENTS.filter(item=>periodicPos(item.z).row>7).map(item=>card(item,7))}</div>
+   </div></section>
+  </div>;
+ }
  return <><h1>Periodic table</h1><section className="study-panel sl-stack"><TextInput label="Find element" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/><SelectField label="Element category" options={[{id:'all',label:'All elements'},...PERIODIC_CATEGORIES.map(c=>({id:c.id,label:c.label}))]} value={category} onChange={setCategory}/><p role="status">{matches.length} matching elements</p><Results rows={[['Element',element.name+' ('+element.sym+')'],['Atomic number',String(element.z)],['Mass / isotope mass number',String(element.mass)],['Category',element.cat]]}/><div className="periodic-scroll" role="region" aria-label="Periodic table grid" tabIndex={0}><div className="periodic-grid">{ELEMENTS.map(e=>{const p=periodicPos(e.z);return <Button key={e.z} variant="outline" size="sm" disabled={!matches.includes(e)} aria-pressed={e.z===selected} aria-label={e.name+' ('+e.sym+')'} onClick={()=>setSelected(e.z)} style={{gridRow:p.row,gridColumn:p.col,borderTop:'3px solid '+(PERIODIC_CATEGORIES.find(c=>c.id===e.cat)?.color??'currentColor')}}><span>{e.z}</span><strong>{e.sym}</strong></Button>;})}</div></div><p className="sl-help">Original StudyLC element reference data. Atomic masses are rounded; radioactive elements may show an isotope mass number. Check the prescribed exam reference table for assessment.</p></section></>;
 }

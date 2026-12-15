@@ -80,24 +80,26 @@ const planningChoices:readonly {id:PlanningMode;label:string;description:string}
  {id:'topics',label:'Topic by topic',description:'Plan the exact topics and homework to work on.'},
  {id:'subject',label:'Subject only',description:'Plan the subject; you choose what to do within it.'},
  {id:'none',label:'Nothing',description:'Leave study content for you to choose.'},
- {id:'custom',label:'My own timetable',description:'Build your own weekly study timetable: choose subjects and duration.'}
+ {id:'custom',label:'My own timetable',description:'Build your own weekly study timetable: you choose which subjects go in each study session, and for how long.'}
 ];
 export function AccountPlanningModePanel({snapshot,revision,writer,disabled=false,onPendingChange}:{snapshot:LegacyStudySnapshot;revision:string;writer:Pick<AccountStudyWriter,'commit'>;disabled?:boolean;onPendingChange:(value:boolean)=>void}){
  const mode=readPlanningMode(snapshot.settings);
- const [edit,setEdit]=useState<{revision:string;mode:PlanningMode}|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false);
- useEffect(()=>{onPendingChange(busy||!!edit&&edit.mode!==mode);return()=>onPendingChange(false);},[busy,edit,mode,onPendingChange]);
- async function save(){
-  if(!edit||!mode||disabled||pending.current||edit.revision!==revision)return;
-  if(edit.mode===mode){setEdit(null);return;}
+ useEffect(()=>{onPendingChange(busy);return()=>onPendingChange(false);},[busy,onPendingChange]);
+ async function choose(next:PlanningMode){
+  if(mode===null||next===mode||disabled||pending.current)return;
   pending.current=true;setBusy(true);setMessage('');
   try{
-   const result=await writer.commit(edit.revision,current=>applyPlannerCommand(current,{kind:'set-planning-mode',mode:edit.mode}));
-   if(result.status==='saved'){setEdit(null);setMessage('Study planning mode saved. Existing logged work is unchanged.');}
-   else setMessage('message' in result?result.message:'The change could not be confirmed. Refresh and review the current setting.');
+   const result=await writer.commit(revision,current=>applyPlannerCommand(current,{kind:'set-planning-mode',mode:next}));
+   setMessage(result.status==='saved'?'Study planning mode saved. Existing logged work is unchanged.':'message' in result?result.message:'The change could not be confirmed. Refresh and review the current setting.');
   }finally{pending.current=false;setBusy(false);}
  }
- return <section className="card section parity-settings-section sl-stack" aria-label="Study planning preference"><h3>What should study blocks plan?</h3><p className="small">Choose what study blocks contain. Homework due soon is included in the automatic modes.</p>
- {mode===null?<p role="status">The saved planning setting is not recognized. Review the saved data before changing it.</p>:!edit?<><p><strong>{planningChoices.find(choice=>choice.id===mode)?.label}</strong></p><NativeButton type="button" disabled={disabled} onClick={()=>{setMessage('');setEdit({revision,mode});}}>Edit study planning mode</NativeButton></>:<><div className="type-picker" role="group" aria-label="Study planning mode">{planningChoices.map(choice=><NativeButton type="button" key={choice.id} disabled={disabled||busy||edit.revision!==revision} aria-pressed={edit.mode===choice.id} className={'type-option'+(edit.mode===choice.id?' selected':'')} onClick={()=>setEdit({...edit,mode:choice.id})}><strong>{choice.label}</strong><span>{choice.description}</span></NativeButton>)}</div><div className="sl-row"><NativeButton type="button" disabled={disabled||busy||edit.revision!==revision} className="button primary" onClick={()=>void save()}>Save planning mode</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>{setEdit(null);setMessage('');}}>Cancel planning edit</NativeButton></div>{edit.revision!==revision&&<p role="status">Saved data changed. Cancel and reopen the editor before saving.</p>}</>}
- {mode==='custom'&&!edit&&<a href="/study">Open Study to edit your weekly study template</a>}{message&&<p role="status">{message}</p>}</section>;
+ return <section className="settings-row parity-planning-mode" aria-label="Study planning preference">
+  <div><strong>What should study blocks plan?</strong><span className="small">Choose whether each block gets specific topics, only a subject, no study content, or a weekly timetable you build yourself. Homework due soon is included in the automatic modes.</span></div>
+  {mode===null?<p role="status">The saved planning setting is not recognized. Review the saved data before changing it.</p>:<div className="type-picker" role="group" aria-label="Study planning mode">
+   {planningChoices.map(choice=><NativeButton type="button" key={choice.id} disabled={disabled||busy} aria-pressed={mode===choice.id} className={'type-option'+(mode===choice.id?' selected':'')} onClick={()=>void choose(choice.id)}><strong>{choice.label}</strong><span>{choice.description}</span></NativeButton>)}
+  </div>}
+  {message&&<p role="status">{message}</p>}
+ </section>;
 }
