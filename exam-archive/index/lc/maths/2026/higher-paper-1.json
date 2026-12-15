@@ -190,7 +190,80 @@
       "schemePages": [
         7
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation"
+      ],
+      "skills": [
+        "solve equation",
+        "isolate radical",
+        "square both sides",
+        "verify solution"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 4,
+              "rect": [
+                9.23873,
+                17.10376,
+                91.04347,
+                49.17332
+              ]
+            }
+          ],
+          "rawText": "(a) \nSolve the following equation in 𝑎𝑎∈ℝ, 𝑎𝑎≥−7: \n5 = 1 + √𝑎𝑎+ 7 \n 𝑝𝑛𝑠𝑛𝑝𝑠\n",
+          "text": "(a) Solve the following equation in a ∈ ℝ, a ≥ −7:\n5 = 1 + √(a + 7)",
+          "latex": "5 = 1 + \\sqrt{a+7}",
+          "figures": [],
+          "review": "visually checked against original PDF; normalize duplicated math glyphs and exclude neighboring hidden text"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 7,
+              "rect": [
+                9.40671,
+                11.16337,
+                93.05919,
+                32.3025
+              ]
+            }
+          ],
+          "rawText": "(a) \n \n5 = 1 + √𝑎𝑎+ 7 \n⇔ \n4 = √𝑎𝑎+ 7 \n⇔ \n16 = 𝑎𝑎+ 7 \n⇔ \n𝑎𝑎= 9 \nScale 5C (0, 2, 3, 5) \nAccept correct answer if verified. \nLow Partial Credit \n• Work of merit, for example, one relevant \noperation indicated or carried out \nHigh Partial Credit \n• One error, otherwise correct \n• Linear equation in 𝑎𝑎 𝟏\n",
+          "text": "5 = 1 + √(a + 7)\n⇔ 4 = √(a + 7)\n⇔ 16 = a + 7\n⇔ a = 9\nScale 5C (0, 2, 3, 5). Accept correct answer if verified.\nLow Partial Credit: Work of merit, for example, one relevant operation indicated or carried out.\nHigh Partial Credit: One error, otherwise correct; linear equation in a.",
+          "figures": [],
+          "review": "visually checked original row; general scheme conditions still pending"
+        },
+        "answerRegions": [
+          {
+            "page": 4,
+            "rect": [
+              13.7741,
+              25.06176,
+              90.20359,
+              48.81699
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q1B",
