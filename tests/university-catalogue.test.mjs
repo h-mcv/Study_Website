@@ -112,3 +112,25 @@ test('subject filters distinguish compulsory subjects, alternatives and unknown 
  assert.equal(assessMissingSubjects({...course('DN670'),requirements:{entry_requirements_status:'unknown'}},['maths']).status,'unknown');
  for(const c of courses)for(const id of ['maths','third-language','lab-science','chemistry','irish'])assert.ok(['required','alternative','unknown','not-listed'].includes(assessMissingSubjects(c,[id]).status));
 });
+
+import {savedSubjectSelection,latestCoursePoints,pointsGap,shouldHideCourse} from '../preview/src/features/cao/personal-course-fit.ts';
+test('personal course fit uses saved LC subjects, does not hide unknowns and highlights only ordinary points',()=>{
+ const subjects=['maths','english','irish','spanish','physics','economics','music'].map(id=>({id,name:id,taxonomyId:id,active:true,examSubject:true}));
+ const snapshot={settings:{},subjects};
+ const selection=savedSubjectSelection(snapshot);
+ assert.ok(selection.usable);assert.ok(selection.missing.includes('chemistry'));assert.ok(!selection.missing.includes('physics'));assert.ok(!selection.missing.includes('third-language'));assert.ok(selection.missing.includes('other-language'));
+ assert.equal(savedSubjectSelection({...snapshot,subjects:subjects.slice(0,2)}).usable,false);
+ const ef=courses.find(c=>c.code==='DN670'),medicine=courses.find(c=>c.code==='CK701');
+ assert.equal(shouldHideCourse(medicine,selection.missing,true),true);
+ assert.equal(shouldHideCourse(ef,selection.missing,true),false);
+ assert.equal(shouldHideCourse(medicine,selection.missing,false),false);
+ assert.equal(shouldHideCourse({...ef,requirements:{entry_requirements_status:'unknown'}},selection.missing,true),false);
+ assert.equal(pointsGap(ef,550,50),75);assert.equal(pointsGap(ef,600,50),null);assert.equal(pointsGap(medicine,500,50),null);
+ assert.equal(pointsGap(ef,null,50),null);
+ const withoutLanguage=savedSubjectSelection({...snapshot,subjects:subjects.filter(s=>s.id!=='spanish')});
+ assert.equal(shouldHideCourse(ef,withoutLanguage.missing,true),true);
+ const sittings=subjects.map(s=>({subjectId:s.id,result:{markingType:'lc',level:'H',band:2}}));
+ const exams=[{id:'earlier',kind:'summer',end:'2026-06-01',sittings},{id:'latest',kind:'christmas',end:'2026-12-10',sittings},{id:'pending',kind:'mock',end:'2027-02-01',sittings:sittings.slice(0,5)}];
+ assert.deepEqual(latestCoursePoints({...snapshot,exams}),{total:553,label:'Christmas exams',date:'2026-12-10',count:7});
+ assert.equal(latestCoursePoints({...snapshot,exams:[{...exams[0],sittings:sittings.slice(0,5)}]}),null);
+});
