@@ -11,6 +11,8 @@ import type {StudySearchRecord} from '../../parity/study-record-search';
 import {readPlannerData} from '../planner/backup-planner';
 import type {LocalPlannerRepository,LocalWorkspaceRead} from '../planner/planner-repository';
 import {AssessmentsView} from '../assessments/AssessmentsView';
+import {applyMarkedExamImport} from '../assessments/marked-exam-model';
+import {pagesBase} from '../../pages-path';
 import {applyResultCommand,deleteAssessment} from '../assessments/assessment-model';
 import {applyExamSetup} from '../assessments/exam-setup-model';
 import {applyTestCommand} from '../assessments/test-model';
@@ -65,7 +67,7 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
   {workspace==='classes'&&!practiceSection&&<ClassesView snapshot={snapshot}
    saveTopic={command=>save(current=>applyTopicCommand(current,command))} saveNote={command=>save(current=>applyNoteCommand(current,command))}
    saveWordbank={command=>save(current=>applyWordbankCommand(current,command))} onPendingChange={setEditing} onLanguagePendingChange={setLanguage}/>}
-  {workspace==='tests-and-exams'&&<AssessmentsView snapshot={snapshot} saveEvent={command=>save(current=>applyPlannerCommand(current,command))} saveTest={command=>save(current=>applyTestCommand(current,command))}
+  {workspace==='tests-and-exams'&&<AssessmentsView snapshot={snapshot} markedExamDemo={!!pagesBase} saveMarkedExam={input=>save(current=>applyMarkedExamImport(current,input))} saveEvent={command=>save(current=>applyPlannerCommand(current,command))} saveTest={command=>save(current=>applyTestCommand(current,command))}
    saveExamSetup={command=>save(current=>applyExamSetup(current,command))} saveResult={command=>save(current=>applyResultCommand(current,command))}
    saveCoursework={command=>save(current=>applyCourseworkCommand(current,command))} removeAssessment={id=>save(current=>deleteAssessment(current,id))}
    onGradePendingChange={setEditing}/>}

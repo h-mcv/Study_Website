@@ -1,4 +1,4 @@
-import {useContext,useEffect,useState} from 'react';
+import {useCallback,useContext,useEffect,useState} from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyAssessments} from './LegacyAssessments';
 import {Button,SelectField} from '../../ui/controls';
@@ -22,7 +22,9 @@ import type {CalendarCommand} from './official-exam-calendar';
 import {PrepProjects} from '../exam-prep/PrepProjects';
 import type {PrepProjectSave} from '../exam-prep/prep-projects';
 import {type createStudyAiJson} from '../../data/study-ai-json';
-export type AssessmentProps={snapshot:LegacyStudySnapshot;saveEvent?:SavePlanner;saveCalendar?:(command:CalendarCommand)=>Promise<boolean>;onCalendarPendingChange?:((pending:boolean)=>void)|undefined;savePrepProject?:PrepProjectSave;onPrepProjectPendingChange?:((pending:boolean)=>void)|undefined;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>;saveTopicOutcome?:(command:TopicOutcomeCommand)=>Promise<boolean>;saveExamSetup?:(command:ExamSetupCommand)=>Promise<boolean>;removeAssessment?:(id:string)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onGradePendingChange?:((pending:boolean)=>void)|undefined};
+import {MarkedExamUpload} from './MarkedExamUpload';
+import type {MarkedExamInput} from './marked-exam-model';
+export type AssessmentProps={saveMarkedExam?:(input:MarkedExamInput)=>Promise<boolean>;markedExamDemo?:boolean;snapshot:LegacyStudySnapshot;saveEvent?:SavePlanner;saveCalendar?:(command:CalendarCommand)=>Promise<boolean>;onCalendarPendingChange?:((pending:boolean)=>void)|undefined;savePrepProject?:PrepProjectSave;onPrepProjectPendingChange?:((pending:boolean)=>void)|undefined;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>;saveTopicOutcome?:(command:TopicOutcomeCommand)=>Promise<boolean>;saveExamSetup?:(command:ExamSetupCommand)=>Promise<boolean>;removeAssessment?:(id:string)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onGradePendingChange?:((pending:boolean)=>void)|undefined};
 type Assessment=ReturnType<typeof readAssessments>['assessments'][number];
 type Sitting=Assessment['sittings'][number];
 function TopicOutcomes({exam,sitting,save}:{exam:Assessment;sitting:Sitting;save?: (command:TopicOutcomeCommand)=>Promise<boolean>}){
@@ -40,7 +42,12 @@ function TopicOutcomes({exam,sitting,save}:{exam:Assessment;sitting:Sitting;save
 }
 export function AssessmentsView(props:AssessmentProps){
  useOfficialExamImport(props.snapshot,props.saveExamSetup);
- return useContext(ParityContext)?<LegacyAssessments {...props}/>:<WorkspaceAssessments {...props}/>;
+ const parity=useContext(ParityContext);
+ const [assessmentPending,setAssessmentPending]=useState(false),[uploadPending,setUploadPending]=useState(false);
+ const reportAssessment=useCallback((pending:boolean)=>setAssessmentPending(pending),[]);
+ useEffect(()=>{props.onGradePendingChange?.(assessmentPending||uploadPending);return()=>props.onGradePendingChange?.(false);},[assessmentPending,uploadPending,props.onGradePendingChange]);
+ const childProps={...props,onGradePendingChange:reportAssessment};
+ return <>{props.saveMarkedExam&&<MarkedExamUpload snapshot={props.snapshot} save={props.saveMarkedExam} request={props.photoRequest} demo={props.markedExamDemo===true} disabled={assessmentPending} onPendingChange={setUploadPending}/>} {parity?<LegacyAssessments {...childProps}/>:<WorkspaceAssessments {...childProps}/>}</>;
 }
 function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange}:AssessmentProps){
  const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);const [removing,setRemoving]=useState(false),[removeMessage,setRemoveMessage]=useState('');
