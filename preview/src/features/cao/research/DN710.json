@@ -1,0 +1,693 @@
+{
+  "code": "DN710",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Economics (single major ECS4)"
+    },
+    {
+      "label": "Duration",
+      "value": "3 years; international pathway may add a year"
+    },
+    {
+      "label": "2027 LC maths minimum (catalogue)",
+      "value": "H5"
+    },
+    {
+      "label": "Core credits by stage",
+      "value": "40 / 30 / 20"
+    },
+    {
+      "label": "Research project",
+      "value": "10 ECTS over autumn and spring"
+    },
+    {
+      "label": "Research project effort",
+      "value": "220 hours"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Quantitative foundation",
+      "text": "Single-major economics is designed for intensive economic analysis from entry, combining economic reasoning, mathematical methods, statistics and data skills rather than a broad business core.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "title": "First-stage curriculum",
+      "text": "Eight core units give 40 ECTS. At least three five-credit options come from adjacent disciplines, including calculus, linear algebra, sociology, geography and politics. The remaining credit is an option/elective.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "title": "Second-stage curriculum",
+      "text": "Six compulsory modules total 30 credits, including R programming, optimisation and econometrics. Choose at least four economics options (20 credits); the remaining ten are option/elective credits.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "title": "Third-stage curriculum",
+      "text": "A ten-credit research project and advanced micro/macro form the 20-credit core. At least one advanced econometrics option and a further 25-credit option requirement apply, including at least 20 at level three. A module shown in two lists cannot earn credits twice; verify registration treatment.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "title": "Project assessment",
+      "text": "ECON30310 allocates 20% to a detailed proposal, 10% continuous exercises, 10% presentation and 60% final research thesis. The descriptor recommends prior ECON30130 or equivalent econometrics, and excludes duplicate research modules.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ECON30310&TERMCODE=202600&p_tag=MODULE"
+    },
+    {
+      "title": "Research workload and integrity",
+      "text": "The project lists 220 effort hours including 200 autonomous. Lectures, meetings and presentations support research. AI can assist programming, literature and data searches under this module's policy; the student must write the paper without AI assistance.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ECON30310&TERMCODE=202600&p_tag=MODULE"
+    },
+    {
+      "title": "Applied choices",
+      "text": "Examples span public economics, labour, development, health, international money, trade, corporate finance, environmental economics and field experiments. These allow policy or finance emphasis without replacing required econometrics.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "title": "Comparison with Economics and Finance",
+      "text": "DN670 has finance, accounting, analysis and linear algebra in its early core. DN710 offers concentrated economics and research with less compulsory business study; students interested in banking should compare the actual quantitative and finance options and placement routes.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSS2&p_tag=MODULES"
+    },
+    {
+      "title": "Comparison with Economics, Mathematics and Statistics",
+      "text": "The EMS route combines more mathematics/statistics subject requirements. DN710 is a different entry route and does not guarantee transfer; compare prerequisites, mathematical proof content and project opportunities.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=EMS1&p_tag=COURSE"
+    },
+    {
+      "title": "Career and study decisions",
+      "text": "Economic analysis, policy and research skills are relevant to government, business and postgraduate study. A quantitative research portfolio can matter for postgraduate economics; ask for placement and graduate statistics rather than treating a list of possible careers as outcome evidence.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit audit",
+      "value": "Stage 1 40 core; stage 2 30 core; stage 3 20 core. Stage 3 A/B/C overlap and minimum requirements must be fulfilled using unique credits."
+    },
+    {
+      "title": "Stage 4 scope",
+      "value": "Catalogue repeats the final-stage core in stage 4 for the alternative longer pathway; do not count both for the three-year programme."
+    },
+    {
+      "title": "Option coverage",
+      "value": "Stage 3 advanced menu is selected, not exhaustive."
+    }
+  ],
+  "caveats": [
+    "Full final-year optional menu and all assessment splits not independently captured.",
+    "Classification, confirmed internship eligibility, and graduate employment data remain outstanding.",
+    "Entry threshold and places retained from existing canonical catalogue; no future CAO point prediction."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ECON10730",
+      "title": "Data Analysis for Economists",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ECON10740",
+      "title": "Exploring Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ECON10770",
+      "title": "Introduction to Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ECON10790",
+      "title": "Mathematics for Economists",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ECON20040",
+      "title": "Statistics for Economists",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ECON10010",
+      "title": "Principles of Microeconomics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ECON10020",
+      "title": "Principles of Macroeconomics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ECON20130",
+      "title": "Economic History: Middle Ages to World War II",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "GEOG10140",
+      "title": "Mapping a Sustainable World",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "MST10010",
+      "title": "Calculus I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "SOC10010",
+      "title": "Theorising Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "SOC10020",
+      "title": "Introduction to Sociology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "GEOG10080",
+      "title": "Dynamic Earth",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "GEOG10100",
+      "title": "People, Places, Regions",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "MST10030",
+      "title": "Linear Algebra I",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "POL10120",
+      "title": "Foundations in Global Development",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "POL10180",
+      "title": "Foundations of Political Theory",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 1,
+      "code": "SOC10060",
+      "title": "Ireland in Comparative Perspective",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Minimum three options; one further elective/option"
+    },
+    {
+      "year": 2,
+      "code": "ECON20010",
+      "title": "Intermediate Microeconomics I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ECON20240",
+      "title": "R for Economists",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ECON20250",
+      "title": "Optimisation for Economists",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ECON30130",
+      "title": "Econometrics: Applying Statistics to Economic Data",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ECON20020",
+      "title": "Intermediate Macroeconomics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ECON20180",
+      "title": "Intermediate Microeconomics II",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ECON20060",
+      "title": "Irish Economy: Policy Making in a Global Context",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Choose at least four"
+    },
+    {
+      "year": 2,
+      "code": "ECON20080",
+      "title": "Economic Policy Analysis",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Choose at least four"
+    },
+    {
+      "year": 2,
+      "code": "ECON20190",
+      "title": "Introduction to Financial Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Choose at least four"
+    },
+    {
+      "year": 2,
+      "code": "ECON20100",
+      "title": "Game Theory",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Choose at least four"
+    },
+    {
+      "year": 2,
+      "code": "ECON20120",
+      "title": "Economics of the European Union",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Choose at least four"
+    },
+    {
+      "year": 2,
+      "code": "ECON20160",
+      "title": "Economics of the Environment",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Choose at least four"
+    },
+    {
+      "year": 2,
+      "code": "ECON20230",
+      "title": "Economics, Organisation and Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_rule": "Choose at least four"
+    },
+    {
+      "year": 3,
+      "code": "ECON30310",
+      "title": "Economics Research Project",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "assessment_source": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ECON30310&TERMCODE=202600&p_tag=MODULE",
+      "exam_coursework": {
+        "proposal": 20,
+        "continuous_assessment": 10,
+        "presentation": 10,
+        "thesis": 60
+      },
+      "workload_hours": 220,
+      "autonomous_learning_hours": 200
+    },
+    {
+      "year": 3,
+      "code": "ECON30290",
+      "title": "Advanced Microeconomics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ECON30120",
+      "title": "Advanced Macroeconomics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ECON30540",
+      "title": "Advanced Econometrics: Time Series",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "A",
+      "selection_rule": "At least one; may take both if permitted; count credits once"
+    },
+    {
+      "year": 3,
+      "code": "ECON30530",
+      "title": "Advanced Econometrics: Microeconometrics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "A",
+      "selection_rule": "At least one; may take both if permitted; count credits once"
+    },
+    {
+      "year": 3,
+      "code": "CHN30060",
+      "title": "Chinese Economy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30100",
+      "title": "Economics of Health and Health Policy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30150",
+      "title": "International Money and Banking",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30160",
+      "title": "International Trade Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30360",
+      "title": "Labour Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30400",
+      "title": "Political Economy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30410",
+      "title": "Development Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30630",
+      "title": "Economics of Corporate Finance",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30170",
+      "title": "Intermediate Financial Economics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30190",
+      "title": "Public Economics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30430",
+      "title": "Economics of International Finance",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30500",
+      "title": "Field Experiments in Social Science",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30600",
+      "title": "Economics of Climate Change",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "At least 20 level-3 ECTS; 25 across B/C, full list in catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON20060",
+      "title": "Irish Economy: Policy Making in a Global Context",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "C",
+      "selection_rule": "At most one towards 25-credit option requirement; do not repeat prior credit"
+    },
+    {
+      "year": 3,
+      "code": "ECON20080",
+      "title": "Economic Policy Analysis",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "C",
+      "selection_rule": "At most one towards 25-credit option requirement; do not repeat prior credit"
+    },
+    {
+      "year": 3,
+      "code": "ECON20190",
+      "title": "Introduction to Financial Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "C",
+      "selection_rule": "At most one towards 25-credit option requirement; do not repeat prior credit"
+    },
+    {
+      "year": 3,
+      "code": "ECON20100",
+      "title": "Game Theory",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "C",
+      "selection_rule": "At most one towards 25-credit option requirement; do not repeat prior credit"
+    },
+    {
+      "year": 3,
+      "code": "ECON20120",
+      "title": "Economics of the European Union",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "C",
+      "selection_rule": "At most one towards 25-credit option requirement; do not repeat prior credit"
+    },
+    {
+      "year": 3,
+      "code": "ECON20160",
+      "title": "Economics of the Environment",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "C",
+      "selection_rule": "At most one towards 25-credit option requirement; do not repeat prior credit"
+    },
+    {
+      "year": 3,
+      "code": "ECON20230",
+      "title": "Economics, Organisation and Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+      "selection_group": "C",
+      "selection_rule": "At most one towards 25-credit option requirement; do not repeat prior credit"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ECS4&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ECON30310&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSS2&p_tag=MODULES",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=EMS1&p_tag=COURSE"
+  ]
+}

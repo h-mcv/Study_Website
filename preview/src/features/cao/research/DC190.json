@@ -1,0 +1,1201 @@
+{
+  "code": "DC190",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BEng (Hons) or integrated BEng/MEng"
+    },
+    {
+      "label": "INTRA",
+      "value": "Six months in year 3"
+    },
+    {
+      "label": "Master's transfer",
+      "value": "50% aggregate across years 1–3, subject to approval"
+    },
+    {
+      "label": "BEng classification",
+      "value": "Year 3 contribution 15%; year 4 remainder"
+    },
+    {
+      "label": "Integrated classification",
+      "value": "0/0/10/20/70%"
+    },
+    {
+      "label": "Master's final project",
+      "value": "15 ECTS"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Hardware and software focus",
+      "text": "The course combines electronics, physical systems, embedded programming and communications. It is not simply a software development degree. The common first-year plan introduces mechanics, design and materials before specialising.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "title": "First-year assessments",
+      "text": "The DCU shared first-year table gives ten units and 60 credits. Project drawing is entirely coursework, software and statics use 40% coursework and 60% exam, and Engineering Mathematics II uses 30/70. These are published introductory figures, not a guarantee of later registration details.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/getting-started"
+    },
+    {
+      "title": "Second and third years",
+      "text": "Study shifts towards circuit design, operating systems, algorithms, electromagnetism, signal processing and networks. Robotics and AI bot projects integrate theory with practical work. The public course list does not give all credits or individual assessments.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "title": "Industrial experience",
+      "text": "The advertised INTRA period is six months during third year. The school describes paid placements; students should verify employer allocation, pay, travel and alternatives if placement cannot be secured.",
+      "kind": "verified_summary",
+      "source_url": "https://ece.eeng.dcu.ie/study"
+    },
+    {
+      "title": "BEng major choices",
+      "text": "The 2026/27 regulations set out 60-credit final-year plans in IoT, machine learning and electronic devices/systems. All include a 15-credit specialist project, control, architecture and digital filters. IoT has two restricted option groups; other plans differ in their selected hardware/software subjects.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Integrated pathway",
+      "text": "Transfer into year four requires at least a 50% aggregate across years one to three, alongside academic record and capacity considerations. The integrated route is distinct from the separate 90-credit postgraduate MECE award.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Classification and exit",
+      "text": "Integrated award years three/four/five contribute 10/20/70 percent; both qualifications receive that classification. An exceptional fourth-year exit requires a 15-credit summer project and uses 15/85 weighting across years three and four.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Published credit discrepancies",
+      "text": "The integrated machine-learning year-four list sums to 52.5 rather than 60; the year-five list contains 60 compulsory credits plus a stated 7.5-credit choice, giving 67.5 rather than 60. The regulations also say four integrated majors but name three. Store the rows as printed and ask for a corrected registration plan.",
+      "kind": "verification_note",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Progression and assessment",
+      "text": "The normal requirement is 60 credits; carrying a single module of up to ten credits needs exceptional approval. For PHY1034 and EEG1009 the higher of the weighted combined mark and terminal exam mark applies. Compensation on the integrated programme is limited to years one to four.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Decision guidance",
+      "text": "Compare computer science for software depth, electronic engineering for circuits and embedded systems, and mechatronics for mechanical/control integration. Review actual project examples and laboratory support. Choose an MEng for the intended professional or technical depth, not merely the title.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "title": "Accreditation and professional pathway",
+      "text": "DCU identifies Engineers Ireland accreditation. Check the precise award and cohort with the professional body; experience and individual registration/chartered status require further steps.",
+      "kind": "verified_summary",
+      "source_url": "https://ece.eeng.dcu.ie/study"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit reconciliation",
+      "value": "Shared first year 60; all three BEng year-four pathways 60 after option quotas; integrated IoT year four and five 60; Nanotechnology/Photonics year four and five 60; integrated ML year four 52.5 and year five 67.5 including one stated option."
+    },
+    {
+      "title": "Source contradiction",
+      "value": "Integrated ML year five has 60 compulsory credits before adding the stated 7.5 option, giving 67.5. If counting both alternatives it totals 75. Do not select both."
+    },
+    {
+      "title": "Module scope",
+      "value": "Years 2–3 are topic-level records; final years are pathway-tagged regulatory rows. The fourth-year BEng section itself uses inconsistent ECE4/ECEi4 labels."
+    }
+  ],
+  "caveats": [
+    "Integrated ML year 4/5 credit inconsistencies unresolved; no inferred replacement modules.",
+    "Full year 2/3 module codes and credits and comprehensive assessment weights not available in inspected sources.",
+    "No independent employer outcome dataset."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "EEG1000",
+      "title": "Fundamentals of Professional Development",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 70,
+        "exam": 30
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1001",
+      "title": "Project and Technical Drawing",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1002",
+      "title": "Software Development for Engineers",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 40,
+        "exam": 60
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1003",
+      "title": "Engineering Mechanics: Statics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 40,
+        "exam": 60
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1004",
+      "title": "Introduction to Electronics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1005",
+      "title": "Numerical Problem Solving for Engineers",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1006",
+      "title": "Materials Engineering",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1007",
+      "title": "Engineering Mathematics 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1008",
+      "title": "Engineering Mathematics 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 30,
+        "exam": 70
+      }
+    },
+    {
+      "year": 1,
+      "code": "FSH104",
+      "title": "Basic Sciences for Engineering",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 2,
+      "title": "Engineering Mathematics III and IV",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "Circuit Analysis Techniques",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "Data Communications and Networks I",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "New Enterprise Development (Team Project)",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "C/C++ Programming and Algorithms for Engineers",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "Digital and Analogue Electronics I and II",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "Operating Systems",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "Embedded Systems",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "Electromagnetism",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 2,
+      "title": "Algorithms and AI Bot Project",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Electromagnetism II",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Electromechanical Systems",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Signals",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Analogue Circuits and Design",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Data Communications and Networks II",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Computation and Simulation",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Engineering Mathematics V",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Mobile Robotics (Team Project)",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "Introduction to Systems, Signals and Control",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 3,
+      "title": "INTRA (6 months)",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering"
+    },
+    {
+      "year": 4,
+      "code": "EEN1047",
+      "title": "Control Systems Analysis",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1056",
+      "title": "Computer Architecture and HDL",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1034",
+      "title": "DSP: Digital Filters and DFT",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1053",
+      "title": "Introduction to Engineering Management",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1097",
+      "title": "Edge Programming with C/C++ and Rust",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1050",
+      "title": "Internet of Things Project",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1043",
+      "title": "Wireless/Mobile Communications",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 4,
+      "code": "EEN1083",
+      "title": "Data Analysis and Machine Learning I",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 4,
+      "code": "EEN1037",
+      "title": "Web Application Development",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations",
+      "selection_group": "B",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 4,
+      "code": "EEN1040",
+      "title": "Bioelectronics",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng IoT",
+      "cohort": "2026/27 regulations",
+      "selection_group": "B",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 4,
+      "code": "EEN1047",
+      "title": "Control Systems Analysis",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1056",
+      "title": "Computer Architecture and HDL",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1034",
+      "title": "DSP: Digital Filters and DFT",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1053",
+      "title": "Introduction to Engineering Management",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1083",
+      "title": "Data Analysis and Machine Learning I",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1044",
+      "title": "Image Processing and Analysis (Plus)",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1051",
+      "title": "Machine Learning Project",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1037",
+      "title": "Web Application Development",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1047",
+      "title": "Control Systems Analysis",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1056",
+      "title": "Computer Architecture and HDL",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1034",
+      "title": "DSP: Digital Filters and DFT",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1053",
+      "title": "Introduction to Engineering Management",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1049",
+      "title": "Solid State Electronics and Semiconductor Devices",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1052",
+      "title": "Electronic Devices and Systems Project",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1040",
+      "title": "Bioelectronics",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1097",
+      "title": "Edge Programming with C/C++ and Rust",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 4,
+      "code": "EEN1083",
+      "title": "Data Analysis and Machine Learning I",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "BEng Electronic Devices and Systems",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 4,
+      "code": "EEN1047",
+      "title": "Control Systems Analysis",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1056",
+      "title": "Computer Architecture and HDL",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1034",
+      "title": "DSP: Digital Filters and DFT",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1053",
+      "title": "Introduction to Engineering Management",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1097",
+      "title": "Edge Programming with C/C++ and Rust",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1060",
+      "title": "RD&I Training and Project Planning",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1037",
+      "title": "Web Application Development",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1040",
+      "title": "Bioelectronics",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1083",
+      "title": "Data Analysis and Machine Learning I",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1047",
+      "title": "Control Systems Analysis",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1056",
+      "title": "Computer Architecture and HDL",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1034",
+      "title": "DSP: Digital Filters and DFT",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1053",
+      "title": "Introduction to Engineering Management",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1097",
+      "title": "Edge Programming with C/C++ and Rust",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1060",
+      "title": "RD&I Training and Project Planning",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1037",
+      "title": "Web Application Development",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1083",
+      "title": "Data Analysis and Machine Learning I",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1047",
+      "title": "Control Systems Analysis",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1056",
+      "title": "Computer Architecture and HDL",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1034",
+      "title": "DSP: Digital Filters and DFT",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1053",
+      "title": "Introduction to Engineering Management",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1049",
+      "title": "Solid State Electronics and Semiconductor Devices",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1060",
+      "title": "RD&I Training and Project Planning",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1048",
+      "title": "Mechatronic System Simulation and Control",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1083",
+      "title": "Data Analysis and Machine Learning I",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 4,
+      "code": "EEN1045",
+      "title": "Optical Communication Systems Design",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 4,
+      "code": "EEN1040",
+      "title": "Bioelectronics",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 5,
+      "code": "EEN1058",
+      "title": "Network Performance",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1043",
+      "title": "Wireless/Mobile Communications",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1074",
+      "title": "Blockchain Scalability",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1068",
+      "title": "Entrepreneurship for Engineers",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1071",
+      "title": "Connected Embedded Systems",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1059",
+      "title": "Security for IoT and Edge Networks",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1062",
+      "title": "Internet of Things Masters Project",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated IoT",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1044",
+      "title": "Image Processing and Analysis (Plus)",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1058",
+      "title": "Network Performance",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1072",
+      "title": "Data Analysis and Machine Learning II",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1068",
+      "title": "Entrepreneurship for Engineers",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1071",
+      "title": "Connected Embedded Systems",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1001",
+      "title": "Computer Vision",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1098",
+      "title": "Machine Learning Masters Project",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1059",
+      "title": "Security for IoT and Edge Networks",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 5,
+      "code": "EEN1073",
+      "title": "Real-Time Digital Signal Processing",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Machine Learning",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 5,
+      "code": "EEN1067",
+      "title": "Photonics Devices",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1003",
+      "title": "Nanoelectronics Technology",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1068",
+      "title": "Entrepreneurship for Engineers",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1090",
+      "title": "Semiconductor Device Manufacturing",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1076",
+      "title": "Photonics Applications and Technologies",
+      "ects": 7.5,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1065",
+      "title": "Nanotechnology and Photonics Masters Project",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations"
+    },
+    {
+      "year": 5,
+      "code": "EEN1073",
+      "title": "Real-Time Digital Signal Processing",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 5,
+      "code": "EEN1079",
+      "title": "Energy System Decarbonisation",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    },
+    {
+      "year": 5,
+      "code": "EEN1104",
+      "title": "CMOS Analog Integrated Circuit Design",
+      "ects": 7.5,
+      "status": "option",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "pathway": "Integrated Nanotechnology and Photonics",
+      "cohort": "2026/27 regulations",
+      "selection_group": "A",
+      "selection_rule": "Choose one from this group"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/electronic-and-computer-engineering",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://www.dcu.ie/getting-started",
+    "https://ece.eeng.dcu.ie/study"
+  ]
+}

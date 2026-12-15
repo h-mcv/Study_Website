@@ -76,3 +76,11 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - AU975, CK606, DC119 public research profiles. ATU: PSI conditional accreditation, dated clinical assessment/progression evidence and CAO entry alert; full module catalogue inaccessible. CK606: current year one and explicitly historical years 2–4, studio and registration pathway. DC119: complete DCU years 1–2 menus, current award and progression regulations, overseas placeholders and optional DCU-only final-year menu. Internship duration conflict flagged. No invented host credits.
 - Validation: JSON parse, canonical course code/points, unique module rows, source mappings, architecture four 60-credit totals, DCU core totals 65/35/40 with option quotas. PDF screenshots inspected for CAO alert and PSI report. No catalogue or comparison changes. No local build/browser test.
 - Prior workflow baseline 35 fully expanded; 31 further partial, 80 awaiting expansion (66/146 touched). Next DC190, DC204, DN710, GY303, LM077, LM106, SE525, subject to prior coverage.
+
+## 2026-12-15 — batch 62
+
+- DC190: first-year credits and assessment weights; years 2–3 public topic menus; three BEng and three integrated major tables; classification, progression and placement. Integrated ML lists total 52.5 in year 4 and 67.5 in year 5 after applying one option; discrepancy flagged, no invented resolution.
+- DC204: five-year topics, verified module descriptors and placement workload, attendance and award rules, contradictory master's eligibility statements, ARTI recognition as stated by DCU. Full credit schedule outstanding.
+- DN710: all single-major core modules, optional menu, project assessment and workload, comparisons with DN670 and EMS. Advanced options selected rather than exhaustive.
+- Validation: JSON parse, canonical course identities and points, unique year/pathway module rows, source mappings, first-year engineering and economics core totals; regulatory credit discrepancies explicitly preserved. No local build/browser test. No catalogue or comparison changes.
+- Prior workflow baseline 35 fully expanded; 34 further partial, 77 awaiting expansion (69/146 touched). Next GY303, LM077, LM106, SE525, subject to prior coverage.

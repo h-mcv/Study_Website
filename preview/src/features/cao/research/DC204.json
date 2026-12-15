@@ -1,0 +1,445 @@
+{
+  "code": "DC204",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Athletic Therapy and Training; optional integrated MSc Athletic Therapy and Strength and Conditioning"
+    },
+    {
+      "label": "Duration",
+      "value": "4 or 5 years"
+    },
+    {
+      "label": "Clinical attendance requirement",
+      "value": "80% in named modules"
+    },
+    {
+      "label": "Integrated classification",
+      "value": "0/10/30/25/35%"
+    },
+    {
+      "label": "Integrated placement",
+      "value": "20 ECTS; 320 clinical hours"
+    },
+    {
+      "label": "2027/28 integrated year-five EU listed fee",
+      "value": "€9,100; check status and annual changes"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Clinical versus sport-science focus",
+      "text": "The degree concentrates on musculoskeletal assessment, injury prevention, rehabilitation and safe return to activity. DCU distinguishes it from physiotherapy, whose clinical scope includes neurological, cardiac and respiratory conditions.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "title": "First-year science",
+      "text": "Anatomy, exercise physiology, conditioning and motor learning support clinical practice. DCU's FAQ also says chemistry and physics study are required in first year, even if not previously studied at Leaving Certificate.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "title": "Assessment example",
+      "text": "TRE1008 is five credits with 125 total effort hours, of which 24 are lectures and 12 practicals. Its written group task contributes 40% and online quiz 60%; no formal exam.",
+      "kind": "verified_summary",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1008"
+    },
+    {
+      "title": "Early clinical practice",
+      "text": "TRE1001 provides supervised team experience, documentation, injury assessment and communication. The published workload is 36 practice, 12 seminar, one directed-learning and 76 independent hours. Assessment is coursework only.",
+      "kind": "verified_summary",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1001&yr=2027"
+    },
+    {
+      "title": "Placement sequence",
+      "text": "From second year, students practise in clinics and sports settings. The fourth-year clinical experience involves an extended full-time placement; the BSc descriptor calls for case presentations, fortnightly reflections and supervisor pass/fail evaluation.",
+      "kind": "verified_summary",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1005"
+    },
+    {
+      "title": "Integrated clinical experience",
+      "text": "TRE1007 is a distinct 20-credit module involving three to four months, at least 20 hours weekly of supervised hands-on clinical work and conditioning programme design. The descriptor lists 500 effort hours. Case discussions and evidence-based reports support the pass/fail decision.",
+      "kind": "verified_summary",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1007&yr=2027"
+    },
+    {
+      "title": "Attendance and progression",
+      "text": "Regulations specify 80% attendance in named practical and clinical modules, normally 60 credits to progress and narrow exceptions to carrying failed/deferred year-three modules. Students transferring to the integrated fourth year cannot carry modules.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Master's selection discrepancy",
+      "text": "The course page cites H2.2 in years one and two, while 2026/27 ATT regulations specify an average of years two and three and permit consideration of capacity and student record. Use the programme regulations as stronger evidence and confirm the applicable cohort before treating either as definitive.",
+      "kind": "verification_note",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Degree classification",
+      "text": "The integrated award uses years two to five weights of 10/30/25/35. Its fourth-year BSc exit uses 15/50/35 across years two to four. The ordinary ATT regulation lists the latter figures under transitional wording from 2018/19; confirm that these apply to new ordinary BSc entrants.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "title": "Professional scope and further study",
+      "text": "DCU identifies ARTI accreditation. Athletic therapy does not confer physiotherapist registration. Check ARTI membership/certification requirements, and separate admissions if pursuing graduate-entry physiotherapy or other health professions.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "title": "Practical decision guidance",
+      "text": "Compare DC202 for exercise science and performance without the same clinical emphasis, or approved physiotherapy degrees for wider clinical scope. Ask about placement travel and overseas clearance, practical skills assessment, insurance, and student support.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "title": "Fees",
+      "text": "The 2027/28 university fee table lists separate year-five integrated MSc fees. Eligibility for Free Fees or other support differs by student; the fee amounts are not a prediction for the year the student reaches the master's.",
+      "kind": "verified_summary",
+      "source_url": "https://www.dcu.ie/fees/undergraduate-fees-2027-2028"
+    }
+  ],
+  "details": [
+    {
+      "title": "Clinical assessment",
+      "value": "TRE1005 is listed under no ordinary August resit in ATT programme regulations. TRE1007 has a separate integrated module descriptor."
+    },
+    {
+      "title": "Credit coverage",
+      "value": "Only specific module descriptor credits are stored. Topic rows are not a complete credit schedule."
+    },
+    {
+      "title": "Award comparison",
+      "value": "BSc and integrated MSc have different scopes, award calculation and clinical module codes."
+    }
+  ],
+  "caveats": [
+    "Current complete credit schedule and per-module assessment inventory not available.",
+    "Transfer requirement conflict requires clarification; historical/transitional BSc classification wording retained.",
+    "Independent ARTI register and graduate outcome denominators not checked."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BIO1041",
+      "title": "Anatomy 1",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 1,
+      "code": "BIO1042",
+      "title": "Anatomy 2",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 1,
+      "code": "SPO1006",
+      "title": "Introduction to Exercise Science",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 1,
+      "code": "SPO1008",
+      "title": "Motor Control and Learning",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 1,
+      "code": "SPO1007",
+      "title": "Conditioning Science 1: Theoretical Approaches",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 1,
+      "code": "TRE1008",
+      "title": "Introduction to Athletic Therapy & Training",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1008",
+      "exam_coursework": {
+        "group_written_assignment": 40,
+        "quiz": 60
+      },
+      "workload_hours": 125,
+      "contact_hours": 36,
+      "independent_study_hours": 89
+    },
+    {
+      "year": 1,
+      "title": "Physics for Health Science",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 1,
+      "title": "Sport and Exercise Physiology",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 2,
+      "code": "TRE1001",
+      "title": "Introduction to Clinical Practice",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1001&yr=2027",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      },
+      "workload_hours": 125,
+      "professional_practice_hours": 36,
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 2,
+      "code": "TRE1009",
+      "title": "Injuries 1",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 2,
+      "code": "TRE1000",
+      "title": "Injuries 2",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 2,
+      "code": "HEA1046",
+      "title": "Emergency Care",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 2,
+      "title": "Sport and Exercise Biomechanics",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 2,
+      "title": "Integrated Sport and Exercise Physiology",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 2,
+      "title": "Injury Prevention",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 2,
+      "title": "Ethics, Medicolegal and Consultation Skills",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 2,
+      "title": "Psychology of Injury",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 3,
+      "code": "TRE1039",
+      "title": "Manual Therapy",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 3,
+      "code": "TRE1004",
+      "title": "Injuries 3",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 3,
+      "code": "TRE1012",
+      "title": "Rehabilitation",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 3,
+      "code": "TRE1013",
+      "title": "Exercise and Chronic Illness Rehabilitation",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 3,
+      "code": "TRE1002",
+      "title": "Clinical Reasoning in Practice",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 3,
+      "code": "TRE1038",
+      "title": "Pain Science & Applied Modalities",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 3,
+      "title": "Nutrition",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 3,
+      "title": "Injury, Exercise and Sport Biomechanics",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 3,
+      "title": "New Enterprise Development",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 3,
+      "title": "Research Methods",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 4,
+      "code": "TRE1005",
+      "title": "Clinical Experience",
+      "term": "Semester 1",
+      "status": "placement",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1005",
+      "pathway": "BSc",
+      "exam_coursework": "Pass/fail host supervisor evaluation with case presentations, reflections and hours records; no ordinary August resit under ATT regulations"
+    },
+    {
+      "year": 4,
+      "code": "TRE1007",
+      "title": "Clinical Experience 4: Integrating ATT with Strength & Conditioning",
+      "ects": 20,
+      "term": "Semester 1",
+      "status": "placement",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1007&yr=2027",
+      "pathway": "Integrated",
+      "cohort": "2026/27",
+      "exam_coursework": "Pass/fail participation; fortnightly reflections, weekly case studies, monthly writeups",
+      "workload_hours": 500,
+      "clinical_placement_hours": 320,
+      "independent_study_hours": 180
+    },
+    {
+      "year": 4,
+      "code": "TRE1006",
+      "title": "Independent Clinical Practice",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 4,
+      "code": "HEA1048",
+      "title": "Medicine in Sport",
+      "status": "published topic / regulation code",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "attendance_min_percent": 80
+    },
+    {
+      "year": 4,
+      "title": "Research Project",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 4,
+      "title": "Strength and Conditioning 3",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 4,
+      "title": "Developing the Clinician and the Strength and Conditioning Professional",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic"
+    },
+    {
+      "year": 5,
+      "title": "Conditioning Exercise as Medicine",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "pathway": "Integrated MSc"
+    },
+    {
+      "year": 5,
+      "title": "Strength and Conditioning 4",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "pathway": "Integrated MSc"
+    },
+    {
+      "year": 5,
+      "title": "Clinical Exercise Physiology for Strength and Conditioning",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "pathway": "Integrated MSc"
+    },
+    {
+      "year": 5,
+      "title": "Research Project 2",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "pathway": "Integrated MSc"
+    },
+    {
+      "year": 5,
+      "title": "Advanced Clinical and Rehabilitation Experience",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "pathway": "Integrated MSc"
+    },
+    {
+      "year": 5,
+      "title": "Planning Skills for Sport Professionals",
+      "status": "published topic; credits unverified",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+      "pathway": "Integrated MSc"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/athletic-therapy-and-training-athletic",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1008",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1001&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1005",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=TRE1007&yr=2027",
+    "https://www.dcu.ie/fees/undergraduate-fees-2027-2028"
+  ]
+}
