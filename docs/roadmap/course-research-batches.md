@@ -142,3 +142,12 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - TR086: all nine coded German modules, verified 60-credit stage blocks, Erasmus credit and progression rules, 30/70 degree weighting, German case study and 2027 entry requirements. Business topics indicative; individual business module tables outstanding.
 - Five files read back on main: 49 sections, 166 module/option/grouped entries; JSON, module key uniqueness, source mapping and known credit sums checked. No catalogue or comparison changes, no local build/browser test. All remain partial.
 - Prior baseline 35 fully expanded; 62 further partial; 49 awaiting expansion (97/146 touched). Next CK125, CK302, DC205, DC208, DN262, DN425, GY318, LM056, TU867 (532), subject to prior coverage.
+
+## 2026-12-15 — batch 70
+
+- CK125: four-year education and PE module outline, five arts teaching-subject options, school placements, language residency, additional costs and Teaching Council accreditation. Arts-specific curricula and exact credits outstanding.
+- CK302: current first-year 60-credit structure, explicitly historical 2022/23 advanced-year module menus, overseas routes, entry requirements and professional pathways. Current advanced registration and assessments outstanding.
+- DC205: all four indicative course-page menus, visually checked October 2026 information pack, 8/16-week school placements, 2026/27 progression and 5/10/35/50 award weights, attendance and assessment rules. Module credit tables outstanding.
+- DC208: exact second-year 60-credit registration structure and PASS option, indicative other-year curricula, 65-credit initial progression rule, 1/3 and 2/3 final weighting, PSI accreditation through August 2028 and qualified independent discussion.
+- Four profiles read back on main: 37 sections and 189 module/option/grouped entries. JSON parsing, unique module keys, source URL membership and known core credit totals checked. No catalogue or comparison changes, no local build/browser test. All remain partial.
+- Prior baseline 35 fully expanded; 66 further partial; 45 awaiting expansion (101/146 touched). Next DN262, DN425, GY318, LM056, TU867 (532), subject to prior coverage.
