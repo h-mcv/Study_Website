@@ -1,0 +1,773 @@
+{
+  "code": "LM027",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "Dual Irish and French law degrees; UL LLB NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "542"
+    },
+    {
+      "label": "French",
+      "value": "H3"
+    },
+    {
+      "label": "Location",
+      "value": "2 years UL, 2 years Besançon"
+    },
+    {
+      "label": "Cooperative placement",
+      "value": "Not available in standard route"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Dual award",
+      "text": "The programme combines Irish common-law study and French civil-law study; the final two years are at Université Marie et Louis Pasteur. Both universities award qualifications.",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Irish stages",
+      "text": "The initial stages prioritise Irish criminal, constitutional, contract, tort, EU, property, equity and company law, with French study.",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Module listing ambiguity",
+      "text": "UL's current table labels one additional elective per semester, including first-semester French. A separate AHSS page says LM027 has no first-year elective choices. Treat additional electives as published entries pending clarification, not free choices.",
+      "source_url": "https://www.ul.ie/artsoc/ahss-undergraduate-electives",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Module example",
+      "text": "LA4011 is six credits, with three lab and seven private study hours per week in the 2026/27 descriptor; legal research, writing, statutory interpretation and precedent are central.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CLA4011%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "French year three",
+      "text": "The linked licence catalogue lists five 6-credit units each semester. Options include company law, secured transactions, labour law, EU law and public liberties; French language study and interdisciplinary skills complete the structure.",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "French year four",
+      "text": "The linked partner M1 catalogue lists civil procedure, enforcement, complementary legal choices and professional tools. Each semester totals 30 credits at unit level; options are alternatives, not additive. The M1 curriculum does not establish that the Irish student receives a completed French master's.",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Language and placement",
+      "text": "French teaching predominates where English modules are unavailable. UL says there is no cooperative education placement due to the compulsory professional subjects; the French fourth-year menu separately offers a stage or supervised project.",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional pathways",
+      "text": "UL states the degree covers FE-1 core subjects and is approved for King's Inns Rule 4 purposes. It does not confer automatic solicitor or barrister qualification; further professional steps and current exemptions must be checked.",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "H3 French plus six-subject matriculation (2 H5, 4 O6/H7), English, mathematics and Irish or another language. Foundation Maths F6 is accepted for minimum entry but not points.",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/entry-requirements",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "Compared with UCC Law and French or Trinity Law and French, this route's two compulsory years in France and dual awards make it especially relevant for students committed to both legal systems; check partner living costs and linguistic workload.",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "All 24 UL published rows including four labelled additional electives, plus French partner unit and selected component menus."
+    },
+    {
+      "title": "French registration",
+      "value": "5 units × 6 ECTS per semester; 30 ECTS × 4 semesters abroad."
+    },
+    {
+      "title": "Assessment example",
+      "value": "LA4011 workload and credit value verified; weighting not published."
+    }
+  ],
+  "caveats": [
+    "Full UL module-specific credit/assessment tables not retrieved.",
+    "Partner option allocations and French award designation beyond UL's dual-degree statement must be confirmed.",
+    "Independent student reviews and graduate outcomes not found for this relatively new programme."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "LA4011",
+      "title": "Introduction to Lawyering 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CLA4011%7C",
+      "ects": 6,
+      "workload": "3 lab + 7 private hours weekly"
+    },
+    {
+      "year": 1,
+      "code": "LA4211",
+      "title": "Criminal Law 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "LA4430",
+      "title": "Constitutional Law 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "LA4111",
+      "title": "Contract Law 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "LA4310",
+      "title": "Law of Torts 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "FR4141",
+      "title": "French Language and Society 1",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content",
+      "selection_rule": "Listed additional elective; verify required status"
+    },
+    {
+      "year": 1,
+      "code": "LA4222",
+      "title": "Criminal Law 2",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "LA4440",
+      "title": "Constitutional Law 2",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "LA4122",
+      "title": "Contract Law 2",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "LA4320",
+      "title": "Law of Torts 2",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "FR4142",
+      "title": "French Language and Society 2",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 1,
+      "code": "LA4042",
+      "title": "Administrative Law",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content",
+      "selection_rule": "Listed additional elective"
+    },
+    {
+      "year": 2,
+      "code": "LA4033",
+      "title": "Law of the European Union 1",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "LA4530",
+      "title": "Company Law 1",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "LA4810",
+      "title": "Equity and Trusts 1",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "LA4610",
+      "title": "Land Law 1",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "FR4143",
+      "title": "French Language and Society 3",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "LA4101",
+      "title": "The Law of Evidence",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content",
+      "selection_rule": "Listed additional elective"
+    },
+    {
+      "year": 2,
+      "code": "LA4044",
+      "title": "Law of the European Union 2",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "LA4540",
+      "title": "Company Law 2",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "LA4828",
+      "title": "Equity and the Law of Trusts 2",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "LA4620",
+      "title": "Land Law 2",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "FR4924",
+      "title": "French for Business 4A",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content"
+    },
+    {
+      "year": 2,
+      "code": "LA4002",
+      "title": "Jurisprudence",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content",
+      "selection_rule": "Listed additional elective"
+    },
+    {
+      "year": 3,
+      "title": "Core legal choices I and II",
+      "ects": 12,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 3,
+      "title": "Complementary unit (legal option and French)",
+      "ects": 6,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 3,
+      "title": "Open legal unit",
+      "ects": 6,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 3,
+      "title": "Cross-disciplinary unit (APP, contract law, documentation)",
+      "ects": 6,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 3,
+      "title": "Company law",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "Secured transactions",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "Labour law",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "EU law",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "Public liberties",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "Environmental law",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "Private international law",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "Civil legal systems",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "Criminal procedure",
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within the assigned units; no extra credits on top of unit totals"
+    },
+    {
+      "year": 3,
+      "title": "Core legal choices I and II",
+      "ects": 12,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 3,
+      "title": "Complementary unit (advanced legal option and French)",
+      "ects": 6,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 3,
+      "title": "Open legal unit",
+      "ects": 6,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 3,
+      "title": "Cross-disciplinary unit (corporate law and ecological transition)",
+      "ects": 6,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 3,
+      "title": "Special contracts",
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 3,
+      "title": "Advanced labour law",
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 3,
+      "title": "Special company law",
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 3,
+      "title": "Substantive EU law",
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 3,
+      "title": "Public liberties",
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 3,
+      "title": "Property law",
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 3,
+      "title": "Civil procedure",
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Civil procedure",
+      "ects": 6,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Fundamental legal option",
+      "ects": 6,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Complementary legal option I",
+      "ects": 6,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Complementary legal option II",
+      "ects": 6,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Professional tools (APP and French)",
+      "ects": 6,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Insolvency law",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Matrimonial property regimes",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Consumer and distribution law",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Insurance law",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "General tax law",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Conflict of laws",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Enforcement of judgments",
+      "ects": 6,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Fundamental legal option (banking or succession)",
+      "ects": 6,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Complementary legal option and supervised project or placement",
+      "ects": 6,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Further complementary legal option",
+      "ects": 6,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Professional tools (French, computing and research)",
+      "ects": 6,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue"
+    },
+    {
+      "year": 4,
+      "title": "Banking law",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Succession and gifts",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Criminal procedure",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Competition law",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Real estate law",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Rural law",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    },
+    {
+      "year": 4,
+      "title": "Trust law",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+      "pathway": "French partner catalogue",
+      "selection_group": "Selected component menu",
+      "selection_rule": "Choose within assigned units"
+    }
+  ],
+  "sources": [
+    "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb",
+    "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/course-content",
+    "https://www.ul.ie/study/undergraduate/common-and-civil-law-llb/entry-requirements",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CLA4011%7C",
+    "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/licence-lmd-XA/licence-droit-double-diplome-M4GRDTXI.html",
+    "https://formations.univ-fcomte.fr/fr/index/formations/feuilleter-le-catalogue/master-lmd-XB/master-justice-proces-et-procedures-M4MGEWBZ/master-justice-proces-et-procedures-parcours-double-diplome-1ere-annee-ufr-sjepg-M9CKKQK2.html",
+    "https://www.ul.ie/artsoc/law/news/our-three-most-recent-degrees-secure-kings-inns-accreditation",
+    "https://www.ul.ie/artsoc/ahss-undergraduate-electives"
+  ]
+}
