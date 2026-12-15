@@ -13,6 +13,7 @@ module WatchMenu {
         menu.addItem(new WatchUi.MenuItem("Today",null,:today,null));
         menu.addItem(new WatchUi.MenuItem("Reminders",null,:reminders,null));
         menu.addItem(new WatchUi.MenuItem("Tools","Offline tools",:tools,null));
+        menu.addItem(new WatchUi.MenuItem("Offline download","Week + subjects",:offline,null));
         menu.addItem(new WatchUi.MenuItem("Sync watch face","Send class data",:faceSync,null));
         menu.addItem(new WatchUi.MenuItem("Pair account",null,:pair,null));
         menu.addItem(new WatchUi.MenuItem(WatchCache.isDemo()?"Exit demo":"Demo account","Sample data",:demo,null));
@@ -27,6 +28,7 @@ class WatchMenuDelegate extends WatchUi.Menu2InputDelegate {
         if(id==:subjects){var v=new SubjectBrowserView(null);WatchUi.pushView(v,new SubjectBrowserDelegate(v),WatchUi.SLIDE_UP);}
         else if(id==:reminders){var r=new ReminderView();WatchUi.pushView(r,new ReminderDelegate(r),WatchUi.SLIDE_UP);}
         else if(id==:tools){StudyTools.open();}
+        else if(id==:offline){WatchUi.pushView(new OfflineDownloadView(),new OfflineDownloadDelegate(),WatchUi.SLIDE_UP);}
         else if(id==:faceSync){var status=ScheduleStore.syncFace();var v=new FaceSyncView(status);WatchUi.pushView(v,new FaceSyncDelegate(v),WatchUi.SLIDE_UP);}
         else if(id==:pair){var p=new PairCodeView();WatchUi.pushView(p,new PairCodeDelegate(p),WatchUi.SLIDE_UP);}
         else if(id==:demo){if(WatchCache.isDemo()){ScheduleStore.leaveDemo();}else{ScheduleStore.enterDemo();}WatchUi.popView(WatchUi.SLIDE_DOWN);}

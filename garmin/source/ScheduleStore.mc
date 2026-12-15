@@ -22,6 +22,7 @@ module ScheduleStore {
     }
 
     function enterDemo() as Void {
+        OfflineSync.cancel();
         Storage.setValue("demoMode",true);
         DemoData.reset();
         ClassPublisher.clear();
@@ -57,6 +58,7 @@ module ScheduleStore {
                 return;
             }
         }
+        OfflineSync.cancel();
         Storage.deleteValue("demoMode");
         ClassPublisher.clear();
         pairingCodeInFlight = code;
@@ -76,6 +78,7 @@ module ScheduleStore {
         pairingCodeInFlight = null;
         if (responseCode == 200 && data != null && data.get("token") instanceof String) {
             ClassPublisher.clear();
+            OfflineCache.clear();
             Storage.deleteValue("classCache");
             Storage.deleteValue("pastDayCache");
             Storage.deleteValue("futureDayCache");
@@ -115,7 +118,8 @@ module ScheduleStore {
     function requestRefresh() as Void {
         if(WatchCache.isDemo()){publishDemo();status="Demo account";WatchUi.requestUpdate();return;}
         var token = Storage.getValue("watchToken");
-        if (token == null || requestToken != null || pairingCodeInFlight != null) { return; }
+        if (token == null || requestToken != null || pairingCodeInFlight != null || OfflineSync.running) { return; }
+        if(!OfflineSync.connected()){ClassPublisher.republishCached();status="Offline - saved timetable";WatchUi.requestUpdate();return;}
         requestToken = token;
         status = "Syncing...";
         try {
@@ -139,11 +143,13 @@ module ScheduleStore {
                     WatchCache.saveOtherDay(old.get("date") as String,old.get("items") as Array);
                 }
                 Storage.setValue("scheduleCache", {"date"=>data.get("date"),"items"=>data.get("items"),"truncated"=>data.get("truncated")});
+                OfflineCache.saveDay(data);
                 WatchCache.saveGlance(data);
                 ClassPublisher.publish(data);
                 status = data.get("truncated")==true ? "More events on website" : "";
             } catch(e) { status="Schedule too large"; }
             ReminderAlerts.deliver(data);
+            if(OfflineSync.eligible()){OfflineSync.start(false);}
         } else if (responseCode == 401) {
             WatchCache.clearPairing();
             ClassPublisher.clear();

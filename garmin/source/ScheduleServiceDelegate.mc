@@ -10,6 +10,9 @@ class ScheduleServiceDelegate extends System.ServiceDelegate {
     function onTemporalEvent() as Void {
         _token = Storage.getValue("watchToken");
         if (WatchCache.isDemo() || _token == null) { Background.exit(null); return; }
+        // Always publish from the saved day even with the phone powered off.
+        try{ClassPublisher.republishCached();}catch(e){}
+        if(!System.getDeviceSettings().phoneConnected){Background.exit(null);return;}
         try {
             ApiClient.fetchBackground(_token as String, WatchCache.todayString(), WatchCache.nowMinutes(), method(:onBackgroundResponse));
         } catch (e) { Background.exit(null); }

@@ -27,6 +27,7 @@ module WatchCache {
     function savedDay(date as String) as Array? {
         var current=Storage.getValue("scheduleCache");
         if(current instanceof Dictionary && date.equals(current.get("date")) && current.get("items") instanceof Array){return current.get("items") as Array;}
+        var downloaded=OfflineCache.day(date);if(downloaded!=null){return downloaded;}
         var entry=Storage.getValue(date.compareTo(todayString())<0?"pastDayCache":"futureDayCache");
         if(entry instanceof Dictionary && date.equals(entry.get("date")) && entry.get("items") instanceof Array){return entry.get("items") as Array;}
         return null;
@@ -37,7 +38,7 @@ module WatchCache {
     }
     function cachedItems() as Array? {
         var cache = Storage.getValue("scheduleCache");
-        if (!(cache instanceof Dictionary) || !todayString().equals(cache.get("date"))) { return null; }
+        if (!(cache instanceof Dictionary) || !todayString().equals(cache.get("date"))) { return OfflineCache.day(todayString()); }
         return cache.get("items") as Array?;
     }
     function glanceItems() as Array? {
@@ -59,9 +60,11 @@ module WatchCache {
             }
         }
         Storage.setValue("glanceCache",{"date"=>data.get("date"),"items"=>items});
+        OfflineCache.saveClasses(data);
         if(data.get("classSchedule") instanceof Array){Storage.setValue("classCache",{"date"=>data.get("date"),"items"=>data.get("classSchedule"),"truncated"=>data.get("classTruncated")});}
     }
     function clearPairing() as Void {
+        OfflineCache.clear();
         Storage.deleteValue("watchToken");
         Storage.deleteValue("pastDayCache");
         Storage.deleteValue("futureDayCache");

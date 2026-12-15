@@ -59,6 +59,7 @@ module ClassPublisher {
     }
     function republishCached() as String {
         var cache=Storage.getValue(WatchCache.isDemo()?"demoClassCache":"classCache");
+        if(!WatchCache.isDemo() && (!(cache instanceof Dictionary)||!WatchCache.todayString().equals(cache.get("date")))){cache=OfflineCache.classes(WatchCache.todayString());}
         if(!(cache instanceof Dictionary)||!WatchCache.todayString().equals(cache.get("date"))||!(cache.get("items") instanceof Array)){
             // Older cached full schedules may lack the dedicated class projection.
             // Use only explicitly typed classes from today's real cache, and never

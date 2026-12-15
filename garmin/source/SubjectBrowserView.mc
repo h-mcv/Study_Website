@@ -67,6 +67,11 @@ class SubjectBrowserView extends WatchUi.View {
             }
             return;
         }
+        var cached=_id==null?OfflineSubjects.directory():OfflineSubjects.detail(_id as String);
+        if(cached!=null && (!OfflineSync.connected()||OfflineSync.running)){
+            _pending=false;applyResponse(200,_id==null?cached:cached.get("data") as Dictionary);_title+=" *";return;
+        }
+        if(!OfflineSync.connected()||OfflineSync.running){_pending=false;_message="Not downloaded. Sync at home";WatchUi.requestUpdate();return;}
         try {
             var request = new SubjectReadRequest(self, _generation);
             _loadTimer = new Timer.Timer();
@@ -75,6 +80,7 @@ class SubjectBrowserView extends WatchUi.View {
         } catch (e) {
             stopLoadTimer();
             _pending = false;
+            if(showSaved()){return;}
             _message = "Offline - tap to retry";
         }
         WatchUi.requestUpdate();
@@ -87,6 +93,7 @@ class SubjectBrowserView extends WatchUi.View {
         if (!_active || !_pending) { return; }
         _pending = false;
         _generation += 1;
+        if(showSaved()){return;}
         _message = "No response. Tap to retry";
         WatchUi.requestUpdate();
     }
@@ -100,6 +107,8 @@ class SubjectBrowserView extends WatchUi.View {
             return;
         }
         try {
+            if(code==200 && payload instanceof Dictionary){if(_id==null){OfflineSubjects.saveDirectory(payload);}else{OfflineSubjects.saveDetail(_id as String,payload);}}
+            if(code!=200 && code!=401 && showSaved()){return;}
             applyResponse(code, payload instanceof Dictionary ? payload : null);
         } catch (e) {
             _rows = [];
@@ -108,6 +117,12 @@ class SubjectBrowserView extends WatchUi.View {
             _message = "Data error. Tap to retry";
             WatchUi.requestUpdate();
         }
+    }
+    private function showSaved() as Boolean {
+        var cached=_id==null?OfflineSubjects.directory():OfflineSubjects.detail(_id as String);
+        if(cached==null){return false;}
+        _rows=[];_layoutWidth=0;
+        applyResponse(200,_id==null?cached:cached.get("data") as Dictionary);_title+=" *";WatchUi.requestUpdate();return true;
     }
     private function applyResponse(code as Number, data as Dictionary?) as Void {
         _layoutWidth = 0;

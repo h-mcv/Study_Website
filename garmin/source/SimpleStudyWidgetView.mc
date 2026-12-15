@@ -78,6 +78,9 @@ class SimpleStudyWidgetView extends WatchUi.View {
     function refreshSelected() as Void { if(_dayOffset==0){ScheduleStore.requestRefresh();}else{fetchDay();} }
     function fetchDay() as Void {
         if(_dayPending||_dayOffset==0||WatchCache.isDemo()){return;}
+        var cached=WatchCache.savedDay(selectedDate());
+        if(cached!=null){_dayItems=cached;_dayItemsDate=selectedDate();}
+        if(!OfflineSync.connected()||OfflineSync.running){_dayStatus=cached==null?"Not downloaded. Sync at home":"Saved timetable";WatchUi.requestUpdate();return;}
         _dayToken=WatchCache.activeToken();
         if(_dayToken==null){return;}
         _dayRequested=selectedDate(); _dayPending=true; _dayStatus="Loading...";
@@ -89,7 +92,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         if(_dayToken==null||!_dayToken.equals(WatchCache.activeToken())){return;}
         if(code==401){WatchCache.clearPairing();_dayItems=null;}
         else if(_dayOffset!=0 && !selectedDate().equals(_dayRequested)){fetchDay();}
-        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayItemsDate=selectedDate();WatchCache.saveOtherDay(_dayItemsDate as String,_dayItems as Array);_dayStatus="";}
+        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayItemsDate=selectedDate();WatchCache.saveOtherDay(_dayItemsDate as String,_dayItems as Array);OfflineCache.saveDay(data);_dayStatus="";}
         else{_dayStatus=code==200?"Schedule data error. Tap to retry":ApiClient.errorMessage(code);}
         WatchUi.requestUpdate();
     }
@@ -123,7 +126,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
             return;
         }
 
-        var items = WatchCache.isDemo() ? DemoData.schedule(selectedDate()).get("items") as Array : (_dayOffset==0 ? ScheduleStore.cachedItems() : selectedDate().equals(_dayItemsDate) ? _dayItems : null);
+        var items = WatchCache.isDemo() ? DemoData.schedule(selectedDate()).get("items") as Array : (_dayOffset==0 ? ScheduleStore.cachedItems() : selectedDate().equals(_dayItemsDate) ? _dayItems : WatchCache.savedDay(selectedDate()));
         drawSubjectsHeader(dc);
         if (items == null) {
             drawMessage(dc, _dayOffset==0 ? (ScheduleStore.status.equals("")?"No schedule cached\nTap to sync":ScheduleStore.status) : _dayStatus);
