@@ -1,7 +1,7 @@
 import { isRecord } from './legacy-snapshot.ts';
 import { sameStudyData } from './study-recovery.ts';
 import { type StudySessionState } from './study-session.ts';
-import { documentUrl, type PaperDocument } from '../features/papers/paper-catalogue.ts';
+import { validPaperIdentity, type PaperDocument } from '../features/papers/paper-catalogue.ts';
 import { readPaperDraft, type PaperDraft } from '../features/papers/paper-workspace.ts';
 
 type Row={user_id:string;exam_file:string;answers:PaperDraft['data'];updated_at:string};
@@ -25,7 +25,7 @@ export function createPaperAnswerService(client:PaperAnswerClient,session:{getSn
  const reviewed=new WeakMap<PaperAnswerBaseline,{state:StudySessionState;file:string;revision:string|null}>();
  let busy=false;
  function active(){const state=session.getSnapshot();return state.status==='account'?state:null;}
- function valid(document:PaperDocument){try{return document.kind==='paper'&&!!documentUrl(document)&&document.id.startsWith(document.cycle+'/');}catch{return false;}}
+ function valid(document:PaperDocument){try{return document.kind==='paper'&&validPaperIdentity(document);}catch{return false;}}
  function issue(state:StudySessionState,file:string,row:ReturnType<typeof parseRow>):PaperAnswerBaseline{
   const baseline:PaperAnswerBaseline=Object.freeze(row?{status:'ready',draft:row.draft}:{status:'absent'});
   reviewed.set(baseline,{state,file,revision:row?.revision??null});
