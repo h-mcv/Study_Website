@@ -1,0 +1,385 @@
+{
+  "code": "CK125",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BEd (Hons), NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "532"
+    },
+    {
+      "label": "Teaching subjects",
+      "value": "PE plus English, Irish, Mathematics, French or History"
+    },
+    {
+      "label": "Professional accreditation",
+      "value": "Teaching Council (UCC listing)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Subject combination",
+      "text": "The programme integrates PE teacher education with one of five arts subjects. First-year arts study is 15 ECTS; French normally requires a school-level pass.",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "School-based preparation",
+      "text": "Early mentoring and teaching experience lead to PE placement in year two and specialist arts teaching in year three. The final stage combines both subjects in school across an academic year.",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement allocation",
+      "text": "Cork-area schools are preferred but not guaranteed; capacity and chosen subjects influence allocation. Budget for possible transport.",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Language residency",
+      "text": "Irish and French students need documented residential experience. Optional additional ED2319 (5 ECTS) can support this; evidence can also be supplied directly to the Teaching Council.",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional eligibility",
+      "text": "UCC's accreditation register identifies the Teaching Council. Graduation and registration are distinct; check subject-specific requirements and induction.",
+      "source_url": "https://www.ucc.ie/en/academicgov/accreditation/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Practical expenses",
+      "text": "UCC estimates €150 for sports clothing and €400 for assistant swim teacher training; optional coaching courses and trips may add costs.",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "Two H5 and four O6/H7, including English, Irish and another language, subject to exemptions. Vetting and fitness-to-practise conditions apply.",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparing PE degrees",
+      "text": "Unlike DC205, which pairs PE with biology and junior-cycle science, CK125 offers a choice of arts teaching subjects. The second subject matters more than a generic preference for sport.",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "kind": "analysis"
+    },
+    {
+      "title": "Student experience",
+      "text": "University-selected accounts describe learning to teach through participating in sports and collaborative work at Mardyke facilities. These are curated accounts, not independent reviews.",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Published common education/PE menu across all four years; selected arts subjects represented as alternatives."
+    },
+    {
+      "title": "Year four",
+      "value": "Placement, research and specialist subject pedagogy."
+    },
+    {
+      "title": "Extra credits",
+      "value": "ED2319 optional beyond normal degree workload."
+    }
+  ],
+  "caveats": [
+    "Individual module credits and assessment weights not available in course outline.",
+    "Arts subject-specific registration menus not included.",
+    "Independent student reviews and independently verified employment figures unavailable."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ED1308",
+      "title": "Sport Psychology: Fundamentals & Application",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "code": "ED1309",
+      "title": "Motor Development and Learning for Skill Competence",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "code": "ED1310",
+      "title": "Introduction to Exercise Physiology, Diet, and Nutrition",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "code": "ED1314",
+      "title": "Curriculum-Based Physical Activities 1",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "code": "ED1323",
+      "title": "Curriculum-Based Physical Activities 2",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "code": "ED1324",
+      "title": "Pedagogical Foundations",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "code": "ED1325",
+      "title": "Curriculum and Pedagogical Coherence in Junior Cycles",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "code": "AN1063",
+      "title": "Anatomy of Exercise",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "code": "DH1001",
+      "title": "Digital Humanities: Theories & Concepts 1",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 1,
+      "title": "English",
+      "ects": 15,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_group": "Arts subject",
+      "selection_rule": "Choose one; French normally requires prior pass"
+    },
+    {
+      "year": 1,
+      "title": "French",
+      "ects": 15,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_group": "Arts subject",
+      "selection_rule": "Choose one; French normally requires prior pass"
+    },
+    {
+      "year": 1,
+      "title": "Irish",
+      "ects": 15,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_group": "Arts subject",
+      "selection_rule": "Choose one; French normally requires prior pass"
+    },
+    {
+      "year": 1,
+      "title": "History",
+      "ects": 15,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_group": "Arts subject",
+      "selection_rule": "Choose one; French normally requires prior pass"
+    },
+    {
+      "year": 1,
+      "title": "Mathematics",
+      "ects": 15,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_group": "Arts subject",
+      "selection_rule": "Choose one; French normally requires prior pass"
+    },
+    {
+      "year": 2,
+      "code": "ED2322",
+      "title": "Curriculum and Pedagogical Coherence",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 2,
+      "code": "ED2324",
+      "title": "Arts Subject Pedagogy 1",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 2,
+      "code": "ED2325",
+      "title": "Placement 1",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 2,
+      "code": "ED2405",
+      "title": "Curriculum-Based Physical Activities 3",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 2,
+      "code": "ED2406",
+      "title": "Curriculum-Based Physical Activities 4",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 3,
+      "code": "ED3304",
+      "title": "Curriculum-Based Physical Activities 5",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 3,
+      "code": "ED3307",
+      "title": "Coaching Science 1",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 3,
+      "code": "ED3308",
+      "title": "Health and Wellbeing",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 3,
+      "code": "ED3327",
+      "title": "Creativity and Innovation in Education",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 3,
+      "code": "ED3328",
+      "title": "Community-Based Physical Activity",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 3,
+      "code": "ED3329",
+      "title": "Placement 2",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 4,
+      "code": "ED4104",
+      "title": "Conceptual Foundations in the Philosophy and History of Education",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 4,
+      "code": "ED4105",
+      "title": "Conceptual Foundations in the Psychology and Sociology of Education",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 4,
+      "code": "ED4106",
+      "title": "Conceptual Foundations in Curriculum and Assessment",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 4,
+      "code": "ED4107",
+      "title": "Conceptual Foundations in Inclusive Education",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 4,
+      "code": "ED4326",
+      "title": "Professional Relationships and Development in Education",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 4,
+      "code": "ED4315",
+      "title": "Final Year Research Project",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 4,
+      "code": "ED4320",
+      "title": "Placement 4",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck125/"
+    },
+    {
+      "year": 4,
+      "title": "The Teaching of Irish",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_rule": "According to chosen teaching subject"
+    },
+    {
+      "year": 4,
+      "title": "The Teaching of English",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_rule": "According to chosen teaching subject"
+    },
+    {
+      "year": 4,
+      "title": "Second Language Education - French",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_rule": "According to chosen teaching subject"
+    },
+    {
+      "year": 4,
+      "title": "The Teaching of History",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_rule": "According to chosen teaching subject"
+    },
+    {
+      "year": 4,
+      "title": "The Teaching of Mathematics",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_rule": "According to chosen teaching subject"
+    },
+    {
+      "year": 4,
+      "code": "ED2319",
+      "title": "Residential experience module",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck125/",
+      "selection_rule": "Additional to degree requirements; optional for language students"
+    }
+  ],
+  "sources": [
+    "https://www.ucc.ie/en/ck125/",
+    "https://www.ucc.ie/en/academicgov/accreditation/"
+  ]
+}
