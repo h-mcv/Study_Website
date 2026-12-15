@@ -1,9 +1,35 @@
-import {useState,type ReactNode} from 'react';
+import {useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {Segmented} from '../../ui/controls';
+import {ParityContext} from '../../parity/presentation';
+import {attachHello,HELLO_URL,SANDBOX,STUDYLC_ORIGIN,UNKNOWN,type HelloState} from './hello-sdk/bridge.js';
 import './legacy-chat.css';
 
 export const HELLO_CHAT_URL='https://hello-private-connections.lovable.app/app/chat/';
-export const HELLO_EMBED_URL='https://hello-private-connections.lovable.app/chat?embed=true';
+export const HELLO_EMBED_URL=HELLO_URL;
+
+function HelloFrame(){
+ const frame=useRef<HTMLIFrameElement>(null);
+ const bridge=useRef<ReturnType<typeof attachHello>|null>(null);
+ const [state,setState]=useState<HelloState>(UNKNOWN);
+ const [connected,setConnected]=useState(false);
+ const reportUnread=useContext(ParityContext)?.reportHelloUnread;
+ const supported=window.location.origin===STUDYLC_ORIGIN;
+ useEffect(()=>{
+  if(!supported||!frame.current)return;
+  const connection=attachHello(frame.current,next=>{
+   setState(next);
+   reportUnread?.(next.authStatus==='signed_in'?next.unreadCount:null);
+  },{onConnection:setConnected});
+  bridge.current=connection;
+  return()=>{connection.dispose();bridge.current=null;};
+ },[supported,reportUnread]);
+ return <section className="hello-chat-panel" aria-label="Hello chat" style={{colorScheme:state.theme??undefined}}>
+  <p className="hello-chat-note">{connected&&state.authStatus==='signed_in'?'Signed in to Hello.':connected&&state.authStatus==='signed_out'?'Sign in with your Hello account.':'If Hello does not load or sign in here, open it in a new tab.'}</p>
+  {!supported&&<p className="hello-chat-note">Hello account status and unread updates are available only on the official StudyLC website.</p>}
+  <iframe ref={frame} className="hello-chat-frame" title="Hello chat" src={HELLO_EMBED_URL} referrerPolicy="no-referrer" sandbox={SANDBOX}/>
+  {supported&&!connected&&<div><button type="button" className="button ghost" onClick={()=>bridge.current?.reconnect()}>Retry connection</button></div>}
+ </section>;
+}
 
 /** Separate service: never forward StudyLC credentials or account data. */
 export function HelloChatPanel({pending=false,children}:{pending?:boolean;children:ReactNode}){
@@ -13,10 +39,7 @@ export function HelloChatPanel({pending=false,children}:{pending?:boolean;childr
    <Segmented label="Chat service" options={[{id:'hello',label:'Hello',disabled:pending},{id:'study',label:'StudyLC Chat'}]} value={mode} onChange={id=>{if(id==='study')setMode('study');else if(id==='hello'&&!pending)setMode('hello');}}/>
    {mode==='hello'&&<a href={HELLO_CHAT_URL} target="_blank" rel="noopener noreferrer" className="hello-chat-external">Open Hello in new tab ↗</a>}
   </div>
-  {mode==='hello'?<section className="hello-chat-panel" aria-label="Hello chat">
-   <p className="hello-chat-note">Sign in with your Hello account. If login or chat does not load here, open Hello in a new tab.</p>
-   <iframe className="hello-chat-frame" title="Hello chat" src={HELLO_EMBED_URL} referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation allow-downloads"/>
-  </section>:children}
+  {mode==='hello'?<HelloFrame/>:children}
   {mode==='study'&&pending&&<p className="small" role="status">Finish sending or clear your draft before switching to Hello.</p>}
  </div>;
 }
