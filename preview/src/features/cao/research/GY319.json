@@ -1,0 +1,1207 @@
+{
+  "code": "GY319",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Mathematical Science, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years, 240 ECTS"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "531"
+    },
+    {
+      "label": "Average intake",
+      "value": "21 (university page)"
+    },
+    {
+      "label": "Mathematics",
+      "value": "O1/H5"
+    },
+    {
+      "label": "QQI places",
+      "value": "4"
+    },
+    {
+      "label": "Exchange",
+      "value": "Optional semester 2 of year 3"
+    },
+    {
+      "label": "Final project",
+      "value": "10 ECTS"
+    },
+    {
+      "label": "2027/28 fee for Free Fees-eligible students",
+      "value": "€2,350 contribution + €150 levy; verify eligibility"
+    }
+  ],
+  "sections": [
+    {
+      "title": "What the degree is designed for",
+      "text": "A mathematically intensive degree offering different balances of abstract proof, mathematical models and statistical reasoning, with adjacent science and computing electives. It does not force students to select one named discipline on entry.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year exact registration",
+      "text": "2026/27 registration: two 15-credit mathematical subjects, three 5-credit compulsory subjects and one 15-credit science choice. The handbook also expects attendance at the mathematical science seminar series.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year catalogue conflict",
+      "text": "The current handbook identifies CS103 as the 5-credit computing core; the public course page identifies CS1101. They occupy the same curriculum slot, not two separate required modules. The dated registration handbook takes precedence in the table below.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Second-year structure",
+      "text": "Six compulsory mathematical subjects account for 30 credits. The current menu lists a further 24 options, all 5 ECTS, and the overview allows up to 20 credits of wider science options subject to prerequisites. The current definitive paired-choice rules require confirmation.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Historical option rules",
+      "text": "The 2022/23 outline requires a 10-credit pair in differential forms/complex analysis or mathematical methods, with both pairs encouraged. It requires at least 40 mathematical core-option credits in year 3 and at least 30 in year 4 alongside the project. This is historical: differential forms is no longer named in the current table and real analysis appears instead. Do not apply the old pair or quota automatically.",
+      "source_url": "https://www.universityofgalway.ie/media/collegeofscience/pdfs/GY319_mathematical_science.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Third-year options",
+      "text": "The current list contains 35 alternative 5-credit modules. A full year is 60 ECTS; choices may involve prerequisites and clashes. The older outline distinguishes mathematical core options from broader electives, but the live catalogue labels them all optional.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fourth-year options and project",
+      "text": "The compulsory MM4000 project leaves 50 credits of taught choices. The current list includes pure algebra and analysis, mathematical physics, statistics, finance and computing. Modules already completed in year three should not be counted again without confirmation.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Pure mathematics pathway planning",
+      "text": "A student interested in proof-heavy mathematics might prioritise real and complex analysis, metric spaces, groups, geometry, topology, rings and measure theory, progressing toward functional analysis. This is a suggested planning sequence, not a guaranteed official pathway; prerequisites and timetable must be checked.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Applied mathematics pathway planning",
+      "text": "Mechanics and mathematical methods lead naturally toward modelling, numerical analysis, nonlinear systems, quantum mechanics and relativity. Physics as the first-year science choice may be advantageous for students wishing to retain physics options; this is guidance rather than a verified prerequisite map.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Statistics and computing pathway planning",
+      "text": "Probability and statistical inference can be extended with regression, Bayesian and statistical modelling, causal inference and modern statistical methods. Programming and data analysis choices complement these; a formal computer science degree is a different qualification.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Finance pathway planning",
+      "text": "Finance-related maths and actuarial topics appear within the option menu. They are not evidence of actuarial examination exemptions; compare the finance/economics-specific GY309 and verify exemption eligibility separately.",
+      "source_url": "https://universityofgalway.ie/courses/undergraduate-courses/financial-mathematics-and-economics.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Teaching and assessment",
+      "text": "The university describes a typical five-credit module as two weekly lectures for twelve weeks plus a tutorial and, where applicable, computing practicals. Continuous assessment is commonly around 30%, with written exams commonly 60–70%; these are typical figures, not individual module weights.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Research experience",
+      "text": "The final-year supervised project develops mathematical investigation, written presentation and communication; the current course page lists 10 ECTS and the older outline places it across both semesters.",
+      "source_url": "https://www.universityofgalway.ie/media/collegeofscience/pdfs/GY319_mathematical_science.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Progression and degree classification",
+      "text": "The university's general governance guidance describes 60 credits per full-time year and a usual honours classification weighting of 30% penultimate year and 70% final year. Programme-specific exceptions are possible; exact GY319 regulations have not been independently established.",
+      "source_url": "https://www.universityofgalway.ie/governance/the-kube-the-governance-hub/universitygovernanceprocesses/academicgovernanceprocesses/studentexaminationassessment/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "International study and placement",
+      "text": "A second-semester third-year exchange is available by application. No compulsory industrial placement is identified in the published structure. Check exchange partners, credit equivalences, costs and deadlines with the programme.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admission and alternative routes",
+      "text": "Two H5 and four O6/H7, with Irish and English subject to exemptions and mathematics O1 or H5. Four competitive QQI places: approved lab, computing and food science awards require five distinctions including an eligible mathematics module and specified subject distinctions.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fees and budgeting",
+      "text": "The 2027/28 table gives €4,918 tuition, €2,350 student contribution and €150 levy, total €7,418 for full EU fee liability; Free Fees-eligible students ordinarily face €2,500 before grants. Non-EU total €29,550. These exclude living costs; grant and fee eligibility vary.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Academic support",
+      "text": "SUMS offers free drop-in mathematics and statistics help for first- and second-year students in Áras de Brún. It can supplement tutorials when transitioning to university-level mathematical reasoning.",
+      "source_url": "https://www.universityofgalway.ie/public-sites/s-u-m-s/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Graduate directions and postgraduate study",
+      "text": "The university describes graduates entering finance, actuarial work, software, clinical research, education and the civil service. These are reported sectors, not measured job-placement probabilities or verified professional qualifications. MSc and PhD routes can develop more specialised skills.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison with GY301",
+      "text": "GY301 offers broader initial science choices and subsequent mathematics pathways; GY319 fixes probability and statistics in first year and allows only one of biology, chemistry and physics. The dedicated route suits students already confident about mathematics. GY301 may suit undecided science applicants; its lab-science admission requirement differs.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-undenominated.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Independent student discussion: 2026",
+      "text": "A self-described GY319 student reports earlier access to specialist mathematics and statistics, considerable physics/computing choice, and shared classes with other science programmes despite the small intake. Their comments suggest that a small course intake should not be equated with universally small classes. This is an anonymous anecdote.",
+      "source_url": "https://www.reddit.com/r/nuigalway/comments/1rodrly/do_you_think_general_science_or_mathematical/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Independent student discussion: 2025",
+      "text": "A separate thread describes overlapping GY301 and GY319 teaching and earlier compulsory statistics for GY319. It also suggests that GY301 can preserve wider science flexibility. The current registration handbook supports the first-year distinction; claims about individual graduate awards and later module access require confirmation.",
+      "source_url": "https://www.reddit.com/r/nuigalway/comments/1nc1bs9",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Current curriculum coverage",
+      "value": "All 109 published module/option rows, with first-year computing conflict reconciled using dated handbook."
+    },
+    {
+      "title": "Research status",
+      "value": "Complete published menu; NOT fully verified at individual assessment/progression level."
+    },
+    {
+      "title": "Credits",
+      "value": "Year 1: 45+15; year 2: 30+30; year 3: 60 selected; year 4: 10+50."
+    },
+    {
+      "title": "Completion blockers",
+      "value": "Individual assessment descriptors fail to load; current core-option quotas, specific award regulations and independently measured graduate outcomes not found."
+    },
+    {
+      "title": "Evidence priority",
+      "value": "2026/27 handbook, live course catalogue, dated 2022/23 outline (historical), university governance and two independent discussions."
+    }
+  ],
+  "caveats": [
+    "The university's current syllabus-advisory PDF link and tested module descriptor links (MA284, MA283 and MM4000) were inaccessible. Do not infer assessment percentages from the typical programme split.",
+    "The older 2022/23 quota rules are not confirmed current; no guaranteed example timetable is asserted.",
+    "CS103/CS1101 conflict is recorded rather than double-counted.",
+    "The current course page labels PH362 semester 5; its position in the list and historical syllabus are ambiguous, so retain the current published label.",
+    "No representative course-specific employment survey or current course-specific classification exception check available.",
+    "No compulsory placement identified; absence from published curriculum does not establish that informal internships are impossible."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "MA180",
+      "title": "Mathematics (Honours)",
+      "ects": 15,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf"
+    },
+    {
+      "year": 1,
+      "code": "MP180",
+      "title": "Applied Mathematics",
+      "ects": 15,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf"
+    },
+    {
+      "year": 1,
+      "code": "CS103",
+      "title": "Computer Science",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf"
+    },
+    {
+      "year": 1,
+      "code": "ST1111",
+      "title": "Probability Models",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf"
+    },
+    {
+      "year": 1,
+      "code": "ST1112",
+      "title": "Statistical Methods",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf"
+    },
+    {
+      "year": 1,
+      "code": "BO101",
+      "title": "Biology",
+      "ects": 15,
+      "term": "Full year",
+      "status": "option",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "selection_group": "Science",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 1,
+      "code": "CH101",
+      "title": "Chemistry",
+      "ects": 15,
+      "term": "Full year",
+      "status": "option",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "selection_group": "Science",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 1,
+      "code": "PH101",
+      "title": "Physics",
+      "ects": 15,
+      "term": "Full year",
+      "status": "option",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "selection_group": "Science",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 2,
+      "code": "MA284",
+      "title": "Discrete Mathematics",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MP236",
+      "title": "Mechanics I",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "ST2003",
+      "title": "Random Variables",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MA283",
+      "title": "Linear Algebra",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MP237",
+      "title": "Mechanics II",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "ST2004",
+      "title": "Statistical Inference",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "BO201",
+      "title": "Molecular and Cellular Biology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MP231",
+      "title": "Mathematical Methods I",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MA215",
+      "title": "Mathematical Molecular Biology I",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "CH203",
+      "title": "Physical Chemistry",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "CH204",
+      "title": "Inorganic Chemistry",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "CT2101",
+      "title": "Object Oriented Programming I",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "BI208",
+      "title": "Protein Structure and Function",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "CS2101",
+      "title": "Programming for Science and Finance",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "PH2113",
+      "title": "Energy, Forces and Motion in Physics",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "PH2114",
+      "title": "Modern Physics",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MA2106",
+      "title": "Real Analysis",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MA1993",
+      "title": "Mathematics of Finance",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "CS211",
+      "title": "Programming and Operating Systems",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "CT2102",
+      "title": "Object Oriented Programming II",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "BI207",
+      "title": "Metabolism and Cell Signalling",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MA216",
+      "title": "Mathematical Molecular Biology II",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "CH202",
+      "title": "Organic Chemistry",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "CH205",
+      "title": "Analytical & Environmental Chemistry",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "BI206",
+      "title": "Gene Technologies and Molecular Medicine",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MA2287",
+      "title": "Complex Analysis",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MP232",
+      "title": "Mathematical Methods II",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "MA2104",
+      "title": "Mathematics for Sustainability",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "PH2115",
+      "title": "Electricity and Magnetism",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "PH2116",
+      "title": "Computational Physics",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA215",
+      "title": "Mathematical Molecular Biology I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "PH222",
+      "title": "Astrophysical Concepts",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA341",
+      "title": "Metric Spaces",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA385",
+      "title": "Numerical Analysis I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP345",
+      "title": "Mathematical Methods I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "PH328",
+      "title": "Physics of the Environment I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "ST313",
+      "title": "Applied Regression Models",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "CT511",
+      "title": "Databases",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA3101",
+      "title": "Euclidean and Non-Euclidean Geometry",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA3343",
+      "title": "Groups",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "CS3304",
+      "title": "Logic",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP305",
+      "title": "Modelling I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "CT3535",
+      "title": "Object Oriented Programming III",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP231",
+      "title": "Mathematical Methods I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "PH341",
+      "title": "Measurement of Health Hazards at Work",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA3991",
+      "title": "Actuarial Mathematics: Cashflow Models",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP410",
+      "title": "Non-Linear Elasticity",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP356",
+      "title": "Quantum Mechanics I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA2106",
+      "title": "Real Analysis",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "PH362",
+      "title": "Stellar Astrophysics",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA216",
+      "title": "Mathematical Molecular Biology II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "PH329",
+      "title": "Physics of the Environment II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "CT411",
+      "title": "Multi-Media Development",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "CS319",
+      "title": "Scientific Computing",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP491",
+      "title": "Non Linear Systems",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA342",
+      "title": "Topology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA378",
+      "title": "Numerical Analysis II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP346",
+      "title": "Mathematical Methods II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "CT2108",
+      "title": "Networks and Data Communications I",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA2287",
+      "title": "Complex Analysis",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MA3491",
+      "title": "Fields and Applications",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP307",
+      "title": "Modelling II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP232",
+      "title": "Mathematical Methods II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "ST4120",
+      "title": "Causal Inference",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "MP357",
+      "title": "Quantum Mechanics II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MP305",
+      "title": "Modelling I",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA385",
+      "title": "Numerical Analysis I",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA416",
+      "title": "Rings",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA490",
+      "title": "Measure Theory",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA437",
+      "title": "Introduction to Mathematical Research Topics I",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA3101",
+      "title": "Euclidean and Non-Euclidean Geometry",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CS3304",
+      "title": "Logic",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CT318",
+      "title": "Human Computer Interaction",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MP403",
+      "title": "Cosmology and General Relativity",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CT4101",
+      "title": "Machine Learning",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "ST417",
+      "title": "Introduction to Bayesian Modelling",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA4102",
+      "title": "Algebraic Foundations of Quantum Computing",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CS4102",
+      "title": "Geometric Foundations of Data Analysis I",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "ST413",
+      "title": "Statistical Modelling",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA3992",
+      "title": "Actuarial Mathematics: Life Contingencies 1, Pricing and Reserving",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CT4109",
+      "title": "Image Processing and Computer Vision",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MP356",
+      "title": "Quantum Mechanics I",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MP410",
+      "title": "Non-Linear Elasticity",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MM4000",
+      "title": "Final Year Project",
+      "ects": 10,
+      "term": "Semester 7 (registration)",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA495",
+      "title": "Actuarial Mathematics: Life Contingencies II",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA378",
+      "title": "Numerical Analysis II",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MP307",
+      "title": "Modelling II",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA418",
+      "title": "Differential Equations with Financial Derivatives",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA482",
+      "title": "Functional Analysis",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA438",
+      "title": "Introduction to Mathematical Research Topics II",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CT548",
+      "title": "Object Oriented Software Design & Development",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CS319",
+      "title": "Scientific Computing",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CS402",
+      "title": "Cryptography",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA3491",
+      "title": "Fields and Applications",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CS4423",
+      "title": "Networks",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MA4344",
+      "title": "Advanced Group Theory",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "CS4103",
+      "title": "Geometric Foundations of Data Analysis II",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MP491",
+      "title": "Non Linear Systems",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "ST4120",
+      "title": "Causal Inference",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "ST4140",
+      "title": "Modern Statistical Methods",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    },
+    {
+      "year": 4,
+      "code": "MP357",
+      "title": "Quantum Mechanics II",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html"
+    }
+  ],
+  "sources": [
+    "https://www.universityofgalway.ie/courses/undergraduate-courses/mathematical-science.html",
+    "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+    "https://www.universityofgalway.ie/media/collegeofscience/pdfs/GY319_mathematical_science.pdf",
+    "https://www.universityofgalway.ie/science/school-of-maths/student-information/programmesyllabusadvisories/",
+    "https://www.universityofgalway.ie/governance/the-kube-the-governance-hub/universitygovernanceprocesses/academicgovernanceprocesses/studentexaminationassessment/",
+    "https://www.universityofgalway.ie/public-sites/s-u-m-s/",
+    "https://www.reddit.com/r/nuigalway/comments/1rodrly/do_you_think_general_science_or_mathematical/",
+    "https://www.reddit.com/r/nuigalway/comments/1nc1bs9",
+    "https://www.universityofgalway.ie/courses/undergraduate-courses/science-undenominated.html",
+    "https://universityofgalway.ie/courses/undergraduate-courses/financial-mathematics-and-economics.html"
+  ]
+}
