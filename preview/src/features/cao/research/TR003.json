@@ -1,0 +1,1172 @@
+{
+  "code": "TR003",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BA Honours Single Honours History"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "540 (catalogue)"
+    },
+    {
+      "label": "Final dissertation",
+      "value": "10,000 words; 20 ECTS"
+    },
+    {
+      "label": "Study abroad",
+      "value": "Possible in year 2 or 3"
+    },
+    {
+      "label": "Teaching",
+      "value": "Lectures/tutorials early; specialist seminars later"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Single honours structure",
+      "text": "TR003 is the standalone history route. Early study builds research and historical argument across unfamiliar places and periods before specialist work; the final years emphasize seminar discussion and independent writing.",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year 1 registration",
+      "text": "2026/27 requires six 5-credit modules in Michaelmas, then the 10-credit research project and four 5-credit choices in Hilary. The department lists six Hilary survey possibilities; not all are taken.",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year 2 registration",
+      "text": "The published single-honours page describes 20- and 40-credit History configurations. Writing History is compulsory; the 40-credit configuration adds three first-term surveys and two second-term surveys plus a 10-credit special subject. Other credits depend on the chosen pathway.",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year 3 registration",
+      "text": "The single-honours menu lists two 5-credit Researching History modules, a linked List I pair worth 20 credits, and 20 credits from List II/III combinations. This is 50 listed History credits; the remaining credits must be checked rather than assumed.",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year 4 registration",
+      "text": "A linked 20-credit List I pair, two 10-credit List II modules and a 20-credit dissertation sum to 60 credits. The dissertation topic is developed with an allocated supervisor.",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Contact and workload",
+      "text": "The current first-year 5-credit courses list one weekly lecture and four tutorials per term. Reading, document analysis and essay preparation account for additional independent work.",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment example",
+      "text": "The exchange directory lists HIU12030 as 40% coursework and 60% take-home examination; the current degree lists the same code in year 2, but the exchange directory is not explicitly dated to 2026/27, so verify before relying on the split.",
+      "source_url": "https://www.tcd.ie/students/orientation/visiting-exchange/module-directory/History.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "International study",
+      "text": "The course offers exchange opportunities in Europe and further afield; the separate Columbia dual-degree opportunity is limited to single-honours students and has its own admission process.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/history/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career fit",
+      "text": "Historical research, argumentation and communication can support careers in policy, heritage, journalism, education and further study. Teaching and other regulated professions require additional qualifications. Compare single honours with joint honours for breadth in another subject.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/history/",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "2026/27 freshman menus and selected third/fourth-year specialist choices, including all 13 linked List I pairs."
+    },
+    {
+      "title": "Assessment example",
+      "value": "HIU12030 exchange listing; current applicability not confirmed."
+    },
+    {
+      "title": "Points discrepancy",
+      "value": "Trinity admissions page gives 523 for 2026 without round; canonical 540 preserved."
+    }
+  ],
+  "caveats": [
+    "Department lists duplicate code HIU33110 for two different List III topics; both omitted from structured options until confirmed.",
+    "Full current assessment details, classification rules and missing non-History credit allocations not retrieved.",
+    "No verified independent course-specific student feedback."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "HIU11010",
+      "title": "History in the Present",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 1,
+      "code": "HIU11011",
+      "title": "Imagining History",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 1,
+      "code": "HIU12035",
+      "title": "Saints and Sinners in Medieval Europe",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 1,
+      "code": "HIU12036",
+      "title": "Europe Divided, c.1480–1620",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 1,
+      "code": "HIU12037",
+      "title": "The Sexual Politics of Modern Ireland",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 1,
+      "code": "HIU12043",
+      "title": "The World Wars, 1914–1945",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 1,
+      "code": "HIU11012",
+      "title": "Research Project",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 1,
+      "code": "HIU12038",
+      "title": "US History: Power, Politics, People",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Year 1 survey",
+      "selection_rule": "Choose four",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 1,
+      "code": "HIU12039",
+      "title": "The English Invasion of Ireland and its Impact",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Year 1 survey",
+      "selection_rule": "Choose four",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 1,
+      "code": "HIU12041",
+      "title": "Earthly Pasts",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Year 1 survey",
+      "selection_rule": "Choose four",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 1,
+      "code": "HIU12042",
+      "title": "Famine, Land and People",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Year 1 survey",
+      "selection_rule": "Choose four",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 1,
+      "code": "HIU12054",
+      "title": "The Birth of Empire: Ireland and the Atlantic World",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Year 1 survey",
+      "selection_rule": "Choose four",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 1,
+      "code": "HIU12055",
+      "title": "An Introduction to the History of Japan",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Year 1 survey",
+      "selection_rule": "Choose four",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU22010",
+      "title": "Writing History",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 2,
+      "code": "HIU12022",
+      "title": "Early Christian Ireland",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose one or three depending on History credit pathway",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU12046",
+      "title": "Thinking About Thought",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose one or three depending on History credit pathway",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU12047",
+      "title": "American Dreams",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose one or three depending on History credit pathway",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU12048",
+      "title": "Modern Eastern Europe",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose one or three depending on History credit pathway",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU12049",
+      "title": "Humans and the Environment in Modern History",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose one or three depending on History credit pathway",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU12030",
+      "title": "The Hundred Years War",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose two if taking 40 History credits",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU12050",
+      "title": "Northern Ireland since 1921",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose two if taking 40 History credits",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU12051",
+      "title": "Debating Modern Britain",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose two if taking 40 History credits",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU12052",
+      "title": "Empire, Oil, and Revolution",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Survey",
+      "selection_rule": "Choose two if taking 40 History credits",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU22037",
+      "title": "Japan and the Wider World",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Special subject",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU22030",
+      "title": "Medievalism on Screen",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Special subject",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU22036",
+      "title": "People and Power in Colonial Ireland",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Special subject",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU22038",
+      "title": "Gender and Sexuality in Early Modern Europe",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Special subject",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU22039",
+      "title": "The American Revolution",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Special subject",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU22032",
+      "title": "Cities of Empire",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Special subject",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 2,
+      "code": "HIU22035",
+      "title": "Living with the Dead in Modern Europe",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "Special subject",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "title": "Researching History (two 5-credit modules)",
+      "ects": 10,
+      "term": "Both terms",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    },
+    {
+      "year": 3,
+      "code": "HIU34023/24",
+      "title": "Revolutionary Britain I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34035/36",
+      "title": "Empire and Environment in Russia I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34049/50",
+      "title": "Ireland’s Colonial Legacies I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34081/82",
+      "title": "History of Modern Brazil I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34083/84",
+      "title": "British and French Colonialism in the Middle East I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34089/90",
+      "title": "LGBTQ History in the United States since 1865 I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34073/74",
+      "title": "China 1911–1949 I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34077/78",
+      "title": "Food, Bodies and Identities in Early Modern Britain and Ireland I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34079/80",
+      "title": "The Troubles I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34091/92",
+      "title": "Women on the Edge I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34093/94",
+      "title": "The Wars of the Roses I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34095/96",
+      "title": "The French Revolution I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34101/02",
+      "title": "Race and Ethnicity in American Thought I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34584",
+      "title": "Slavery in the First Millennium",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34577",
+      "title": "The Alehouse Experience",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34515",
+      "title": "Romance before Romanticism",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34518",
+      "title": "Histories of Transylvania",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34531",
+      "title": "German Empires at War",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34528",
+      "title": "Empire, Community, and Culture",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34519",
+      "title": "History and Fiction",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34576",
+      "title": "Race, Ethnicity and Constructions of Irishness",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34586",
+      "title": "Making Knowledge and Technology in East Asia",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34587",
+      "title": "Constructing the Past",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU34571",
+      "title": "Reproductive Politics in the 20th Century United States",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "RUU44092",
+      "title": "The History of Everyday Life in Communist Eastern Europe",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose according to List II/III rules",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33120",
+      "title": "Fashion Victims",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33123",
+      "title": "Rangaku",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33111",
+      "title": "Reading the Boundary Commission Report",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33117",
+      "title": "The Politics of Justice",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33124",
+      "title": "Genetics, Genealogy and History",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33115",
+      "title": "Reading the Sexual Revolution",
+      "ects": 5,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33106",
+      "title": "The Invention of England",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33105",
+      "title": "Froissart, Chivalry and Warfare",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33125",
+      "title": "How the News Made the Early/Modern World",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33107",
+      "title": "Chains or Change",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 3,
+      "code": "HIU33126",
+      "title": "Reading Queer Ireland in a Global Context",
+      "ects": 5,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List III",
+      "selection_rule": "May substitute two for a List II module per published rules; confirm eligibility",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34023/24",
+      "title": "Revolutionary Britain I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34035/36",
+      "title": "Empire and Environment in Russia I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34049/50",
+      "title": "Ireland’s Colonial Legacies I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34081/82",
+      "title": "History of Modern Brazil I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34083/84",
+      "title": "British and French Colonialism in the Middle East I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34089/90",
+      "title": "LGBTQ History in the United States since 1865 I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34073/74",
+      "title": "China 1911–1949 I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34077/78",
+      "title": "Food, Bodies and Identities in Early Modern Britain and Ireland I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34079/80",
+      "title": "The Troubles I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34091/92",
+      "title": "Women on the Edge I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34093/94",
+      "title": "The Wars of the Roses I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34095/96",
+      "title": "The French Revolution I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34101/02",
+      "title": "Race and Ethnicity in American Thought I & II",
+      "ects": 20,
+      "term": "Both terms",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List I",
+      "selection_rule": "Choose one linked pair, 20 ECTS; check prior choices",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34581",
+      "title": "The Age of Charlemagne",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34543",
+      "title": "Changing China",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34580",
+      "title": "Making a Spectacle in Modern Europe",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34529",
+      "title": "Ireland and the 1960s",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34579",
+      "title": "The IRA from 1923 to 2005",
+      "ects": 10,
+      "term": "Michaelmas",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34557",
+      "title": "Cultures of Violence in the Reformation",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34573",
+      "title": "Around the Equator",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34562",
+      "title": "Dissenting Ireland",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34568",
+      "title": "Rebels and Reformers",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "code": "HIU34583",
+      "title": "History of the Trump Era",
+      "ects": 10,
+      "term": "Hilary",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php",
+      "selection_group": "List II",
+      "selection_rule": "Choose one",
+      "cohort": "2026/27 published menu"
+    },
+    {
+      "year": 4,
+      "title": "Dissertation",
+      "ects": 20,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/history/undergraduate/single-honors.php"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/history/undergraduate/single-honors.php",
+    "https://www.tcd.ie/courses/undergraduate/courses/history/",
+    "https://www.tcd.ie/students/orientation/visiting-exchange/module-directory/History.php"
+  ]
+}
