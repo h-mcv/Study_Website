@@ -184,6 +184,22 @@ try{
   await guest.page.getByRole('button',{name:'← Back'}).click();
   await guest.page.getByRole('link',{name:/Scientific calculator/}).click();
   await guest.page.getByRole('navigation',{name:'Main navigation'}).waitFor();
+  if(variant==='lc'){
+   const guestChatUrl='https://hello-private-connections.lovable.app/chat?embed=true';
+   await guest.page.route(guestChatUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><h1>Hello guest fixture</h1>'}));
+   const guestSidebar=guest.page.getByRole('navigation',{name:'Main navigation'});
+   await guestSidebar.getByRole('link',{name:'Chat',exact:true}).click();
+   await guest.page.frameLocator('iframe[title="Hello chat"]').getByRole('heading',{name:'Hello guest fixture'}).waitFor();
+   const guestServices=guest.page.getByRole('group',{name:'Chat service',exact:true});
+   await guestServices.getByRole('button',{name:'StudyLC Chat',exact:true}).click();
+   await guest.page.getByRole('button',{name:'Sign in to StudyLC',exact:true}).waitFor();
+   assert.equal(await guest.page.locator('[data-chat-workspace]').count(),0);
+   await guestServices.getByRole('button',{name:'Hello',exact:true}).click();
+   await guest.page.locator('iframe[title="Hello chat"]').waitFor();
+   await guest.page.goto(origin+'/scientific-calculator');
+  }else{
+   assert.equal(await guest.page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Chat',exact:true}).count(),0);
+  }
   assert.equal(await guest.page.getByRole('link',{name:'Web',exact:true}).count(),0);
   await guest.page.getByRole('heading',{name:'Scientific Calculator',exact:true}).waitFor();
   await guest.page.getByRole('group',{name:'Calculator layout'}).getByRole('button',{name:'Casio fx-85GT CW',exact:true}).click();
