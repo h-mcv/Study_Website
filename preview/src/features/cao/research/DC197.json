@@ -1,0 +1,454 @@
+{
+  "code": "DC197",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BEng (Hons) / optional integrated MEng"
+    },
+    {
+      "label": "Duration",
+      "value": "4 or 5 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Mathematics",
+      "value": "H4 Mathematics or H4 Applied Mathematics with H5 Mathematics"
+    },
+    {
+      "label": "Placement",
+      "value": "Year 3; 6–10 months indicated"
+    },
+    {
+      "label": "Master's transfer",
+      "value": "Minimum 50% aggregate across years 1 and 2, subject to approval"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course focus",
+      "text": "Engineering of medical and rehabilitation technologies combines mechanics, biology, materials and design with regulatory and manufacturing knowledge. It is an engineering degree, not a clinical qualification.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Shared first-year curriculum",
+      "text": "The common engineering foundation includes 60 credits. The published DCU introductory table gives individual exam and coursework splits; these are indicative and should be checked against the student's registration.",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry requirements",
+      "text": "Besides general matriculation, applicants need H4 Mathematics, or H4 Applied Mathematics together with H5 Mathematics. The latter is an alternative, not a requirement to take Applied Mathematics.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement structure",
+      "text": "The 2026 prospectus describes paid industry placement of six months for most BEng students and ten months on the integrated MEng route. Placement employers and pay depend on allocation.",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/102/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Integrated award",
+      "text": "The 2026/27 year 1–5 weights are 0/5/10/20/65, summing to 100. Both integrated awards receive that classification. The BEng exit weighting is 0/10/15/75 including the project.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Integrated reassessment",
+      "text": "Category 2 includes MEC1017, MEC1018, MEC1033, MEC1081 and MEC1050; the coursework element of MEC1015 is not repeatable in August. Compensation may apply only in the first four years.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Medical device design and manufacturing",
+      "text": "The curriculum links human movement, biological materials and device performance with manufacturing quality and regulatory compliance. Final-year work adds surgical technology, rehabilitation and finite-element methods.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career fit and comparison",
+      "text": "Potential employment sectors include medical device development, validation, manufacturing, quality engineering and research. Compare DC193 for automation and embedded control, or DN410 for direct patient-facing imaging practice. Further specialist training may be needed for research roles.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "kind": "analysis"
+    },
+    {
+      "title": "Progression",
+      "text": "Normally pass 60 credits before moving to the next stage. A board may exceptionally permit one outstanding module of no more than 10 credits. Entry to the integrated master's needs a 50% aggregate across years 1–2 and is subject to capacity and academic review.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "BEng classification",
+      "text": "The standalone bachelor's rules weight years two and three at 10% and 15%, respectively. The remaining award calculation follows the final-year regulations; the integrated pathway has separate rules.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment rule",
+      "text": "EEG1009 uses the better of the combined coursework/examination result and the exam-only result, under the BEng programme rules.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Common first-year credit and assessment table plus published years 2–4 topics."
+    },
+    {
+      "title": "Placement distinction",
+      "value": "6 months BEng versus 10 months integrated route, prospectus guidance."
+    },
+    {
+      "title": "Professional distinction",
+      "value": "Developing medical devices is distinct from being qualified to use imaging equipment clinically."
+    }
+  ],
+  "caveats": [
+    "The full current advanced module credit and assessment tables are outstanding.",
+    "The programme regulations name Engineers Ireland; exact current accreditation cohort and award scope still need verification.",
+    "No independent student reviews or course-specific graduate outcomes verified."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "EEG1000",
+      "title": "Fundamentals of Professional Development",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 70,
+        "exam": 30
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1001",
+      "title": "Project and Technical Drawing",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1002",
+      "title": "Software Development for Engineers",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 40,
+        "exam": 60
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1003",
+      "title": "Engineering Mechanics: Statics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 40,
+        "exam": 60
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1004",
+      "title": "Introduction to Electronics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1005",
+      "title": "Numerical Problem Solving for Engineers",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1006",
+      "title": "Materials Engineering",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1007",
+      "title": "Engineering Mathematics 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1008",
+      "title": "Engineering Mathematics 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 30,
+        "exam": 70
+      }
+    },
+    {
+      "year": 1,
+      "code": "FSH104",
+      "title": "Basic Sciences for Engineering",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 2,
+      "title": "Engineering Mathematics",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "Design and Solid Modelling",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "Mechanics of Materials",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "Thermofluid Mechanics",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "Thermodynamics: Energy",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "Engineering Mechanics: Dynamics",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "Anatomy and Physiology",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "Biomechanics of Human Movement",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "Circuit Analysis Techniques",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 2,
+      "title": "How Life Works",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "Product Development and Regulatory Compliance",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "Mechanics of Machines",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "Engineering Project Management",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "Lean and 6 Sigma Manufacturing",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "Product Design",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "Measurement and Signal Processing",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "Fundamentals of Control",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "Data Analytics for Engineers",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 3,
+      "title": "INTRA Work Placement",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "Image Processing and Analysis (Plus)",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "Finite Elements Analysis",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "Heat and Mass Transfer",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "Rehabilitation Engineering",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "Biomaterials and Processing Technology",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "Operations Research Methods",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "Surgical Device Technology",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "4th Year Project",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://www.dcu.ie/getting-started",
+    "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/102/"
+  ]
+}
