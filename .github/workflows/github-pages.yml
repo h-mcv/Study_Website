@@ -21,6 +21,7 @@ jobs:
       - run: npm run typecheck
       - run: node scripts/build-github-pages.mjs
         env:
+          VITE_GOOGLE_BACKGROUND_ENABLED: ${{ vars.VITE_GOOGLE_BACKGROUND_ENABLED }}
           VITE_GOOGLE_INTEGRATIONS_CLIENT_ID: ${{ vars.VITE_GOOGLE_INTEGRATIONS_CLIENT_ID }}
           VITE_GOOGLE_PICKER_API_KEY: ${{ vars.VITE_GOOGLE_PICKER_API_KEY }}
           VITE_GOOGLE_PROJECT_NUMBER: ${{ vars.VITE_GOOGLE_PROJECT_NUMBER }}
