@@ -28,7 +28,7 @@ test('alternatives respect level and direction, including other commerce degrees
  assert.ok(higher.some(r=>r.course.code==='DN670'));
  assert.ok([...lower,...higher].every(r=>r.course.level===8&&r.course.points!==null&&r.course.code!==commerce.code));
  assert.ok(lower.every(r=>r.gap<0));assert.ok(higher.every(r=>r.gap>0));
- assert.equal(scoreLabel(commerce),'554');
+ assert.equal(scoreLabel(commerce),'554*');
 });
 test('AI retrieval is bounded and retains explicit course context',()=>{
  assert.deepEqual(queryFilters('engineering under 550 points level 8'),{max:'550',level:'8'});
