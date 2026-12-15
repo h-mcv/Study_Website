@@ -251,7 +251,8 @@
     "Packet 003 topic and base scale mapping complete. All five paper and scheme hashes independently checked against ZIP bytes; 2023 HL duplicate scheme aliases have identical hashes. 2022 HL P1 raw maximum is 220 with best four Section A and best two Section B questions. Full rubric and visual crop review outstanding. Resume using HANDOFF.md.",
     "Packet 004: all 5 papers and 3 distinct schemes verified against SHA256 and page counts. Four papers have base scales mapped, 2021 Foundation (58 printed subparts) has no supplied scheme. 2022/2021 HL raw maximum 220, 2021 Foundation 230, 2020 HL P1 compulsory 300 with unequal Section B question weights (50,45,55). Topic and base scale pass only; visual crop, full conditional rubric and independent source review outstanding. Resume packet 005.",
     "Packet 005 topic pass complete. All five paper and two scheme PDF hashes and page counts match supplied manifests. Two higher papers have base scales mapped; 2020 OL P1/P2 and Foundation have no scheme in packet. 2020 HL P2 Q4 summary (10C,15D) contradicts detailed notes (15D,10D); detailed marks provisionally recorded, grading blocked. All five papers are compulsory 300-mark structures. No more attached unprocessed papers; request packets 006–010. Exact crop and full rubric review pending.",
-    "Owner requires original question AND scheme clips, separate extracted text and figures, question types and skills, plus original answer-region mapping for reuse of full-paper editor. HANDOFF.md updated. Two v2 source-rendered examples checked; 1,041 earlier entries still need complete content enrichment. No packets 006–010 attached yet; topic progress unchanged. Full rubrics and frontend integration not complete."
+    "Owner requires original question AND scheme clips, separate extracted text and figures, question types and skills, plus original answer-region mapping for reuse of full-paper editor. HANDOFF.md updated. Two v2 source-rendered examples checked; 1,041 earlier entries still need complete content enrichment. No packets 006–010 attached yet; topic progress unchanged. Full rubrics and frontend integration not complete.",
+    "Enriched eight further 2026 HL P1 entries Q1B–Q3BII with original source-linked question and scheme clips (including Q1C two scheme pages), normalized solution and marking notes, exact working-grid coordinates, types/skills and linked context/dependencies. All eight question/scheme crops re-rendered and visually inspected. Raw PDF text fields not yet populated; normalized scheme text is not claimed as verbatim extraction. Q1C standalone array extraction pending. Ten crop pairs in total, two prior v2 examples, eight partial packages. No next ZIPs supplied. Continue with raw-text backfill and further enrichment or packet 006 once supplied."
   ],
   "completedTopicOnlyPapers": 5,
   "completedTopicPapers": 25,
@@ -273,5 +274,81 @@
       "key": "Q3A"
     }
   ],
-  "editorIntegratedEntries": 0
+  "editorIntegratedEntries": 0,
+  "checkedOriginalCropPairs": 10,
+  "partialContentEntries": 8,
+  "partialContentRecords": [
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q1B",
+      "originalQuestionAndSchemeClips": "rendered and visually checked",
+      "normalizedText": "recorded",
+      "rawText": "pending",
+      "standaloneFigure": "none required",
+      "editorIntegrated": false
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q1C",
+      "originalQuestionAndSchemeClips": "rendered and visually checked",
+      "normalizedText": "recorded",
+      "rawText": "pending",
+      "standaloneFigure": "exact array crop pending",
+      "editorIntegrated": false
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q2A",
+      "originalQuestionAndSchemeClips": "rendered and visually checked",
+      "normalizedText": "recorded",
+      "rawText": "pending",
+      "standaloneFigure": "none required",
+      "editorIntegrated": false
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q2BI",
+      "originalQuestionAndSchemeClips": "rendered and visually checked",
+      "normalizedText": "recorded",
+      "rawText": "pending",
+      "standaloneFigure": "none required",
+      "editorIntegrated": false
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q2BII",
+      "originalQuestionAndSchemeClips": "rendered and visually checked",
+      "normalizedText": "recorded",
+      "rawText": "pending",
+      "standaloneFigure": "none required",
+      "editorIntegrated": false
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q3A",
+      "originalQuestionAndSchemeClips": "rendered and visually checked",
+      "normalizedText": "recorded",
+      "rawText": "pending",
+      "standaloneFigure": "none required",
+      "editorIntegrated": false
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q3BI",
+      "originalQuestionAndSchemeClips": "rendered and visually checked",
+      "normalizedText": "recorded",
+      "rawText": "pending",
+      "standaloneFigure": "none required",
+      "editorIntegrated": false
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q3BII",
+      "originalQuestionAndSchemeClips": "rendered and visually checked",
+      "normalizedText": "recorded",
+      "rawText": "pending",
+      "standaloneFigure": "none required",
+      "editorIntegrated": false
+    }
+  ]
 }
