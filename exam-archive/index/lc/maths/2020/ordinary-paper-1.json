@@ -1,0 +1,868 @@
+{
+  "formatVersion": 1,
+  "cycle": "lc",
+  "subject": "maths",
+  "year": 2020,
+  "level": "ordinary",
+  "paperNumber": 1,
+  "paperFile": "lc/maths/2020/paper-paper-one-ordinary-level-ev.pdf",
+  "paperSha256": "9fefccdb002cdf45601ad1ea15fe3077f2379cb120f3ee38b62ee9cb9230d001",
+  "schemeFile": null,
+  "schemeSha256": null,
+  "sourcePacket": 5,
+  "review": {
+    "topicClassification": "source-read",
+    "schemeScale": "missing; no inferred subpart marks",
+    "cropGeometry": "page ranges only; exact region and shared stimulus review pending",
+    "autoMarkingEnabled": false
+  },
+  "generalSchemePages": [],
+  "paperInstructionsPage": 3,
+  "sourceNotes": [
+    "All questions compulsory, according to printed instructions. Scheme not included in packet; printed parts not verified as independent marking units."
+  ],
+  "scoring": {
+    "maximum": 300,
+    "sections": [
+      {
+        "id": "A",
+        "chooseBest": 6,
+        "parents": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6"
+        ],
+        "max": 150
+      },
+      {
+        "id": "B",
+        "chooseBest": 3,
+        "parents": [
+          "Q7",
+          "Q8",
+          "Q9"
+        ],
+        "max": 150
+      }
+    ]
+  },
+  "parents": [
+    {
+      "key": "Q1",
+      "max": 25,
+      "parts": [
+        "Q1AI",
+        "Q1AII",
+        "Q1B"
+      ]
+    },
+    {
+      "key": "Q2",
+      "max": 25,
+      "parts": [
+        "Q2A",
+        "Q2B"
+      ]
+    },
+    {
+      "key": "Q3",
+      "max": 25,
+      "parts": [
+        "Q3AI",
+        "Q3AII",
+        "Q3AIII",
+        "Q3B"
+      ]
+    },
+    {
+      "key": "Q4",
+      "max": 25,
+      "parts": [
+        "Q4AI",
+        "Q4AII",
+        "Q4B"
+      ]
+    },
+    {
+      "key": "Q5",
+      "max": 25,
+      "parts": [
+        "Q5A",
+        "Q5BI",
+        "Q5BII",
+        "Q5BIII"
+      ]
+    },
+    {
+      "key": "Q6",
+      "max": 25,
+      "parts": [
+        "Q6AI",
+        "Q6AII",
+        "Q6AIII",
+        "Q6B"
+      ]
+    },
+    {
+      "key": "Q7",
+      "max": 35,
+      "parts": [
+        "Q7AI",
+        "Q7AII",
+        "Q7B",
+        "Q7CI",
+        "Q7CII"
+      ]
+    },
+    {
+      "key": "Q8",
+      "max": 55,
+      "parts": [
+        "Q8A",
+        "Q8BI",
+        "Q8BII",
+        "Q8CI",
+        "Q8CII",
+        "Q8CIII",
+        "Q8DI",
+        "Q8DII"
+      ]
+    },
+    {
+      "key": "Q9",
+      "max": 60,
+      "parts": [
+        "Q9A",
+        "Q9BI",
+        "Q9BII",
+        "Q9BIII",
+        "Q9CI",
+        "Q9CII",
+        "Q9DI",
+        "Q9DII"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "Q1AI",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        4
+      ],
+      "schemePages": [],
+      "topics": [
+        "Wages",
+        "Commission",
+        "Gross pay",
+        "Percentages"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q1AII",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        4
+      ],
+      "schemePages": [],
+      "topics": [
+        "Wages",
+        "Overtime",
+        "Commission",
+        "Reverse percentages"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q1B",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        5
+      ],
+      "schemePages": [],
+      "topics": [
+        "Income tax",
+        "Tax credits",
+        "Net income"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2A",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        6
+      ],
+      "schemePages": [],
+      "topics": [
+        "Linear equations",
+        "Algebraic fractions"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2B",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        7
+      ],
+      "schemePages": [],
+      "topics": [
+        "Simultaneous equations",
+        "Quadratic equations",
+        "Substitution"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AI",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Complex numbers",
+        "Complex multiplication"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AII",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Argand diagrams",
+        "Complex numbers"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AIII",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Complex modulus",
+        "Pythagoras’ theorem"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3B",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        9
+      ],
+      "schemePages": [],
+      "topics": [
+        "Complex division",
+        "Complex conjugates"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4AI",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        10
+      ],
+      "schemePages": [],
+      "topics": [
+        "Area unit conversion",
+        "Scientific notation",
+        "Significant figures"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4AII",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        10
+      ],
+      "schemePages": [],
+      "topics": [
+        "Unit rates",
+        "Area",
+        "Integer rounding"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4B",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        11
+      ],
+      "schemePages": [],
+      "topics": [
+        "Exponential equations",
+        "Laws of indices"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5A",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        12
+      ],
+      "schemePages": [],
+      "topics": [
+        "Quadratic equations",
+        "Factorisation"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5BI",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        13
+      ],
+      "schemePages": [],
+      "topics": [
+        "Quadratic functions",
+        "Tables of values"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5BII",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        13
+      ],
+      "schemePages": [],
+      "topics": [
+        "Quadratic functions",
+        "Graph plotting"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5BIII",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        13
+      ],
+      "schemePages": [],
+      "topics": [
+        "Graph transformations",
+        "Horizontal translations"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6AI",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        14
+      ],
+      "schemePages": [],
+      "topics": [
+        "Differentiation",
+        "Power rule"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6AII",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        14
+      ],
+      "schemePages": [],
+      "topics": [
+        "Differentiation",
+        "Slope of tangent"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6AIII",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        14
+      ],
+      "schemePages": [],
+      "topics": [
+        "Equation of a tangent",
+        "Coordinate geometry"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6B",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        15
+      ],
+      "schemePages": [],
+      "topics": [
+        "Differentiation",
+        "Unknown coefficients",
+        "Simultaneous equations"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7AI",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        16
+      ],
+      "schemePages": [],
+      "topics": [
+        "Loan repayments",
+        "Multiplication"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7AII",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        16
+      ],
+      "schemePages": [],
+      "topics": [
+        "Percentages",
+        "Loan repayments"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7B",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        16
+      ],
+      "schemePages": [],
+      "topics": [
+        "Compound interest",
+        "Interest rates",
+        "Roots"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7CI",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        17
+      ],
+      "schemePages": [],
+      "topics": [
+        "Compound depreciation",
+        "Percentages"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7CII",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        17
+      ],
+      "schemePages": [],
+      "topics": [
+        "Compound depreciation",
+        "Reverse calculation"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8A",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        18
+      ],
+      "schemePages": [],
+      "topics": [
+        "Quadratic functions",
+        "Substitution",
+        "Intercepts"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BI",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        18
+      ],
+      "schemePages": [],
+      "topics": [
+        "Quadratic functions",
+        "Substitution",
+        "Roots"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BII",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        18
+      ],
+      "schemePages": [],
+      "topics": [
+        "Quadratic equations",
+        "Roots",
+        "Mathematical modelling"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8CI",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Differentiation",
+        "Power rule"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8CII",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Optimisation",
+        "Differentiation",
+        "Local minimum"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8CIII",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Quadratic functions",
+        "Substitution",
+        "Minimum value"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8DI",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        20
+      ],
+      "schemePages": [],
+      "topics": [
+        "Percentage increase",
+        "Tables of data"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8DII",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        21
+      ],
+      "schemePages": [],
+      "topics": [
+        "Successive percentage increases",
+        "Time",
+        "Rounding"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9A",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        22
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic sequences",
+        "Number patterns",
+        "Tables"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9BI",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        22
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic sequences",
+        "Nth term"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9BII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        22
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic sequences",
+        "General term"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9BIII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        23
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic sequences",
+        "Linear equations"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9CI",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        23
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic series",
+        "Sum formula"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9CII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        23
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic series",
+        "Quadratic equations"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9DI",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        24
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic sequences",
+        "Number patterns",
+        "Tables"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9DII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        24
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic series",
+        "Area",
+        "Surds",
+        "Rounding"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    }
+  ]
+}

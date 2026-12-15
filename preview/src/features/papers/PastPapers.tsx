@@ -7,6 +7,7 @@ import { documentUrl, manifestUrl, readPaperCatalogue, schemeMatches, suggestedS
 import {createGuestPaperService,type LegacyPaperReadPort,type LegacyPaperRecentsPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService } from '../../data/paper-answer-service';
 import {ArchiveTopicSearch} from './ArchiveTopicSearch';
+import {IndexedTopicPractice} from './IndexedTopicPractice';
 import { QuestionFinder } from './QuestionFinder';
 import {NativeSchemeViewer} from './NativeSchemeViewer';
 import { PaperAnswers } from './PaperAnswers';
@@ -163,7 +164,8 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
      {visibleRecents.length>0&&<section aria-label="Recently opened documents"><div className="exam-year-list">{visibleRecents.slice(0,5).map(recent=>{const doc=docs.find(d=>d.id===recent.file)!;return <div className="exam-paper-row" key={doc.id}><span>{doc.subjectName} — {doc.label} ({doc.year})</span><NativeButton type="button" className="button" onClick={()=>open(doc)}>Continue</NativeButton></div>;})}</div></section>}
      <Button variant="outline" onClick={recoverRecents}>Restore original recent papers</Button>{recentsMessage&&<p role="status">{recentsMessage}</p>}</details>}
     {!subject?<div className="class-grid exam-subject-grid">{subjectsShown.map(([id,label])=><NativeButton unstyled type="button" key={id} className="class-tile" onClick={()=>chooseSubject(id)}><strong>{label}</strong><span className="class-tile-count">{browseDocs.filter(d=>d.subjectId===id&&d.kind==='paper').length} papers</span></NativeButton>)}{!subjectsShown.length&&<p className="empty">No subjects match your search.</p>}</div>:<>
-    <ArchiveTopicSearch key={subject} papers={results} request={markingRequest} onOpen={open}/>
+    <IndexedTopicPractice key={'index:'+subject} papers={results} catalogue={docs} onOpen={open}/>
+     <ArchiveTopicSearch key={subject} papers={results} request={markingRequest} onOpen={open}/>
     <div className="exam-year-list">{archiveYears.length?archiveYears.map(y=><section className="exam-year-group" key={y} aria-label={'Papers for '+y}><h3>{y}</h3>{results.filter(doc=>doc.year===y).map(doc=>{const paired=suggestedScheme(doc,docs);return <div className="exam-paper-row" key={doc.id}><span>{doc.label}</span><div className="row">{paired&&<NativeButton unstyled type="button" className="button primary paper-scheme-button" onClick={()=>open(paired)}>Open marking scheme</NativeButton>}<NativeButton unstyled type="button" className="button primary" aria-label={'Open '+doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language} onClick={()=>open(doc)}>Open</NativeButton></div></div>;})}</section>):<p className="empty">No matching papers.</p>}</div>
     </>}
    </div>:<div hidden={workspace!=='papers'} className="sl-stack">

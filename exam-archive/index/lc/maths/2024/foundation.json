@@ -1,0 +1,1128 @@
+{
+  "formatVersion": 1,
+  "cycle": "lc",
+  "subject": "maths",
+  "year": 2024,
+  "level": "foundation",
+  "paperNumber": null,
+  "paperFile": "lc/maths/2024/paper-foundation-level-ev.pdf",
+  "paperSha256": "a886180db7838c215bc02331bda7b2fd63a05cf6e0823a26fb09abb45e4bc637",
+  "schemeFile": "lc/maths/2024/sec-marking-schemes/LC003BLP000EV.pdf",
+  "schemeSha256": "ad568384c881bf0bece817a006fb9e88551c4c1e6581c45713993917436d7e71",
+  "sourcePacket": 3,
+  "review": {
+    "topicClassification": "source-read",
+    "schemeScale": "source-read; base scale only; conditional full credit minus one pending rubric",
+    "cropGeometry": "page ranges only; exact region and shared stimulus review pending",
+    "autoMarkingEnabled": false
+  },
+  "generalSchemePages": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "paperInstructionsPage": 3,
+  "sourceNotes": [
+    "Conditional Full Credit -1 deductions require full rubric review. Q3b(ii–iii) and Q6b(ii) use diagrams on earlier pages; these pages are retained in the ranges."
+  ],
+  "scoring": {
+    "maximum": 300,
+    "sections": [
+      {
+        "id": "A",
+        "chooseBest": 7,
+        "parents": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "max": 210
+      },
+      {
+        "id": "B",
+        "chooseBest": 2,
+        "parents": [
+          "Q9",
+          "Q10",
+          "Q11"
+        ],
+        "max": 90
+      }
+    ]
+  },
+  "parents": [
+    {
+      "key": "Q1",
+      "max": 30,
+      "parts": [
+        "Q1AI-II",
+        "Q1BI-II"
+      ]
+    },
+    {
+      "key": "Q2",
+      "max": 30,
+      "parts": [
+        "Q2AI",
+        "Q2AII",
+        "Q2BI-II"
+      ]
+    },
+    {
+      "key": "Q3",
+      "max": 30,
+      "parts": [
+        "Q3A",
+        "Q3BI-II",
+        "Q3BIII",
+        "Q3BIV"
+      ]
+    },
+    {
+      "key": "Q4",
+      "max": 30,
+      "parts": [
+        "Q4AI-II",
+        "Q4BI-II",
+        "Q4C"
+      ]
+    },
+    {
+      "key": "Q5",
+      "max": 30,
+      "parts": [
+        "Q5AI",
+        "Q5AII-III",
+        "Q5AIV",
+        "Q5B"
+      ]
+    },
+    {
+      "key": "Q6",
+      "max": 30,
+      "parts": [
+        "Q6A",
+        "Q6BI",
+        "Q6BII",
+        "Q6BIII"
+      ]
+    },
+    {
+      "key": "Q7",
+      "max": 30,
+      "parts": [
+        "Q7A",
+        "Q7B",
+        "Q7C"
+      ]
+    },
+    {
+      "key": "Q8",
+      "max": 30,
+      "parts": [
+        "Q8AI-III",
+        "Q8B"
+      ]
+    },
+    {
+      "key": "Q9",
+      "max": 45,
+      "parts": [
+        "Q9AI",
+        "Q9AII",
+        "Q9BI-II",
+        "Q9C",
+        "Q9D",
+        "Q9E"
+      ]
+    },
+    {
+      "key": "Q10",
+      "max": 45,
+      "parts": [
+        "Q10AI-III",
+        "Q10BI-II",
+        "Q10CI-II"
+      ]
+    },
+    {
+      "key": "Q11",
+      "max": 45,
+      "parts": [
+        "Q11AI-III",
+        "Q11B",
+        "Q11CI-II",
+        "Q11DI-III"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "Q1AI-II",
+      "parent": "Q1",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        15
+      ],
+      "paperPages": [
+        4
+      ],
+      "schemePages": [
+        7
+      ],
+      "topics": [
+        "Money",
+        "Unit price",
+        "Multiplication",
+        "Savings",
+        "Best value"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q1BI-II",
+      "parent": "Q1",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        15
+      ],
+      "paperPages": [
+        5
+      ],
+      "schemePages": [
+        7
+      ],
+      "topics": [
+        "Speed distance time",
+        "Average speed",
+        "Time conversion"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2AI",
+      "parent": "Q2",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        10
+      ],
+      "paperPages": [
+        6
+      ],
+      "schemePages": [
+        8
+      ],
+      "topics": [
+        "Sample space",
+        "Outcome tables",
+        "Fundamental principle of counting"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2AII",
+      "parent": "Q2",
+      "section": "A",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        3,
+        5
+      ],
+      "paperPages": [
+        6
+      ],
+      "schemePages": [
+        8
+      ],
+      "topics": [
+        "Probability",
+        "Equally likely outcomes"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2BI-II",
+      "parent": "Q2",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        15
+      ],
+      "paperPages": [
+        7
+      ],
+      "schemePages": [
+        8
+      ],
+      "topics": [
+        "Pie charts",
+        "Angles",
+        "Relative frequency",
+        "Proportion"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3A",
+      "parent": "Q3",
+      "section": "A",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        3,
+        5
+      ],
+      "paperPages": [
+        8
+      ],
+      "schemePages": [
+        9
+      ],
+      "topics": [
+        "Graph interpretation",
+        "Depreciation",
+        "Reading coordinates"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3BI-II",
+      "parent": "Q3",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        15
+      ],
+      "paperPages": [
+        8,
+        9
+      ],
+      "schemePages": [
+        9
+      ],
+      "topics": [
+        "Linear sequences",
+        "Tables of values",
+        "Graph plotting"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3BIII",
+      "parent": "Q3",
+      "section": "A",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        3,
+        5
+      ],
+      "paperPages": [
+        8,
+        9
+      ],
+      "schemePages": [
+        9
+      ],
+      "topics": [
+        "Intersection of graphs",
+        "Graph interpretation",
+        "Equality of functions"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3BIV",
+      "parent": "Q3",
+      "section": "A",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        3,
+        5
+      ],
+      "paperPages": [
+        9
+      ],
+      "schemePages": [
+        9
+      ],
+      "topics": [
+        "Linear functions",
+        "Nth term",
+        "Formula interpretation"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4AI-II",
+      "parent": "Q4",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        10
+      ],
+      "paperPages": [
+        10
+      ],
+      "schemePages": [
+        10
+      ],
+      "topics": [
+        "Probability",
+        "Equally likely outcomes",
+        "Addition",
+        "Subtraction"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4BI-II",
+      "parent": "Q4",
+      "section": "A",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "paperPages": [
+        11
+      ],
+      "schemePages": [
+        10
+      ],
+      "topics": [
+        "Mode",
+        "Mean",
+        "Descriptive statistics"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4C",
+      "parent": "Q4",
+      "section": "A",
+      "max": 15,
+      "scale": "15B",
+      "allowedAwards": [
+        0,
+        5,
+        15
+      ],
+      "paperPages": [
+        11
+      ],
+      "schemePages": [
+        10
+      ],
+      "topics": [
+        "Median",
+        "Ordering data",
+        "Statistical reasoning"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5AI",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        10
+      ],
+      "paperPages": [
+        12
+      ],
+      "schemePages": [
+        11
+      ],
+      "topics": [
+        "Histograms",
+        "Grouped frequency data",
+        "Graph plotting"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5AII-III",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        10
+      ],
+      "paperPages": [
+        12
+      ],
+      "schemePages": [
+        11
+      ],
+      "topics": [
+        "Grouped frequency data",
+        "Addition",
+        "Upper bound"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5AIV",
+      "parent": "Q5",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "paperPages": [
+        13
+      ],
+      "schemePages": [
+        11
+      ],
+      "topics": [
+        "Percentages",
+        "Grouped frequency data"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5B",
+      "parent": "Q5",
+      "section": "A",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        3,
+        5
+      ],
+      "paperPages": [
+        13
+      ],
+      "schemePages": [
+        11
+      ],
+      "topics": [
+        "Elapsed time",
+        "Clock calculations"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6A",
+      "parent": "Q6",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        10
+      ],
+      "paperPages": [
+        14
+      ],
+      "schemePages": [
+        12
+      ],
+      "topics": [
+        "Area of a rectangle",
+        "Measurement"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6BI",
+      "parent": "Q6",
+      "section": "A",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        3,
+        5
+      ],
+      "paperPages": [
+        14
+      ],
+      "schemePages": [
+        12
+      ],
+      "topics": [
+        "Coordinate geometry",
+        "Reading coordinates"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6BII",
+      "parent": "Q6",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        10
+      ],
+      "paperPages": [
+        14,
+        15
+      ],
+      "schemePages": [
+        12
+      ],
+      "topics": [
+        "Coordinate geometry",
+        "Drawing rectangles",
+        "Spatial reasoning"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6BIII",
+      "parent": "Q6",
+      "section": "A",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        3,
+        5
+      ],
+      "paperPages": [
+        15
+      ],
+      "schemePages": [
+        12
+      ],
+      "topics": [
+        "Scale drawings",
+        "Direct proportion",
+        "Unit conversion"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7A",
+      "parent": "Q7",
+      "section": "A",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        3,
+        5
+      ],
+      "paperPages": [
+        16
+      ],
+      "schemePages": [
+        13
+      ],
+      "topics": [
+        "Fundamental principle of counting",
+        "Combinations"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7B",
+      "parent": "Q7",
+      "section": "A",
+      "max": 15,
+      "scale": "15C",
+      "allowedAwards": [
+        0,
+        5,
+        7,
+        15
+      ],
+      "paperPages": [
+        16
+      ],
+      "schemePages": [
+        13
+      ],
+      "topics": [
+        "Volume of a sphere",
+        "Substitution",
+        "Rounding"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7C",
+      "parent": "Q7",
+      "section": "A",
+      "max": 10,
+      "scale": "10B",
+      "allowedAwards": [
+        0,
+        4,
+        10
+      ],
+      "paperPages": [
+        17
+      ],
+      "schemePages": [
+        13
+      ],
+      "topics": [
+        "Transformations",
+        "Axial symmetry",
+        "Central symmetry",
+        "Rotation"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8AI-III",
+      "parent": "Q8",
+      "section": "A",
+      "max": 20,
+      "scale": "20D",
+      "allowedAwards": [
+        0,
+        6,
+        8,
+        10,
+        20
+      ],
+      "paperPages": [
+        18
+      ],
+      "schemePages": [
+        14
+      ],
+      "topics": [
+        "Enlargement",
+        "Scale factor",
+        "Centre of enlargement",
+        "Geometric construction"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8B",
+      "parent": "Q8",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        10
+      ],
+      "paperPages": [
+        19
+      ],
+      "schemePages": [
+        14
+      ],
+      "topics": [
+        "Area of a triangle",
+        "Measurement"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9AI",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "paperPages": [
+        20
+      ],
+      "schemePages": [
+        15
+      ],
+      "topics": [
+        "Perimeter of a rectangle"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9AII",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "paperPages": [
+        20
+      ],
+      "schemePages": [
+        15
+      ],
+      "topics": [
+        "Pythagoras’ theorem",
+        "Rectangle diagonal",
+        "Geometric proof"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9BI-II",
+      "parent": "Q9",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        15
+      ],
+      "paperPages": [
+        21
+      ],
+      "schemePages": [
+        15
+      ],
+      "topics": [
+        "Circle radius",
+        "Area of a circle",
+        "Rounding"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9C",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10B",
+      "allowedAwards": [
+        0,
+        4,
+        10
+      ],
+      "paperPages": [
+        21
+      ],
+      "schemePages": [
+        15
+      ],
+      "topics": [
+        "Currency conversion",
+        "Exchange rates",
+        "Rounding"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9D",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "paperPages": [
+        22
+      ],
+      "schemePages": [
+        16
+      ],
+      "topics": [
+        "Fractions",
+        "Decimals",
+        "Percentages",
+        "Addition"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9E",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "paperPages": [
+        22
+      ],
+      "schemePages": [
+        16
+      ],
+      "topics": [
+        "Unit rates",
+        "Direct proportion",
+        "Time conversion",
+        "Rounding"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10AI-III",
+      "parent": "Q10",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        15
+      ],
+      "paperPages": [
+        23
+      ],
+      "schemePages": [
+        17
+      ],
+      "topics": [
+        "Wages",
+        "Overtime",
+        "Percentages",
+        "Gross pay"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10BI-II",
+      "parent": "Q10",
+      "section": "B",
+      "max": 20,
+      "scale": "20D",
+      "allowedAwards": [
+        0,
+        6,
+        8,
+        10,
+        20
+      ],
+      "paperPages": [
+        24
+      ],
+      "schemePages": [
+        17
+      ],
+      "topics": [
+        "Income tax",
+        "Tax credits",
+        "Net pay"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10CI-II",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        10
+      ],
+      "paperPages": [
+        25
+      ],
+      "schemePages": [
+        18
+      ],
+      "topics": [
+        "Rounding",
+        "Estimation",
+        "Percentages",
+        "Money"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q11AI-III",
+      "parent": "Q11",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        5,
+        7,
+        15
+      ],
+      "paperPages": [
+        26
+      ],
+      "schemePages": [
+        19
+      ],
+      "topics": [
+        "Factors",
+        "Multiples",
+        "Powers",
+        "Indices"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q11B",
+      "parent": "Q11",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "paperPages": [
+        27
+      ],
+      "schemePages": [
+        19
+      ],
+      "topics": [
+        "Negative numbers",
+        "Temperature",
+        "Linear change",
+        "Division"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q11CI-II",
+      "parent": "Q11",
+      "section": "B",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "paperPages": [
+        28
+      ],
+      "schemePages": [
+        20
+      ],
+      "topics": [
+        "Algebraic expressions",
+        "Substitution",
+        "Comparing values"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q11DI-III",
+      "parent": "Q11",
+      "section": "B",
+      "max": 20,
+      "scale": "20D",
+      "allowedAwards": [
+        0,
+        6,
+        8,
+        10,
+        20
+      ],
+      "paperPages": [
+        29
+      ],
+      "schemePages": [
+        20
+      ],
+      "topics": [
+        "Right-angle trigonometry",
+        "Tangent ratio",
+        "Inverse tangent",
+        "Rounding"
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    }
+  ]
+}

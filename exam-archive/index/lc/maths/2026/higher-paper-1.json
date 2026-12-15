@@ -1,0 +1,3221 @@
+{
+  "formatVersion": 1,
+  "cycle": "lc",
+  "subject": "maths",
+  "year": 2026,
+  "level": "higher",
+  "paperNumber": 1,
+  "paperFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+  "paperSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+  "schemeFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+  "schemeSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+  "sourcePacket": 1,
+  "review": {
+    "topicClassification": "source-read",
+    "schemeScale": "source-read",
+    "cropGeometry": "candidate; shared stimuli and exact answer boxes require visual review",
+    "autoMarkingEnabled": false,
+    "contentEnrichment": "Section A Q1A–Q6C: 18 units with original question and scheme crops, raw and normalized text, relevant figures, types and answer regions; final independent verification and editor integration pending."
+  },
+  "coordinateSystem": "physical PDF page, percent, top-left [left,top,right,bottom]",
+  "generalSchemePages": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "paperInstructionsPage": 3,
+  "scoring": {
+    "maximum": 300,
+    "sections": [
+      {
+        "id": "A",
+        "chooseBest": 5,
+        "parents": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6"
+        ],
+        "max": 150
+      },
+      {
+        "id": "B",
+        "chooseBest": 3,
+        "parents": [
+          "Q7",
+          "Q8",
+          "Q9",
+          "Q10"
+        ],
+        "max": 150
+      }
+    ]
+  },
+  "parents": [
+    {
+      "key": "Q1",
+      "max": 30,
+      "parts": [
+        "Q1A",
+        "Q1B",
+        "Q1C"
+      ]
+    },
+    {
+      "key": "Q2",
+      "max": 30,
+      "parts": [
+        "Q2A",
+        "Q2BI",
+        "Q2BII"
+      ]
+    },
+    {
+      "key": "Q3",
+      "max": 30,
+      "parts": [
+        "Q3A",
+        "Q3BI",
+        "Q3BII"
+      ]
+    },
+    {
+      "key": "Q4",
+      "max": 30,
+      "parts": [
+        "Q4A",
+        "Q4B",
+        "Q4C"
+      ]
+    },
+    {
+      "key": "Q5",
+      "max": 30,
+      "parts": [
+        "Q5A",
+        "Q5B",
+        "Q5C"
+      ]
+    },
+    {
+      "key": "Q6",
+      "max": 30,
+      "parts": [
+        "Q6A",
+        "Q6B",
+        "Q6C"
+      ]
+    },
+    {
+      "key": "Q7",
+      "max": 50,
+      "parts": [
+        "Q7A",
+        "Q7B",
+        "Q7C",
+        "Q7D",
+        "Q7E",
+        "Q7F"
+      ]
+    },
+    {
+      "key": "Q8",
+      "max": 50,
+      "parts": [
+        "Q8A",
+        "Q8B",
+        "Q8C",
+        "Q8D",
+        "Q8E",
+        "Q8F"
+      ]
+    },
+    {
+      "key": "Q9",
+      "max": 50,
+      "parts": [
+        "Q9AB",
+        "Q9C",
+        "Q9D",
+        "Q9E",
+        "Q9F",
+        "Q9G"
+      ]
+    },
+    {
+      "key": "Q10",
+      "max": 50,
+      "parts": [
+        "Q10A",
+        "Q10B",
+        "Q10C",
+        "Q10D",
+        "Q10E",
+        "Q10F"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "Q1A",
+      "parent": "Q1",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Surds",
+        "Radical equations",
+        "Solving equations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 4,
+          "rect": [
+            5,
+            16,
+            96,
+            50
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        7
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation"
+      ],
+      "skills": [
+        "solve equation",
+        "isolate radical",
+        "square both sides",
+        "verify solution"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 4,
+              "rect": [
+                9.23873,
+                17.10376,
+                91.04347,
+                49.17332
+              ]
+            }
+          ],
+          "rawText": "(a) \nSolve the following equation in 𝑎𝑎∈ℝ, 𝑎𝑎≥−7: \n5 = 1 + √𝑎𝑎+ 7 \n 𝑝𝑛𝑠𝑛𝑝𝑠\n",
+          "text": "(a) Solve the following equation in a ∈ ℝ, a ≥ −7:\n5 = 1 + √(a + 7)",
+          "latex": "5 = 1 + \\sqrt{a+7}",
+          "figures": [],
+          "review": "visually checked against original PDF; normalize duplicated math glyphs and exclude neighboring hidden text"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 7,
+              "rect": [
+                9.40671,
+                11.16337,
+                93.05919,
+                32.3025
+              ]
+            }
+          ],
+          "rawText": "(a) \n \n5 = 1 + √𝑎𝑎+ 7 \n⇔ \n4 = √𝑎𝑎+ 7 \n⇔ \n16 = 𝑎𝑎+ 7 \n⇔ \n𝑎𝑎= 9 \nScale 5C (0, 2, 3, 5) \nAccept correct answer if verified. \nLow Partial Credit \n• Work of merit, for example, one relevant \noperation indicated or carried out \nHigh Partial Credit \n• One error, otherwise correct \n• Linear equation in 𝑎𝑎 𝟏\n",
+          "text": "5 = 1 + √(a + 7)\n⇔ 4 = √(a + 7)\n⇔ 16 = a + 7\n⇔ a = 9\nScale 5C (0, 2, 3, 5). Accept correct answer if verified.\nLow Partial Credit: Work of merit, for example, one relevant operation indicated or carried out.\nHigh Partial Credit: One error, otherwise correct; linear equation in a.",
+          "figures": [],
+          "review": "visually checked original row; general scheme conditions still pending"
+        },
+        "answerRegions": [
+          {
+            "page": 4,
+            "rect": [
+              13.7741,
+              25.06176,
+              90.20359,
+              48.81699
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
+    },
+    {
+      "key": "Q1B",
+      "parent": "Q1",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Rearranging formulae",
+        "Algebraic fractions",
+        "Subject of a formula"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 4,
+          "rect": [
+            5,
+            50,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        7
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "algebraic-manipulation"
+      ],
+      "skills": [
+        "isolate variable",
+        "common denominator",
+        "rearrange formula"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 4,
+              "rect": [
+                9.23873,
+                49.64842,
+                91.04347,
+                83.73717
+              ]
+            }
+          ],
+          "text": "(b) Rearrange the following to write p in terms of n and s, where n, p, and s are positive real numbers:\n1/n + 2/p = 3/s.\np = ___________________________",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nRearrange the following to write 𝑝𝑝 in terms of 𝑛𝑛 and 𝑠𝑠, where 𝑛𝑛, 𝑝𝑝, and 𝑠𝑠 are positive real \nnumbers: \n1\n𝑛𝑛+ 2\n𝑝𝑝= 3\n𝑠𝑠 \n \n𝑝𝑝= ___________________________ \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                32.06499,
+                93.22717,
+                89.6632
+              ]
+            }
+          ],
+          "text": "Method 1: 2/p = 3/s − 1/n (S1); 2/p = (3n−s)/(sn); p/2 = sn/(3n−s) (S2); p = 2sn/(3n−s) (S3).\nMethod 2: ps + 2ns = 3np; ps − 3np = −2ns (S1); p(s−3n) = −2ns (S2); p = −2ns/(s−3n) (S3).\nMethod 3: 2/p = 3/s − 1/n (S1); p/2 = 1/(3/s − 1/n) (S2); p = 2/(3/s − 1/n) (S3).\nScale 10D (0, 2, 5, 8, 10). A cross on its own (indicating cross-multiplication) is not work of merit. Three steps: isolate terms with p; write ap=b with a,b independent of p; find p. Low: work of merit, e.g. relevant common denominator. Mid: one step correct. High: two steps correct.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) \nMethod 𝟏𝟏: \n⇔ \n2\n𝑝𝑝=\n3\n𝑠𝑠−\n1\n𝑛𝑛 \n...S1 \n⇔ \n2\n𝑝𝑝=\n3𝑛𝑛−𝑠𝑠\n𝑠𝑠𝑠𝑠 \n \n⇔ \n𝑝𝑝\n2 =\n𝑠𝑠𝑠𝑠\n3𝑛𝑛−𝑠𝑠 \n...S2 \n⇔  \n𝑝𝑝= \n2𝑠𝑠𝑠𝑠\n3𝑛𝑛−𝑠𝑠 \n...S3 \n \nMethod 𝟐𝟐: \n⇔ \n𝑝𝑝𝑝𝑝+ 2𝑛𝑛𝑛𝑛= 3𝑛𝑛𝑛𝑛 \n⇔ \n𝑝𝑝𝑝𝑝−3𝑛𝑛𝑛𝑛= −2𝑛𝑛𝑛𝑛 \n...S1 \n⇔ \n𝑝𝑝(𝑠𝑠−3𝑛𝑛) = −2𝑛𝑛𝑛𝑛 ...S2 \n⇔ \n𝑝𝑝= \n−2𝑛𝑛𝑛𝑛\n𝑠𝑠−3𝑛𝑛 \n...S3 \n \nMethod 𝟑𝟑: \n⇔ \n2\n𝑝𝑝=\n3\n𝑠𝑠−\n1\n𝑛𝑛 \n...S1 \n⇔ \n𝑝𝑝\n2 = \n1\n3\n𝑠𝑠 − 1\n𝑛𝑛\n \n...S2 \n⇔ \n𝑝𝑝= \n2\n3\n𝑠𝑠 − 1\n𝑛𝑛\n \n...S3 \nScale 10D (0, 2, 5, 8, 10) \nNote: a cross on its own (indicating cross-\nmultiplication) is not considered work of merit. \nConsider solution as consisting of 3 steps: \nStep 1: Isolates term(s) with 𝑝𝑝 \nStep 2: Writes as 𝑎𝑎𝑎𝑎= 𝑏𝑏, with 𝑎𝑎, 𝑏𝑏 ind. of 𝑝𝑝 \nStep 3: Finds 𝑝𝑝 \nLow Partial Credit \n• Work of merit, for example, finds a relevant \ncommon denominator \nMid Partial Credit \n• 1 step correct \nHigh Partial Credit \n• 2 steps correct \n"
+        },
+        "answerRegions": [
+          {
+            "page": 4,
+            "rect": [
+              13.87489,
+              59.42845,
+              90.05241,
+              82.99364
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q1C",
+      "parent": "Q1",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Cubic equations",
+        "Polynomial division",
+        "Factor theorem",
+        "Quadratic factorisation"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 5,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        8,
+        9
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "algebraic-manipulation"
+      ],
+      "skills": [
+        "factor polynomial",
+        "polynomial division",
+        "solve quadratic",
+        "verify roots"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 5,
+              "rect": [
+                9.23873,
+                5.70125,
+                91.04347,
+                70.07792
+              ]
+            }
+          ],
+          "text": "(c) 2x² + 4x − 6 is a factor of 8x³ + 6x² − 44x + 30.\nUsing this fact, or otherwise, solve the equation:\n8x³ + 6x² − 44x + 30 = 0.\nx = ________, x = ________, and x = ________",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(c) \n2𝑥𝑥2 + 4𝑥𝑥−6  is a factor of  8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30. \n \nUsing this fact, or otherwise, solve the equation: \n8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30 = 0 \n \n𝑥𝑥= ________  , \n𝑥𝑥= ________  , \nand \n𝑥𝑥= ________ \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 8,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                91.20707
+              ]
+            },
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                38.7155
+              ]
+            }
+          ],
+          "text": "Methods 1–3: find linear factor 4x−5 by long division, array or equating coefficients in (2x²+4x−6)(ax+b). Long division: subtract 8x³+16x²−24x, leaving −10x²−20x+30; subtract the same expression, leaving zero. Array: row 4x gives 8x³,16x²,−24x; row −5 gives −10x²,−20x,30. Equating coefficients: 2a=8, −6b=30. Solve 2x²+4x−6=0 ⇒ (x+3)(x−1)=0 ⇒ x=−3 or 1. Solve 4x−5=0 ⇒ x=5/4.\nMethod 4: establish x=1 by substitution, divide by x−1 to obtain 8x²+14x−30=(4x−5)(2x+6), then solve for 5/4 and −3.\nScale 15D (0,3,8,12,15). Accept fully verified answers including substitution. Steps for methods 1–3: factorise quadratic or fully substitute quadratic formula; find its two roots; set up long division/array/product; find one term in quotient; find 5/4. Finding linear factor by observation even with only one correct term completes steps 3 and 4. Method 4 steps: find one root, set up division/array/product, find quotient, factorise quotient or fully substitute quadratic formula, find two roots. Low: work of merit, e.g. at least two trials or one step correct; correct answers without work. Mid: two steps correct. High: four steps correct.",
+          "figures": [
+            {
+              "page": 8,
+              "rect": [
+                17.30162,
+                10.56957,
+                51.40093,
+                21.49542
+              ],
+              "kind": "long-division",
+              "alt": "Original polynomial long division."
+            },
+            {
+              "page": 8,
+              "rect": [
+                17.97353,
+                30.52112,
+                51.73688,
+                38.59674
+              ],
+              "kind": "worked-method-table",
+              "alt": "Original polynomial multiplication array."
+            }
+          ],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending. Both standalone visual method regions reviewed against source page.",
+          "rawText": "(c) \n1. Finding linear factor, Method 1: \n \n  4𝑥𝑥−5 \n2𝑥𝑥2 + 4𝑥𝑥−6  ඥ8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30 \n \n     8𝑥𝑥3 + 16𝑥𝑥2 −24𝑥𝑥  \n \n −10𝑥𝑥2 −20𝑥𝑥+ 30 \n \n −10𝑥𝑥2 −20𝑥𝑥+ 30  \n \n       0 \nSets up long division \n \n… S3 \nFinds first term in quotient (4𝑥𝑥) \n… S4 \n1. Finding linear factor, Method 2: \n \n2𝑥𝑥2 \n+4𝑥𝑥 \n−6 \n4𝑥𝑥 \n8𝑥𝑥3 \n16𝑥𝑥2 \n−24𝑥𝑥 \n−5 \n−10𝑥𝑥2 \n−20𝑥𝑥 \n30 \nSets up array \n \n \n… S3 \nFinds either 4𝑥𝑥 or −5 \n \n… S4 \n1. Finding linear factor, Method 3: \n \n(2𝑥𝑥2 + 4𝑥𝑥−6)(𝑎𝑎𝑎𝑎+ 𝑏𝑏) … S3 \n \n= 8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30 \n𝑥𝑥3: \n2𝑎𝑎𝑥𝑥3 = 8𝑥𝑥3   so   𝑎𝑎= 4  \nConstant:−6𝑏𝑏= 30   so   𝑏𝑏= −5 \nFinds either 𝑎𝑎= 4 or 𝑏𝑏= −5 \n… S4 \n \n2. Finding roots: \n \n2𝑥𝑥2 + 4𝑥𝑥−6 = 0 \n⇔ \n𝑥𝑥2 + 2𝑥𝑥−3 = 0 \n⇔ \n(𝑥𝑥+ 3)(𝑥𝑥−1) = 0 \n… S1 \n⇔ \n𝑥𝑥= −3  or  𝑥𝑥= 1 \n… S2 \n \nAnd \n4𝑥𝑥−5 = 0 \n⇔ \n𝑥𝑥=\n5\n4 \n \n \n…S5 \nAnswer: 𝑥𝑥= −3,  𝑥𝑥= 1,  and  𝑥𝑥= \n5\n4 \nScale 15D (0, 3, 8, 12, 15) \nAccept answers if fully verified (including by \nsubstitution). \nConsider Methods 1 to 3 of solution as \nconsisting of 5 steps: \nStep 1:  Factorises 2𝑥𝑥2 + 4𝑥𝑥−6 / fully  \n \nsubstituted quadratic formula \nStep 2:  Finds two roots of quadratic factor \nStep 3: Sets up long division / array / product \nStep 4.  Finds one term in quotient (4𝑥𝑥 or −5) \nStep 5.  Finds 𝑥𝑥=\n5\n4 \nFinds linear factor by observation, even if only \none term is correct, is Steps 3 and 4 completed \nConsider Method 4 of solution (next page) as \nconsisting of 5 steps: \nStep 1: Finds 1 root \nStep 2.  Sets up long division / array / product \nStep 3.  Finds quotient  \nStep 4:  Factorises quotient / fully  \n \nsubstituted quadratic formula \nStep 5:  Finds two roots of quadratic factor \n \nLow Partial Credit \n• Work of merit, for example,  \ntrials (at least 2) values; 1 step correct \n• Correct answers without supporting work \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 4 steps correct  \n\n(c) \ncntd \nMethod 4: \nDoesn’t use given quadratic factor, for \nexample: \n8(13) + 6(12) −44(1) + 30 = 0  \nSo 𝑥𝑥= 1 is one root \n...S1 \nand 𝑥𝑥−1 is a factor \n \nSets up division of 𝑥𝑥−1 in to  \n8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30 ... \n...S2 \n... to find 8𝑥𝑥2 + 14𝑥𝑥−30 \n...S3 \nThen \n8𝑥𝑥2 + 14𝑥𝑥−30 = 0 \n⇔ \n(4𝑥𝑥−5)(2𝑥𝑥+ 6) = 0 \n... S4 \n⇔ \n𝑥𝑥= 5\n4  or  𝑥𝑥= −3 \n... S5 \nSee previous page for marking notes. \n"
+        },
+        "answerRegions": [
+          {
+            "page": 5,
+            "rect": [
+              13.87489,
+              15.47534,
+              90.05241,
+              69.34032
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q2A",
+      "parent": "Q2",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Infinite geometric series",
+        "Recurring decimals",
+        "Fractions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 6,
+          "rect": [
+            5,
+            8,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        10
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "representation-conversion"
+      ],
+      "skills": [
+        "express recurring decimal",
+        "sum infinite geometric series",
+        "convert fraction"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 6,
+              "rect": [
+                9.23873,
+                8.55188,
+                91.04347,
+                65.44565
+              ]
+            }
+          ],
+          "text": "(a) By writing the recurring part as an infinite geometric series, express the following number in the form a/b where a,b ∈ ℕ:\n4.3̇6̇ = 4.36363636 …",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(a) \nBy writing the recurring part as an infinite geometric series, express the following number  \nin the form  \n𝑎𝑎\n𝑏𝑏  where 𝑎𝑎, 𝑏𝑏∈ℕ: \n4∙3̇6̇ = 4∙36363636 … \n \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                49.64135
+              ]
+            }
+          ],
+          "text": "4.3̇6̇ = 4 + 36/100 + 36/100² + 36/100³ + … . The series has a=36/100 and r=1/100. Sum = (36/100)/(1−1/100). Then 4 + 36/99 = 432/99 or 146/33 or 48/11.\nScale 10C (0,3,7,10). Accept unsimplified or partly simplified fraction in form a/b. At most Low Partial Credit if no infinite geometric series is used. Low: work of merit, e.g. identifies a or r, or writes two relevant terms. High: sum formula substituted correctly. Apply * if incorrect answer form, e.g. mixed number 4 4/11, or if 4 units omitted.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(a) \n4∙3̇6̇ = 4 +\n36\n100 +\n36\n1002 +\n36\n1003 + ⋯ \nThis is 4 + a geometric series, \nwith  𝑎𝑎=\n36\n100  and  𝑟𝑟=\n1\n100 . \nSum of geometric series: \nቀ36\n100ቁ\n1−1\n100\n \nThen 4∙3̇ 6̇ = 4 + \nቀ36\n100ቁ\n1−1\n100\n \n \n= 4 + \n36\n100−1 \n \n= 4 + \n36\n99 \n \n= \n432\n99    or   \n146\n33    or   \n48\n11 \nScale 10C (0, 3, 7, 10)  \nAccept an unsimplified or \npartially-simplified fraction, as long as it \nis in the form \n𝑎𝑎\n𝑏𝑏 \nAward at most Low Partial Credit if an \ninfinite geometric series is not used \nLow Partial Credit \n• Work of merit, for example, identifies \n𝑎𝑎 or 𝑟𝑟, or writes two relevant terms in \ngeometric sequence \nHigh Partial Credit \n• Formula for sum of infinite geometric \nseries substituted correctly  \nNotes re * \n• Apply a * if the answer is in an \nincorrect form, for example, 4\n4\n11 \n• Apply a * if 4 [units] is not included \n"
+        },
+        "answerRegions": [
+          {
+            "page": 6,
+            "rect": [
+              13.87489,
+              17.49691,
+              90.05241,
+              64.63322
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q2BI",
+      "parent": "Q2",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Financial maths",
+        "APR",
+        "Equivalent interest rates",
+        "Compound interest"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 7,
+          "rect": [
+            5,
+            8,
+            96,
+            28
+          ]
+        }
+      ],
+      "contextPages": [
+        7
+      ],
+      "schemePages": [
+        11
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "show-that"
+      ],
+      "skills": [
+        "convert APR",
+        "monthly compound interest",
+        "round to decimal places"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                27.67484
+              ]
+            }
+          ],
+          "text": "(b) Rya is taking out a loan to buy a car. The annual interest rate (APR) for her loan is 8.4%.\n(i) Show that this APR is equivalent to a monthly interest rate of 0.67%, correct to 2 decimal places.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nRya is taking out a loan to buy a car.  The annual interest rate (APR) for her loan is 8∙4%. \n \n(i) \nShow that this APR is equivalent to a monthly interest rate of 0∙67%,  \ncorrect to 2 decimal places. \n \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 11,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                55.69807
+              ]
+            }
+          ],
+          "text": "(1+0.084)^(1/12)−1 = 0.00674… = 0.67% [2 D.P.]. Scale 5C (0,2,3,5). Considering 1.0067^12 and finding 8.34…% is an error (High Partial Credit at most). Accept i=0.00674…=0.0067. No Credit: correct answer without work. Low: work of merit, e.g. 0.084, 1/12, or converting 0.67% to 0.0067. High: indicates (1+0.084)^(1/12) or equivalent; finds interest 8.3…% or 8.4% using (1.0067)^12=1.0834…. Apply * if shows (1+0.084)^(1/12)−1=0.0067 without showing rounding explicitly (0.00674).",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) (i) \n(1 + 0∙084)\n1\n12 −1 = 0∙00674 …   \n \n= 0∙67%  [2 D.P.] \nScale 5C (0, 2, 3, 5) \nNote that considering 1∙006712 and \nfinding 8∙34 … % is considered an error, \nso High Partial Credit at most \nAccept “𝑖𝑖= 0∙00674 … = 0∙0067”  \nNo Credit \n• Correct answer (0∙67%) without \nsupporting work \nLow Partial Credit \n• Work of merit, for example, 0∙084, \n1\n12 \nor 0.67% converted to 0.0067 \nHigh Partial Credit \n• Indicates (1 + 0∙084)\n1\n12 or equivalent \n• Finds interest = 8∙3 … %  or  8∙4%  \nusing (1∙0067)12 = 1∙0834 … \nNote re * \n• Apply a * if shows (1 + 0∙084)\n1\n12 −\n1 = 0∙0067 but doesn’t show \nrounding explicitly  \n(i.e. doesn’t show 0∙00674) \n"
+        },
+        "answerRegions": [
+          {
+            "page": 7,
+            "rect": [
+              13.87489,
+              13.37894,
+              90.05241,
+              26.84222
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q2BII",
+      "parent": "Q2",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Financial maths",
+        "Loan repayments",
+        "Annuities",
+        "Compound interest"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 7,
+          "rect": [
+            5,
+            28,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        7
+      ],
+      "schemePages": [
+        12
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "word-problem",
+        "financial-modelling"
+      ],
+      "skills": [
+        "amortisation",
+        "present value",
+        "geometric series",
+        "calculate interest",
+        "round currency"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                27.91239,
+                91.04347,
+                87.41923
+              ]
+            }
+          ],
+          "text": "(ii) Rya’s loan is for €14 000. To pay off the loan, she makes equal repayments each month for 5 years. She makes the first repayment one month after she takes out the loan.\nFind the amount of each repayment Rya makes, correct to the nearest cent, and hence find the total amount of interest that Rya pays over the 5 years.\nAssume that the monthly interest rate for the loan is 0.67%.\nMonthly repayment = € ______________; Total interest = € _________________",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": " \n(ii) \nRya’s loan is for €14 000.   \nTo pay off the loan, she makes equal repayments each month for 5 years.  \nShe makes the first repayment one month after she takes out the loan. \n \n \nFind the amount of each repayment Rya makes, correct to the nearest cent,  \nand hence find the total amount of interest that Rya pays over the 5 years. \n \n \nAssume that the monthly interest rate for the loan is 0∙67%. \n \nMonthly repayment = € ______________  \nTotal interest = € _________________ \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                86.10043
+              ]
+            }
+          ],
+          "text": "Method 1: i=0.0067, P=14000, t=60. A=P·i(1+i)^t/((1+i)^t−1); substitute (S1); A=284.137…=€284.14 (S2). Interest =284.14×60−14000=17048.40−14000=€3048.40 (S3).\nMethod 2: present value A/1.0067 + A/1.0067² + … + A/1.0067⁶⁰ = 14000. Geometric sum of discount factors = [(1/1.0067)(1−1/1.0067⁶⁰)]/[1−1/1.0067] (S1). A×49.2719…=14000, A=€284.14 (S2); interest €3048.40 (S3).\nScale 15D (0,3,8,12,15). t=59 treated as error. Accept 3048.4. Steps: fully correct substitution into geometric/amortisation formula; find A based on formula; find interest based on A. Low: work of merit e.g. 0.67% as decimal, t=60, or some correct substitution. Mid: one step correct. High: two steps correct. Apply * for incorrect rounding including early rounding; apply * if more accurate rate than 0.67% is used.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) (ii) Method 𝟏𝟏: \n𝑖𝑖= 0∙0067, 𝑃𝑃= 14 000, 𝑡𝑡= 60   \nAmortisation formula: \n𝐴𝐴 \n= 𝑃𝑃 \n𝑖𝑖(1+𝑖𝑖)𝑡𝑡\n(1+𝑖𝑖)𝑡𝑡−1  \n \n= 14 000 ቂ\n 0∙0067(1∙0067)60 \n(1∙0067)60−1\nቃ  \n…S1 \n \n= 284∙137 … \n \n= [€]284∙14  [2 D.P.] \n…S2 \n \nSo, interest = 284∙14 × 60 −14 000  \n \n= 17 048∙40 −14 000 \n \n= [€]3048∙40 \n… S3 \n \nMethod 𝟐𝟐: \n[Letting repayment amount be 𝐴𝐴, present \nvalue of loan is:] \n𝐴𝐴\n1∙0067 +\n𝐴𝐴\n1∙00672 + ⋯+\n𝐴𝐴\n1∙006760 = 14 000   \n \n1\n1∙0067 + ⋯+\n1\n1∙006760  \n \n=\n1\n1∙0067 ቀ1 − \n1\n1∙006760ቁ\n1 − \n1\n1∙0067\n …S1 \n \n⇔ \n𝐴𝐴× (49∙2719 … ) = 14 000 \n⇔ \n𝐴𝐴= \n14 000\n49∙2719…  \n \n     = [€]284∙14  [2 D.P.] \n…S2 \n \nSo, interest  = [€]3048∙40 \n…S3 \nScale 15D (0, 3, 8, 12, 15) \nNote: 𝑡𝑡= 59 is treated as an error. \nAccept 3048∙4. \nConsider solution as consisting of 3 \nsteps: \nStep 1:  Fully correct substitution into \ngeometric / amortisation \nformula \nStep 2: Finds value of 𝐴𝐴,  \nbased on geometric / \namortisation formula \nStep 3.  Finds interest,  \nbased on 𝐴𝐴 from Step 2 \nLow Partial Credit \n• Work of merit, for example, writes \n0∙67% as a decimal, or 𝑡𝑡= 60 \n• Some correct substitution in \ngeometric / amortisation formula \nMid Partial Credit \n• 1 step correct \nHigh Partial Credit \n• 2 steps correct \nNote re * \n• Apply a * for incorrect rounding \n(including early rounding) \n• Apply a * if a more accurate value \nthan 0∙67%  is used (for example, \n0∙00674). \n"
+        },
+        "answerRegions": [
+          {
+            "page": 7,
+            "rect": [
+              13.87489,
+              41.10129,
+              90.05241,
+              86.55098
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [
+          {
+            "page": 7,
+            "rect": [
+              9.23873,
+              6.05758,
+              91.04347,
+              8.78943
+            ],
+            "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+            "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+            "readOnly": true
+          }
+        ],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q3A",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Differentiation",
+        "Product rule",
+        "Chain rule",
+        "Trigonometric derivatives",
+        "Exact values"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 8,
+          "rect": [
+            5,
+            8,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        13
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "differentiation"
+      ],
+      "skills": [
+        "product rule",
+        "chain rule",
+        "exact trigonometric values"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 8,
+              "rect": [
+                9.23873,
+                8.55188,
+                91.04347,
+                55.2309
+              ]
+            }
+          ],
+          "text": "(a) The function f(x) = (7x²)(cos(3x)). Use the product rule to find f′(x), and hence find the value of f′(π), in terms of π.\nf′(x):\nf′(π):",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(a) \nThe function 𝑓𝑓(𝑥𝑥) = (7𝑥𝑥2)(cos(3𝑥𝑥)). \n \nUse the product rule to find 𝑓𝑓′(𝑥𝑥), and hence find the value of  𝑓𝑓′(𝜋𝜋), in terms of 𝜋𝜋. \n \n𝑓𝑓′(𝑥𝑥) : \n𝑓𝑓′(𝜋𝜋) : \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                64.72377
+              ]
+            }
+          ],
+          "text": "u(x)=7x², u′(x)=14x; v(x)=cos(3x), v′(x)=−3 sin(3x). f′(x)=7x²(−3 sin(3x))+cos(3x)(14x). Thus f′(π)=−21π² sin(3π)+cos(3π)(14π)=−14π.\nScale 10D (0,2,5,8,10). Accept correct f′(x) without supporting work. Some correct differentiation required for any credit. Incorrect calculator mode is an error. Low: work of merit finding f′(x), e.g. finds u′(x). Mid: finds f′(x), or work of merit in both parts (e.g. some correct substitution of π). High: one part correct and work of merit in the other. Apply * if answer in incorrect form, e.g. −43.98….",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(a) \n𝑢𝑢(𝑥𝑥) = 7𝑥𝑥2   so   𝑢𝑢′(𝑥𝑥) = 14𝑥𝑥 \n𝑣𝑣(𝑥𝑥) = cos(3𝑥𝑥)   so   𝑣𝑣′(𝑥𝑥) = −3 sin(3𝑥𝑥) \nThen, \n 𝑓𝑓′(𝑥𝑥) = 7𝑥𝑥2(−3 sin(3𝑥𝑥)) + cos(3𝑥𝑥) (14𝑥𝑥)  \n \nSo  𝑓𝑓′(𝜋𝜋) = −21(𝜋𝜋2) sin(3𝜋𝜋) + cos(3𝜋𝜋) (14𝜋𝜋) \n \n= −14𝜋𝜋 \nScale 10D (0, 2, 5, 8, 10) \nAccept correct 𝑓𝑓′(𝑥𝑥) without supporting \nwork. \nSome correct differentiation required to \nget any credit. \nCalculator in the incorrect mode is \ntreated as an error. \nLow Partial Credit \n• Work of merit in finding 𝑓𝑓′(𝑥𝑥), for \nexample, finds 𝑢𝑢’(𝑥𝑥) \nMid Partial Credit \n• Finds 𝑓𝑓′(𝑥𝑥) \n• Work of merit in finding 𝑓𝑓′(𝑥𝑥) and  \nwork of merit in finding 𝑓𝑓′(𝜋𝜋)  \n(for example, some correct \nsubstitution of 𝜋𝜋 in 𝑓𝑓′(𝑥𝑥)) \nHigh Partial Credit \n• One part is correct (finds 𝑓𝑓′(𝑥𝑥) or \n𝑓𝑓′(𝜋𝜋)) and work of merit in the other \npart \nNote re * \n• Apply a * if the answer is in an \nincorrect form, for example, \n−43∙98 … \n"
+        },
+        "answerRegions": [
+          {
+            "page": 8,
+            "rect": [
+              13.87489,
+              14.10467,
+              90.05241,
+              54.50637
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q3BI",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Integration",
+        "Antiderivatives",
+        "Constant of integration",
+        "Tangent slope"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 9,
+          "rect": [
+            5,
+            15,
+            96,
+            52
+          ]
+        }
+      ],
+      "contextPages": [
+        9
+      ],
+      "schemePages": [
+        14
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "integration"
+      ],
+      "skills": [
+        "integrate polynomial",
+        "constant of integration",
+        "use initial derivative value"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                51.43007
+              ]
+            }
+          ],
+          "text": "(b) The function g(x) has the following second derivative: g″(x)=30x−18.\nThe slope of the tangent to the curve y=g(x) at the point (−1, 8) is −2.\n(i) By integrating g″(x), use this information to find an expression in x for g′(x), the first derivative of g(x).\ng′(x) = ______________________________________",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nThe function 𝑔𝑔(𝑥𝑥) has the following second derivative:  \n𝑔𝑔′′(𝑥𝑥) = 30𝑥𝑥−18 \n \nThe slope of the tangent to the curve 𝑦𝑦= 𝑔𝑔(𝑥𝑥) at the point (−1, 8) is −2. \n \n(i) \nBy integrating 𝑔𝑔′′(𝑥𝑥), use this information to find an expression in 𝑥𝑥 for 𝑔𝑔′(𝑥𝑥), the \nfirst derivative of 𝑔𝑔(𝑥𝑥).  \n 𝑥𝑔𝑥\n𝑔𝑔′(𝑥𝑥) = ______________________________________ \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 14,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                72.44312
+              ]
+            }
+          ],
+          "text": "g′(x)=30x²/2−18x+k=15x²−18x+k (S1). g′(−1)=15(−1)²−18(−1)+k (S2). Since g′(−1)=−2, 15(−1)²−18(−1)+k=−2 (S3); k=−33−2=−35 (F*); g′(x)=15x²−18x−35 (S4).\nScale 10D (0,2,5,8,10). Differentiating given function is not work of merit. Steps: integrate 30x and −18; substitute x=−1 in g′(x) (possibly without constant); use −2 correctly; find expression for g′(x). Constant needed for steps 3 or 4. Low: indicates integration, integrates one term fully correctly, or substitutes x=−1. Mid: two steps correct. High: three steps correct. Apply * if all three terms found but not given as single expression.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) (i) \n𝑔𝑔′(𝑥𝑥) =\n30𝑥𝑥2\n2\n−18𝑥𝑥+ 𝑘𝑘 \n… S1 \n \n= 15𝑥𝑥2 −18𝑥𝑥+ 𝑘𝑘  \n \n𝑔𝑔′(−1) = 15(−1)2 −18(−1) + 𝑘𝑘  \n…S2 \n𝑔𝑔′(−1) = −2  \nSo, \n15(−1)2 −18(−1) + 𝑘𝑘= −2 \n … S3 \ni.e. \n𝑘𝑘= −33 −2 = −35 \n ...F* \nand \n𝑔𝑔′(𝑥𝑥) = 15𝑥𝑥2 −18𝑥𝑥−35 \n… S4 \nScale 10D (0, 2, 5, 8, 10) \nNote: differentiating the given function is \nnot considered work of merit. \nConsider solution as consisting of 4 \nsteps: \nStep 1:  Integrates 30𝑥𝑥 and −18 \nStep 2: Subs 𝑥𝑥= −1 in expression for  \n𝑔𝑔′(𝑥𝑥)  [which might not have a \nconstant of integration] \nStep 3: Uses −2 correctly \nStep 4.  Finds expression for 𝑔𝑔′(𝑥𝑥) \nConstant of integration is needed for \nSteps 3 or 4 to be correct \nLow Partial Credit \n• Work of merit, for example, indicates \nintegration, or some correct \nintegration (that is, a fully correct \nterm), or substitutes in 𝑥𝑥= −1 \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 3 steps correct \nNote re * \n• Apply a * if all three terms in 𝑔𝑔′(𝑥𝑥) \nare found, but 𝑔𝑔′(𝑥𝑥) is not given as a \nsingle expression \n"
+        },
+        "answerRegions": [
+          {
+            "page": 9,
+            "rect": [
+              13.87489,
+              20.35348,
+              90.05241,
+              50.65327
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q3BII",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Integration",
+        "Constant of integration",
+        "Initial conditions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 9,
+          "rect": [
+            5,
+            52,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        9
+      ],
+      "schemePages": [
+        15
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "integration"
+      ],
+      "skills": [
+        "integrate previous derivative",
+        "constant of integration",
+        "use point on curve"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                51.54884,
+                91.04347,
+                85.87514
+              ]
+            }
+          ],
+          "text": "(ii) Hence, find an expression in x for g(x).\ng(x) = __________________________________________________________",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": " \n(ii) \nHence, find an expression in 𝑥𝑥 for 𝑔𝑔(𝑥𝑥). \n 𝑔𝑥\n𝑔𝑔(𝑥𝑥) = __________________________________________________________ \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                67.81151
+              ]
+            }
+          ],
+          "text": "g(x)=15x³/3−18x²/2−35x+h=5x³−9x²−35x+h (S1). Substitute x=−1 (S2). g(−1)=8, so 5(−1)³−9(−1)²−35(−1)+h=8 (S3); h=8−21=−13 (F*); g(x)=5x³−9x²−35x−13 (S4).\nScale 10D (0,2,5,8,10). Steps: integrate all terms in g′(x) from (b)(i); substitute x=−1 (possibly without constant); use 8 correctly; find expression for g(x). Constant needed for steps 3 or 4. Low: some correct integration (one fully correct term), or brings down g′(x) from (b)(i). Mid: two steps correct. High: three steps correct. Apply * if all four terms found but not given as a single expression.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) (ii) \n𝑔𝑔(𝑥𝑥) =\n15𝑥𝑥3\n3\n−\n18𝑥𝑥2\n2\n−35𝑥𝑥+ ℎ \n            … S1 \n \n= 5𝑥𝑥3 −9𝑥𝑥2 −35𝑥𝑥+ ℎ  \n𝑔𝑔(−1) = 5(−1)3 −9(−1)2 −35(−1) + ℎ \n \n  \n \n \n            …S2 \n𝑔𝑔(−1) = 8,   \nSo, \n5(−1)3 −9(−1)2 −35(−1) + ℎ= 8      …S3 \ni.e. \nℎ= 8 −21 = −13 \n ...F* \nand \n𝑔𝑔(𝑥𝑥) = 5𝑥𝑥3 −9𝑥𝑥2 −35𝑥𝑥−13      …S4 \nScale 10D (0, 2, 5, 8, 10) \nConsider solution as consisting of 4 \nsteps: \nStep 1:  Integrates all terms in 𝑔𝑔′(𝑥𝑥) \nfrom part (b)(i) \nStep 2: Subs 𝑥𝑥= −1 in expression for  \n𝑔𝑔(𝑥𝑥)  [which might not have a \nconstant of integration] \nStep 3: Uses 8 correctly \nStep 4.  Finds expression for 𝑔𝑔(𝑥𝑥) \nConstant of integration is needed for \nSteps 3 or 4 to be correct \nLow Partial Credit \n• Work of merit, for example, some \ncorrect integration [that is, a fully \ncorrect term], or brings down 𝑔𝑔’(𝑥𝑥) \nfrom (b)(i) \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 3 steps correct \nNote re * \n• Apply a * if all four terms in 𝑔𝑔(𝑥𝑥) \nare found, but 𝑔𝑔(𝑥𝑥) is not given as a \nsingle expression \n"
+        },
+        "answerRegions": [
+          {
+            "page": 9,
+            "rect": [
+              13.87489,
+              54.6976,
+              90.05241,
+              84.99739
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [
+          {
+            "page": 9,
+            "rect": [
+              9.23873,
+              6.05758,
+              91.04347,
+              15.67845
+            ],
+            "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+            "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+            "readOnly": true
+          }
+        ],
+        "dependencies": [
+          "Q3BI"
+        ],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q4A",
+      "parent": "Q4",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Complex numbers",
+        "Complex conjugates",
+        "Complex arithmetic"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 10,
+          "rect": [
+            5,
+            12,
+            96,
+            39
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        16
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "complex-arithmetic"
+      ],
+      "skills": [
+        "complex conjugation",
+        "expand products",
+        "simplify imaginary powers"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                38.24591
+              ]
+            }
+          ],
+          "text": "In this question, i² = −1.\n(a) u is the complex number u = 3 − 7i.\nū is the complex conjugate of u.\nWrite 2ū + 5iu in the form a + bi, where a,b ∈ ℝ.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "In this question, 𝑖𝑖2 = −1. \n(a) \n𝑢𝑢  is the complex number  𝑢𝑢= 3 −7𝑖𝑖. \n  \n𝑢𝑢  is the complex conjugate of 𝑢𝑢. \n \nWrite  2𝑢𝑢+ 5𝑖𝑖𝑖𝑖  in the form  𝑎𝑎+ 𝑏𝑏𝑏𝑏, where 𝑎𝑎, 𝑏𝑏∈ℝ. \n 𝑖\n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 16,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                45.1285
+              ]
+            }
+          ],
+          "text": "ū = 3 + 7i. 2(3+7i)+5i(3−7i) (S1) = 6+14i+15i−35i² (S2) = 6+35+29i = 41+29i (S3). Scale 10C (0,3,7,10). If i² is not shown or dealt with, at most Low Partial Credit. Steps: correct substitution; expand both products before simplification; answer in correct form. Low: work of merit such as 3+7i or some correct substitution. High: two steps correct.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(a) \n \n𝑢𝑢= 3 + 7𝑖𝑖 \n \nSo \n2(3 + 7𝑖𝑖) + 5𝑖𝑖(3 −7𝑖𝑖) \n... S1 \n= \n6 + 14𝑖𝑖+ 15𝑖𝑖−35𝑖𝑖2 \n... S2 \n= \n6 + 35 + 29𝑖𝑖 \n= \n41 + 29𝑖𝑖 \n... S3 \nScale 10C (0, 3, 7, 10)  \nIf 𝑖𝑖2 is not shown / dealt with, award Low \nPartial Credit at most \nConsider solution as consisting of 3 \nsteps: \nStep 1:  Subs into 2𝑢𝑢+ 5𝑖𝑖𝑖𝑖  correctly \nStep 2: Multiplies in 2 and 5𝑖𝑖 (without \nsimplification) \nStep 3: Answer in correct form \nLow Partial Credit \n• Work of merit, for example,  \n3 + 7𝑖𝑖, or some correct substitution \ninto 2𝑢𝑢+ 5𝑖𝑖𝑖𝑖   \nHigh Partial Credit \n• 2 steps correct \n"
+        },
+        "answerRegions": [
+          {
+            "page": 10,
+            "rect": [
+              13.87489,
+              19.00418,
+              90.05241,
+              37.52138
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q4B",
+      "parent": "Q4",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Complex numbers",
+        "De Moivre’s theorem",
+        "Polar form",
+        "Modulus and argument"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 10,
+          "rect": [
+            5,
+            39,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        17
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "apply-theorem"
+      ],
+      "skills": [
+        "modulus",
+        "argument",
+        "de Moivre’s theorem",
+        "exact rectangular form"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                38.48347,
+                91.04347,
+                85.04371
+              ]
+            }
+          ],
+          "text": "(b) Use de Moivre’s theorem to find the value of (3 − √3 i)⁸. Give your answer in the form a + bi, where a,b ∈ ℝ.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nUse de Moivre’s theorem to find the value of  ൫3 −√3𝑖𝑖൯\n8.   \nGive your answer in the form 𝑎𝑎+ 𝑏𝑏𝑏𝑏, where 𝑎𝑎, 𝑏𝑏∈ℝ. \n \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 17,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                74.58078
+              ]
+            }
+          ],
+          "text": "r=√(3²+(√3)²)=√12 (S1). Reference angle tan⁻¹(√3/3)=30° or π/6. θ=330° or −30° (11π/6 or −π/6) (S2). Apply de Moivre: (√12)⁸[cos(8×330°)+i sin(8×330°)] (S3) = 12⁴(cos120°+i sin120°)=20736(−1/2+i√3/2) (F*) = −10368+10368√3 i (S4). Scale 15D (0,3,8,12,15). Engage with polar form or de Moivre to earn any credit; no credit for unsupported correct answer. Four steps: r, θ, de Moivre, rectangular form; step 4 requires an attempt at de Moivre. Low: work of merit finding r or θ or using theorem. Mid: two steps. High: three steps. Apply * for factored a(b+ci) form or rounded imaginary part.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) \n \n𝑟𝑟= ට32 + ൫√3൯\n2 = √12 \n…S1 \n \nRef (𝜃𝜃) = tan−1 √3\n3 = tan−1 1\n√3 \n \nRef (𝜃𝜃) = 30°  or  \n𝜋𝜋\n6 \n \n𝜃𝜃= 360 −30 = 330°   or   −30° \n \n    or    2𝜋𝜋−\n𝜋𝜋\n6 =\n11𝜋𝜋\n6    or   −\n𝜋𝜋\n6 \n…S2 \n \n൫3 −√3𝑖𝑖൯\n8 : \n= ൫√12൯\n8[cos(8(330)°) + 𝑖𝑖sin(8(330)°)]  \n \n \n…S3 \n= 124[cos 120° + 𝑖𝑖sin 120°]  \n= 20 736 ቂ−\n1\n2 +\n𝑖𝑖√3\n2 ቃ  \n ...F* \n= −10 368 + 10368√3 𝑖𝑖 \n…S4 \nScale 15D (0, 3, 8, 12, 15) \nCandidates must engage with polar form \nor de Moivre’s theorem in order to be \nawarded any credit.  \nCorrect answer with no supporting work \nis awarded No Credit. \nConsider solution as consisting of 4 \nsteps: \nStep 1:  Finds 𝑟𝑟 \nStep 2: Finds 𝜃𝜃 \nStep 3: Applies de Moivre’s Theorem \nStep 4: Finishes (answer in rectangular \nform) \nNote: de Moivre’s Theorem must be \napplied, either correctly or incorrectly, \nfor Step 4 to be considered correct. \nLow Partial Credit \n• Work of merit in finding 𝑟𝑟 or 𝜃𝜃,  \nor some use of de Moivre’s Theorem \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 3 steps correct \nNotes re * \n• Apply a * if the answer is in the form  \n𝑎𝑎(𝑏𝑏+ 𝑐𝑐𝑐𝑐)  \n• Apply a * if the imaginary part is \nrounded rather than exact \n"
+        },
+        "answerRegions": [
+          {
+            "page": 10,
+            "rect": [
+              13.87489,
+              43.92341,
+              90.05241,
+              84.31918
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [
+          {
+            "page": 10,
+            "rect": [
+              9.23873,
+              8.67066,
+              91.04347,
+              11.16496
+            ],
+            "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+            "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+            "readOnly": true
+          }
+        ],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q4C",
+      "parent": "Q4",
+      "section": "A",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "topics": [
+        "Complex numbers",
+        "Polar form",
+        "Multiplication",
+        "Modulus and argument"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 11,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        18
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "construct-example"
+      ],
+      "skills": [
+        "polar multiplication",
+        "modulus",
+        "periodic angles",
+        "sign cases"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 11,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                59.98195
+              ]
+            }
+          ],
+          "text": "(c) w and v are the following two complex numbers, where a,b ∈ ℝ and θ is an angle in degrees:\nw = a(cos 160° + i sin 160°), v = b(cos θ + i sin θ).\nFor these two numbers, |w| = 5 and vw = −15. Use this information to find one possible set of values of a, b and θ.\na = ________, b = ________, θ = ________.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(c) \n𝑤𝑤 and 𝑣𝑣 are the following two complex numbers, where 𝑎𝑎, 𝑏𝑏∈ℝ and 𝜃𝜃 is an angle \nin degrees: \n \n \n𝑤𝑤 = 𝑎𝑎 (cos 160° + 𝑖𝑖sin 160°) \n \n \n𝑣𝑣 = 𝑏𝑏 (cos 𝜃𝜃+ 𝑖𝑖sin 𝜃𝜃) \n \nFor these two numbers, |𝑤𝑤| = 5  and  𝑣𝑣𝑣𝑣= −15. \n \nUse this information to find one possible set of values of 𝑎𝑎, of 𝑏𝑏, and of 𝜃𝜃. \n \n𝑎𝑎= ________  \n𝑏𝑏= ________  \n𝜃𝜃= ________ \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 18,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                62.70486
+              ]
+            }
+          ],
+          "text": "|a|=5, |b|=3. If both positive or both negative, θ=20° modulo 360°; if signs differ, θ=−160° or 200° modulo 360°. Example a=5 (S1), b=3 (S2); 15[cos(160+θ)+i sin(160+θ)]=−15, so 160+θ=180 (S3), θ=20° (S4). Scale 5D (0,2,3,4,5). Accept unsupported correct answer. Writing v=±3 and w=±5 without a,b is work of merit. Four steps: a, b, generates 160+θ, matching θ. If step 3 incorrect at most Mid Partial Credit. Low: work of merit, such as modulus formula or product expression. Mid: two steps. High: three including step 3.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(c) \nNote that |𝑎𝑎| = 5 and |𝑏𝑏| = 3. \nThere are 4 different combinations of 𝑎𝑎 and 𝑏𝑏, \nwith matching values of 𝜃𝜃: \n• Same signs, both positive:  \n𝑎𝑎= 5, 𝑏𝑏= 3, 𝜃𝜃= 20°  or  380°  or ... \n• Same signs, both negative:  \n𝑎𝑎= −5, 𝑏𝑏= −3, 𝜃𝜃= 20°  or  380°  or ... \n• Different signs, case 1:  \n𝑎𝑎= 5, 𝑏𝑏= −3, 𝜃𝜃= −160°  or  200°  or ... \n• Different signs, case 2:  \n𝑎𝑎= −5, 𝑏𝑏= 3, 𝜃𝜃= −160°  or  200°  or ... \n \nFor example: \n \n𝑎𝑎= 5    \n \n \n \n... S1 \n \n𝑏𝑏= 3 \n \n \n \n... S2 \n \n15[cos(160 + 𝜃𝜃) + 𝑖𝑖sin(160 + 𝜃𝜃)] = −15 \nSo     160 + 𝜃𝜃= 180  \n \n \n… S3 \nAnd   𝜃𝜃= 20°   [ or  380°, or … ] \n \n… S4 \nScale 5D (0, 2, 3, 4, 5) \nAccept correct answer without \nsupporting work. \nNote: 𝑣𝑣= ±3 and 𝑤𝑤= ±5 is considered \nwork of merit, as 𝑎𝑎 and 𝑏𝑏 are not used. \nConsider solution as having 4 steps: \nStep 1: finds a value of 𝑎𝑎 \nStep 2: finds a value of 𝑏𝑏 \nStep 3: generates 160 + 𝜃𝜃 \nStep 4: finds a matching value for 𝜃𝜃 \nIf Step 3 is incorrect, award Mid Partial \nCredit at most. \nLow Partial Credit \n• Work of merit, for example, some \nknowledge of the modulus formula, \nfor example, √𝑎𝑎2 + 𝑏𝑏2  or  𝑤𝑤= ±5; \nor  𝑎𝑎𝑎𝑎(cos 𝜃𝜃+ 𝑖𝑖sin 𝜃𝜃)( cos 160 +\n𝑖𝑖sin 160)  \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 3 steps correct, including step 3  \n"
+        },
+        "answerRegions": [
+          {
+            "page": 11,
+            "rect": [
+              13.87489,
+              22.0211,
+              90.05241,
+              59.05549
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [
+          {
+            "page": 10,
+            "rect": [
+              9.23873,
+              8.67066,
+              91.04347,
+              11.16496
+            ],
+            "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+            "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+            "readOnly": true
+          }
+        ],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q5A",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Indices",
+        "Fractional powers",
+        "Negative powers"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 12,
+          "rect": [
+            5,
+            8,
+            96,
+            33
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        19
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "table-completion",
+        "short-answer"
+      ],
+      "skills": [
+        "express powers",
+        "negative indices",
+        "fractional indices"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                31.3569
+              ]
+            }
+          ],
+          "text": "(a) Write each of the following numbers in the form 4ʳ, where r ∈ ℚ. Numbers: 64, 1/16, 2. Complete the corresponding three cells in the table.",
+          "figures": [
+            {
+              "page": 12,
+              "rect": [
+                14.11006,
+                11.52128,
+                90.53954,
+                30.76302
+              ],
+              "kind": "table",
+              "alt": "Original table with three numbers and corresponding working cells."
+            }
+          ],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(a) \nWrite each of the following numbers in the form 4𝑟𝑟, where 𝑟𝑟∈ℚ. \nNumber \n64 \n1\n16 \n2 \nNumber in \nthe form 𝟒𝟒𝒓𝒓 \n \n \n \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 19,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                34.44017
+              ]
+            }
+          ],
+          "text": "64=4³; 1/16=1/4²=4⁻²; 2=√4=4^(1/2). Scale 10C (0,3,7,10). Accept correct answers without supporting work. Low: work of merit, such as relevant work with indices. High: two parts correct. Apply * once if values of r (3,−2,1/2) are given instead of correct form.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(a) \n \n64 = 43 \n \n \n1\n16 =\n1\n42 = 4−2 \n \n \n2 = √4 = 41/2  \nScale 10C (0, 3, 7, 10) \nAccept correct answers without supporting work \nLow Partial Credit \n• Work of merit, for example, some relevant \nwork with indices \nHigh Partial Credit \n• 2 parts correct \nNote re *: \n• Apply a * once if answer(s) are given as the \nvalues of 𝑟𝑟 (i.e. 3, −2, \n1\n2 ) instead of in correct \nform. \n"
+        },
+        "answerRegions": [
+          {
+            "page": 12,
+            "rect": [
+              27.22905,
+              16.45643,
+              46.26923,
+              29.91971
+            ],
+            "kind": "table-cell",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          },
+          {
+            "page": 12,
+            "rect": [
+              48.61251,
+              16.45643,
+              67.65269,
+              29.91971
+            ],
+            "kind": "table-cell",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          },
+          {
+            "page": 12,
+            "rect": [
+              69.99597,
+              16.45643,
+              89.03615,
+              29.91971
+            ],
+            "kind": "table-cell",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q5B",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Sets",
+        "Venn diagrams",
+        "Rational and irrational numbers",
+        "Indices"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 12,
+          "rect": [
+            5,
+            33,
+            96,
+            94
+          ]
+        },
+        {
+          "page": 13,
+          "rect": [
+            5,
+            6,
+            96,
+            48
+          ]
+        }
+      ],
+      "contextPages": [
+        12,
+        13
+      ],
+      "schemePages": [
+        19,
+        20
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "classification",
+        "diagram-completion",
+        "short-answer"
+      ],
+      "skills": [
+        "set membership",
+        "Venn diagrams",
+        "rational and irrational numbers",
+        "powers and multiples"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                32.42588,
+                91.04347,
+                87.77556
+              ]
+            },
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                47.62923
+              ]
+            }
+          ],
+          "text": "(b) The Venn diagram shows three sets in ℝ: A: all integer multiples of 4 (4m, m ∈ ℤ); B: all numbers 4ʳ, r ∈ ℚ; D: ℝ\\ℚ, the irrational numbers. A ∩ D is shaded; there are no elements in that part.\n(i) Write 64, 1/16, √3, √2, 12 and 1 in the correct region of the Venn diagram on the previous page.\n(ii) Write down one element in ℝ not in A, B or D. Do not use any of the numbers from (b)(i).",
+          "figures": [
+            {
+              "page": 12,
+              "rect": [
+                12.76624,
+                50.00475,
+                87.01203,
+                87.18168
+              ],
+              "kind": "diagram-and-answer-space",
+              "alt": "Original three-set Venn diagram, with A∩D shaded."
+            },
+            {
+              "page": 13,
+              "rect": [
+                23.01283,
+                11.52128,
+                77.10139,
+                16.27233
+              ],
+              "kind": "number-table",
+              "alt": "Six values to classify."
+            }
+          ],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nThe Venn diagram below shows the following three sets in ℝ: \n• A: all integer multiples of 4 (all numbers that can be written as 4𝑚𝑚 where 𝑚𝑚∈ℤ) \n• B: all numbers that can be written as 4𝑟𝑟 , where 𝑟𝑟∈ℚ \n• D: ℝ\\ℚ , the set of irrational numbers. \n \nThe set A ∩ D is shaded – there are no elements in this part of the Venn diagram. \n \nA: 4𝑚𝑚 \nB: 4𝑟𝑟 \n D: ℝ\\ℚ \nℝ \n\n \n(i) \nWrite each of the following numbers in the correct region in the Venn diagram \non the previous page. \n64 \n1\n16 \n√3 \n√2 \n12 \n1 \n \n \n(ii) \nWrite down one element in ℝ that is not in any of the sets A, B, or D. \nDo not use any of the numbers from part (b)(i). \n 𝑘\n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 19,
+              "rect": [
+                9.23873,
+                34.44017,
+                93.22717,
+                65.67384
+              ]
+            },
+            {
+              "page": 20,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                42.63456
+              ]
+            }
+          ],
+          "text": "(i) Completed diagram: 12 in A only; 64 in A∩B; 1/16 and 1 in B only; √2 in B∩D; √3 in D only. (ii) Any rational number that is neither a multiple of 4 nor a rational power of 4; answer can be in answer space or diagram. Scale 10D (0,2,5,8,10). Accept correct answers without supporting work. Seven parts: six placements plus (ii). Low: one correct; Mid: three correct; High: five correct.",
+          "figures": [
+            {
+              "page": 20,
+              "rect": [
+                14.11006,
+                8.31314,
+                88.18786,
+                42.27828
+              ],
+              "kind": "completed-diagram",
+              "alt": "Original marking scheme Venn diagram with six values placed."
+            }
+          ],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) \n(i) \nCompleted Venn diagram below \n \n(ii) \nAny valid answer – a rational number \nthat is neither a multiple of 4 nor a \nrational power of 4.   \nNote that answer may appear in the \nanswerspace or in the diagram. \n \nScale 10D (0, 2, 5, 8, 10) \nAccept correct answers without supporting work \nConsider solution as having 7 parts:  the 6 \nnumbers in (b)(i) that must be put in the correct \nregion of the Venn diagram, and the answer to \n(b)(ii). \nLow Partial Credit \n• 1 part correct \nMid Partial Credit \n• 3 parts correct \nHigh Partial Credit \n• 5 parts correct \n\n 𝟏\nA: 4𝑚𝑚 \nB: 4𝑟𝑟 \nD: ℝ\\ℚ \nℝ \n1\n16 \n√3 \n√2 \n64 \n1 \n12 \n"
+        },
+        "answerRegions": [
+          {
+            "page": 12,
+            "rect": [
+              13.21978,
+              52.70097,
+              86.64248,
+              86.96788
+            ],
+            "kind": "diagram-and-answer-space",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          },
+          {
+            "page": 13,
+            "rect": [
+              13.87489,
+              17.57887,
+              90.05241,
+              29.36146
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          },
+          {
+            "page": 13,
+            "rect": [
+              13.87489,
+              35.13398,
+              90.05241,
+              46.91657
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q5C",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Logarithms",
+        "Exponential equations",
+        "Change of base"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 13,
+          "rect": [
+            5,
+            48,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        20
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "algebraic-manipulation"
+      ],
+      "skills": [
+        "logarithms",
+        "change of base",
+        "solve exponential equation"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                47.86678,
+                91.04347,
+                81.5992
+              ]
+            }
+          ],
+          "text": "(c) For some real number k: 4ᵏ = 9. Find the value of k. Give your answer in the form a/log₃ b, where a,b ∈ ℕ are constants.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(c) \nFor some real number 𝑘𝑘: \n4𝑘𝑘= 9 \n \nFind the value of 𝑘𝑘.  Give your answer in the form  \n𝑎𝑎\nlog3 𝑏𝑏  where 𝑎𝑎, 𝑏𝑏∈ℕ are constants.  \n \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 20,
+              "rect": [
+                9.23873,
+                42.63456,
+                93.22717,
+                78.85611
+              ]
+            }
+          ],
+          "text": "Method 1: take log₃ of both sides (S1), k log₃4=2 (S2), k=2/log₃4 or 1/log₃2 (S3). Method 2: k=log₄9 (S2), k=log₃9/log₃4 (S1)=2/log₃4 (S3). Scale 10C (0,3,7,10). Three steps: equation in log₃, linear equation in k, k in correct form. First two steps in either order. Low: work of merit such as 9=3² or relevant logs; one step. High: two steps.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(c) \nMethod 𝟏𝟏: \n \n4𝑘𝑘= 9 \nso \nlog3(4𝑘𝑘) = log3 9 \n... S1 \ni.e. \n𝑘𝑘log3 4 = 2 \n... S2 \nso \n𝑘𝑘=\n2\nlog3 4     or   \n1\nlog3 2 \n... S3 \n \nMethod 𝟐𝟐: \n \n4𝑘𝑘= 9 \nSo \nlog4 9 = 𝑘𝑘 \n... S2 \nThen \n𝑘𝑘= \nlog3 9\nlog3 4    \n... S1 \n \n    =   \n2\nlog3 4 \n... S3 \nScale 10C (0, 3, 7, 10) \nConsider solution as having 3 steps: \nStep 1: Equation in log3 \nStep 2: Linear equation in 𝑘𝑘 \nStep 3: finds 𝑘𝑘 in correct form \nSteps 1 and 2 can be in any order. \nLow Partial Credit \n• Work of merit, for example, 9 = 32 , or some \nrelevant use of logs \n• 1 step correct \nHigh Partial Credit \n• 2 steps correct \n  \n"
+        },
+        "answerRegions": [
+          {
+            "page": 13,
+            "rect": [
+              13.87489,
+              57.21446,
+              90.05241,
+              80.77965
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q6A",
+      "parent": "Q6",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Proof by induction",
+        "Factorials",
+        "Exponential inequalities"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 14,
+          "rect": [
+            5,
+            8,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        21
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "proof",
+        "mathematical-induction"
+      ],
+      "skills": [
+        "base case",
+        "induction hypothesis",
+        "induction step",
+        "justify inequality",
+        "conclusion"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 14,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                70.90935
+              ]
+            }
+          ],
+          "text": "(a) Prove by induction that the following is true for all n ∈ ℕ and n ≥ 7: n! > 3ⁿ.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(a) \nProve by induction that the following is true for all 𝑛𝑛∈ℕ and 𝒏𝒏≥𝟕𝟕 : \n𝑛𝑛! > 3𝑛𝑛 \n \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 21,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                81.46882
+              ]
+            }
+          ],
+          "text": "P(7): 7!=5040 and 3⁷=2187, so true (S1). Assume P(k), k!>3ᵏ for k≥7 (S2). To prove P(k+1), write (k+1)!=(k+1)k! (S3), > (k+1)3ᵏ > 3·3ᵏ=3^(k+1) because k≥7 (S4). Alternatively multiply the assumed inequality by k+1 and use the same bound. Conclude P(n) for all n≥7. Scale 15D (0,3,8,12,15). Four steps as above; first two can be in either order. Reason for the inequality must appear for step 4. Low: work of merit such as another checked n, stated P(k+1), or statement of induction principle. Mid: two steps. High: three. Apply * for omitted conclusion (base true, implication, all n≥7) or n>7 instead of n≥7.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(a) \n𝑃𝑃(𝑛𝑛): 𝑛𝑛! > 3𝑛𝑛  for all 𝑛𝑛∈ℕ, 𝑛𝑛≥7. \n𝑷𝑷(𝟕𝟕): \nCheck 𝑃𝑃(7):   \n7! = 5040 \n \n37 = 2187  [< 5040] \nSo 𝑃𝑃(7) is true.   \n \n… S1 \n \n𝑷𝑷(𝒌𝒌): \nAssume 𝑃𝑃(𝑘𝑘) true [for 𝑘𝑘≥7] \nSo 𝑘𝑘! > 3𝑘𝑘 \n  \n \n… S2 \n \n𝑷𝑷(𝒌𝒌+ 𝟏𝟏), Method 1: \nShow 𝑃𝑃(𝑘𝑘+ 1) true, that is (𝑘𝑘+ 1)! > 3𝑘𝑘+1 \n(𝑘𝑘+ 1)! \n= (𝑘𝑘+ 1) × 𝑘𝑘!  \n \n… S3 \n \n> (𝑘𝑘+ 1) × 3𝑘𝑘    [... by 𝑃𝑃(𝑘𝑘)] \n \n> 3 × 3𝑘𝑘                ... as 𝑘𝑘≥7 \n \n= 3𝑘𝑘+1 \n \n… S4 \nSo 𝑃𝑃(𝑘𝑘+ 1) true. \nTherefore 𝑃𝑃(𝑛𝑛) is true  \nfor all 𝑛𝑛∈ℕ, 𝑛𝑛≥7. \nOR \n𝑷𝑷(𝒌𝒌+ 𝟏𝟏), Method 2: \nShow 𝑃𝑃(𝑘𝑘+ 1) true, that is (𝑘𝑘+ 1)! > 3𝑘𝑘+1 \n \n𝑘𝑘! > 3𝑘𝑘  \n[... by 𝑃𝑃(𝑘𝑘)] \nSo (𝑘𝑘+ 1)(𝑘𝑘!) > (𝑘𝑘+ 1)(3𝑘𝑘) \n... S3 \nAnd \n(𝑘𝑘+ 1)! > 3(3𝑘𝑘)           ... as 𝑘𝑘≥7 \n \n = 3𝑘𝑘+1 \n \n… S4 \nSo 𝑃𝑃(𝑘𝑘+ 1) true. etc. \nScale 15D (0, 3, 8, 12, 15) \nConsider solution as consisting of 4 steps: \nStep 1. 𝑷𝑷(𝟕𝟕) verified \nStep 2. 𝑷𝑷(𝒌𝒌) stated \nStep 3. 𝑷𝑷(𝒌𝒌+ 𝟏𝟏) stated and (𝒌𝒌+ 𝟏𝟏) × 𝒌𝒌!  \nStep 4. 𝑷𝑷(𝒌𝒌+ 𝟏𝟏) proved \nSteps 1 and 2 can be in any order. \nReason for (𝑘𝑘+ 1) × 3𝑘𝑘> 3 × 3𝑘𝑘, or \nequivalent, must appear for Step 4 to be \ncorrect. \nLow Partial Credit \n• Work of merit, for example, 𝑃𝑃(𝑛𝑛) \nchecked for 𝑛𝑛≠7; or 𝑃𝑃(𝑘𝑘+ 1) stated; \nor states “𝑃𝑃(7) true. 𝑃𝑃(𝑘𝑘) true implies \n𝑃𝑃(𝑘𝑘+ 1) true” \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 3 steps correct \nNote re * \n• Apply a * if part or all of the conclusion \nis omitted, but it is otherwise correct.  \nConclusion has three parts; these do \nnot all have to come at the end of the \nproof: \no 𝑃𝑃(7) true \no 𝑃𝑃(𝑘𝑘) true implies 𝑃𝑃(𝑘𝑘+ 1) true \no 𝑃𝑃(𝑛𝑛) true for all 𝑛𝑛∈ℕ, 𝑛𝑛≥7 \n• Apply a * if 𝑛𝑛> 7 is used instead of \n𝑛𝑛≥7 \n"
+        },
+        "answerRegions": [
+          {
+            "page": 14,
+            "rect": [
+              13.87489,
+              16.16543,
+              90.05241,
+              70.03041
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q6B",
+      "parent": "Q6",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Factorials",
+        "Quadratic equations",
+        "Natural numbers"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 15,
+          "rect": [
+            5,
+            6,
+            96,
+            38
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        22
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "solve-equation"
+      ],
+      "skills": [
+        "factorial simplification",
+        "quadratic factorisation",
+        "natural-number constraint"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                37.77081
+              ]
+            }
+          ],
+          "text": "(b) Solve this equation in n ∈ ℕ: (n+1)!/(n−1)! = 156.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nSolve this equation in 𝑛𝑛∈ℕ : \n(𝑛𝑛+ 1)!\n(𝑛𝑛−1)! = 156 \n 𝑇𝑇𝑇\n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 22,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                46.67237
+              ]
+            }
+          ],
+          "text": "Method 1: (n+1)n=156; √156≈12.48; 13×12=156, n=12. Method 2: n²+n−156=0, (n−12)(n+13)=0, n=12 since n>0. Scale 5C (0,2,3,5). Accept verified correct n. Relevant factorial work required; at most Low if n(n+1) not used unless correct n verified. Low: work of merit, such as n(n+1) or one complete trial. High: significant work of merit, such as (n+1)n=156, or n(n+1) and √156. Apply * if both roots found without selecting 12.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b)  \nMethod 𝟏𝟏: \n \n(𝑛𝑛+ 1)(𝑛𝑛) = 156 \n \n√156 = 12∙48 … \nThen \n13 × 12 = 156 \nso \n𝑛𝑛= 12 \n \nMethod 𝟐𝟐: \n \n𝑛𝑛2 + 𝑛𝑛−156 = 0 \n \n(𝑛𝑛−12)(𝑛𝑛+ 13) = 0 \nso \n𝑛𝑛= 12   [as 𝑛𝑛> 0] \nScale 5C (0, 2, 3, 5) \nAccept correct verified value of 𝑛𝑛. \nSome relevant work with factorials \nrequired to get any credit.  \nIf 𝑛𝑛(𝑛𝑛+ 1) is not used, then award Low \nPartial Credit at most, unless the correct \nvalue of 𝑛𝑛 is verified. \nLow Partial Credit \n• Work of merit, for example, indicates \n𝑛𝑛(𝑛𝑛+ 1), or trials one value of 𝑛𝑛 fully. \nHigh Partial Credit \n• Significant work of merit, for example, \n(𝑛𝑛+ 1)𝑛𝑛= 156 ,  \nor indicates 𝑛𝑛(𝑛𝑛+ 1) and finds √156 \nNote re * \n• Apply a * if 12 and −13 are both \nfound, but 12 isn’t selected \n"
+        },
+        "answerRegions": [
+          {
+            "page": 15,
+            "rect": [
+              13.87489,
+              13.45734,
+              90.05241,
+              37.02252
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q6C",
+      "parent": "Q6",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Geometric sequences",
+        "Geometric series",
+        "Inequalities"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 15,
+          "rect": [
+            5,
+            38,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        23
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "construct-example",
+        "calculation"
+      ],
+      "skills": [
+        "geometric sequence",
+        "negative common ratio",
+        "sum of terms",
+        "inequality constraints"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                37.88959,
+                91.04347,
+                88.607
+              ]
+            }
+          ],
+          "text": "(c) T₁,T₂,T₃,… is a geometric sequence where T₁<2; T₁+T₂=2; T₁+T₂+T₃<2. Find one possible geometric sequence for which this is true. State the first three terms and find S₃=T₁+T₂+T₃.\nT₁ = ________, T₂ = ________, T₃ = ________, S₃ = ________.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(c) \n𝑇𝑇1 ,  𝑇𝑇2 ,  𝑇𝑇3 , ... is a geometric sequence, where:  \n• the first term, 𝑇𝑇1 < 2 \n• the sum of the first two terms, 𝑇𝑇1 + 𝑇𝑇2 = 2 \n• the sum of the first three terms, 𝑇𝑇1 + 𝑇𝑇2 + 𝑇𝑇3 < 2 \n \nFind one possible geometric sequence for which this is true. \n \nState the first three terms of your sequence, and find the value of 𝑆𝑆3 = 𝑇𝑇1 + 𝑇𝑇2 + 𝑇𝑇3 . \n \n𝑇𝑇1 = ________ \n𝑇𝑇2 = ________ \n𝑇𝑇3 = ________ \n𝑆𝑆3 = ________ \n"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 23,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                59.9734
+              ]
+            }
+          ],
+          "text": "Since S₃<S₂, r<0 and T₃<0; T₂>0 and T₁<0. Example T₁=−1 (S1); T₂=2−T₁=3 (S2); r=3/(−1)=−3, T₃=−9 (F*); S₃=2−9=−7 (S3). Scale 10C (0,3,7,10). Accept unsupported correct answer. Three steps: T₁<0; T₁+T₂=2; T₃ and S₃ found with T₁<0. Step 2 may be correct even if T₁>0. If T₃ correct relative to candidate work but S₃ not, consider step 3 correct with *. Low: work of merit such as a and ar or three geometric terms. High: two steps. Apply * if first three terms found but S₃ wrong or absent.",
+          "figures": [],
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(c) \n𝑟𝑟< 0, as   𝑆𝑆3 < 𝑆𝑆2 \nAlso, 𝑇𝑇3 < 0,  for the same reason. \nSo 𝑇𝑇2 > 0  and  𝑇𝑇1 < 0. \n \nPick 𝑇𝑇1 < 0. \nFor example, 𝑇𝑇1 = −1 \n \n… S1 \nThen 𝑇𝑇2 + 𝑇𝑇1 = 2,  \nso \n𝑇𝑇2 = 2 −𝑇𝑇1 = 3 \n \n… S2 \n \nThen 𝑟𝑟=\n𝑇𝑇2\n𝑇𝑇1 =\n3\n−1 = −3 \nso \n𝑇𝑇3 = −3 × 3 = −9 \n... F* \nand \n𝑆𝑆3 = 2 + 𝑇𝑇3 = −7  \n… S3 \nScale 10C (0, 3, 7, 10) \nAccept correct answer without supporting \nwork. \nConsider solution as consisting of 3 steps: \nStep 1. 𝑻𝑻𝟏𝟏 found, with 𝑻𝑻𝟏𝟏< 𝟎𝟎 \nStep 2. 𝑻𝑻𝟐𝟐 found, with 𝑻𝑻𝟏𝟏+ 𝑻𝑻𝟐𝟐= 𝟐𝟐 \nStep 3. 𝑻𝑻𝟑𝟑 and 𝑺𝑺𝟑𝟑 found, with 𝑻𝑻𝟏𝟏< 𝟎𝟎 \nStep 2 can be considered correct even if \n𝑇𝑇1 > 0. \nIf 𝑇𝑇3 is found correctly (relative to \ncandidate’s work) but 𝑆𝑆3 is not, then \nconsider Step 3 as correct with a *. \nLow Partial Credit \n• Work of merit, for example, states 𝑎𝑎 \nand 𝑎𝑎𝑎𝑎, or produces three terms in \ngeometric sequence \nHigh Partial Credit \n• 2 steps correct \nNote re * \n• Apply a * if  𝑇𝑇1, 𝑇𝑇2, and 𝑇𝑇3 are found, \nbut 𝑆𝑆3 is incorrect or not found. \n"
+        },
+        "answerRegions": [
+          {
+            "page": 15,
+            "rect": [
+              13.87489,
+              54.23318,
+              90.05241,
+              87.90622
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
+      }
+    },
+    {
+      "key": "Q7A",
+      "parent": "Q7",
+      "section": "B",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        2,
+        5
+      ],
+      "topics": [
+        "Functions",
+        "Substitution",
+        "Time conversion",
+        "Volume"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 16,
+          "rect": [
+            5,
+            27,
+            96,
+            46
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        24
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7B",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Differentiation",
+        "Rates of change",
+        "Polynomial derivatives"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 16,
+          "rect": [
+            5,
+            46,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        16
+      ],
+      "schemePages": [
+        24
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7C",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Differentiation",
+        "Increasing and decreasing functions",
+        "Quadratic inequalities"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 17,
+          "rect": [
+            5,
+            6,
+            96,
+            34
+          ]
+        }
+      ],
+      "contextPages": [
+        16
+      ],
+      "schemePages": [
+        25
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7D",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Related rates",
+        "Chain rule",
+        "Volume of a cylinder",
+        "Differentiation"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 17,
+          "rect": [
+            5,
+            34,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        16,
+        17
+      ],
+      "schemePages": [
+        26
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7E",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Optimisation",
+        "Differentiation",
+        "Local minimum",
+        "Rational functions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 18,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        27
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7F",
+      "parent": "Q7",
+      "section": "B",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        2,
+        5
+      ],
+      "topics": [
+        "Domain of functions",
+        "Rational functions",
+        "Continuity"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 19,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        18
+      ],
+      "schemePages": [
+        28
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8A",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        2,
+        5
+      ],
+      "topics": [
+        "Exponential functions",
+        "Substitution",
+        "Rounding"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 20,
+          "rect": [
+            5,
+            30,
+            96,
+            54
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        29
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8B",
+      "parent": "Q8",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Exponential functions",
+        "Negative exponents",
+        "Significant figures"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 20,
+          "rect": [
+            5,
+            54,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        20
+      ],
+      "schemePages": [
+        29
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8C",
+      "parent": "Q8",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Exponential equations",
+        "Logarithms"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 21,
+          "rect": [
+            5,
+            6,
+            96,
+            40
+          ]
+        }
+      ],
+      "contextPages": [
+        20
+      ],
+      "schemePages": [
+        30
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8D",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Differentiation",
+        "Exponential functions",
+        "Chain rule"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 21,
+          "rect": [
+            5,
+            40,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        20
+      ],
+      "schemePages": [
+        31
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8E",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "topics": [
+        "Linear approximation",
+        "Tangent",
+        "Exponential functions",
+        "Convexity"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 22,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        32
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8F",
+      "parent": "Q8",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Simultaneous equations",
+        "Ratio",
+        "Linear equations",
+        "Word problems"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 23,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        33
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9AB",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Arithmetic sequences",
+        "Number patterns",
+        "Arithmetic series",
+        "Tables"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 24,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        34
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9C",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Arithmetic series",
+        "Quadratic sequences",
+        "Simultaneous equations",
+        "Finite differences"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 25,
+          "rect": [
+            5,
+            6,
+            96,
+            42
+          ]
+        }
+      ],
+      "contextPages": [
+        24
+      ],
+      "schemePages": [
+        35
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9D",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Sequences",
+        "Symmetry",
+        "Number patterns"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 25,
+          "rect": [
+            5,
+            42,
+            96,
+            63
+          ]
+        }
+      ],
+      "contextPages": [
+        24
+      ],
+      "schemePages": [
+        36
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9E",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Arithmetic sequences",
+        "Nth term"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 25,
+          "rect": [
+            5,
+            63,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        24
+      ],
+      "schemePages": [
+        36
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9F",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Algebraic fractions",
+        "Substitution",
+        "Rearranging expressions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 26,
+          "rect": [
+            5,
+            27,
+            96,
+            50
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        36
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9G",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Algebraic fractions",
+        "Quadratic equations",
+        "Domain restrictions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 26,
+          "rect": [
+            5,
+            50,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        26
+      ],
+      "schemePages": [
+        37
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10A",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Functions",
+        "Graph transformations",
+        "Horizontal translations",
+        "Vertical translations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 27,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        38
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10B",
+      "parent": "Q10",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Periodic functions",
+        "Period",
+        "Graph transformations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 28,
+          "rect": [
+            5,
+            6,
+            96,
+            60
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        39
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10C",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Definite integration",
+        "Signed area",
+        "Piecewise linear functions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 28,
+          "rect": [
+            5,
+            60,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        28
+      ],
+      "schemePages": [
+        40
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10D",
+      "parent": "Q10",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Differentiation",
+        "Derivative graphs",
+        "Piecewise linear functions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 29,
+          "rect": [
+            5,
+            6,
+            96,
+            41
+          ]
+        }
+      ],
+      "contextPages": [
+        28,
+        29
+      ],
+      "schemePages": [
+        41
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10E",
+      "parent": "Q10",
+      "section": "B",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "topics": [
+        "Definite integration",
+        "Linearity of integration",
+        "Area"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 29,
+          "rect": [
+            5,
+            41,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        42
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10F",
+      "parent": "Q10",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Polynomial identities",
+        "Equating coefficients",
+        "Linear functions",
+        "Graph interpretation"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 30,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        43
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    }
+  ]
+}
