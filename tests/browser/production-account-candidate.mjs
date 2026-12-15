@@ -184,6 +184,7 @@ try{
    await account.getByRole('region',{name:'Study announcement'}).getByText('Verified fixture announcement').waitFor();
    assert.equal(await account.getByLabel('Staging email').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
+   for(const name of ['Review browser and account copies','Unsynced study work','Saved device backup'])assert.equal(await page.getByRole('heading',{name,exact:true}).isVisible(),false);
    const cardPanel=account.getByRole('group',{name:'Account flashcards'});
    await cardPanel.getByRole('button',{name:'Fixture Arithmetic · Mathematics',exact:true}).click();
    await page.locator('.app-shell[data-study-focus="true"]').waitFor();
@@ -192,6 +193,12 @@ try{
    await cardPanel.getByRole('button',{name:'Back to decks',exact:true}).click();
    await page.locator('.app-shell[data-study-focus="false"]').waitFor();
    await account.getByRole('button',{name:'Account settings',exact:true}).click();
+   const advanced=page.locator('details').filter({has:page.getByText('Advanced recovery',{exact:true})});
+   await advanced.getByText('Advanced recovery',{exact:true}).waitFor();
+   assert.equal(await advanced.getByRole('heading',{name:'Saved device backup',exact:true}).isVisible(),false);
+   await advanced.getByText('Advanced recovery',{exact:true}).click();
+   await advanced.getByRole('heading',{name:'Saved device backup',exact:true}).waitFor();
+   await advanced.getByText('Advanced recovery',{exact:true}).click();
    const walkthrough=account.getByRole('region',{name:'Workspace walkthrough'});
    await walkthrough.getByLabel('Tour chapter',{exact:true}).selectOption('topic-review');
    await walkthrough.getByRole('button',{name:'Start walkthrough'}).click();
@@ -203,7 +210,7 @@ try{
    // Actual core route + account writer. The intercepted RPC is the only
    // expected write; private legacy cache and unrelated records stay unchanged.
    const nav=page.getByRole('navigation',{name:'Preview'});
-   await nav.getByRole('link',{name:'Games',exact:true}).click();
+   await nav.getByRole('link',{name:'Fun',exact:true}).click();
    assert.equal(new URL(page.url()).pathname,'/games');
    const game=account.getByRole('region',{name:'Games workspace'});
    await game.getByRole('button',{name:'Snake',exact:true}).click();
@@ -214,7 +221,7 @@ try{
    assert.equal(remoteSnapshot.gameSettings.snake.speed,'fast');
    await nav.getByRole('link',{name:'Classes',exact:true}).click();
    assert.equal(new URL(page.url()).pathname,'/classes');
-   await nav.getByRole('link',{name:'Games',exact:true}).click();
+   await nav.getByRole('link',{name:'Fun',exact:true}).click();
    await game.getByRole('button',{name:'Snake',exact:true}).click();
    assert.equal(await speed.getByRole('button',{name:'Fast',exact:true}).getAttribute('aria-pressed'),'true');
    // The account notebook keeps a form mounted until save or explicit cancel;
