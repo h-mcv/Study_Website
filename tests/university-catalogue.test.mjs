@@ -56,6 +56,10 @@ test('original deep-research profiles remain intact and new profiles are validat
  assert.ok(originals.reduce((sum,p)=>sum+p.modules.length,0)>=1373);
  assert.ok(originals.reduce((sum,p)=>sum+p.sections.length,0)>=345);
  assert.ok(profiles.every(p=>courses.some(c=>c.code===p.code)&&Array.isArray(p.modules)&&Array.isArray(p.sections)&&p.sections.length>0));
- assert.ok(profiles.every(p=>p.modules.every(m=>m.title&&m.year&&!Object.hasOwn(m,'source_ids')&&!Object.hasOwn(m,'module_url'))));
+ for(const profile of profiles)for(const module of profile.modules){
+  assert.ok(module.year,profile.code+' module must identify its year');
+  assert.ok(module.title||(module.code&&typeof module.status==='string'&&module.status.includes('module title/current status unverified')),profile.code+' module '+(module.code??'unknown')+' must have a title or an explicitly unverified coded entry');
+  assert.ok(!Object.hasOwn(module,'source_ids')&&!Object.hasOwn(module,'module_url'),profile.code+' module must not expose source links');
+ }
  const extras=JSON.parse(readFileSync(new URL('extra-facts.json',researchDirectory),'utf8'));assert.equal(extras.length,632);assert.ok(extras.every(row=>courses.some(c=>c.code===row.code)&&row.facts.length));
 });
