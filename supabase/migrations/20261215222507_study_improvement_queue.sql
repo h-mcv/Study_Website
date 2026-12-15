@@ -1,6 +1,6 @@
 create schema if not exists study_queue_internal;
 revoke all on schema study_queue_internal from public, anon, authenticated;
-create table public.study_improvement_queue (
+create table if not exists public.study_improvement_queue (
  id uuid primary key default gen_random_uuid(),
  owner_id uuid default auth.uid() references auth.users(id) on delete set null,
  kind text not null check (kind in ('feature','error','course_research')),
@@ -19,15 +19,16 @@ create table public.study_improvement_queue (
         (kind='error' and area in ('ai','runtime','dashboard') and course_code is null and signal is not null and ((signal='user-report' and detail is not null) or (signal<>'user-report' and detail is null)))),
  check (kind<>'feature' or status not in ('awaiting_review','completed') or review_url is not null)
 );
-create index study_improvement_queue_status_idx on public.study_improvement_queue(status,created_at);
-create index study_improvement_queue_owner_idx on public.study_improvement_queue(owner_id,kind,created_at desc);
-create index study_improvement_queue_course_idx on public.study_improvement_queue(course_code,created_at desc) where kind='course_research';
+create index if not exists study_improvement_queue_status_idx on public.study_improvement_queue(status,created_at);
+create index if not exists study_improvement_queue_owner_idx on public.study_improvement_queue(owner_id,kind,created_at desc);
+create index if not exists study_improvement_queue_course_idx on public.study_improvement_queue(course_code,created_at desc) where kind='course_research';
 alter table public.study_improvement_queue enable row level security;
 revoke all on public.study_improvement_queue from public,anon,authenticated;
 grant insert(kind,area,course_code,signal,detail) on public.study_improvement_queue to authenticated;
 grant select,update on public.study_improvement_queue to service_role;
+drop policy if exists queue_submit_own on public.study_improvement_queue;
 create policy queue_submit_own on public.study_improvement_queue for insert to authenticated with check (owner_id=(select auth.uid()) and status='queued');
-create function study_queue_internal.guard_insert() returns trigger
+create or replace function study_queue_internal.guard_insert() returns trigger
 language plpgsql security definer set search_path='' as $$
 declare caller uuid:=auth.uid(); quota int;
 begin
@@ -43,8 +44,10 @@ begin
  return new;
 end $$;
 revoke all on function study_queue_internal.guard_insert() from public,anon,authenticated;
+drop trigger if exists study_queue_guard on public.study_improvement_queue;
 create trigger study_queue_guard before insert on public.study_improvement_queue for each row execute function study_queue_internal.guard_insert();
-create function study_queue_internal.touch_update() returns trigger language plpgsql set search_path='' as $$begin new.updated_at:=now(); return new; end$$;
+create or replace function study_queue_internal.touch_update() returns trigger language plpgsql set search_path='' as $$begin new.updated_at:=now(); return new; end$$;
 revoke all on function study_queue_internal.touch_update() from public,anon,authenticated;
+drop trigger if exists study_queue_touch on public.study_improvement_queue;
 create trigger study_queue_touch before update on public.study_improvement_queue for each row execute function study_queue_internal.touch_update();
 

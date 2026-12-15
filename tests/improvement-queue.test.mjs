@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validImprovementRequest,submitImprovementRequest,installImprovementReporter,improvementReporterReady,reportImprovementError} from '../preview/src/data/improvement-queue.ts';
+import {validImprovementRequest,improvementSurface,submitImprovementRequest,installImprovementReporter,improvementReporterReady,reportImprovementError} from '../preview/src/data/improvement-queue.ts';
 test('validates input and fails closed before a verified account is connected',async()=>{
+ assert.equal(improvementSurface('/Study_Website/maths-helper/'),'maths-helper');
+ assert.equal(improvementSurface('/private/student-name/'),'other');
  assert.equal(validImprovementRequest({kind:'course_research',area:'course',course_code:'DN670'}),true);
  assert.equal(validImprovementRequest({kind:'course_research',area:'course',course_code:'../x'}),false);
  assert.equal(validImprovementRequest({kind:'feature',area:'dashboard',detail:'short'}),false);
@@ -21,7 +23,7 @@ test('submits metadata only, suppresses repeated errors, and stops on account sw
   assert.equal(await submitImprovementRequest({kind:'course_research',area:'course',course_code:'DN670'}),'submitted');
   reportImprovementError('ai','invalid-response');reportImprovementError('ai','invalid-response');
   eventTarget.dispatchEvent(new Event('error'));
-  assert.deepEqual(rows,[{kind:'course_research',area:'course',course_code:'DN670'},{kind:'error',area:'ai',signal:'invalid-response'},{kind:'error',area:'runtime',signal:'runtime-error'}]);
+  assert.deepEqual(rows,[{kind:'course_research',area:'course',course_code:'DN670',surface:'other'},{kind:'error',area:'ai',signal:'invalid-response',surface:'other'},{kind:'error',area:'runtime',signal:'runtime-error',surface:'other'}]);
   snapshot={status:'account',accountId:'other'};
   assert.equal(await submitImprovementRequest({kind:'feature',area:'dashboard',detail:'A different feature request'}),'sign-in');
   assert.equal(rows.length,3);
