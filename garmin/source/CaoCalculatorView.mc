@@ -74,7 +74,7 @@ class CaoCalculatorView extends WatchUi.View {
             }
         }
         button(dc,85,302,70,34,"Back",-1,false);
-        button(dc,160,302,70,34,_grades[_slot]==0?"Skip":"Next",-2,false);
+        button(dc,160,302,70,34,_grades[_slot]==0?"Skip":"Clear",-2,false);
         button(dc,235,302,70,34,"Done",-3,false);
     }
     private function advance() as Void{
@@ -88,7 +88,7 @@ class CaoCalculatorView extends WatchUi.View {
             if(action>=100&&action<=108){_slot=action-100;_done=false;}
             else if(action>0&&CaoPoints.valid(_slot,action)){_grades[_slot]=action;advance();}
             else if(action==-1){if(_done){_done=false;}else if(_slot>0){_slot-=1;}}
-            else if(action==-2){advance();}
+            else if(action==-2){_grades[_slot]=0;advance();}
             else if(action==-3){_done=true;}
             else if(action==-4){_confirmReset=true;}
             else if(action==-5){_confirmReset=false;}
