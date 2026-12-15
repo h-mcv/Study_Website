@@ -1,5 +1,5 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
-import { readStudyDecks } from './backup-decks.ts';
+import { readStudyDecks,type StudyDeck } from './backup-decks.ts';
 import { readLegacyBoard } from './legacy-board.ts';
 import { type StoredQuestion } from './stored-study-question.ts';
 import { sameStudyData } from '../../data/study-recovery.ts';
@@ -13,15 +13,15 @@ export type DiagramTask=
  | {kind:'draw'|'complete';model:Board;preview:Board;answer:string;requireDescription:boolean};
 
 const validId=(value:unknown):value is string=>typeof value==='string'&&!!value.trim();
-export function readDiagramTask(snapshot:LegacyStudySnapshot,question:StoredQuestion):DiagramTask|null{
+export function readDiagramTask(snapshot:LegacyStudySnapshot,question:StoredQuestion,cards?:ReadonlyMap<string,StudyDeck['cards'][number]>):DiagramTask|null{
  const type=question.type;
  if(typeof type!=='string'||!['diagram_identify','diagram_describe','diagram_label','diagram_draw','diagram_complete'].includes(type)||typeof question.answer!=='string'||!question.answer.trim()||!Array.isArray(question.sourceRefs)||!question.sourceRefs.length)return null;
- const library=readStudyDecks(snapshot);
- if(library.status!=='ready')return null;
+ const library=cards?null:readStudyDecks(snapshot);
+ if(library&&library.status!=='ready')return null;
  const boards:Board[]=[];
  for(const ref of question.sourceRefs){
   if(!isRecord(ref)||!validId(ref.deckId)||!validId(ref.cardId))return null;
-  const card=library.decks.find(deck=>deck.id===ref.deckId)?.cards.find(card=>card.id===ref.cardId);
+  const card=cards?cards.get(JSON.stringify([ref.deckId,ref.cardId])):library?.status==='ready'?library.decks.find(deck=>deck.id===ref.deckId)?.cards.find(card=>card.id===ref.cardId):undefined;
   if(!card)return null;
   if(card.answer.kind==='graph'){
    const board=card.answer.board;

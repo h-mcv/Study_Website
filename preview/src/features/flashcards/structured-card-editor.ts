@@ -1,3 +1,8 @@
+import {readMathTemplate,isMathTemplate} from './math-variants.ts';
+import {readWorkingCriterion,parseWorkingRows,workingRows} from './working-recall.ts';
+import {readAlgebraCriterion,validateAlgebraCriterion} from './algebra-recall.ts';
+import {readNumericCriterion,validateNumericCriterion} from './numeric-recall.ts';
+import {readExactRecallAnswers,validateExactAnswers} from './exact-recall.ts';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { readLegacyBoard, type BoardAddition } from './legacy-board.ts';
 import { restoreNoteShapes } from '../classes/note-board.ts';
@@ -14,6 +19,7 @@ export type InfoSection = { heading: string; points: InfoPoint[] };
 export type CardFields = {
   format: CardFormat; front: string; back: string; ordered: boolean; additions: BoardAddition[];
   piece: string; composer: string; accepted: string; marking: string; start: string; end: string;
+  numericValue?:string; numericTolerance?:string; numericUnits?:string; algebraExpression?:string; algebraVariable?:string; algebraMode?:string; workingRows?:string; mathTemplate?:string;
   recording?: Recording;
   sourceNotes?: string;
   boardShapes?: unknown[];
@@ -99,7 +105,19 @@ export function readCardFields(card?: Readonly<Record<string, unknown>>): CardFi
   fields.back = string(card.back);
   const data = isRecord(card.data) ? card.data : null;
   switch (fields.format) {
-    case 'term': return card.data == null ? fields : null;
+    case 'term': {
+      if(card.data==null)return fields;
+      const template=readMathTemplate(card.data);
+      if(template)return {...fields,mathTemplate:template};
+      const working=readWorkingCriterion(card.data);
+      if(working)return {...fields,workingRows:workingRows(working)};
+      const algebra=readAlgebraCriterion(card.data);
+      if(algebra)return {...fields,algebraExpression:algebra.expression,algebraVariable:algebra.variable,...(algebra.mode?{algebraMode:algebra.mode}:{})};
+      const numeric=readNumericCriterion(card.data);
+      if(numeric&&isRecord(card.data)&&Object.keys(card.data).length===1)return {...fields,numericValue:numeric.value,numericTolerance:numeric.absoluteTolerance,numericUnits:numeric.units.join('\n')};
+      const answers=readExactRecallAnswers(card.data);
+      return answers&&isRecord(card.data)&&Object.keys(card.data).length===1?{...fields,accepted:answers.join('\n')}:null;
+    }
     case 'list':
       if (!Array.isArray(data?.items) || data.items.length < 2 || !data.items.every(nonempty)) return null;
       return { ...fields, back: data.items.join('\n'), ordered: data.ordered === true };
@@ -142,7 +160,38 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
   const priorData = isRecord(previous?.data) ? previous.data : {};
   if (!front && fields.format !== 'music-set-work') return { error: 'Enter a card prompt.' } as const;
   switch (fields.format) {
-    case 'term': return content ? { card: { front, back: content } } as const : { error: 'Enter an answer.' } as const;
+    case 'term': {
+      if(!content)return {error:'Enter an answer.'} as const;
+      if(fields.mathTemplate?.trim()){
+        if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()||fields.algebraExpression?.trim()||fields.algebraVariable?.trim()||fields.algebraMode&&fields.algebraMode!=='expression'||fields.workingRows?.trim())return {error:'Choose only one reviewed answer-checking criterion.'} as const;
+        if(!isMathTemplate(fields.mathTemplate))return {error:'Choose a supported mathematical exercise family.'} as const;
+        return {card:{front,back:content,data:{mathTemplateV1:{version:1,template:fields.mathTemplate}}}} as const;
+      }
+      if(fields.workingRows?.trim()){
+        if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()||fields.algebraExpression?.trim()||fields.algebraVariable?.trim()||fields.algebraMode&&fields.algebraMode!=='expression')return {error:'Choose only one reviewed answer-checking criterion.'} as const;
+        const criterion=parseWorkingRows(fields.workingRows);
+        if(!criterion)return {error:'Enter two to six valid checkpoint rows with unique labels, practice points and supported criteria.'} as const;
+        return {card:{front,back:content,data:{workingRecallV1:criterion}}} as const;
+      }
+      if(fields.algebraExpression?.trim()||fields.algebraVariable?.trim()||fields.algebraMode&&fields.algebraMode!=='expression'){
+        if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim())return {error:'Choose only one reviewed answer-checking criterion.'} as const;
+        const criterion=validateAlgebraCriterion({version:1,variable:fields.algebraVariable?.trim(),expression:fields.algebraExpression??'',...(fields.algebraMode&&fields.algebraMode!=='expression'?{mode:fields.algebraMode}:{})});
+        if(!criterion)return {error:'Enter one variable and a supported polynomial or equation in the selected form. Solution-set modes require a linear or quadratic polynomial equal to zero; rational-only mode requires rational real roots.'} as const;
+        return {card:{front,back:content,data:{algebraRecallV1:criterion}}} as const;
+      }
+      if(fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()){
+        if(fields.accepted.trim())return {error:'Choose either exact text answers or a numerical criterion, not both.'} as const;
+        const criterion=validateNumericCriterion({version:1,value:fields.numericValue??'',absoluteTolerance:fields.numericTolerance??'',units:lines(fields.numericUnits??'')});
+        if(!criterion)return {error:'Enter a valid numerical result and nonnegative absolute tolerance (0 for exact), with up to eight same-scale unit aliases.'} as const;
+        return {card:{front,back:content,data:{numericRecallV1:criterion}}} as const;
+      }
+      if(fields.accepted.trim()){
+        const answers=validateExactAnswers(lines(fields.accepted));
+        if(!answers)return {error:'Enter up to 12 distinct accepted short answers, each at most 250 characters.'} as const;
+        return {card:{front,back:content,data:{exactRecallV1:{version:1,answers}}}} as const;
+      }
+      return {card:{front,back:content,...(previous?.data!=null?{data:null}:{})}} as const;
+    }
     case 'list': {
       const items = lines(content);
       if (items.length < 2 || items.length > 50) return { error: 'Enter between 2 and 50 list items.' } as const;

@@ -11,7 +11,7 @@ export function isNewDeckEditor(kind:EditorIdentity['kind']){
 }
 export type EditorFormValues={fields:Record<string,string>;format:CardFormat;ordered:boolean;additions:BoardAddition[];requiresAudio:boolean};
 export type SavedEditorDraft={version:1;id:string;owner:string;brand:'lc'|'jc';deckId:string;deckStamp:number|null;editor:EditorIdentity;values:EditorFormValues;savedAt:number};
-const fields:Record<string,number>={topic:120,subject:300,section:8,front:2000,back:20000,piece:200,composer:200,accepted:3000,marking:3000,sourceNotes:6000,start:60,end:60,name:100,pairs:1000000,diagram:3700000,diagramX:60,diagramY:60,diagramLabel:500,diagramSelected:300,quizletOptions:1000,quizletReview:1030000,quizletNotice:1000,manualRows:1000000,removedCards:32000,manualSections:20000};
+const fields:Record<string,number>={topic:120,subject:300,section:8,front:2000,back:20000,piece:200,composer:200,accepted:3000,numericValue:160,numericTolerance:160,numericUnits:500,algebraVariable:1,algebraExpression:300,algebraMode:16,workingRows:3000,mathTemplate:40,marking:3000,sourceNotes:6000,start:60,end:60,name:100,pairs:1000000,diagram:3700000,diagramX:60,diagramY:60,diagramLabel:500,diagramSelected:300,quizletOptions:1000,quizletReview:1030000,quizletNotice:1000,manualRows:1000000,removedCards:32000,manualSections:20000};
 const safeId=(value:unknown):value is string=>typeof value==='string'&&value.length<=300&&!Array.from(value).some(character=>character.charCodeAt(0)<32);
 export const emptyEditorValues=():EditorFormValues=>({fields:{},format:'term',ordered:false,additions:[],requiresAudio:false});
 export function captureEditorForm(form:HTMLFormElement,format:CardFormat='term',additions:BoardAddition[]=[],requiresAudio=false):EditorFormValues{

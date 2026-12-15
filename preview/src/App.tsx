@@ -13,6 +13,9 @@ import { Button, SelectField } from './ui/controls';
 import { coreWorkspace, coreTitle, resolveCoreLocation, practiceSectionFor,type PracticeSection } from './workspace-navigation';
 import type {SetupTourPath} from './features/account/setup-assistant';
 import type { PlannerView } from './features/planner/PlannerWorkspace';
+import {studyCheckpointKey,clearCheckpoint} from './features/learning/study-checkpoint';
+import {clearImportDrafts} from './features/learning/import-draft-cleanup';
+import {practiceDraftKey,clearPracticeDraft} from './features/learning/practice-draft';
 import type { BackupView } from './features/StudyBackup';
 import {isWorkspaceRoute,workspaceRoutes, type WorkspaceRoute } from './workspace-routes';
 import './ui/tokens.css';
@@ -360,12 +363,13 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     applyLocation('account-preview');
   }
   const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading your account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={parityShell&&tool?'tools':navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onStudyFocusChange={setStudyFocus} onNotebookMaths={openNotebookMaths} onOpenGuidedStudy={openGuidedStudy} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
+  const localCheckpoint=studyCheckpointKey('local-planner',variant)??undefined;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
-    {navigation.plannerOpened?<Suspense fallback={<p role="status">Loading planner…</p>}><PlannerWorkspace repository={planner} onPendingChange={reportGuestPending} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/></Suspense>:<Button onClick={openLocal}>Open local planner</Button>}
+    {navigation.plannerOpened?<Suspense fallback={<p role="status">Loading planner…</p>}><PlannerWorkspace repository={planner} checkpointKey={localCheckpoint} onPendingChange={reportGuestPending} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/></Suspense>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
-  const backup=planner&&<Suspense fallback={<p role="status">Loading study workspace…</p>}><StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/></Suspense>;
+  const backup=planner&&<Suspense fallback={<p role="status">Loading study workspace…</p>}><StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{if(localCheckpoint){try{clearCheckpoint(window.sessionStorage,localCheckpoint);clearPracticeDraft(window.sessionStorage,practiceDraftKey(localCheckpoint));clearImportDrafts(window.sessionStorage,localCheckpoint);}catch{/* Local storage unavailable. */}}openLocal();setPlannerVersion(version=>version+1);}}/></Suspense>;
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner)&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);
   const guestStudy=parityDesktop&&identity.status==='guest'&&!parityAuth&&!parityMarketing;
   const showBackup=!guestStudy&&(!!navigation.practiceSection||!route||route.kind==='backup')&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);

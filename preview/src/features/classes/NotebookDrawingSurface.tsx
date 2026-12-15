@@ -243,7 +243,7 @@ export function NotebookDrawingSurface({board,size,grid,blocks,source,editable,b
     {mini('Reset',()=>{setZoom(1);setOffset([0,0]);},false,'Reset zoom')}
     {mini('Pan',()=>setPan(value=>!value),false,'Toggle pan mode',pan)}
    </span>
-   {ask&&mini('▣ Ask AI about area',ask,blocked,'Select part of the screen and ask the Maths Helper')}
+   {ask&&mini('▣ Ask AI about area',ask,blocked||busy||saving||Boolean(text)||Boolean(unconfirmed)||Boolean(preview),'Select part of the screen and ask the Maths Helper')}
   </div>
   {Boolean(unconfirmed)&&<div className="notes-workspace-status" role="alert">
    <NativeButton unstyled type="button" className="notes-workspace-close" onClick={()=>downloadStudyBackup(JSON.stringify(unconfirmed,null,2),'study-drawing-unsaved.json')}>Download unsaved drawing</NativeButton>

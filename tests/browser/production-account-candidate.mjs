@@ -125,7 +125,7 @@ try{
       assert.deepEqual(input,{question:'Explain the fixture concept',scheme:'Award two marks for the definition',answer:'A partial definition',max:2});
       assert.match(body.systemInstruction.parts[0].text,/untrusted/);
       markingRequests.push(input);
-      const points=[{criterion:'Definition',awarded:1,available:markingRequests.length===1?3:2,feedback:'Add the missing detail.'}];
+      const points=[{criterion:'Definition',awarded:1,available:markingRequests.length===1?3:2,feedback:'Add the missing detail.',schemeExcerpt:input.scheme,answerExcerpt:input.answer}];
       return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify({points,workedAnswer:'Complete definition',next:'Revise the definition',mistakeType:'recall'})}]}}]}});
      }
      assert.equal(variant,'lc');
@@ -216,6 +216,8 @@ try{
    await game.getByRole('button',{name:'Snake',exact:true}).click();
    const speed=game.getByRole('group',{name:'Speed'});
    await speed.getByRole('button',{name:'Fast',exact:true}).click();
+   const explicitGameSave=game.getByRole('button',{name:'Save game progress',exact:true});
+   if(await explicitGameSave.count())await explicitGameSave.click();
    await game.getByText('Game progress saved.',{exact:true}).waitFor();
    assert.equal(writes.length,1);
    assert.equal(remoteSnapshot.gameSettings.snake.speed,'fast');
@@ -230,21 +232,26 @@ try{
    const classes=account.getByRole('region',{name:'Saved classes'});
    await classes.getByRole('button',{name:'Mathematics · 0 in progress',exact:true}).click();
    await classes.getByRole('tab',{name:'Notes',exact:true}).click();
-   await classes.getByRole('button',{name:'Fixture drawing · maths',exact:true}).click();
-   await classes.getByRole('button',{name:'Shapes and element editing'}).click();
-   await classes.locator('[role="tab"]:disabled').filter({hasText:'Topics'}).waitFor();
-   assert.equal(await classes.getByRole('tab',{name:'Topics',exact:true}).isDisabled(),true);
-   await account.getByRole('button',{name:'Sign out',exact:true}).click();
-   await account.getByText('Save or cancel the open notebook or game changes before continuing.',{exact:true}).waitFor();
-   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   await classes.getByRole('button',{name:/Fixture drawing/}).click();
+   const notebook=page.getByRole('region',{name:'Notebook workspace'});
+   await notebook.getByRole('button',{name:'▣ Ask AI about area'}).click();
+   const crop=notebook.getByRole('dialog',{name:'Select question area'});
+   await crop.waitFor();
+   await page.waitForFunction(()=>[...document.querySelectorAll('.notes-workspace button')].some(b=>b.textContent.trim()==='Done'&&b.disabled));
+   assert.equal(await notebook.getByRole('button',{name:'Done',exact:true}).isDisabled(),true);
+   // Dispatch through the real account controls behind the modal to exercise
+   // the navigation guard as well as the notebook's own disabled buttons.
+   await account.getByRole('button',{name:'Sign out',exact:true}).dispatchEvent('click');
+   await account.getByText('Save or cancel the open notebook, language or game changes before continuing.',{exact:true}).waitFor({state:'attached'});
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).dispatchEvent('click');
    assert.equal(new URL(page.url()).pathname,'/classes');
-   await classes.getByRole('button',{name:'Cancel',exact:true}).click();
-   const selectedNote=classes.getByRole('region',{name:'Selected note: Fixture drawing',exact:true});
-   await selectedNote.getByText('Prepare a question for Maths Helper',{exact:true}).click();
-   await selectedNote.getByRole('button',{name:'Use saved drawing'}).click();
-   await selectedNote.getByRole('img',{name:'Question image to crop'}).waitFor();
-   await selectedNote.getByRole('button',{name:'Select entire image'}).click();
-   await selectedNote.getByRole('button',{name:'Open question in Maths Helper'}).click();
+   await crop.getByRole('button',{name:'Cancel',exact:true}).click();
+   await crop.waitFor({state:'detached'});
+   await notebook.getByRole('button',{name:'▣ Ask AI about area'}).click();
+   await crop.getByRole('button',{name:'Use saved drawing'}).click();
+   await crop.getByRole('img',{name:'Question image to crop'}).waitFor();
+   await crop.getByRole('button',{name:'Select entire image'}).click();
+   await crop.getByRole('button',{name:'Open question in Maths Helper'}).click();
    const maths=account.getByRole('region',{name:'Maths Helper workspace'});
    await maths.getByRole('img',{name:'Prepared question photo'}).waitFor();
    assert.equal(new URL(page.url()).pathname,'/maths-helper');
@@ -305,10 +312,12 @@ try{
    await marking.getByLabel('Available marks').fill('2');
    await marking.getByLabel('Your typed answer').fill('A partial definition');
    await marking.getByRole('button',{name:'Get estimated feedback'}).click();
-   await marking.getByText('The AI returned an inconsistent mark breakdown. Check the scheme excerpt and try again.',{exact:true}).waitFor();
+   await marking.getByText('The AI returned an inconsistent or unsupported mark breakdown. Check the scheme excerpt and try again.',{exact:true}).waitFor();
    assert.equal(await marking.getByRole('region',{name:'Estimated marking feedback'}).count(),0);
    await marking.getByRole('button',{name:'Get estimated feedback'}).click();
    await marking.getByText('Estimated mark: 1 / 2 (50%)',{exact:true}).waitFor();
+   await marking.getByText('Marking guidance: “Award two marks for the definition”',{exact:true}).waitFor();
+   await marking.getByText('Your answer: “A partial definition”',{exact:true}).waitFor();
    assert.equal(markingRequests.length,2);assert.equal(writes.length,2);
    await account.getByRole('button',{name:'Sign out',exact:true}).click();
    await account.getByText('Clear the open AI marking form before continuing.',{exact:true}).waitFor();
@@ -322,7 +331,7 @@ try{
    await account.getByRole('button',{name:'Planner',exact:true}).click();
    await account.getByRole('navigation',{name:'Planner views',exact:true}).getByRole('button',{name:'Focus timer',exact:true}).click();
    const guided=account.getByRole('region',{name:'Guided study mode',exact:true});
-   await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+   await guided.getByRole('button',{name:'Start manual timer instead',exact:true}).click();
    await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
    await nav.getByRole('link',{name:'Classes',exact:true}).click();
    const compact=account.getByRole('region',{name:'Active guided study',exact:true});

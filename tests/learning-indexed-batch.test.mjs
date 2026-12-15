@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {EXAM_QUESTION_INDEX} from '../preview/src/features/learning/exam-question-index.ts';
+import {prepareIndexedBatch,prepareCoveredIndexedBatch,reviewedIndexedBatch,indexedAlreadySaved,MAX_INDEXED_BATCH} from '../preview/src/features/learning/indexed-batch.ts';
+const entries=EXAM_QUESTION_INDEX.filter(q=>q.paperId===EXAM_QUESTION_INDEX[0].paperId);
+const first=entries[0],second=entries[1];
+const paper={id:first.paperId,cycle:'lc',subjectId:'physics',subjectName:'Physics',year:2025,label:'Higher Level',language:'english-version',kind:'paper',level:'higher',bytes:1};
+const scheme={...paper,id:first.schemeId,kind:'scheme',label:'Higher Level Marking Scheme'};
+const docs=[paper,scheme],saved={id:'old',materialId:'old-material',reference:first.reference,prompt:'An edited transcription',archive:{paperId:first.paperId,schemeId:first.schemeId,paperPage:first.paperPage,schemePage:first.schemePage}};
+const makeReviewed=d=>({...d,reviewed:true,sectionIds:['s1'],source:{...d.source,row:{...d.source.row,prompt:'Question checked against original',solution:'Reviewed answer'}}});
+test('batch preparation is bounded and rejects unknown, duplicate, incompatible or already saved references atomically',()=>{
+ const batch=prepareIndexedBatch([first.id,second.id],docs,[],['physics']);
+ assert.equal(batch.length,2);
+ assert.equal(batch[0].source.row.prompt,'');assert.equal(batch[0].source.row.solution,'');
+ assert.equal(batch[0].reviewed,false);assert.deepEqual(batch[0].sectionIds,[]);
+ assert.equal(batch[0].source.row.maxMarks,first.marks);
+ assert.equal(batch[0].source.archive.paperPage,first.paperPage);
+ assert.equal(prepareIndexedBatch([],docs,[],['physics']),null);
+ assert.equal(prepareIndexedBatch([first.id,first.id],docs,[],['physics']),null);
+ assert.equal(prepareIndexedBatch([first.id,'unknown'],docs,[],['physics']),null);
+ assert.equal(prepareIndexedBatch([first.id],[paper],[],['physics']),null);
+ assert.equal(prepareIndexedBatch([first.id],docs,[],['maths']),null);
+ assert.equal(prepareIndexedBatch([first.id,second.id],docs,[saved],['physics']),null);
+ assert.equal(prepareIndexedBatch(entries.slice(0,MAX_INDEXED_BATCH+1).map(q=>q.id),docs,[],['physics']),null);
+ assert.equal(prepareIndexedBatch(entries.slice(0,MAX_INDEXED_BATCH).map(q=>q.id),docs,[],['physics']).length,MAX_INDEXED_BATCH);
+ assert.equal(indexedAlreadySaved(first,[{...saved,reference:'  '+first.reference.toUpperCase()+' '}]),true);
+ assert.equal(indexedAlreadySaved(second,[saved]),false);
+});
+test('only individually reviewed valid drafts enter the guarded atomic save',()=>{
+ const [a,b]=prepareIndexedBatch([first.id,second.id],docs,[],['physics']);
+ const good=makeReviewed(a);
+ const result=reviewedIndexedBatch([good,b],'material',['s1'],[]);
+ assert.equal(result.length,1);assert.equal(result[0].reference,first.reference);
+ assert.equal(result[0].teacherMarks,null);assert.deepEqual(result[0].losses,[]);
+ assert.equal(result[0].archive.schemePage,first.schemePage);
+ assert.equal(reviewedIndexedBatch([a,b],'material',['s1'],[]),null);
+ assert.equal(reviewedIndexedBatch([good],'material',[],[]),null);
+ assert.equal(reviewedIndexedBatch([good],'material',['s1'],[saved]),null);
+ assert.equal(reviewedIndexedBatch([good,good],'material',['s1'],[]),null);
+ assert.equal(reviewedIndexedBatch([{...good,sectionIds:['s1','s1']}],'material',['s1'],[]),null);
+ assert.equal(reviewedIndexedBatch([{...good,source:{...good.source,archive:{...good.source.archive,paperPage:999}}}],'material',['s1'],[]),null);
+ assert.equal(reviewedIndexedBatch([{...good,source:{...good.source,row:{...good.source.row,teacherMarks:1}}}],'material',['s1'],[]),null);
+ assert.equal(reviewedIndexedBatch([{...good,source:{...good.source,row:{...good.source.row,prompt:''}}}],'material',['s1'],[]),null);
+ assert.equal(reviewedIndexedBatch([{...good,source:{...good.source,minutes:0}}],'material',['s1'],[]),null);
+ assert.deepEqual(reviewedIndexedBatch([{...good,sectionIds:[]}],'material',[],[])[0].sectionIds,[]);
+});
+
+test('reference-only indexed drafts cannot smuggle solutions or unreviewed content',()=>{
+ const [draft]=prepareIndexedBatch([first.id],docs,[],['physics']);
+ const good={...draft,reviewed:true,referenceOnly:true,sectionIds:['s1'],source:{...draft.source,row:{...draft.source.row,prompt:'Complete '+first.reference+' using the original examination paper.',solution:''}}};
+ const rows=reviewedIndexedBatch([good],'material',['s1'],[]);
+ assert.equal(rows.length,1);assert.equal(rows[0].referenceOnly,true);assert.equal(rows[0].solution,'');
+ assert.equal(reviewedIndexedBatch([{...good,reviewed:false}],'material',['s1'],[]),null);
+ for(const row of [{...good.source.row,solution:'Hidden solution'},{...good.source.row,prompt:'Incorrect reference prompt'}])assert.equal(reviewedIndexedBatch([{...good,source:{...good.source,row}}],'material',['s1'],[]),null);
+});
+
+test('one-click covered original-paper drafts remain unapproved and preserve reviewed source identities',()=>{
+ const topics=[...new Set(first.topics)];
+ const coverage={version:1,links:[],chapters:[{id:'c',subjectId:'p',book:'Book',edition:'',title:'Topics',sections:topics.map((title,i)=>({id:'s'+i,title,status:'covered'}))}]};
+ const before=structuredClone(coverage);
+ const batch=prepareCoveredIndexedBatch([first.id],docs,[],['physics'],coverage,'p');
+ assert.equal(batch.length,1);const draft=batch[0];
+ assert.equal(draft.reviewed,false);assert.equal(draft.referenceOnly,true);
+ assert.equal(draft.source.row.solution,'');assert.equal(draft.source.row.prompt,'Complete '+first.reference+' using the original examination paper.');
+ assert.equal(draft.source.archive.paperPage,first.paperPage);
+ assert.equal(reviewedIndexedBatch(batch,'m',draft.sectionIds,[]),null);
+ assert.equal(reviewedIndexedBatch([{...draft,reviewed:true}],'m',draft.sectionIds,[])[0].referenceOnly,true);
+ assert.deepEqual(coverage,before);
+ assert.equal(prepareCoveredIndexedBatch([first.id],docs,[],undefined,coverage,'p'),null);
+ assert.equal(prepareCoveredIndexedBatch([first.id],docs,[saved],['physics'],coverage,'p'),null);
+ assert.equal(prepareCoveredIndexedBatch([first.id],docs,[],['physics'],coverage,'other'),null);
+ coverage.chapters[0].sections[0].status='in-progress';
+ assert.equal(prepareCoveredIndexedBatch([first.id],docs,[],['physics'],coverage,'p'),null);
+});

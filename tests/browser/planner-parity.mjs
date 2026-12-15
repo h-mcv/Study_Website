@@ -151,7 +151,7 @@ export async function checkPlannerParity(page,origin,variant){
 
  await view('Focus timer');
  const guided=panel.getByRole('region',{name:'Guided study mode'});
- await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+ await guided.getByRole('button',{name:'Start manual timer instead',exact:true}).click();
  await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
  const compact=panel.getByRole('region',{name:'Active guided study',exact:true});
  await compact.getByRole('timer',{name:'Overall guided study clock',exact:true}).waitFor();
@@ -202,7 +202,7 @@ export async function checkPlannerParity(page,origin,variant){
  await view('Focus timer');
  await page.clock.setSystemTime(new Date(today+'T17:29:30Z'));
  await page.clock.fastForward(1000);
- const scheduled=guided.getByRole('button',{name:/^Start scheduled study/});
+ const scheduled=guided.getByRole('button',{name:'Start scheduled manual timer',exact:true});
  await scheduled.waitFor();
  await scheduled.click();
  await guided.getByRole('timer',{name:'Current task elapsed',exact:true}).waitFor();

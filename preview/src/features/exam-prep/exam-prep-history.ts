@@ -2,9 +2,10 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {topicKey,mastery,makeStudyPlan,dateKey,daysTo} from './prep-model.ts';
 import {topics as defaultTopics,officialExams} from './reference-content.ts';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
+import {createExamMarkEvidence,readExamMarkEvidence,type MarkCapture,type ExamMarkEvidence} from '../learning/exam-evidence.ts';
 import {saveMistakeFlashcard} from './mistake-flashcard.ts';
 import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
-export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number;carry?:boolean}|{kind:'complete-prep-block';year:number;id:string};
+export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback;capture?:MarkCapture}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number;carry?:boolean}|{kind:'complete-prep-block';year:number;id:string};
 export type ExamPrepSave=(command:ExamPrepCommand)=>Promise<boolean>;
 const sources=['flashcard','diagnostic','paper','marking','listening'] as const;
 const types=['recall','formula','calculation','reading','analysis','timing','other'] as const;
@@ -76,15 +77,20 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
  if(!decoded||!('feedback' in decoded)||decoded.feedback.earned!==command.feedback.earned)return {error:'The mark breakdown is inconsistent.'};
  const result=decoded.feedback,score=result.earned/result.max;
  if(!Number.isFinite(score)||score<0||score>1)return {error:'The estimated mark is invalid.'};
- return recordPrepEvidence(snapshot,{subject:subject.key,topic,score,source:'marking',year:command.year,prompt:question,answer:result.workedAnswer.slice(0,3000),type:result.mistakeType},now);
+ const learningMark=command.capture===undefined?null:createExamMarkEvidence(command.capture,result,subject.key);
+ if(command.capture!==undefined&&!learningMark)return {error:'The practice marking provenance is inconsistent.'};
+ return recordPrepEvidence(snapshot,{subject:subject.key,topic,score,source:'marking',year:command.year,prompt:question,answer:result.workedAnswer.slice(0,3000),type:result.mistakeType,...(learningMark?{learningMark}:{})},now);
 }
-export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number];mistake?:boolean};
+export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number];mistake?:boolean;learningMark?:ExamMarkEvidence};
 export function recordPrepEvidence(snapshot:LegacyStudySnapshot,evidence:PrepEvidence,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  const prep=readPrep(snapshot);if(!prep)return {error:'Saved exam preparation records need recovery.'};
  if(!writableEvidence(prep))return {error:'Unreadable practice evidence needs recovery before adding records.'};
  const {subject,topic,score,source,year,prompt,answer,type}=evidence;
  if(!subject||subject.length>100||!topic.trim()||topic.length>150||!topicKey(topic)||!Number.isFinite(score)||score<0||score>1||!sources.includes(source)||!validYear(year)||!validTime(now)||!types.includes(type)||!prompt.trim()||prompt.length>3000||answer.length>3000)return {error:'Invalid practice evidence.'};
- const attempts=[...prep.attempts,{subject,topic,score,source,at:now,year}].slice(-1500);
+ const learningMark=evidence.learningMark===undefined?null:readExamMarkEvidence(evidence.learningMark,subject);
+ if(evidence.learningMark!==undefined&&(!learningMark||source!=='marking'||Math.abs(learningMark.earned/learningMark.max-score)>1e-8))return {error:'The practice marking evidence is inconsistent.'};
+ if(learningMark&&prep.attempts.some(row=>isRecord(row)&&isRecord(row.learningMark)&&row.learningMark.attemptId===learningMark.attemptId))return {error:'This marking result has already been saved.'};
+ const attempts=[...prep.attempts,{subject,topic,score,source,at:now,year,...(learningMark?{learningMark}:{})}].slice(-1500);
  let mistakes=prep.mistakes;
  if(evidence.mistake??score<1){
   const matches=mistakes.filter(row=>isRecord(row)&&row.subject===subject&&topicKey(row.prompt)===topicKey(prompt));

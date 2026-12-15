@@ -147,7 +147,7 @@ export function NotebookWorkspace({note,page,rawNote,notes,sections,subject,snap
    </aside>
    <div className="notes-workspace-main">
     {note.type==='document'?<NotebookDocument page={draft} persisted={page} change={change} source={source} editable={Boolean(apply)&&!lost} print={print} status={setFormStatus} onPendingChange={setBoardPending}/>:
-     <NotebookBoardWorkspace note={note} rawNote={rawNote} subjectId={subject.id} snapshot={snapshot} apply={dirty?undefined:apply} busy={busy} source={source} print={print} onPendingChange={setBoardPending} mathsHandoff={mathsHandoff} status={setFormStatus} sidebar={sidebar}/>}
+     <NotebookBoardWorkspace note={note} rawNote={rawNote} subjectId={subject.id} snapshot={snapshot} apply={dirty?undefined:apply} busy={busy} source={source} print={print} onPendingChange={setBoardPending} mathsHandoff={dirty||lost||busy?undefined:mathsHandoff} status={setFormStatus} sidebar={sidebar}/>}
     {rawNote!=null&&((note.type==='document'&&(!editableNoteHtml(page.html)||!editableNoteHtml(page.marginHtml)))||note.canvasPending)&&<div className="notes-workspace-recovery"><NativeButton unstyled type="button" className="notes-workspace-close" onClick={()=>downloadStudyBackup(JSON.stringify(rawNote,null,2),'study-note-original.json')}>Export original note</NativeButton></div>}
    </div>
   </div>

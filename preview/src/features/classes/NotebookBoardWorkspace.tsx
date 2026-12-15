@@ -67,6 +67,6 @@ export function NotebookBoardWorkspace({note,rawNote,subjectId,snapshot,apply,bu
    </div>
    {blocks&&<NotebookLegacyBlocks review={blocks} subjectId={subjectId} noteId={note.id} noteType={note.type} board={note.board} allowAdd={editable&&size?.width===2200&&[1450,1600].includes(size.height)} save={apply} onPendingChange={setBlockPending}/>}
   </details>,sidebar)}
-  {asking&&<NotebookQuestionCrop source={source} hasDrawing={Boolean(size)&&!note.canvasPending} subjectId={subjectId} noteId={note.id} handoff={mathsHandoff} close={()=>setAsking(false)}/>}
+  {asking&&<NotebookQuestionCrop source={source} hasDrawing={Boolean(size)&&!note.canvasPending} subjectId={subjectId} noteId={note.id} handoff={blockPending||drawingPending||reading||busy?undefined:mathsHandoff} close={()=>setAsking(false)}/>}
  </>;
 }

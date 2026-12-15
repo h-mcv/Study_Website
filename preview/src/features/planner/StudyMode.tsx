@@ -1,198 +1,262 @@
-import {lazy,Suspense,useContext,useEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useContext,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyDialog} from '../../parity/LegacyDialog';
-import {NativeButton,NativeInput} from '../../ui/native-controls';
-import {LegacyStudyModeStage,studyModeClock} from './LegacyStudyModeStage';
-import {Button,Checkbox,TextInput} from '../../ui/controls';
+import type {SavedStudyDay} from './saved-study-plans';
+import {clearPracticeDraft,practiceDraftKey,readPracticeDraft} from '../learning/practice-draft';
+import type {PracticeDraftBinding} from '../learning/usePracticeDraft';
+import type {MaterialSelfCheck} from '../learning/material-self-check';
+import {activityMeasurement,type ActivityLogRow} from '../learning/activity-history';
+import {readCheckpoint,writeCheckpoint,clearCheckpoint,restoreStudyCheckpoint,checkpointActivityMatches,type StudyCheckpoint} from '../learning/study-checkpoint';
+import type {createStudyAiJson} from '../../data/study-ai-json';
+import type {ReviewSummary} from '../flashcards/review-summary';
+import {studyActivityCandidates,chooseStudyActivity,studyActivityPresentation,coveredSectionForActivity,materialQuestionForActivity,workedExampleForActivity,type PreviousStudyActivity,type StudyActivity} from '../learning/study-activities';
+import {StudyMaterialsEditor} from '../learning/StudyMaterialsEditor';
+import {MATERIAL_ATTEMPT_LIMIT,independentMaterialAttempt,materialAttemptMatchesScope} from '../learning/study-materials';
+import {MaterialQuestionActivity} from '../learning/MaterialQuestionActivity';
+import {SavedPracticeActivity} from '../learning/SavedPracticeActivity';
+import {ChapterReviewActivity} from '../learning/ChapterReviewActivity';
+import {ClassCoverageEditor} from '../learning/ClassCoverageEditor';
+import {assessmentTargetCurrent} from '../learning/assessment-scope';
+import {ExamScopePracticePicker} from '../learning/ExamScopePracticePicker';
+import {selectExamPractice} from '../learning/exam-scope-practice';
+import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
+import {calendarSegments} from './planner-calendar';
 import {plannerClock} from './self-study-automation';
 import {timeLabel,type PlannerData} from './planner-model';
-import {advanceStudyMode,canTakeBreak,createScheduledStudyMode,createStudyMode,scheduledStudyAt,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
-import type {SavedStudyDay} from './saved-study-plans';
+import {advanceStudyMode,observeStudyMode,canTakeBreak,createStudyMode,resolveGuidedNextTask,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
 import type {SavePlanner} from './PlannerWorkspace';
 import './study-mode.css';
 
 const BreakGamePicker=lazy(()=>import('../games/Games').then(module=>({default:module.BreakGamePicker})));
-const suggestions=['Get up and stretch, or step outside for a minute of fresh air.','Grab a glass of water and walk around for a bit.','Do a few minutes of light movement — jumping jacks, a lap of the house.','Look out a window at something distant for 20 seconds to rest your eyes.','Put on one song and just listen, away from your desk.'];
+const suggestions=['Get up and stretch, or step outside for a minute of fresh air.','Get a glass of water and walk around.','Take your eyes away from the screen for a few minutes.','Listen to a song away from your desk.'];
 const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
+export type StudyReviewRenderer=(scope:{deckId:string;subjectId:string;reviewId:string})=>ReactNode;
+export type StudyEditorRenderer=(scope:import('../learning/guided-editor-scope').GuidedEditorScope)=>ReactNode;
 type Rating='good'|'ok'|'bad'|'';
-export function StudyMode({data,visible,save,open,close,projectDay,onActiveChange,blocked=false}:{data:PlannerData;visible:boolean;save:SavePlanner|undefined;open:()=>void|boolean;close?:()=>void;projectDay?:((date:string)=>SavedStudyDay|null)|undefined;onActiveChange?:((active:boolean)=>void)|undefined;blocked?:boolean}){
+export function StudyMode({data,review,visible,save,open,request,renderReview,renderEditor,checkpointKey,close,projectDay,onActiveChange,blocked=false}:{data:PlannerData;close?:()=>void;projectDay?:((date:string)=>SavedStudyDay|null)|undefined;onActiveChange?:((active:boolean)=>void)|undefined;blocked?:boolean;renderEditor?:StudyEditorRenderer|undefined;checkpointKey?:string|undefined;renderReview?:StudyReviewRenderer|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void|boolean}){
  const parity=!!useContext(ParityContext);
- const [saveMessage,setSaveMessage]=useState('');
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
- const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
+ const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<PreviousStudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<ActivityLogRow[]>([]);
+ const [reviewId,setReviewId]=useState(''),[returningReviewId,setReturningReviewId]=useState('');
+ const [checkedMethod,setCheckedMethod]=useState<string|undefined>(undefined),[materialCheck,setMaterialCheck]=useState<MaterialSelfCheck|undefined>(undefined);
+ const [sessionDate,setSessionDate]=useState(''),[scheduledDeadline,setScheduledDeadline]=useState<number|null>(null),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
+ const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false),[savingPilot,setSavingPilot]=useState(false),[pilotMessage,setPilotMessage]=useState(''),[budgetMessage,setBudgetMessage]=useState(''),[savingBudget,setSavingBudget]=useState(false);
+ const [exitWarning,setExitWarning]=useState<string|undefined>(undefined);
+ const [startMessage,setStartMessage]=useState(''),[endMessage,setEndMessage]=useState('');
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
- const [breakGames,setBreakGames]=useState(false);
- const saveInFlight=useRef(false),opened=useRef(false);
+ const [breakGames,setBreakGames]=useState(false),[scheduleNow,setScheduleNow]=useState(()=>new Date());
+ const saveInFlight=useRef(false);
  const phase=session?.phase;
  useEffect(()=>{if(phase!=='break'||!visible||minimized)setBreakGames(false);},[phase,visible,minimized]);
- const activeSession=session!==null;
+ const activeSession=!!session;
  useEffect(()=>{onActiveChange?.(activeSession);return()=>onActiveChange?.(false);},[activeSession,onActiveChange]);
  useEffect(()=>{if(!activeSession)return;const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[activeSession]);
+ const holdAnswer=!!activity&&['material-question','chapter-review','saved-practice','flashcard-review'].includes(activity.kind);
  const compact=!!session&&(!visible||minimized);
  useEffect(()=>{setAwaySince(compact?performance.now():null);},[compact]);
+ useEffect(()=>{if(compact&&reviewId)setReturningReviewId(reviewId);},[compact,reviewId]);
  useEffect(()=>{
   if(!phase||phase==='review')return;
-  const tick=()=>{const now=performance.now();setSession(previous=>previous?advanceStudyMode(previous,'tick',now):previous);};
+  const tick=()=>{const now=performance.now();setSession(previous=>previous?observeStudyMode(previous,now,holdAnswer):previous);};
   const interval=window.setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
   return ()=>{window.clearInterval(interval);document.removeEventListener('visibilitychange',tick);};
- },[phase]);
- const [scheduleNow,setScheduleNow]=useState(()=>new Date());
+ },[phase,holdAnswer]);
  useEffect(()=>{
-  if(!visible||activeSession)return;
-  const refresh=()=>setScheduleNow(new Date());
-  refresh();
-  const interval=window.setInterval(refresh,1000);
-  document.addEventListener('visibilitychange',refresh);
-  return ()=>{window.clearInterval(interval);document.removeEventListener('visibilitychange',refresh);};
- },[visible,activeSession]);
- const scheduled=scheduledStudyAt(data,scheduleNow);
- function begin(mode:'open'|'timed'|'scheduled'){
-  if(session||blocked||saveInFlight.current)return;
-  const value=Number(minutes),now=performance.now(),id=crypto.randomUUID();
-  if(mode==='timed'&&(!Number.isInteger(value)||value<10||value>240))return;
-  const next=mode==='scheduled'?createScheduledStudyMode(id,now,data,new Date()):createStudyMode(id,now,mode==='open'?null:value);
-  if(!next){setScheduleNow(new Date());return;}
-  setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);setSaveMessage('');
-  setSession(next);
+  if(!checkpointKey||!session||!sessionDate)return;
+  try{const wallSavedAt=Date.now();const value:StudyCheckpoint={version:1,date:sessionDate,session,wallSavedAt,scheduledDeadline,activityId:activity?.id??null,...(activity?.kind==='material-question'&&activity.materialReviewedAt!==undefined&&activity.materialScopeKey?{materialIdentity:{reviewedAt:activity.materialReviewedAt,scopeKey:activity.materialScopeKey}}:{}),reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog};setCheckpointFailed(!writeCheckpoint(window.sessionStorage,checkpointKey,value));}catch{setCheckpointFailed(true);}
+ },[checkpointKey,sessionDate,scheduledDeadline,session,activity,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog]);
+ useEffect(()=>{if(!visible||activeSession)return;const refresh=()=>setScheduleNow(new Date());refresh();const id=window.setInterval(refresh,1000);document.addEventListener('visibilitychange',refresh);return()=>{window.clearInterval(id);document.removeEventListener('visibilitychange',refresh);};},[visible,activeSession]);
+ const current=plannerClock(activeSession?new Date():scheduleNow);
+ const active=calendarSegments(data,current.date).filter(s=>s.sourceDate===current.date&&s.event.type==='study'&&s.start<=current.minute&&s.end>current.minute);
+ const scheduled=active.length===1?active[0]:undefined;
+ const automatic=data.planningMode!=='custom'&&data.planningMode!=='none';
+ const outstandingTasks=data.tasks.filter(task=>!task.done&&task.type!=='test');
+ const topicGroups=data.subjects.map(subject=>({...subject,topics:(data.reviewTopics??[]).filter(topic=>topic.subjectId===subject.id)})).filter(group=>group.topics.length).sort((a,b)=>a.name.localeCompare(b.name));
+ const availableTaskIds=new Set(outstandingTasks.map(task=>task.id)),availableTopicIds=new Set(topicGroups.flatMap(group=>group.topics.map(topic=>topic.id)));
+ const unavailableTaskIds=taskIds.filter(id=>!availableTaskIds.has(id)),unavailableTopicIds=topicIds.filter(id=>!availableTopicIds.has(id));
+ function candidates(date:string,planned:StudyModeSession['plannedItems']=[],subjectId=scope,untracked=allowUntracked){
+  const base=studyActivityCandidates(data,review,{date,...(subjectId?{subjectId}:{}),allowUntrackedDecks:untracked});
+  const plannedIds=new Set(planned.map(i=>i.learningActivityId).filter(Boolean));
+  const result=base.map(a=>plannedIds.has(a.id)?{...a,priority:a.priority+8}:a);
+  for(const item of planned){if(item.learningActivityId||item.logged||subjectId&&item.subjectId!==subjectId)continue;
+   const matching=result.find(a=>a.subjectId===item.subjectId&&(a.title===item.label||'Homework: '+a.title===item.label||'Project: '+a.title===item.label));
+   if(matching){matching.priority+=8;continue;}
+   result.push({id:'manual:'+item.id,kind:'manual',subjectId:item.subjectId,title:item.label,minutes:item.minutes,minimum:5,priority:70,essential:false,reason:'Existing saved study activity',instructions:'Follow this saved activity using material you have covered. Do not treat the timer as evidence of mastery.',plannedItemId:item.id});
+  }
+  return result;
+ }
+ async function changePilot(enabled:boolean,format:'list'|'timeline'|'typed'='list'){
+  if(!save||savingPilot)return;
+  const label=format==='list'?'list recall':format==='timeline'?'timeline ordering':'approved exact typed answers';
+  if(enabled&&!window.confirm('Enable the experimental scheduler for future deterministically marked '+label+' reviews? Other questions keep their current scheduling.'))return;
+  setSavingPilot(true);setPilotMessage('');
+  try{const ok=await save({kind:'set-recall-pilot',enabled,format});setPilotMessage(ok?'Scheduling preference saved. Existing due dates remain unchanged.':'Preference was not confirmed saved.');}catch{setPilotMessage('Preference was not confirmed saved.');}finally{setSavingPilot(false);}
+ }
+ async function changeBudget(minutes:number){
+  if(!save||savingBudget)return;
+  setSavingBudget(true);setBudgetMessage('');
+  try{setBudgetMessage(await save({kind:'set-guided-review-budget',minutes})?'Review budget saved.':'Review budget was not confirmed saved.');}catch{setBudgetMessage('Review budget was not confirmed saved.');}finally{setSavingBudget(false);}
+ }
+ function clearAnswerDraft(){if(checkpointKey){try{clearPracticeDraft(window.sessionStorage,practiceDraftKey(checkpointKey));}catch{/* Storage unavailable. */}}}
+ function discardCheckpoint(){clearAnswerDraft();if(checkpointKey){try{clearCheckpoint(window.sessionStorage,checkpointKey);}catch{/* Storage unavailable. */}}setRecovery(null);setSession(null);}
+ function resumeCheckpoint(){
+  if(!recovery||blocked)return;
+  const restored=restoreStudyCheckpoint(recovery,plannerClock().date,performance.now(),Date.now());
+  if(!restored)return;
+  setStartMessage('');setEndMessage('');
+  const fresh=candidates(restored.date,restored.session.plannedItems,restored.scope,restored.allowUntracked);
+  const active=fresh.find(a=>checkpointActivityMatches(restored,a))??null;
+  const next=restored.session.adaptive&&restored.session.phase==='task'&&!active?advanceStudyMode(restored.session,'skip-task',restored.session.observedAt):restored.session;
+  if(!active)clearAnswerDraft();
+  setSessionDate(restored.date);setScheduledDeadline(restored.scheduledDeadline);setScope(restored.scope);setAllowUntracked(restored.allowUntracked);setActivity(active);
+  setCheckedMethod(undefined);setMaterialCheck(undefined);setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setReturningReviewId(restored.reviewId);setRating(restored.rating);
+  setTaskIds(restored.taskIds.filter(id=>data.tasks.some(t=>t.id===id&&!t.done&&t.type!=='test')));
+  setTopicIds(restored.topicIds.filter(id=>data.reviewTopics?.some(t=>t.id===id)));
+  setActivityLog(restored.activityLog);const last=restored.activityLog.at(-1)?.outcome==='finished'?restored.activityLog.at(-1)?.measurement:undefined;setPrevious(last?{kind:last.kind,subjectId:last.subjectId,...(last.kind==='chapter-review'&&last.id.startsWith('section:')?{sectionId:last.id.slice(8),completedMethod:last.practiceMethod}: {})}:undefined);setMinimized(false);setRecovery(null);setSession(next);
+ }
+ function begin(mode:'open'|'timed'|'scheduled',manual=false){
+  if(session||recovery||blocked)return;
+  const now=plannerClock(),value=Number(minutes);
+  const segment=mode==='scheduled'?calendarSegments(data,now.date).filter(s=>s.sourceDate===now.date&&s.event.type==='study'&&s.start<=now.minute&&s.end>now.minute):[];
+  if(mode==='timed'&&(!Number.isInteger(value)||value<10||value>240)||mode==='scheduled'&&segment.length!==1)return;
+  const event=segment[0],slot=event?.event.slots.find(s=>s.index===event.slotIndex);
+  const day=projectDay?.(now.date)??data.studyDays?.find(d=>d.date===now.date&&d.readable);
+  const block=event&&slot?.id?day?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
+  const wallNow=new Date();
+  const remainingMs=mode==='scheduled'?Math.min(240*60000,(event!.end-now.minute)*60000-wallNow.getSeconds()*1000-wallNow.getMilliseconds()):null;
+  if(remainingMs!==null&&remainingMs<=0)return;
+  const duration=mode==='open'?null:remainingMs!==null?Math.ceil(remainingMs/60000):value;
+  const guided=automatic&&!manual;
+  const nextStart=performance.now(),initial=createStudyMode(crypto.randomUUID(),nextStart,duration,block?.items??[],mode==='scheduled',guided);
+  const nextSession=remainingMs===null?initial:{...initial,endAt:nextStart+remainingMs};
+  const first=guided?chooseStudyActivity(candidates(now.date,nextSession.plannedItems),duration??240,new Set()):null;
+  if(guided&&!first){setStartMessage('No eligible activity fits this session. Choose another subject or start a manual timer.');return;}
+  setStartMessage('');setEndMessage('');
+  setSessionDate(now.date);setScheduledDeadline(remainingMs!==null?Date.now()+remainingMs:null);setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
+  clearAnswerDraft();
+  setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setHandled([]);setPrevious(undefined);setSinceBreak(0);setActivityLog([]);
+  setActivity(first);
+  setSession(nextSession);
+ }
+ function startExamQuestion(sectionIds:string[]){
+  if(!session||session.phase!=='task'||activity?.kind!=='exam-prep'||sessionDate!==plannerClock().date||activity.assessment&&!assessmentTargetCurrent(data,activity.assessment))return false;
+  const now=Math.max(session.observedAt,performance.now());
+  const allocated=activity.minutes*60000-Math.max(0,now-session.phaseStartedAt);
+  const available=session.endAt===null?allocated:Math.min(allocated,session.endAt-now);
+  const selected=selectExamPractice(data,activity.subjectId,sectionIds,sessionDate,Math.floor(available/60000),new Set(handled));
+  if(!selected)return false;
+  clearAnswerDraft();setHandled(old=>[...new Set([...old,activity.id])]);
+  setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setActivity(selected);
+  return true;
  }
  function action(value:StudyModeAction){
-  const now=performance.now();
-  setSession(previous=>previous?advanceStudyMode(previous,value,now):previous);
+  if(!session)return;
+  if(session.phase==='task'&&['finish-task','skip-task','finish'].includes(value)&&exitWarning&&!window.confirm(exitWarning))return;
+  const now=performance.now();let next=advanceStudyMode(session,value,now);
+  if(session.adaptive){
+   if((value==='finish-task'||value==='skip-task')&&session.phase==='task'&&(next.phase==='deciding'||next.phase==='review')&&activity){
+    clearAnswerDraft();setHandled(old=>[...new Set([...old,activity.id])]);
+    const outcome=value==='finish-task'?'finished':'skipped';
+    const method=outcome==='finished'&&activity.kind==='chapter-review'&&coveredSectionForActivity(data.learningCoverage,activity.subjectId,activity.chapterId,activity.sectionId)&&activity.practiceMethods?.some(m=>m.id===checkedMethod)?checkedMethod:undefined;
+    // Only a confirmed independent result or an explicit original-paper
+    // comparison can carry a contrast into the next selection. A timer,
+    // a skipped activity or an assisted mark is not sufficient.
+    const completedIndependent=outcome==='finished'&&currentMaterial&&(
+     currentMaterial.referenceOnly?materialCheck==='compared':
+     !!data.studyMaterials?.attempts.some(a=>a.questionId===currentMaterial.id&&a.sessionId===session.id&&independentMaterialAttempt(a)&&materialAttemptMatchesScope(a,currentMaterial)&&a.feedback.earned/a.feedback.max>=.85)
+    );
+    setPrevious(outcome==='finished'?{...activity,completedMethod:method,practiceContrasts:completedIndependent?activity.practiceContrasts:undefined}:undefined);
+    const checked=outcome==='finished'&&activity.kind==='material-question'&&currentMaterial?.referenceOnly&&materialCheck&&activity.materialReviewedAt!==undefined&&activity.materialScopeKey?{result:materialCheck,reviewedAt:activity.materialReviewedAt,scopeKey:activity.materialScopeKey}:undefined;
+    const measurement=activityMeasurement(returningReviewId===reviewId?{...activity,timingLimited:true}:activity,Math.max(0,next.taskMs-session.taskMs),outcome,method,checked);
+    setActivityLog(old=>[...old,{title:activity.title,outcome,...(measurement?{measurement}:{})}]);
+    if(value==='finish-task'&&activity.classTopicId)setTopicIds(old=>[...new Set([...old,activity.classTopicId!])]);
+   }
+   if(value==='next-task'&&next.phase==='task'&&session.phase!=='task'){
+    const remaining=next.endAt===null?240:Math.floor((next.endAt-next.observedAt)/60000);
+    if(session.phase==='break')setSinceBreak(next.taskMs);
+    const chosen=chooseStudyActivity(candidates(plannerClock().date,next.plannedItems),remaining,new Set(handled),previous);
+    next=resolveGuidedNextTask(session,now,!!chosen);
+    setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setActivity(chosen);
+    if(!chosen)setEndMessage('No more activities fit. Review and save your session.');
+   }
+  }
+  setSession(next);
  }
  function toggle(id:string,checked:boolean,set:(update:(old:string[])=>string[])=>void){
   set(old=>checked?[...new Set([...old,id])]:old.filter(value=>value!==id));
  }
  async function log(){
   if(!session||session.phase!=='review'||!save||saving||blocked||saveInFlight.current||unavailableTaskIds.length||unavailableTopicIds.length)return;
-  saveInFlight.current=true;setSaving(true);setSaveMessage('');
-  try{if(await save({kind:'save-study-session',sessionId:session.id,date:plannerClock().date,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds})){setSession(null);if(parity)close?.();}else setSaveMessage('Session save was not confirmed. Your review is still here. Minimise to check the account status before retrying.');}
-  catch{setSaveMessage('Session save was not confirmed. Your review is still here. Minimise to check the account status before retrying.');}
+  saveInFlight.current=true;setSaving(true);setEndMessage('');
+  try{if(sessionDate===plannerClock().date&&await save({kind:'save-study-session',sessionId:session.id,date:sessionDate,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds,activities:activityLog.flatMap(row=>row.measurement?[row.measurement]:[])})){discardCheckpoint();if(parity)close?.();}else setEndMessage('Session save was not confirmed. Your review is still here.');}
+  catch{setEndMessage('Session save was not confirmed. Your review is still here.');}
   finally{saveInFlight.current=false;setSaving(false);}
  }
- useEffect(()=>{
-  if(!parity)return;
-  if(!visible){opened.current=false;return;}
-  if(opened.current||session||blocked)return;
-  opened.current=true;
-  const wallNow=new Date(),date=plannerClock(wallNow).date;
-  const scheduled=scheduledStudyAt(data,wallNow);
-  if(!scheduled)return;
-  const projection=projectDay?.(date);
-  const plan=projection?{...data,studyDays:[projection]}:data;
-  const initial=createScheduledStudyMode(crypto.randomUUID(),performance.now(),plan,wallNow);
-  if(initial)setSession(initial);
- },[parity,visible,session,blocked,data,projectDay]);
  const time=session?studyModeTime(session):null;
- if(compact&&session&&time&&parity)return <section className="original-study-pip" aria-label="Active guided study">
- <NativeButton unstyled type="button" aria-label="Return to guided study" disabled={blocked||saving} onClick={()=>{if(open()!==false)setMinimized(false);}}>
-  {phase!=='review'&&<output role="timer" aria-label="Overall guided study clock">{studyModeClock(time.sessionTime)}</output>}
-  <span>{phase==='review'?'Study session awaiting review':phase==='task'?'Task '+(session.completedTasks+1):phase==='break'?'Break':'Choosing next step'} · tap to return to Study Mode</span>
- </NativeButton>
- {phase!=='review'&&awaySince!==null&&session.observedAt-awaySince>=180000&&<p role="status">Ready to return to your study session?</p>}
- </section>;
+ const chapterScope=useMemo(()=>activity?.kind==='chapter-review'?coveredSectionForActivity(data.learningCoverage,activity.subjectId,activity.chapterId,activity.sectionId):undefined,[activity,data.learningCoverage]);
+ const currentMaterial=useMemo(()=>activity?.kind==='material-question'?materialQuestionForActivity(data,activity):undefined,[data,activity]);
+ const workedModel=useMemo(()=>activity?workedExampleForActivity(data,activity,current.date):undefined,[data,activity,current.date]);
+ const draftScope=chapterScope?JSON.stringify([activity?.subjectId,chapterScope.chapter.id,chapterScope.chapter.book,chapterScope.chapter.edition,chapterScope.chapter.title,chapterScope.section.id,chapterScope.section.title]):currentMaterial?JSON.stringify([activity?.subjectId,currentMaterial.materialId,activity?.materialReviewedAt,activity?.materialScopeKey]):null;
+ const draftBinding:PracticeDraftBinding|undefined=checkpointKey&&session&&sessionDate&&activity&&reviewId&&draftScope?{key:practiceDraftKey(checkpointKey),identity:{date:sessionDate,sessionId:session.id,reviewId,activityId:activity.id,scope:draftScope,kind:chapterScope?'chapter':'material'}}:undefined;
+ const endedDraft=(()=>{if(!draftBinding||session?.phase!=='review')return null;try{return readPracticeDraft(window.sessionStorage,draftBinding.key,draftBinding.identity);}catch{return null;}})();
  if(compact&&session&&time)return <section className="sl-ui sl-card sl-stack sl-guided-study-compact" aria-label="Active guided study">
  <strong>{phase==='review'?'Study session awaiting review':phase==='task'?'Task '+(session.completedTasks+1):phase==='break'?'Break':'Choosing next step'}</strong>
  {phase!=='review'&&<output role="timer" aria-label="Overall guided study clock">{clock(time.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</output>}
  {phase!=='review'&&awaySince!==null&&session.observedAt-awaySince>=180000&&<p className="sl-help">Ready to return to your study session?</p>}
  <Button variant="outline" disabled={blocked||saving} onClick={()=>{if(open()!==false)setMinimized(false);}}>Return to guided study</Button></section>;
  if(!visible)return null;
- if(parity&&!session&&close)return <LegacyDialog label="Start Study Mode" close={close}>
-  <div className="study-mode-dialog-head"><h2>Start Study Mode</h2><NativeButton unstyled type="button" className="button icon" aria-label="Close" onClick={close}>×</NativeButton></div>
-  <div className="study-mode-dialog-body"><label className="study-mode-minutes">Free study — how many minutes do you have?
-   <NativeInput type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.currentTarget.value)}/></label>
-   <p className="small">Or skip the timer and just start — go until you're done, however long that takes.</p>
-  </div>
-  <div className="study-mode-dialog-foot"><NativeButton unstyled type="button" className="button" onClick={close}>Cancel</NativeButton>
-   <NativeButton unstyled type="button" className="button ghost" disabled={blocked} onClick={()=>begin('open')}>Just start</NativeButton>
-   <NativeButton unstyled type="button" className="button primary" disabled={blocked||!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start free study</NativeButton>
-  </div>
- </LegacyDialog>;
  const planned=session?.plannedItems[session.completedTasks];
- const plannedSubject=planned?data.subjects.find(subject=>subject.id===planned.subjectId):undefined;
- const outstandingTasks=data.tasks.filter(task=>!task.done&&task.type!=='test');
- const topicGroups=data.subjects.map(subject=>({...subject,topics:(data.reviewTopics??[]).filter(topic=>topic.subjectId===subject.id)})).filter(group=>group.topics.length).sort((a,b)=>a.name.localeCompare(b.name));
- const availableTaskIds=new Set(outstandingTasks.map(task=>task.id));
- const availableTopicIds=new Set(topicGroups.flatMap(group=>group.topics.map(topic=>topic.id)));
- const unavailableTaskIds=taskIds.filter(id=>!availableTaskIds.has(id)),unavailableTopicIds=topicIds.filter(id=>!availableTopicIds.has(id));
- if(parity&&session&&session.phase!=='review')return <LegacyDialog label="Study Mode" fullScreen close={()=>setMinimized(true)}>
-  <LegacyStudyModeStage session={session} title={planned?.label??'Task '+(session.completedTasks+1)} subject={plannedSubject?.name??''}
-   revealed={showCountdown} toggleClock={()=>setShowCountdown(value=>!value)} minimize={()=>setMinimized(true)} action={action} wide={breakGames}
-   breakSuggestion={suggestions[(session.completedTasks-1)%suggestions.length]}
-   breakAction={breakGames?<Suspense fallback={<p role="status">Loading break games…</p>}><BreakGamePicker close={()=>setBreakGames(false)}/></Suspense>:<NativeButton unstyled type="button" className="button ghost" aria-label="Play a quick game" onClick={()=>setBreakGames(true)}>🎮 Play a quick game</NativeButton>}/>
- </LegacyDialog>;
- if(parity&&session?.phase==='review'){
-  const unavailable=unavailableTaskIds.length>0||unavailableTopicIds.length>0;
-  const hasEvidence=!!(session.taskMs||rating||taskIds.length||topicIds.length);
-  return <LegacyDialog label="What did you study?" wide close={()=>{if(!saving)setMinimized(true);}}>
-   <section className="original-study-review" aria-label="Guided study mode">
-    <div className="study-mode-dialog-head"><h2>What did you study?</h2></div>
-    <div className="study-mode-dialog-body">
-     {save?<fieldset disabled={saving} className="study-mode-review-fields">
-      <fieldset className="study-mode-rating-group"><legend>How did the session go overall?</legend><div className="row">
-       {([{id:'good',label:'Good',symbol:'🟢'},{id:'ok',label:'Okay',symbol:'🟡'},{id:'bad',label:'Tough',symbol:'🔴'}] as const).map(option=>
-        <NativeButton unstyled key={option.id} type="button" className={'button '+(rating===option.id?'primary':'ghost')} aria-pressed={rating===option.id} aria-label={option.label}
-         onClick={()=>setRating(previous=>previous===option.id?'':option.id)}>{option.symbol}</NativeButton>)}
-      </div></fieldset>
-      <h3>Homework completed</h3>
-      {outstandingTasks.length?outstandingTasks.map(task=><label className="study-mode-checklist-row" key={task.id}>
-       <span><NativeInput type="checkbox" checked={taskIds.includes(task.id)} aria-label={task.title+(task.subject?' · '+task.subject:'')}
-        onChange={event=>toggle(task.id,event.currentTarget.checked,setTaskIds)}/> {task.title}</span><small>{task.subject}</small></label>):<p className="empty">No outstanding homework to tick off.</p>}
-      {topicGroups.map(group=><fieldset key={group.id} className="study-mode-checklist"><legend>{group.name}</legend>
-       {group.topics.map(topic=><label className="study-mode-checklist-row" key={topic.id}><span><NativeInput type="checkbox" checked={topicIds.includes(topic.id)} onChange={event=>toggle(topic.id,event.currentTarget.checked,setTopicIds)}/> {topic.label}</span></label>)}
-      </fieldset>)}
-      {!topicGroups.length&&<p className="empty">No topics tracked yet.</p>}
-      {unavailable&&<div><p role="status">Some selected homework or topics are no longer available.</p>
-       <NativeButton type="button" onClick={()=>{setTaskIds(ids=>ids.filter(id=>availableTaskIds.has(id)));setTopicIds(ids=>ids.filter(id=>availableTopicIds.has(id)));}}>Remove unavailable selections</NativeButton></div>}
-     </fieldset>:<p className="small">Sign in to save this study session.</p>}
-     {saveMessage&&<p role="alert">{saveMessage}</p>}
-    </div>
-    <div className="study-mode-dialog-foot">
-     <NativeButton unstyled type="button" className="button ghost" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?')){setSession(null);close?.();}}}>Discard session</NativeButton>
-     {saveMessage&&<NativeButton unstyled type="button" className="button" disabled={saving} onClick={()=>setMinimized(true)}>Minimise session review</NativeButton>}
-     {save&&<NativeButton unstyled type="button" className="button primary" disabled={blocked||saving||unavailable} onClick={()=>{if(hasEvidence)void log();else {setSession(null);close?.();}}}>Save</NativeButton>}
-    </div>
-   </section>
-  </LegacyDialog>;
- }
- const content=<section className={'sl-ui sl-tool sl-stack'+(session&&phase!=='review'?' guided-study-screen':'')} aria-label="Guided study mode">
- <h3>Guided study mode</h3>
- {!session?<><p>Work through tasks at your own pace, take optional breaks, and review what you actually completed before saving study evidence.</p>
- {scheduled&&<Button disabled={blocked} onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.segment.end)}</Button>}
- <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
- <div className="sl-row"><Button disabled={blocked||!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" disabled={blocked} onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
- <h4>What did you study?</h4><p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
- {save?<><fieldset className="sl-study-rating" disabled={saving}><legend>How did the session go?</legend><div className="sl-row">{([{id:'good',label:'Good',symbol:'🟢'},{id:'ok',label:'Okay',symbol:'🟡'},{id:'bad',label:'Tough',symbol:'🔴'}] as const).map(option=><Button key={option.id} variant={rating===option.id?'primary':'outline'} aria-pressed={rating===option.id} onClick={()=>setRating(previous=>previous===option.id?'':option.id)}><span aria-hidden="true">{option.symbol}</span> {option.label}</Button>)}</div><p className="sl-help">{rating?'Select the same rating again to clear it.':'Rating is optional.'}</p></fieldset>
+ const requestedMinutes=Number(minutes),validMinutes=Number.isInteger(requestedMinutes)&&requestedMinutes>=10&&requestedMinutes<=240;
+ const presentation=activity?studyActivityPresentation(activity):null;
+ const embeddedActivity=activity&&['material-question','saved-practice','chapter-review','flashcard-review','exam-prep'].includes(activity.kind);
+ const firstRecommendation=!session&&!recovery&&automatic&&validMinutes?chooseStudyActivity(candidates(current.date),requestedMinutes,new Set()):null;
+ const body=<section className="sl-ui sl-tool sl-stack" aria-label="Guided study mode">
+ <fieldset className="sl-stack sl-guided-fieldset" disabled={blocked}>
+ <h3>Study Mode</h3>
+ {checkpointFailed&&<p role="status">Browser checkpoint storage is unavailable. Save before leaving Study Mode.</p>}
+ {!session&&recovery?<div className="sl-card sl-stack"><h4>Recover your study session</h4><p>Last checkpoint: {recovery.date}. Time away from this page is not counted as study. Saved test answers remain in your account.</p>{restoreStudyCheckpoint(recovery,current.date,performance.now(),Date.now())?<Button onClick={resumeCheckpoint}>Resume session</Button>:<p>This checkpoint is expired or from another study day. It cannot be resumed as today's study.</p>}<Button variant="outline" onClick={()=>{if(window.confirm('Discard this unsaved timer checkpoint and its local answer draft? Saved test answers remain in your account.'))discardCheckpoint();}}>Discard checkpoint</Button></div>:!session?<>
+ {automatic&&<><SelectField label="Subjects for this session" options={[{id:'',label:'Automatically choose subjects'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={scope} onChange={value=>{setScope(value);setStartMessage('');}}/><details className="sl-disclosure"><summary>Study preferences</summary><Checkbox label="Include existing decks and practice for subjects without chapter tracking" checked={allowUntracked} onChange={value=>{setAllowUntracked(value);setStartMessage('');}}/></details></>}
+ {scheduled&&<div className="sl-row"><Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>{automatic&&<Button variant="outline" onClick={()=>begin('scheduled',true)}>Start scheduled manual timer</Button>}</div>}
+ {automatic&&data.studyMaterials&&data.studyMaterials.attempts.length>=MATERIAL_ATTEMPT_LIMIT&&<p role="status">Saved material-assessment history is full. Automatic study will use other activities and original-paper self-checks instead; your previous results are retained.</p>}{automatic&&<section className="sl-card sl-stack" aria-label="Starting activity recommendation"><h4>{firstRecommendation?'Suggested starting activity':'Ready when you are'}</h4>{firstRecommendation?<><p><strong>{firstRecommendation.title}</strong> · {firstRecommendation.minutes} min suggested</p></>:<p className="sl-help">No eligible activity fits the selected subject and duration. Add or confirm class progress, choose another subject, or use a manual timer.</p>}</section>}
+ <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>{setMinutes(event.target.value);setStartMessage('');}}/>
+ <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button><Button variant="outline" disabled={!validMinutes} onClick={()=>begin('timed',true)}>{parity?'Start free study':'Start manual timer instead'}</Button></div>
+ {startMessage&&<p role="status">{startMessage}</p>}
+ {review?.status==='ready'&&review.admission&&<details className="sl-disclosure"><summary>Review workload and new questions</summary>{review.decks.some(d=>(d.unavailableDue??0)>0)&&<p className="sl-help">{review.decks.reduce((n,d)=>n+(d.unavailableDue??0),0)} saved due questions cannot currently be opened. Check their source cards or recordings; they remain in history and are not included in the playable workload.</p>}<p>{review.admission.dueMinutes} minutes of known due reviews · {review.admission.upcomingMinutes} minutes additionally scheduled in the next 14 days.</p>{save&&<SelectField label="Daily review budget" value={String(review.admission.budget)} disabled={savingBudget} options={[...new Set([10,15,20,30,45,60,90,120,review.admission.budget])].sort((a,b)=>a-b).map(n=>({id:String(n),label:n+' minutes'}))} onChange={v=>void changeBudget(Number(v))}/>}<p>{review.admission.remaining} additional new questions allowed in the rolling 24-hour window. {review.admission.reason==='backlog'?'Clear some due reviews before introducing more.':review.admission.reason==='reserve'?'Upcoming reviews already fill the estimated budget.':review.admission.reason==='unknown'?'Some review data is unavailable or unclassified; manual testing remains available.':review.admission.reason==='daily-limit'?'The current introduction limit has been reached.':'The engine will reassess after each saved response.'}</p><p className="sl-help">This is a conservative planning limit, not a complete future workload prediction. It does not prevent creating flashcards, alter dates, or restrict manual Smart Test.</p>{budgetMessage&&<p role="status">{budgetMessage}</p>}</details>}
+ {save&&<details className="sl-disclosure"><summary>Experimental recall scheduling</summary><p>Optional, separate pilots for native list recall, timeline ordering and explicitly authored exact typed answers. They start from future first responses and do not migrate existing due dates. Timeline ordering is cued sequence practice, not free recall. Self-marked, AI-marked and other question types retain ordinary scheduling. Turning either pilot off restores ordinary scheduling for that format's subsequent reviews, not historical dates.</p><Checkbox label="Use experimental FSRS scheduling for eligible list recall" checked={data.recallPilotEnabled===true} disabled={savingPilot} onChange={enabled=>void changePilot(enabled)}/><Checkbox label="Use experimental FSRS scheduling for eligible timeline ordering" checked={data.timelinePilotEnabled===true} disabled={savingPilot} onChange={enabled=>void changePilot(enabled,'timeline')}/><Checkbox label="Use experimental FSRS scheduling for approved exact typed answers" checked={data.typedPilotEnabled===true} disabled={savingPilot} onChange={enabled=>void changePilot(enabled,'typed')}/>{pilotMessage&&<p role="status">{pilotMessage}</p>}</details>}
+
+ {automatic&&<details className="sl-disclosure sl-study-setup"><summary>Manage study materials and class progress</summary><div className="sl-stack"><ClassCoverageEditor data={data} review={review} save={save} request={request}/><StudyMaterialsEditor data={data} save={save} request={request} ownerKey={checkpointKey}/></div></details>}</>:session.phase==='review'?<>
+ {endedDraft?.response&&<details className="sl-disclosure"><summary>Copy remaining local answer before ending the session</summary><p className="sl-help">This is not a recorded practice result. Copy any text you want to keep before saving or discarding the session.</p><p style={{whiteSpace:'pre-wrap'}}>{endedDraft.response}</p></details>}
+ {endMessage&&<p role="status">{endMessage}</p>}
+ <h4>What did you study?</h4>{activityLog.length>0&&<ul className="planner-list">{activityLog.map((item,i)=><li key={i}>{item.title} · {item.outcome}{item.measurement?' · '+Math.round(item.measurement.observedMs/60000)+' min observed':''}</li>)}</ul>}<p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
+ {sessionDate!==current.date&&<p role="status">This session belongs to an earlier study day and cannot be saved as today's study log.</p>}{save?<><fieldset className="sl-study-rating" disabled={saving}><legend>{parity?'How did the session go overall?':'How did the session go?'}</legend><div className="sl-row">{([{id:'good',label:'Good',symbol:'🟢'},{id:'ok',label:'Okay',symbol:'🟡'},{id:'bad',label:'Tough',symbol:'🔴'}] as const).map(option=><Button key={option.id} variant={rating===option.id?'primary':'outline'} aria-pressed={rating===option.id} onClick={()=>setRating(previous=>previous===option.id?'':option.id)}><span aria-hidden="true">{option.symbol}</span> {option.label}</Button>)}</div></fieldset>
  <h4>Homework or projects completed</h4>
- {outstandingTasks.length?outstandingTasks.map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} disabled={saving} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>):<p className="sl-help">No outstanding homework or projects to tick off.</p>}
- <h4>Topics actually studied</h4>
- {topicGroups.length?topicGroups.map(group=><fieldset key={group.id} className="sl-stack"><legend>{group.name}</legend>{group.topics.map(topic=><Checkbox key={topic.id} label={topic.label} checked={topicIds.includes(topic.id)} disabled={saving} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}</fieldset>):<p className="sl-help">No active topics tracked yet.</p>}
- <p className="sl-help">Saving completes only the selected homework, updates only selected topic review dates, records focused duration and awards {Math.round(session.taskMs/3600000*10)} coins. It does not infer a grade.</p>
- {(unavailableTaskIds.length>0||unavailableTopicIds.length>0)&&<div className="sl-stack"><p role="status">Some selected homework or topics are no longer available. Review the current checklist and remove the unavailable selections before saving.</p><Button variant="outline" disabled={saving} onClick={()=>{setTaskIds(ids=>ids.filter(id=>availableTaskIds.has(id)));setTopicIds(ids=>ids.filter(id=>availableTopicIds.has(id)));}}>Remove unavailable selections</Button></div>}
- <Button disabled={blocked||saving||unavailableTaskIds.length>0||unavailableTopicIds.length>0||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
- {saveMessage&&<p role="alert">{saveMessage}</p>}
- <div className="sl-row"><Button variant="outline" disabled={saving} onClick={()=>setMinimized(true)}>Minimise session review</Button><Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?')){setSession(null);if(parity)close?.();}}}>Discard session</Button></div>
+ {outstandingTasks.length?outstandingTasks.map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} disabled={saving} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>):<p>No outstanding homework to tick off.</p>}
+ <h4>Topics studied</h4>
+ {topicGroups.map(group=><fieldset key={group.id} className="sl-stack"><legend>{group.name}</legend>{group.topics.map(topic=><Checkbox key={topic.id} label={topic.label} checked={topicIds.includes(topic.id)} disabled={saving} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}</fieldset>)}<p className="sl-help">Save your study time and selected completed work.</p>
+ {(unavailableTaskIds.length>0||unavailableTopicIds.length>0)&&<div className="sl-stack"><p role="status">Some selected homework or topics are no longer available. Review the current checklist before saving.</p><Button variant="outline" onClick={()=>{setTaskIds(ids=>ids.filter(id=>availableTaskIds.has(id)));setTopicIds(ids=>ids.filter(id=>availableTopicIds.has(id)));}}>Remove unavailable selections</Button></div>}
+ <Button disabled={saving||sessionDate!==current.date||unavailableTaskIds.length>0||unavailableTopicIds.length>0||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
+ <div className="sl-row"><Button variant="outline" disabled={saving} onClick={()=>setMinimized(true)}>Minimise session review</Button><Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session and its local answer draft?')){discardCheckpoint();if(parity)close?.();}}}>Discard session</Button></div>
  </>:<>
- <div className="sl-row"><Button variant="outline" onClick={()=>setMinimized(true)}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
+ <div className="sl-row sl-study-toolbar"><Button variant="outline" size="sm" onClick={()=>{if(!exitWarning||window.confirm(exitWarning))setMinimized(true);}}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||exitWarning||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
  {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
  {session.phase==='task'?<>
- <h4>{planned?planned.label:'Task '+(session.completedTasks+1)}</h4>
- {planned&&<p className="sl-help">{plannedSubject?plannedSubject.name+' · ':''}Follow the activity planned for this study block.</p>}
- <output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
- {time!.taskElapsed>=3600000&&<p>You've been working for an hour. Consider a break soon.</p>}
- <Button onClick={()=>action('finish-task')}>Finish task</Button>
+ <h4>{session.adaptive?(activity?.title??'Choose covered material or finish for now'):planned?planned.label:'Task '+(session.completedTasks+1)}</h4>{session.adaptive&&activity&&<div className="sl-card sl-stack"><p>{data.subjects.find(s=>s.id===activity.subjectId)?.name??'Assigned work'} · {activity.minutes} min suggested</p>{presentation&&!embeddedActivity&&<p>{presentation.prompt}</p>}{activity.taskId&&<Checkbox label="I have actually completed this assignment" checked={taskIds.includes(activity.taskId)} onChange={checked=>toggle(activity.taskId!,checked,setTaskIds)}/>} {activity.kind==='flashcard-review'&&renderReview&&activity.deckId&&reviewId&&renderReview({deckId:activity.deckId,subjectId:activity.subjectId,reviewId})}{(activity.kind==='flashcard-create'||activity.kind==='flashcard-audit')&&renderEditor&&renderEditor({kind:activity.kind,subjectId:activity.subjectId,...(activity.deckId?{deckId:activity.deckId}:{}),...(activity.chapterId?{chapterId:activity.chapterId}:{}),...(activity.sectionId?{sectionId:activity.sectionId}:{})})}{((activity.kind==='flashcard-review'&&!renderReview)||!renderEditor&&(activity.kind==='flashcard-create'||activity.kind==='flashcard-audit'))&&<a href="/flashcards" target="_blank" rel="noreferrer">Open flashcards in a new tab</a>}{activity.kind==='material-question'&&(currentMaterial?<MaterialQuestionActivity key={activity.id+':'+reviewId+':'+draftScope} question={currentMaterial} request={request} save={save} sessionId={session.id} draftBinding={draftBinding} uncertainRecovery={returningReviewId===reviewId} onSelfCheck={setMaterialCheck} onExitWarning={setExitWarning}/>:<p role="status">This question or its covered scope has changed. Skip this activity to continue.</p>)} {activity.kind==='chapter-review'&&(chapterScope?<ChapterReviewActivity key={activity.id+':'+reviewId+':'+draftScope} coverage={data.learningCoverage} subjectId={activity.subjectId} chapterId={activity.chapterId} sectionId={activity.sectionId} subjectName={data.subjects.find(s=>s.id===activity.subjectId)?.name??''} profile={data.subjectProfiles?.find(s=>s.id===activity.subjectId)} minutes={activity.minutes} practiceMethods={activity.practiceMethods} practiceReason={activity.practiceReason} onSelfCheck={setCheckedMethod} draftBinding={draftBinding} workedModel={workedModel} onWorkedExampleOpened={questionId=>setHandled(old=>[...new Set([...old,'material:'+questionId])])}/>:<p role="status">This section is no longer confirmed covered. Skip this activity.</p>)} {activity.kind==='saved-practice'&&<SavedPracticeActivity key={activity.id} item={data.savedPractice?.find(p=>p.id===activity.practiceId)}/>} {activity.kind==='exam-prep'&&<><ExamScopePracticePicker key={activity.id+':'+reviewId} data={data} subjectId={activity.subjectId} onStart={startExamQuestion} target={activity.assessment} save={save} date={sessionDate} remaining={Math.floor(Math.min(activity.minutes*60000-time!.taskElapsed,session.endAt===null?Infinity:time!.sessionTime)/60000)} excluded={handled}/><a href="/past-papers" target="_blank" rel="noreferrer">Open past papers in a new tab</a></>}</div>}<output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
+ {session.endAt!==null&&time!.sessionTime===0?<p role="status">Time is up. Finish or skip this activity. Extra time is not counted.</p>:session.taskMs+time!.taskElapsed-sinceBreak>=2700000&&<p>Take a break at a suitable stopping point.</p>}
+ <div className="sl-row sl-study-actions"><Button onClick={()=>action('finish-task')}>Finish task</Button>{session.adaptive&&<Button variant="outline" onClick={()=>action('skip-task')}>Skip activity</Button>}</div>
  </>:session.phase==='deciding'?<>
- <h4>{canTakeBreak(session)?'Next task, or finish for now?':'Planned activities complete'}</h4>
- {canTakeBreak(session)&&<Button onClick={()=>action('take-break')}>Take a break, then next task</Button>}
+ <h4>{canTakeBreak(session)?'Ready for the next activity?':'Planned activities complete'}</h4>
+ {session.adaptive&&<Button variant={session.taskMs-sinceBreak>=2700000?'outline':'primary'} onClick={()=>action('next-task')}>Choose next activity</Button>}{canTakeBreak(session)&&<Button variant={session.adaptive&&session.taskMs-sinceBreak<2700000?'outline':'primary'} onClick={()=>action('take-break')}>{session.adaptive&&session.taskMs-sinceBreak>=2700000?'Recommended: take a break':'Take a break, then next task'}</Button>}
  <Button variant="outline" onClick={()=>action('finish')}>Finish session</Button>
  </>:<>
- <h4>Take a breather</h4><p className="sl-study-break-suggestion">{suggestions[(session.completedTasks-1)%suggestions.length]}</p><output role="timer" className={time!.breakElapsed>300000?'sl-study-overtime':undefined} aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
- <Button onClick={()=>action('next-task')}>Start Task {session.completedTasks+1}</Button>
+ <h4>Take a breather</h4><p>{suggestions[Math.max(0,session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
+ <Button onClick={()=>action('next-task')}>{session.adaptive?'Choose next activity':'Start Task '+(session.completedTasks+1)}</Button>
  {!breakGames?<Button variant="outline" onClick={()=>setBreakGames(true)}>Play a quick game</Button>:<Suspense fallback={<p role="status">Loading break games…</p>}><BreakGamePicker close={()=>setBreakGames(false)}/></Suspense>}
  </>}
  <p aria-live="polite">{session.completedTasks} tasks finished.</p>
  {session.plannedItems.length>0&&<progress className="sl-progress" aria-label="Planned study activities finished" max={session.plannedItems.length} value={Math.min(session.completedTasks,session.plannedItems.length)}/>}
- <p className="sl-help">Minimise while you work. Finish and review the session to save study evidence. Reloading or leaving the website can discard this unsaved session.</p>
+ <details className="sl-disclosure sl-study-utility"><summary>Leaving or resuming study</summary><p className="sl-help">Minimising keeps the timer running. Leaving the planner pauses the checkpoint when available. Local typed drafts may recover; photos, audio and unsaved AI feedback do not.</p></details>
  </>}
- </section>;
- return content;
+ </fieldset></section>;
+ if(parity&&close)return <LegacyDialog label={session?'Study Mode':'Start Study Mode'} fullScreen={!!session&&session.phase!=='review'} wide={!!session&&session.phase==='review'} close={()=>{if(!saving){if(session){if(!exitWarning||window.confirm(exitWarning))setMinimized(true);}else close();}}}>{body}</LegacyDialog>;
+ return body;
 }

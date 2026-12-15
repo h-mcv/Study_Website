@@ -54,6 +54,10 @@ import { type CheckCoverage } from '../classes/CourseSpecView';
 import { InsightsView } from '../insights/InsightsView';
 import { PlannerWorkspace, type PlannerView, type SavePlanner } from '../planner/PlannerWorkspace.tsx';
 import {StudyMode} from '../planner/StudyMode';
+import {studyCheckpointKey} from '../learning/study-checkpoint';
+import {EmbeddedSmartReview} from '../learning/EmbeddedSmartReview';
+import {GuidedFlashcardActivity} from '../learning/GuidedFlashcardActivity';
+import {readReviewSummary} from '../flashcards/review-summary';
 import {previewStudyPlan} from '../planner/study-plan-generation';
 import {readPlannerData} from '../planner/backup-planner';
 import {applyPlannerCommand} from '../planner/planner-commands';
@@ -230,7 +234,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const mathsDraft=account&&notebookMaths?.owner===account.accountId?notebookMaths:null;
   useEffect(()=>{if(notebookMaths&&(view!=='maths'||!account||notebookMaths.owner!==account.accountId))setNotebookMaths(null);},[view,account,notebookMaths]);
   function handoffNotebookMaths(draft:NotebookMathsDraft){
-    if(!account||!cloud||session.getSnapshot()!==account||view!=='classes'||notebookPending||gamePending||studyBusy||!lookupNotebookNote(cloud.snapshot,draft.subjectId,draft.noteId))throw Error('The saved note or verified account changed. Prepare the question again.');
+    if(!account||!cloud||session.getSnapshot()!==account||view!=='classes'||studyBusy||!canLeaveAccountWork(true)||!canLeavePaper()||!lookupNotebookNote(cloud.snapshot,draft.subjectId,draft.noteId))throw Error('The saved note or verified account changed. Prepare the question again.');
     if(!draft.question.trim()||draft.question.length>6000||draft.image&&(draft.image.type!=='image/jpeg'||draft.image.size>8000000))throw Error('Choose a supported question crop.');
     setNotebookMaths({owner:cloud.ownerId,id:crypto.randomUUID(),draft});
     setView('maths');onNotebookMaths?.();
@@ -247,7 +251,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const protectedPending=otherPending||sparkyPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
-  function canLeaveAccountWork(){
+  function canLeaveAccountWork(allowNotebookCrop=false){
     if(desktopFlashcardPending){setMessage('Keep the unfinished flashcard form open or export it before continuing.');return false;}
     if(profilePending||inlineProfilePending||studyPrefsPending||schoolPending||yearPending||setupPending||appearancePending||planningPending||maintenancePending){setMessage('Save or cancel the open account settings before continuing.');return false;}
     if(calendarPending){setMessage('Save or discard the personal exam date before continuing.');return false;}
@@ -263,7 +267,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     if(plannerPending){setMessage('Save or cancel the open planner form before continuing.');return false;}
     if(gradePending){setMessage('Save or cancel the open assessment or grade draft before continuing.');return false;}
     if(chatPending){setMessage('Finish or discard the current chat changes before continuing.');return false;}
-    if(gamePending||notebookPending||languagePending){setMessage('Save or cancel the open notebook, language or game changes before continuing.');return false;}
+    if(gamePending||(!allowNotebookCrop&&notebookPending)||languagePending){setMessage('Save or cancel the open notebook, language or game changes before continuing.');return false;}
     return canLeaveMobileEditor();
   }
   function chooseView(next:AccountView){
@@ -410,6 +414,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
 
   const guidedData=useMemo(()=>cloud&&!mobile?readPlannerData(cloud.snapshot):null,[cloud?.snapshot,mobile]);
+  const guidedReview=useMemo(()=>cloud&&!mobile?readReviewSummary(cloud.snapshot,Date.now()):undefined,[cloud?.snapshot,mobile]);
+  const plannerAiRequest=useMemo(()=>cloud?createStudyAiJson(client.functions,session,cloud.ownerId):undefined,[client,session,cloud?.ownerId]);
   function openStudyTopic(subjectId:string,id:string){
     if(cloud)setSearchTarget({owner:cloud.ownerId,record:{kind:'topic',id,subjectId,label:'',description:''}});
   }
@@ -749,7 +755,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
        <p className="empty">Reconnect to load your study records.</p>
       </TimetableDialog>}
       {selectedSearch&&!mobile&&searchOverlay()}
-      {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} data={guidedData} visible={(!!presentation||view==='planner')&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} close={()=>setGuidedVisible(false)} projectDay={projectGuidedDay} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
+      {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} data={guidedData} review={guidedReview} checkpointKey={studyCheckpointKey(cloud.ownerId,variant??'hub')??undefined} request={plannerAiRequest} renderEditor={scope=><GuidedFlashcardActivity key={JSON.stringify(scope)} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} scope={scope} owner={cloud.ownerId} {...(variant==='lc'||variant==='jc'?{brand:variant}:{})}/>} renderReview={scope=><EmbeddedSmartReview key={scope.reviewId} {...scope} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={plannerAiRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;}}/>} visible={(!!presentation||view==='planner')&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} close={()=>setGuidedVisible(false)} projectDay={projectGuidedDay} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
     </>
   );
 }

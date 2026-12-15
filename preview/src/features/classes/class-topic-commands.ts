@@ -1,7 +1,9 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readDate } from '../planner/planner-model.ts';
+import {applyPrerequisiteCommand,type PrerequisiteCommand} from '../learning/prerequisites.ts';
 
 export type TopicCommand=
+ | PrerequisiteCommand
  | {kind:'add';subjectId:string;label:string}
  | {kind:'rename';subjectId:string;id:string;label:string}
  | {kind:'status';subjectId:string;id:string;status:'learning'|'paused'|'done'}
@@ -32,6 +34,7 @@ export function invalidatePlans(plans:unknown,today:string){
  return {value:next};
 }
 export function applyTopicCommand(snapshot:LegacyStudySnapshot,command:TopicCommand,today=dateKey()):Result{
+ if(command.kind==='learning-prerequisite')return applyPrerequisiteCommand(snapshot,command);
  if(!readDate(today)||!Array.isArray(snapshot.subjects)||snapshot.subjects.filter(s=>isRecord(s)&&s.id===command.subjectId&&s.active!==false).length!==1
   ||snapshot.subjects.filter(s=>isRecord(s)&&s.id===command.subjectId).length!==1)return {error:'Choose an available subject.'};
  if(snapshot.classTopics!==undefined&&!Array.isArray(snapshot.classTopics))return {error:'Class topics need recovery before editing.'};

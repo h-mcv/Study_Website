@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {weeklySubjectAllocation} from '../preview/src/features/learning/weekly-allocation.ts';
+import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
+import {replanAdaptiveTail} from '../preview/src/features/flashcards/adaptive-bank.ts';
+import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
+import {readLegacyReviewSessions} from '../preview/src/features/flashcards/legacy-review-sessions.ts';
+const now=Date.now(),date='2027-01-04';
+const subjects=[{id:'p',name:'Physics'},{id:'m',name:'Maths'}];
+test('weekly allocation preserves a fair baseline and allocates every available minute',()=>{
+ const data=readPlannerData({settings:{},subjects});
+ const plan=weeklySubjectAllocation(data,undefined,date,480,601,['p','m']);
+ assert.equal(plan.available,601);
+ assert.equal(plan.rows.reduce((n,r)=>n+r.minutes,0),601);
+ assert.ok(Math.abs(plan.rows[0].minutes-plan.rows[1].minutes)<=1);
+ assert.equal(plan.rows[0].weakness,null);
+ assert.throws(()=>weeklySubjectAllocation(data,undefined,date,480,601,['p','p']));
+});
+test('weekly review demand increases priority without starving other subjects or exceeding available windows',()=>{
+ const data=readPlannerData({settings:{},subjects,holidays:[{id:'away',name:'Holiday',start:date,end:'2027-01-10',kind:'holiday'}]});
+ const review={status:'ready',asOf:now,ignoredQuestions:0,ignoredHistory:0,historyStatus:'ready',decks:[{deckId:'p1',due:30,planning:{dueMinutes:90,next14Minutes:10,classifiedDue:5,evidenceNeed:.8,subjectId:'p'}}]};
+ const plan=weeklySubjectAllocation({...data,holidays:[]},review,date,480,600,['p','m']);
+ assert.ok(plan.rows[0].minutes>plan.rows[1].minutes);
+ assert.ok(plan.rows[1].minutes>=90);
+ const away=weeklySubjectAllocation({...data,holidays:[{id:'away',name:'Holiday',start:date,end:'2027-01-10',kind:'holiday'}]},review,date,480,600,['p','m']);
+ assert.equal(away.available,0);assert.equal(away.unallocated,600);
+});
+const q=(id,deckId,dueAt)=>({id,question:'Question '+id,answer:'Answer '+id,type:'mcq',dimension:'recall',choices:['Answer '+id,'Wrong '+id],sourceRefs:[{deckId,cardId:'c'}],dueAt});
+const fixture=()=>({settings:{},subjects,flashcardDecks:[{id:'p1',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Concept',back:'Answer'}],aiQuiz:{questions:[q('a','p1',now-2000),q('b','p1',now-1000),q('c','p1',now-500)]}},{id:'m1',subjectId:'m',topic:'Algebra',cards:[{id:'c',front:'Concept',back:'Answer'}],aiQuiz:{questions:[q('d','m1',now-1500),q('e','m1',now-1000)]}}],flashcardLearning:{reviewHistory:[],savedSessions:[]}});
+test('replan preserves answered prefix, deck rotation, and all question identities',()=>{
+ let s=fixture();
+ const sessionId='11111111-1111-4111-8111-111111111111';
+ s=applyStoredStudyCommand(s,{kind:'start-bank',sessionId,deckIds:['p1','m1'],mode:'mcq',aiFeed:true}).snapshot;
+ let entry=readLegacyReviewSessions(s).entries[0];
+ s=applyStoredStudyCommand(s,{kind:'grade',sessionId,questionId:entry.current.id,answer:{kind:'choice',selected:entry.current.answer}}).snapshot;
+ entry=readLegacyReviewSessions(s).entries[0];
+ const before=entry.queue.map(x=>x.id),owners=entry.queue.map(x=>x.sourceRefs[0].deckId);
+ const next=replanAdaptiveTail(s,entry,Date.now());
+ assert.equal(next[0],before[0]);assert.deepEqual([...next].sort(),[...before].sort());
+ assert.deepEqual(next.map(id=>entry.queue.find(q=>q.id===id).sourceRefs[0].deckId),owners);
+ const advanced=applyStoredStudyCommand(s,{kind:'advance',sessionId,questionId:entry.current.id});
+ assert.ok(advanced.snapshot,advanced.error);
+ const after=readLegacyReviewSessions(advanced.snapshot).entries[0];
+ assert.equal(after.index,1);assert.deepEqual(after.queue.map(q=>q.id),next);
+ assert.equal(advanced.snapshot.flashcardLearning.reviewHistory.length,1);
+ assert.equal(replanAdaptiveTail(s,{...entry,raw:{...entry.raw,nativeAiFeed:false}},Date.now()),null);
+});
