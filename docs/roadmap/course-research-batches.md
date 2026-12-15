@@ -37,3 +37,11 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - RC004: foundation and three professional stages, placement calendar and accreditation. First/final module totals conflict with standard 60-credit expectation; retain published values with caveats; duplicate listing excluded. Intake and class-size descriptions differ.
 - All three have expanded public profiles but verification gaps remain. Prior baseline 35/146 fully expanded; 13 additional partial profiles (48/146 touched). Next TR007, TR019, TR085. Counts are research workflow checkpoints, not independently audited completeness claims.
 - Validation: canonical code/points, unique module rows, six Galway credit tables, MTU year-one total, per-section source URLs and valid JSON. No build/browser test in connector session.
+
+## 2026-12-15 — batch 57
+
+- TR007: 35 dated handbook module rows; 60 credits each year, placement grading and research workload. Current October 2026 module-list difference documented. CORU recognition verified. Structured subject requirements clarified.
+- TR019: 24 pathway-tagged module/option entries, 2026/27 German handbook, year-abroad grade rules and professional pathway distinctions. No deadline inferred from inconsistent exchange document.
+- TR085: 41 module entries, 2027 entry plan separated from 2026/27 final-year French assessments, compulsory exchange and prerequisite advice. Structured mathematics requirement clarified. Points unchanged.
+- All three substantially expanded but remaining verification gaps recorded. Previous workflow checkpoint 35/146 fully expanded; 16 additional partial profiles (51/146 touched). Next descending: DN100, DN650, GY405, MI008 (554), check earlier expanded list before proceeding.
+- Validation: canonical course codes and points, unique module rows, four clinical credit totals at 60 ECTS, source mapping, unchanged unrelated catalogue rows and JSON parse. No browser/build test in connector session. PDF screenshot service unavailable for two handbooks; text extracts used, other two screenshots inspected.

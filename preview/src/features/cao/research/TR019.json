@@ -1,0 +1,351 @@
+{
+  "code": "TR019",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Advertised places",
+      "value": 15
+    },
+    {
+      "label": "LC German",
+      "value": "H3"
+    },
+    {
+      "label": "Awards",
+      "value": "LLB, LLB (Ling. Franc), BA; pathway dependent"
+    },
+    {
+      "label": "Year 1",
+      "value": "30 ECTS law and 30 ECTS German"
+    },
+    {
+      "label": "Year abroad",
+      "value": "Compulsory if retaining German; single honours law exception"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Legal and linguistic identity",
+      "text": "Combines Irish legal reasoning with German language and culture; students can specialise after first year. A German-language law component is not itself a German professional qualification.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/law-and-german/"
+    },
+    {
+      "title": "First-year plan",
+      "text": "The current German handbook allocates 30 ECTS to four German units and 30 to law. The language and literature modules span the academic year; area studies is divided across semesters.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf"
+    },
+    {
+      "title": "Second-year pathway selection",
+      "text": "Balanced joint honours uses 20 credits per subject plus 20 open/elective credits. Major/minor is 40/20; single honours uses 40 in one subject plus 20 open/electives. German-major/single routes take four specified German modules, with further options; German-minor/joint routes require German Language 2.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf"
+    },
+    {
+      "title": "Law subject sequencing",
+      "text": "The Law School lists foundational law, tort and contract study in first year, and constitutional/criminal law in second year. Land and equity are available to law-major or single-law students. The current menu is under review.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/"
+    },
+    {
+      "title": "Professional pathway",
+      "text": "The law-major route offers professional-subject coverage and the LLB (Ling. Franc). Joint honours or German major leads to a BA, while single law leads to an LLB. Verify required modules against the professional regulator; none of these awards alone authorises practice.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/law-and-german/"
+    },
+    {
+      "title": "Year abroad exception",
+      "text": "Single honours law does not have a compulsory exchange; single German and retained two-subject routes do. Major/minor and joint students take 30 credits in each discipline while abroad, regardless of earlier imbalance.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf"
+    },
+    {
+      "title": "Exchange assessment and workload",
+      "text": "German host attendance and a suitable assessment are necessary for credit. Some local classes do not automatically provide graded assessment; agree arrangements in advance. Optional host diplomas do not replace Trinity's credit requirements.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/study-abroad/assets/Law%20And%20Language%20Requirements%20of%20Year%20Abroad%202026-27.pdf"
+    },
+    {
+      "title": "Exchange grades",
+      "text": "The law/language 2026/27 exchange document calculates the third-year mark using the best 22.5 graded credits in each subject, and states year three contributes 30% of the award. Passing requires the specified credits in both disciplines; pass/fail modules have restricted counting rules.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/study-abroad/assets/Law%20And%20Language%20Requirements%20of%20Year%20Abroad%202026-27.pdf"
+    },
+    {
+      "title": "Final-year research",
+      "text": "The German handbook sets out 20-credit capstone arrangements; a balanced final year has 20 credits in each subject plus the project. Major/single routes concentrate the remaining 40 in the relevant subject. German Language 4 is listed for relevant pathways.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf"
+    },
+    {
+      "title": "Advanced law options",
+      "text": "The law module matrix distinguishes available modules by pathway and groups mutually exclusive options. Clinical Legal Education is listed for law majors and single law, not balanced joint honours. The advanced table below is illustrative rather than exhaustive.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/"
+    },
+    {
+      "title": "Career directions",
+      "text": "Potential destinations include cross-border business, legal services, EU institutions, public affairs and research. A professional career requires separate training. The course page does not provide employment proportions.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/law-and-german/"
+    },
+    {
+      "title": "Decision guidance",
+      "text": "Compare TR018 Law and French by the language you can confidently study academically and the partner exchange options, not by points. If your main objective is broad Irish law choice, compare single-honours law; if your priority is German society rather than legal qualification, consider European Studies. Ask how the professional pathway covers legal subjects taken abroad.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/law-and-german/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Points discrepancy",
+      "value": "Catalogue CAO 2026 Round 1 555, Round 2 554; Trinity's unspecified-round figure is 554. Canonical catalogue points unchanged."
+    },
+    {
+      "title": "Exchange document dating",
+      "value": "2026/27-labelled rules contain 2026 transcript deadlines, inconsistent with the labelled academic year. No deadline inferred; confirm directly."
+    },
+    {
+      "title": "Module options",
+      "value": "Current law matrix states some 2026/27 information is under review. German option detail is on Blackboard."
+    }
+  ],
+  "caveats": [
+    "Full law module codes and assessment weights not available in the consulted tables.",
+    "Final year arrangements for all exits and professional recognition of individual overseas law units require confirmation.",
+    "Screenshot of exchange PDF unavailable; extracted text used. German handbook screenshot verified pathway split."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "GRU1100Y",
+      "title": "German Language 1",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "All"
+    },
+    {
+      "year": 1,
+      "code": "GRU11011",
+      "title": "Area Studies MT",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "All"
+    },
+    {
+      "year": 1,
+      "code": "GRU11012",
+      "title": "Area Studies HT",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "All"
+    },
+    {
+      "year": 1,
+      "code": "GRU1102Y",
+      "title": "Introduction to German Literature & Film",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "All"
+    },
+    {
+      "year": 2,
+      "code": "GRU2212Y",
+      "title": "German Language 2",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "Retaining German"
+    },
+    {
+      "year": 2,
+      "code": "GRU22131",
+      "title": "Cultural History I",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "German major or single honours German"
+    },
+    {
+      "year": 2,
+      "code": "GRU22132",
+      "title": "Cultural History II",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "German major or single honours German"
+    },
+    {
+      "year": 2,
+      "code": "GRU22012",
+      "title": "German Literary History",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "German major or single honours German"
+    },
+    {
+      "year": 4,
+      "code": "GRU4400Y",
+      "title": "German Language 4",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+      "cohort": "2026/27",
+      "status": "mandatory where pathway applies",
+      "pathway": "Applicable German final-year pathway"
+    },
+    {
+      "year": 1,
+      "title": "Foundations of Law I",
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Joint honours law; confirm selection",
+      "status": "school menu"
+    },
+    {
+      "year": 1,
+      "title": "Torts",
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Joint honours law; confirm selection",
+      "status": "school menu"
+    },
+    {
+      "year": 1,
+      "title": "Contract Law",
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Joint honours law; confirm selection",
+      "status": "school menu"
+    },
+    {
+      "year": 1,
+      "title": "Foundations of Law II",
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Joint honours law; confirm selection",
+      "status": "school menu"
+    },
+    {
+      "year": 2,
+      "title": "Constitutional Law",
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Joint honours law; confirm selection",
+      "status": "school menu"
+    },
+    {
+      "year": 2,
+      "title": "Criminal Law",
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Joint honours law; confirm selection",
+      "status": "school menu"
+    },
+    {
+      "year": 2,
+      "title": "Land Law",
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Single law/law major",
+      "status": "school menu"
+    },
+    {
+      "year": 2,
+      "title": "Equity",
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Single law/law major",
+      "status": "school menu"
+    },
+    {
+      "year": 4,
+      "title": "Clinical Legal Education",
+      "ects": 10,
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Law major or single law",
+      "status": "selected option; group restrictions apply"
+    },
+    {
+      "year": 4,
+      "title": "Media Law",
+      "ects": 10,
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Pathway dependent",
+      "status": "selected option; group restrictions apply"
+    },
+    {
+      "year": 4,
+      "title": "AI and the Law",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Law major or single law",
+      "status": "selected option; group restrictions apply"
+    },
+    {
+      "year": 4,
+      "title": "Advanced EU Law",
+      "ects": 10,
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Pathway dependent",
+      "status": "selected option; group restrictions apply"
+    },
+    {
+      "year": 4,
+      "title": "Financial Services Law",
+      "ects": 10,
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Pathway dependent",
+      "status": "selected option; group restrictions apply"
+    },
+    {
+      "year": 4,
+      "title": "International Human Rights Law",
+      "ects": 10,
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Pathway dependent",
+      "status": "selected option; group restrictions apply"
+    },
+    {
+      "year": 4,
+      "title": "Conflicts of Law",
+      "ects": 10,
+      "source_url": "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+      "pathway": "Law major or single law",
+      "status": "selected option; group restrictions apply"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/law-and-german/",
+    "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-LawGerman-UG-Handbook-2026-27.pdf",
+    "https://www.tcd.ie/law/programmes/undergraduate/study-abroad/assets/Law%20And%20Language%20Requirements%20of%20Year%20Abroad%202026-27.pdf",
+    "https://www.tcd.ie/law/programmes/undergraduate/modules/",
+    "https://www.tcd.ie/law/programmes/undergraduate/undergraduate-law-faqs/"
+  ]
+}

@@ -1,0 +1,525 @@
+{
+  "code": "TR007",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "B.Sc. (Clin. Lang.), NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Advertised places",
+      "value": 34
+    },
+    {
+      "label": "Professional status",
+      "value": "CORU-approved qualification"
+    },
+    {
+      "label": "Research project credits (2025/26)",
+      "value": 20
+    },
+    {
+      "label": "Clinical practice",
+      "value": "Approximately one day weekly in term plus out-of-term blocks"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Professional scope",
+      "text": "A professional preparation degree centred on communication and swallowing across childhood and adulthood, integrating linguistics, psychology, anatomy and clinical reasoning.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/clinical-speech-and-language-studies/"
+    },
+    {
+      "title": "Admission requirements",
+      "text": "Mathematics O6/H6; H4 in one listed language including English or Irish; H4 in one of mathematics, applied mathematics or the specified sciences. General Trinity matriculation and health screening apply. Check the full accepted-subject list.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/clinical-speech-and-language-studies/"
+    },
+    {
+      "title": "First-year foundation",
+      "text": "The 2025/26 plan comprises ten modules: foundational clinical study, speech and hearing science, linguistics, phonetics, psychology, anatomy and physiology. Anatomy has 81 direct teaching hours including 35 practical hours. The newer list substitutes Syntax 1 for the older linguistics II entry.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf"
+    },
+    {
+      "title": "Assessment sequence",
+      "text": "The second year concentrates on recognising and assessing disorders; third year develops intervention methods and research literacy. The clinical assessment and intervention subjects are 10-credit modules in the dated handbook.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/modules/clinical-speech-and-language-studies/"
+    },
+    {
+      "title": "Clinical progression",
+      "text": "Current educator guidance requires ten professional conduct competencies throughout. PE1 requires seven clinical competencies at novice level; PE2 and PE3 twelve at transition level; PE4 sixteen at entry level. Midpoint and final evaluations include student self-ratings.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/slscs/department-of-clinical-speech-and-language-studies/practice-education-/practice-educators/"
+    },
+    {
+      "title": "Practice Education 1",
+      "text": "In the 2025/26 handbook the OSCE supplies the numeric grade, with all stations passed at 40%; the placement and development log must separately pass. Required training certificates must be completed.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf"
+    },
+    {
+      "title": "Practice Education 2",
+      "text": "The seen clinical examination assesses work with a familiar client, including documentation and a viva. It counts for 50%, with a simulated case supplying 50%. Placement and development log are additional pass/fail requirements.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf"
+    },
+    {
+      "title": "Practice Education 3 and 4",
+      "text": "A six-week summer block before final year feeds PE3. The last placement is a 40-day block. PE4 splits marks between a new-client clinical examination and single-station OSCE equally; practical competence and the development log must also pass.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf"
+    },
+    {
+      "title": "Research capstone",
+      "text": "The 20-credit project lists 33 contact and 400 indicative hours. Students design and implement a study in communication or swallowing, analyse evidence and submit a dissertation. Individual marking details are on Blackboard.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf"
+    },
+    {
+      "title": "Placement practicalities",
+      "text": "The university arranges placements but locations depend on learning needs. Travel outside Dublin and additional material expenses are possible. Placement scheduling can extend outside university teaching terms.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/slscs/department-of-clinical-speech-and-language-studies/practice-education-/student-information/"
+    },
+    {
+      "title": "Registration and mobility",
+      "text": "CORU lists the Trinity qualification as approved; registration is a separate application. A full undergraduate exchange is not offered owing to the clinical requirements, though summer-school opportunities may exist.",
+      "kind": "verified_summary",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/"
+    },
+    {
+      "title": "Decision guidance",
+      "text": "Compared with general linguistics or psychology, the distinguishing feature is supervised clinical competence. Compared with UCC SLT, ask about actual placement allocation, travel, anatomy and phonetics teaching, research supervision and clinical reassessment. For students considering occupational therapy, distinguish language/swallowing from broader participation in activities.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/clinical-speech-and-language-studies/"
+    },
+    {
+      "title": "Accessibility and support",
+      "text": "The clinical educator guidance provides for individual needs assessment and reasonable accommodations, which can include adapted equipment, rest periods, flexible hours or accessible placement settings. Professional competence requirements remain.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/slscs/department-of-clinical-speech-and-language-studies/practice-education-/practice-educators/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit reconciliation",
+      "value": "2025/26 handbook totals 60 ECTS per year (240 in total); later 2026 list is not used to invent replacement credits."
+    },
+    {
+      "title": "Placement assessment gates",
+      "value": "All required clinical components independently passed; high academic scores cannot compensate for failed competency requirements."
+    },
+    {
+      "title": "Current versus historical module list",
+      "value": "October 2026 page lists LIU11009 Syntax 1 in place of LIU11012. Keep historical code and credit values dated; confirm current handbook."
+    }
+  ],
+  "caveats": [
+    "Numeric assessment splits are verified for selected practice modules only; academic module splits and classification still need checking.",
+    "PDF screenshot unavailable for the 2025/26 handbook; extracted text used. Exact 2026/27 credit table not located.",
+    "No independent recent employment-rate denominators or representative student survey."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "SLU11001",
+      "title": "Foundation Clinical Studies",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 50
+    },
+    {
+      "year": 1,
+      "code": "SLU11002",
+      "title": "Speech, Hearing and Swallowing",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 26
+    },
+    {
+      "year": 1,
+      "code": "SLU11003",
+      "title": "Social Psychology and Lifespan Development",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 24
+    },
+    {
+      "year": 1,
+      "code": "SLU11004",
+      "title": "Phonetics 1",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 1,
+      "code": "SLU11005",
+      "title": "Phonetics 2",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 1,
+      "code": "LIU11008",
+      "title": "Introduction to Linguistics I",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 1,
+      "code": "LIU11012",
+      "title": "Introduction to Linguistics II",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 1,
+      "code": "LIU11013",
+      "title": "First Language Acquisition",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 1,
+      "code": "ANU11004",
+      "title": "Anatomy",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 81
+    },
+    {
+      "year": 1,
+      "code": "PGU11007",
+      "title": "Physiology Allied Health",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 30
+    },
+    {
+      "year": 2,
+      "code": "SLU22001",
+      "title": "Phonetics and Phonology",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 2,
+      "code": "SLU22002",
+      "title": "Cognitive and Neuropsychology",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 24
+    },
+    {
+      "year": 2,
+      "code": "SLU22003",
+      "title": "Nature of Disorders of Speech, Voice, Fluency and Swallowing",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 2,
+      "code": "SLU22004",
+      "title": "Assessment of Disorders of Speech, Voice, Fluency and Swallowing",
+      "ects": 10,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 44
+    },
+    {
+      "year": 2,
+      "code": "LIU22007",
+      "title": "Sociolinguistics",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 2,
+      "code": "SLU22006",
+      "title": "Nature of Disorders of Language and Communication",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 2,
+      "code": "SLU22007",
+      "title": "Assessment of Disorders of Language and Communication",
+      "ects": 10,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 66
+    },
+    {
+      "year": 2,
+      "code": "SLU22008",
+      "title": "Practice Education 1",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "exam_coursework": "OSCE 100%; clinical placement, professional development log and required certificates also compulsory; no compensation; each station must pass at 40%"
+    },
+    {
+      "year": 2,
+      "code": "SLU22009",
+      "title": "Ethics and Professional Studies",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 20
+    },
+    {
+      "year": 3,
+      "code": "LIU33005",
+      "title": "Discourse Analysis",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 3,
+      "code": "SLU33002",
+      "title": "Dynamics of Discourse",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 3,
+      "code": "SLU33003",
+      "title": "Evidence Based Practice",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 24
+    },
+    {
+      "year": 3,
+      "code": "SLU33004",
+      "title": "Intervention for Disorders of Speech, Voice, Fluency and Swallowing",
+      "ects": 10,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 66
+    },
+    {
+      "year": 3,
+      "code": "SLU33005",
+      "title": "Intervention for Disorders of Language and Communication",
+      "ects": 10,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 66
+    },
+    {
+      "year": 3,
+      "code": "SLU33006",
+      "title": "Research Methods and Statistics",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 24
+    },
+    {
+      "year": 3,
+      "code": "SLU33007",
+      "title": "Research Design",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 24
+    },
+    {
+      "year": 3,
+      "code": "SLU33008",
+      "title": "Neurology and Psychiatry",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 24
+    },
+    {
+      "year": 3,
+      "code": "SLU33009",
+      "title": "Practice Education 2",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "exam_coursework": "Seen clinical exam 50%; simulated case 50%; placement and professional development log pass/fail; all required independently"
+    },
+    {
+      "year": 4,
+      "code": "SLU44001",
+      "title": "Advanced Studies in Communication and Swallowing",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 32
+    },
+    {
+      "year": 4,
+      "code": "SLU44002",
+      "title": "Advanced Studies in Communication Disability and Society",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 22
+    },
+    {
+      "year": 4,
+      "code": "SLU44003",
+      "title": "Research Project",
+      "ects": 20,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 33,
+      "exam_coursework": "Independent research and dissertation; specific weighting on Blackboard; 40% pass"
+    },
+    {
+      "year": 4,
+      "code": "SLU44004",
+      "title": "Reflective Studies",
+      "ects": 5,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 28
+    },
+    {
+      "year": 4,
+      "code": "SLU44005",
+      "title": "Counselling Principles and Practice",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "contact_hours": 24
+    },
+    {
+      "year": 4,
+      "code": "SLU44006",
+      "title": "Practice Education 3",
+      "ects": 10,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "exam_coursework": "Simulated case exercise 40%; professional development log and clinical components compulsory; see handbook"
+    },
+    {
+      "year": 4,
+      "code": "SLU44007",
+      "title": "Practice Education 4",
+      "ects": 10,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+      "cohort": "2025/26",
+      "status": "handbook module",
+      "exam_coursework": "Unseen client clinical exam 50%; single-station OSCE 50%; placement and log pass/fail; no compensation"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/clinical-speech-and-language-studies/",
+    "https://www.tcd.ie/courses/undergraduate/modules/clinical-speech-and-language-studies/",
+    "https://www.tcd.ie/media/tcd/slscs/handbooks/Clinical-Speech-UG-Module-Handbook-2025-2026-v2.pdf",
+    "https://www.tcd.ie/slscs/department-of-clinical-speech-and-language-studies/practice-education-/practice-educators/",
+    "https://www.tcd.ie/slscs/department-of-clinical-speech-and-language-studies/practice-education-/student-information/",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/"
+  ]
+}

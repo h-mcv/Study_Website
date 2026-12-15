@@ -1,0 +1,560 @@
+{
+  "code": "TR085",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "B.B.S. (Lang.), NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Advertised places",
+      "value": 15
+    },
+    {
+      "label": "LC requirements",
+      "value": "O2/H4 Mathematics and H3 French"
+    },
+    {
+      "label": "Weekly scheduled hours",
+      "value": "Approximately 18–20 in first two years, with similar independent study"
+    },
+    {
+      "label": "Exchange",
+      "value": "Full third year compulsory for 2027/28 entry"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course identity",
+      "text": "Combines general business study with sustained French-language study and the French business environment. The language is a substantive academic component rather than an optional elective.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/business-studies-and-french/"
+    },
+    {
+      "title": "2027 entry plan",
+      "text": "Trinity Business School expressly identifies its published structure as applying to new entrants from 2027/28. It includes a compulsory full academic year overseas; staying at Trinity instead is not an ordinary option.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/"
+    },
+    {
+      "title": "First year",
+      "text": "Five listed business modules total 30 credits, including 10 credits of quantitative methods and two economic policy units. The accompanying French list covers society/economy, writing and texts; individual French credits are not printed in that plan.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/"
+    },
+    {
+      "title": "Second year",
+      "text": "Eight business modules total 40 credits, including finance, accounting, marketing, operations and qualitative research. The French component includes business/political civilisation and writing. Confirm the full French credit allocation with the entry-year handbook.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/"
+    },
+    {
+      "title": "Third year",
+      "text": "Most teaching and exams at the overseas institution are through French. Budget for accommodation and travel and confirm academic eligibility, allocation and Erasmus grant support. A specific placement or partner cannot be guaranteed.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/"
+    },
+    {
+      "title": "Exchange preparation",
+      "text": "Trinity's business exchange FAQ advises selecting overseas modules that satisfy final-year prerequisites; it gives advanced marketing as an example. Check the prerequisites for finance or accounting options before agreeing an overseas study plan.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/study-abroad/faqs/"
+    },
+    {
+      "title": "Fourth-year choices",
+      "text": "Strategic management is compulsory (10 ECTS); the business menu includes finance, derivatives, digital marketing, sustainability, audit, product development and international business. These are choices rather than a cumulative compulsory list.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/-module-outlines/"
+    },
+    {
+      "title": "French assessment: written communication",
+      "text": "The current final-year French handbook lists two five-credit written modules; each combines translation (40%) and business-environment writing (60%). Its MT descriptions disagree on whether the essay is an exam or take-home task, so verify the actual assessment brief.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-SS-BSF-Handbook-2026-27.pdf"
+    },
+    {
+      "title": "French assessment: oral communication",
+      "text": "The five-credit oral module uses a group pitch/negotiation and an individual analysis of a real negotiation, each worth half. The report-writing module uses a three-hour test. The 10-credit case study details are held on Blackboard.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-SS-BSF-Handbook-2026-27.pdf"
+    },
+    {
+      "title": "Language and workload",
+      "text": "The French department emphasises multidisciplinary teamwork, intercultural negotiation and international management. Written business French, oral presentations and reading French business news are valuable preparation.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/French/courses/undergraduate/business.php"
+    },
+    {
+      "title": "Career and student fit",
+      "text": "Analysis: compare BESS if you want to explore economics or politics before specialising, and UCD Commerce International for a different language/business structure. Choose based on desired depth of French, quantitative electives, compulsory overseas study and practical business tasks, not merely the CAO threshold.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.tcd.ie/French/courses/undergraduate/business.php"
+    },
+    {
+      "title": "Placement uncertainty",
+      "text": "An older published programme describes six-to-eight-week relevant work experience or an agreed alternative during exchange. The new 2027 structure does not repeat that commitment; do not treat it as a guaranteed placement for new entrants.",
+      "kind": "verification_note",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Points discrepancy",
+      "value": "Catalogue Round 1 555 and Round 2 554, while Trinity's course page gives 552 without a round. Retain catalogue and flag."
+    },
+    {
+      "title": "Final-year French credit subtotal (2026/27 cohort)",
+      "value": "Four 5-credit modules and 10-credit case study total 30 ECTS. The 2027 entry plan is separate."
+    },
+    {
+      "title": "Assessment discrepancy",
+      "value": "2026/27 handbook lists FRU44512 oral in HT; programme page lists MT. Use dated handbook for current-cohort details only."
+    }
+  ],
+  "caveats": [
+    "Full 2027/28 French credit assignments and business assessment weights, final award weighting and exchange progression not established.",
+    "No verified course-specific employment rates or internship allocation statistics.",
+    "Business elective menu may change before the 2027 entrants reach final year; do not promise availability."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BUU11530",
+      "title": "Quantitative Methods for Business",
+      "ects": 10,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "BUU11570",
+      "title": "Enacting Sustainable Development",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "BUU11580",
+      "title": "Fundamentals of Management and Organisation",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "ECU11031",
+      "title": "Introduction to Economic Policy A",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "ECU11032",
+      "title": "Introduction to Economic Policy B",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "FRU11511",
+      "title": "French Language Civilisation 1 — Society and Economy",
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "designated French module",
+      "subject": "French"
+    },
+    {
+      "year": 1,
+      "code": "FRU11512",
+      "title": "French Language Civilisation 1 — Society and Economy",
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "designated French module",
+      "subject": "French"
+    },
+    {
+      "year": 1,
+      "code": "FRU11501",
+      "title": "French Writing Skills 1",
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "designated French module",
+      "subject": "French"
+    },
+    {
+      "year": 1,
+      "code": "FRU11502",
+      "title": "French Writing Skills",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "designated French module",
+      "subject": "French"
+    },
+    {
+      "year": 1,
+      "code": "FRU11011",
+      "title": "Texts",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "designated French module",
+      "subject": "French"
+    },
+    {
+      "year": 1,
+      "code": "FRU11012",
+      "title": "Texts",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "designated French module",
+      "subject": "French"
+    },
+    {
+      "year": 2,
+      "code": "BUU22510",
+      "title": "Organisational Behaviour",
+      "ects": 5,
+      "term": "Semester 1",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "BUU22520",
+      "title": "Principles of Marketing",
+      "ects": 5,
+      "term": "Semester 2",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "BUU22530",
+      "title": "Introduction to Accounting",
+      "ects": 5,
+      "term": "Semester 1",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "BUU22550",
+      "title": "Introduction to Finance",
+      "ects": 5,
+      "term": "Semester 2",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "BUU22560",
+      "title": "Introduction to Operations Management",
+      "ects": 5,
+      "term": "Semester 2",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "BUU22570",
+      "title": "Creative Thinking, Innovation and Entrepreneurial Action",
+      "ects": 5,
+      "term": "Semester 1",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "BUU22593",
+      "title": "Qualitative Research Methods",
+      "ects": 5,
+      "term": "Semester 2",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "BUU22594",
+      "title": "Organisational Change for Sustainable Futures",
+      "ects": 5,
+      "term": "Semester 2",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "FRU2251Y",
+      "title": "French Language & Civilisation 2 — Politics & Business",
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "designated French module",
+      "subject": "French"
+    },
+    {
+      "year": 2,
+      "code": "FRU2250Y",
+      "title": "French Writing Skills II",
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "designated French module",
+      "subject": "French"
+    },
+    {
+      "year": 4,
+      "code": "BUU44501",
+      "title": "Strategic Management: Theory and Practice",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44510",
+      "title": "International Business & The Global Economy",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44531",
+      "title": "Financial Reporting and Analysis I",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44532",
+      "title": "Financial Reporting and Analysis II",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44551",
+      "title": "Advances in Marketing Theory and Practice",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44552",
+      "title": "Digital Marketing",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44624",
+      "title": "Organising for Social Impact",
+      "ects": 10,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44640",
+      "title": "International Finance",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44650",
+      "title": "Derivatives",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44660",
+      "title": "Company & Business Law",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44670",
+      "title": "Audit and Assurance",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44700",
+      "title": "Sustainable Finance",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44701",
+      "title": "Managing People and Leading Change",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44702",
+      "title": "New Product Development",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "BUU44706",
+      "title": "Natural Capital Accounting",
+      "ects": 5,
+      "source_url": "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+      "cohort": "2027/28 entry plan",
+      "status": "option",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "FRU44511",
+      "title": "Note Taking, Report Writing and Presentation Skills",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-SS-BSF-Handbook-2026-27.pdf",
+      "cohort": "2026/27 final-year cohort",
+      "subject": "French",
+      "status": "compulsory in dated handbook",
+      "exam_coursework": "3-hour report-writing test 100%"
+    },
+    {
+      "year": 4,
+      "code": "FRU44501",
+      "title": "French Business Communication Written",
+      "ects": 5,
+      "term": "MT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-SS-BSF-Handbook-2026-27.pdf",
+      "cohort": "2026/27 final-year cohort",
+      "subject": "French",
+      "status": "compulsory in dated handbook",
+      "exam_coursework": "2-hour translation 40%; business essay 60%; handbook contains conflicting exam/coursework formats"
+    },
+    {
+      "year": 4,
+      "code": "FRU44502",
+      "title": "French Business Communication Written",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-SS-BSF-Handbook-2026-27.pdf",
+      "cohort": "2026/27 final-year cohort",
+      "subject": "French",
+      "status": "compulsory in dated handbook",
+      "exam_coursework": "2-hour translation into English 40%; 3-hour French business essay 60% (translation details TBC)"
+    },
+    {
+      "year": 4,
+      "code": "FRU44512",
+      "title": "French Business Communication Oral",
+      "ects": 5,
+      "term": "HT",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-SS-BSF-Handbook-2026-27.pdf",
+      "cohort": "2026/27 final-year cohort",
+      "subject": "French",
+      "status": "compulsory in dated handbook",
+      "exam_coursework": "Group negotiation/pitch 50% individually marked; individual negotiation analysis 50%"
+    },
+    {
+      "year": 4,
+      "code": "FRU44CSY",
+      "title": "Case Study BSL",
+      "ects": 10,
+      "term": "Full year",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-SS-BSF-Handbook-2026-27.pdf",
+      "cohort": "2026/27 final-year cohort",
+      "subject": "French",
+      "status": "compulsory in dated handbook",
+      "exam_coursework": "Assessment details on Blackboard"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/business-studies-and-french/",
+    "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/programme-structure/",
+    "https://www.tcd.ie/business/programmes/undergraduate/business-and-a-language-degree/-module-outlines/",
+    "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-SS-BSF-Handbook-2026-27.pdf",
+    "https://www.tcd.ie/business/programmes/undergraduate/study-abroad/faqs/",
+    "https://www.tcd.ie/French/courses/undergraduate/business.php"
+  ]
+}
