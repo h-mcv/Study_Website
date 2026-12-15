@@ -16,7 +16,7 @@ type Request=ReturnType<typeof createStudyAiJson>;
 type Source={snapshot:LegacyStudySnapshot;revision:string;commit:(revision:string,command:PlannerCommand)=>Promise<PlannerWrite>;commitTool?:(revision:string,call:AssistantToolCall,today:string)=>Promise<boolean>;allowCao?:boolean};
 const requestErrors:Record<string,string>={blocked:'Sign in to a verified study account first.',cancelled:'Request cancelled.',unavailable:'The AI service is unavailable. Try again later.','rate-limited':'Sparky is busy. Try again later.','invalid-request':'This request is too large or invalid.','invalid-response':'Sparky did not return a valid response. Try again.'};
 
-export default function Sparky({request,source,originalUrl,onPendingChange,onUsed}:{request?:Request;source?:Source;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined;onUsed?:(()=>void)|undefined}){
+export default function Sparky({request,source,originalUrl,onPendingChange,onUsed,brand='lc'}:{request?:Request;source?:Source;originalUrl:string;brand?:'lc'|'jc';onPendingChange?:((pending:boolean)=>void)|undefined;onUsed?:(()=>void)|undefined}){
  const fallback=browserLegacyPreviewLink(originalUrl);
  const closeDock=useContext(SparkyDockClose),photoRequest=useContext(SparkySetupPhotoRequest),scroll=useRef<HTMLDivElement>(null);
  const [question,setQuestion]=useState(''),[history,setHistory]=useState<SparkyExchange[]>([]),[share,setShare]=useState(false);
@@ -41,7 +41,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
   if(importPending||!request||pending.current||writePending.current||!question.trim())return;
   const text=question.trim(),revision=source?.revision,today=localStudyDate(),sharedContext=!!(share&&source);
   let input:ReturnType<typeof buildSparkyRequest>,context:ReturnType<typeof sparkyContext>|undefined,tools:ReturnType<typeof assistantToolContext>|undefined;
-  try{context=share&&source?sparkyContext(source.snapshot,today):undefined;tools=share&&source?.commitTool?assistantToolContext(source.snapshot,text):undefined;input=buildSparkyRequest(text,today,history,context,!!source,tools,source?.allowCao!==false);}
+  try{context=share&&source?sparkyContext(source.snapshot,today):undefined;tools=share&&source?.commitTool?assistantToolContext(source.snapshot,text):undefined;input=buildSparkyRequest(text,today,history,context,!!source,tools,brand==='lc'&&source?.allowCao!==false,brand);}
   catch(e){setError(e instanceof Error?e.message:'Could not prepare this request.');return;}
   const controller=new AbortController();pending.current=controller;setBusy(true);setError('');setMessage('');setProposal(null);setToolProposal(null);
   try{
