@@ -54,6 +54,10 @@ import { type CheckCoverage } from '../classes/CourseSpecView';
 import { InsightsView } from '../insights/InsightsView';
 import { PlannerWorkspace, type PlannerView, type SavePlanner } from '../planner/PlannerWorkspace.tsx';
 import {StudyMode} from '../planner/StudyMode';
+import {studyCheckpointKey} from '../learning/study-checkpoint';
+import {EmbeddedSmartReview} from '../learning/EmbeddedSmartReview';
+import {GuidedFlashcardActivity} from '../learning/GuidedFlashcardActivity';
+import {readReviewSummary} from '../flashcards/review-summary';
 import {previewStudyPlan} from '../planner/study-plan-generation';
 import {readPlannerData} from '../planner/backup-planner';
 import {applyPlannerCommand} from '../planner/planner-commands';
@@ -410,6 +414,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
 
   const guidedData=useMemo(()=>cloud&&!mobile?readPlannerData(cloud.snapshot):null,[cloud?.snapshot,mobile]);
+  const guidedReview=useMemo(()=>cloud&&!mobile?readReviewSummary(cloud.snapshot,Date.now()):undefined,[cloud?.snapshot,mobile]);
+  const plannerAiRequest=useMemo(()=>cloud?createStudyAiJson(client.functions,session,cloud.ownerId):undefined,[client,session,cloud?.ownerId]);
   function openStudyTopic(subjectId:string,id:string){
     if(cloud)setSearchTarget({owner:cloud.ownerId,record:{kind:'topic',id,subjectId,label:'',description:''}});
   }
@@ -749,7 +755,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
        <p className="empty">Reconnect to load your study records.</p>
       </TimetableDialog>}
       {selectedSearch&&!mobile&&searchOverlay()}
-      {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} data={guidedData} visible={(!!presentation||view==='planner')&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} close={()=>setGuidedVisible(false)} projectDay={projectGuidedDay} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
+      {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} data={guidedData} review={guidedReview} checkpointKey={studyCheckpointKey(cloud.ownerId,variant??'hub')??undefined} request={plannerAiRequest} renderEditor={scope=><GuidedFlashcardActivity key={JSON.stringify(scope)} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} scope={scope} owner={cloud.ownerId} {...(variant==='lc'||variant==='jc'?{brand:variant}:{})}/>} renderReview={scope=><EmbeddedSmartReview key={scope.reviewId} {...scope} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={plannerAiRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;}}/>} visible={(!!presentation||view==='planner')&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} close={()=>setGuidedVisible(false)} projectDay={projectGuidedDay} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
     </>
   );
 }

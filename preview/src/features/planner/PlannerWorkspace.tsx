@@ -22,7 +22,7 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange,externalGuided=false,openInlineStudyMode,onOpenStudyTopic,openSchoolPeriods=false,onSchoolPeriodsClosed }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;externalGuided?:boolean;openInlineStudyMode?:()=>void;onOpenStudyTopic?:((subjectId:string,id:string)=>void)|undefined;openSchoolPeriods?:boolean;onSchoolPeriodsClosed?:()=>void }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange,externalGuided=false,openInlineStudyMode,onOpenStudyTopic,openSchoolPeriods=false,onSchoolPeriodsClosed,checkpointKey }: { repository: PlannerRepository;checkpointKey?:string|undefined; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;externalGuided?:boolean;openInlineStudyMode?:()=>void;onOpenStudyTopic?:((subjectId:string,id:string)=>void)|undefined;openSchoolPeriods?:boolean;onSchoolPeriodsClosed?:()=>void }) {
   const parity=useContext(ParityContext)!==null;
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
@@ -136,7 +136,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
         {view === 'Exams' && <PlannerExams data={data} save={commands} onPendingChange={setDraftPending} editPeriods={!repository.account} />}
         {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
         <FocusTimer data={data} visible={view === 'Focus timer'} />
-        {!externalGuided&&<StudyMode data={data} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>}
+        {!externalGuided&&<StudyMode data={data} checkpointKey={checkpointKey} review={read.review} projectDay={read.projectStudyDay} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>}
       </fieldset>
     </>
   );
