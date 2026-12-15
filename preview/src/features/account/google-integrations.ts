@@ -5,7 +5,7 @@ export const googleScopes={
  profile:'openid profile '+root+'user.birthday.read',
  calendar:root+'calendar.events.readonly '+root+'calendar.calendarlist.readonly',
  classroom:root+'classroom.courses.readonly '+root+'classroom.coursework.me.readonly',
- tasks:root+'tasks.readonly'
+ tasks:'openid '+root+'tasks.readonly'
 } as const;
 export type GoogleService=keyof typeof googleScopes;
 type TokenResponse={access_token?:string;error?:string;scope?:string};
@@ -23,10 +23,10 @@ export function loadGoogle(){
  }).catch(error=>{loading=undefined;throw error;});
  return loading;
 }
-export function authoriseGoogle(service:GoogleService|'calendar-export'|'drive'){
+export function authoriseGoogle(service:GoogleService|'calendar-export'|'drive'|'tasks-sync'){
  return new Promise<string>((resolve,reject)=>{
   const api=oauth();if(!api||!googleClientId){reject(Error('Google authorisation is not ready.'));return;}
-  api.initTokenClient({client_id:googleClientId,scope:service==='calendar-export'?root+'calendar.app.created':service==='drive'?root+'drive.file':googleScopes[service],include_granted_scopes:false,
+  api.initTokenClient({client_id:googleClientId,scope:service==='calendar-export'?root+'calendar.app.created':service==='drive'?root+'drive.file':service==='tasks-sync'?'openid '+root+'tasks':googleScopes[service],include_granted_scopes:false,
    callback:response=>response.access_token&&!response.error?resolve(response.access_token):reject(Error('Google permission was not granted.')),
    error_callback:()=>reject(Error('Google authorisation was cancelled or blocked.'))
   }).requestAccessToken({prompt:'select_account'});
@@ -80,7 +80,7 @@ export async function readGoogleCalendar(token:string,now=new Date(),calendarId=
  url.search=new URLSearchParams({singleEvents:'true',orderBy:'startTime',timeMin:now.toISOString(),timeMax:end.toISOString(),maxResults:'250',fields:'nextPageToken,items(id,summary,status,visibility,transparency,recurringEventId,start(dateTime),end(dateTime))'}).toString();
  return (await pages<CalendarEvent>(token,url.href,'items',1000)).flatMap(event=>{const row=calendarActivity(event,includeOneOff);return row?[{...row,series:calendarId+':'+row.series}]:[];}).filter(row=>{const current=dublinParts(now.toISOString());return !!current&&(row.date>current.date||row.date===current.date&&row.start>current.time);});
 }
-export type GoogleTask={id:string;title:string;due:string;source:string;provider?:'classroom'|'tasks'};
+export type GoogleTask={id:string;title:string;due:string;source:string;provider?:'classroom'|'tasks';accountKey?:string};
 type Course={id?:string;name?:string};
 type Submission={courseWorkId?:string;state?:string;assignedGrade?:number;updateTime?:string};
 type Coursework={id?:string;title?:string;maxPoints?:number;dueDate?:{year?:number;month?:number;day?:number};state?:string};
@@ -96,12 +96,19 @@ export async function readGoogleClassroom(token:string){
  return {subjects:[...new Set(courses.map(c=>c.name!.trim().slice(0,160)).filter(Boolean))],tasks};
 }
 type TaskList={id?:string;title?:string};type Task={id?:string;title?:string;due?:string;status?:string};
+export async function googleAccountKey(token:string){
+ const {sub}=await googleGet<{sub?:string}>(token,'https://www.googleapis.com/oauth2/v3/userinfo');
+ if(typeof sub!=='string'||!sub)throw Error('Google account identity could not be verified.');
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('studylc-google-tasks:'+sub));
+ return [...new Uint8Array(bytes)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+}
 export async function readGoogleTasks(token:string){
+ const accountKey=await googleAccountKey(token);
  const lists=await pages<TaskList>(token,'https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100','items',30);
  const rows:GoogleTask[]=[];
  for(const list of lists){if(!list.id)continue;
   const items=await pages<Task>(token,'https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?showCompleted=false&showHidden=false&maxResults=100','items',100);
-  for(const item of items)if(item.id&&item.title&&item.status!=='completed'&&/^\d{4}-\d{2}-\d{2}T/.test(item.due??''))rows.push({id:list.id+':'+item.id,title:item.title.slice(0,160),due:item.due!.slice(0,10),source:list.title||'Google Tasks',provider:'tasks'});
+  for(const item of items)if(item.id&&item.title&&item.status!=='completed'&&/^\d{4}-\d{2}-\d{2}T/.test(item.due??''))rows.push({id:list.id+':'+item.id,title:item.title.slice(0,160),due:item.due!.slice(0,10),source:list.title||'Google Tasks',provider:'tasks',accountKey});
  }
  return rows;
 }
