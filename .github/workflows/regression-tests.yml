@@ -52,29 +52,33 @@ jobs:
       - name: Subject models, design TypeScript and catalogue
         run: sh contributions/react-ui/check-ui.sh
       - name: Install Chromium
-        run: |
-          for attempt in 1 2 3; do
-            if npx playwright install --with-deps chromium; then exit 0; fi
-            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 10))"; fi
-          done
-          exit 1
+        id: chromium
+        run: bash scripts/install-ci-chromium.sh
       - name: Build and verify StudyLC, StudyJC and hub previews
         run: npm run test:preview
       - name: Verify isolated production account candidate (synthetic only)
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: node tests/browser/production-account-candidate.mjs
       - name: Practice marking and history browser fixture
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: node tests/browser/practice-history.mjs
       - name: Assistant and deck organisation browser fixture
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: node tests/browser/assistant-folders.mjs
       - name: Community restore and report browser fixture
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: node tests/browser/community-recovery.mjs
       - name: Canonical guest and isolated-preview fallback fixture
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: node tests/browser/guest-fallbacks.mjs
       - name: Verify original guest recovery on isolated canonical builds
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: node tests/browser/legacy-guest-recovery.mjs
       - name: Browser draft recovery and account isolation
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run test:drafts
       - name: Browser design-system checks on both brands
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: node tests/browser/design-system.mjs
       - name: Verify the exact hosted parity build for all three projects
         env:
@@ -189,12 +193,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: |
-          for attempt in 1 2 3; do
-            if npx playwright install --with-deps chromium; then exit 0; fi
-            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 10))"; fi
-          done
-          exit 1
+      - run: bash scripts/install-ci-chromium.sh
       - run: node tests/browser/${{ matrix.suite }}.mjs
 
   live-paper-archive:
@@ -209,7 +208,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/install-ci-chromium.sh
       - run: node tests/browser/live-paper-archive.mjs
 
   staging-watch-smoke:
@@ -252,7 +251,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/install-ci-chromium.sh
       - run: node tests/staging/live-auth-acceptance.mjs
         env:
           # Public frontend key of the isolated staging project, not a secret.

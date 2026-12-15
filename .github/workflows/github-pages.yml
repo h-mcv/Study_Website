@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: node scripts/build-github-pages.mjs
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/install-ci-chromium.sh
       - run: node tests/browser/github-pages.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

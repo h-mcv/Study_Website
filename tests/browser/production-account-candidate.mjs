@@ -305,7 +305,10 @@ try{
    await account.getByRole('region',{name:'Study announcement'}).getByText('Verified fixture announcement').waitFor();
    assert.equal(await page.getByText('Public fixture popup',{exact:true}).count(),0);
    assert.equal(await page.getByText('Public fixture announcement',{exact:true}).count(),0);
-   await account.getByRole('button',{name:'AI answer correction',exact:true}).click();
+   // The restored Past Papers directory no longer has the old generic marking button.
+   // Exam preparation links to this supported, account-scoped direct route.
+   await page.goto(canonical+'/past-papers?section=ai-marking');
+   await account.getByRole('region',{name:'AI practice marking'}).waitFor();
    const marking=account.getByRole('region',{name:'AI practice marking'});
    await marking.getByLabel('Question including number').fill('Explain the fixture concept');
    await marking.getByLabel('Relevant marking scheme excerpt').fill('Award two marks for the definition');
