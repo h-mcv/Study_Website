@@ -312,3 +312,88 @@ test('earlier foreign approval checks only the exact owner marker and never read
  assert.equal(await policy.verify({...cloud,revision:next}),false);
  assert.equal(env.reads.includes('simple-study-v1'),false);
 });
+
+
+// Production enables automatic recovery; the conservative staging policy
+// remains covered by the explicit-review tests above.
+function automaticFixture({empty=false}={}){
+ const env=reconciliationFixture({empty});
+ const writer=createAccountStudyWriter({async rpc(name,input){
+   env.writes.push(input);return {data:later,error:null};
+ }},env.session,env.storage,createLegacyCacheBaseline(env.storage),true);
+ return {...env,writer};
+}
+test('automatic production recovery leaves foreign browser data untouched and never reads it',async()=>{
+ const env=foreignFixture();
+ const writer=createAccountStudyWriter({async rpc(name,input){env.writes.push(input);return {data:next,error:null};}},env.session,env.storage,createLegacyCacheBaseline(env.storage),true);
+ assert.equal((await writer.commit(first,snapshot=>({snapshot:{...snapshot,myWork:true}}))).status,'saved');
+ assert.deepEqual(env.writes[0].p_state,{...original,myWork:true});
+ assert.equal(env.values.get('simple-study-v1'),'unreadable private data');
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+});
+test('automatic production recovery accepts matching owned data despite a stale dirty flag',async()=>{
+ const env=automaticFixture();
+ assert.equal((await env.writer.commit(first,snapshot=>({snapshot:{...snapshot,myWork:true}}))).status,'saved');
+ assert.equal(env.values.get('simple-study-v1'),JSON.stringify(original));
+ assert.equal(env.writes[0].p_expected_updated_at,first);
+ assert.equal(await createLegacyCacheBaseline(env.storage).verify(env.session.getSnapshot().cloud),true);
+});
+test('a clean older owned browser copy is retained while the latest cloud snapshot is edited',async()=>{
+ const env=automaticFixture();
+ env.values.set('simple-study-v1:dirty','0');
+ const newer='2027-01-03T11:00:02.000000+00:00';
+ const current={...original,addedByAnotherDevice:true};
+ env.change({...env.session.getSnapshot(),cloud:{status:'ready',ownerId:'account-a',revision:newer,snapshot:current}});
+ const writer=createAccountStudyWriter({async rpc(name,input){env.writes.push(input);return {data:'2027-01-03T11:00:03.000000+00:00',error:null};}},env.session,env.storage,createLegacyCacheBaseline(env.storage),true);
+ assert.equal((await writer.commit(newer,snapshot=>({snapshot:{...snapshot,myWork:true}}))).status,'saved');
+ assert.deepEqual(env.writes[0].p_state,{...current,myWork:true});
+ assert.equal(env.values.get('simple-study-v1'),JSON.stringify(original));
+});
+test('same-revision owned offline changes merge with an independent new mutation in one guarded save',async()=>{
+ const env=automaticFixture();
+ const local={...original,settings:{theme:'dark'},localWork:true};
+ env.values.set('simple-study-v1',JSON.stringify(local));
+ const result=await env.writer.commit(first,snapshot=>({snapshot:{...snapshot,settings:{...snapshot.settings,weekStarts:'monday'},newWork:true}}));
+ assert.equal(result.status,'saved');
+ assert.deepEqual(env.writes[0].p_state,{...original,settings:{theme:'dark',weekStarts:'monday'},localWork:true,newWork:true});
+ assert.equal(env.writes[0].p_expected_updated_at,first);
+ assert.equal(env.values.get('simple-study-v1'),JSON.stringify(local));
+ assert.equal(await createLegacyCacheBaseline(env.storage).verify(env.session.getSnapshot().cloud),true);
+});
+test('automatic recovery refuses overlapping changes, missing domains, unsigned guests and dirty divergent revisions',async()=>{
+ for(const kind of ['overlap','missing','guest','diverged']){
+   const env=automaticFixture();
+   const local={...original,settings:{theme:'dark'}};
+   if(kind==='missing')delete local.keep;
+   if(kind==='guest'){env.values.delete('simple-study-v1:userId');env.values.delete('simple-study-v1:cloudRevision');}
+   if(kind==='diverged')env.values.set('simple-study-v1:cloudRevision','2027-01-03T10:00:00.000000+00:00');
+   env.values.set('simple-study-v1',JSON.stringify(local));
+   const result=await env.writer.commit(first,snapshot=>({snapshot:{...snapshot,settings:{theme:'light'}}}));
+   assert.equal(result.status,'rejected',kind);
+   assert.equal(env.writes.length,0,kind);
+   assert.equal(env.values.get('simple-study-v1'),JSON.stringify(local),kind);
+ }
+});
+test('automatic merge preserves device data and never retries an uncertain server receipt',async()=>{
+ const env=automaticFixture();
+ const local={...original,settings:{theme:'dark'}};
+ env.values.set('simple-study-v1',JSON.stringify(local));
+ const writer=createAccountStudyWriter({async rpc(name,input){env.writes.push(input);return {data:null,error:'receipt lost'};}},env.session,env.storage,createLegacyCacheBaseline(env.storage),true);
+ const mutate=snapshot=>({snapshot:{...snapshot,myWork:true}});
+ assert.equal((await writer.commit(first,mutate)).status,'unconfirmed');
+ assert.equal((await writer.commit(first,mutate)).status,'reload');
+ assert.equal(env.writes.length,1);
+ assert.equal(env.values.get('simple-study-v1'),JSON.stringify(local));
+ assert.equal(await createLegacyCacheBaseline(env.storage).verify(env.session.getSnapshot().cloud),false);
+});
+test('a separate empty account can initialize without reading foreign data but cannot skip its own recovery backup',async()=>{
+ const env=foreignFixture(true);
+ const writer=createAccountStudyWriter({async rpc(name,input){env.writes.push(input);return {data:next,error:null};}},env.session,env.storage,createLegacyCacheBaseline(env.storage),true);
+ env.values.set('simple-study-v1:recovery:account-a','{}');
+ assert.equal((await writer.initialize()).status,'rejected');
+ env.values.delete('simple-study-v1:recovery:account-a');
+ assert.equal((await writer.initialize()).status,'saved');
+ assert.equal(env.writes[0].p_expected_updated_at,null);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+ assert.equal(env.values.get('simple-study-v1'),'unreadable private data');
+});
