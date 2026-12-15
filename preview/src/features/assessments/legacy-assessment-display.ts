@@ -16,12 +16,14 @@ export function assessmentTime(minutes:number){
 }
 
 export function sittingPassed(sitting:Sitting,now=new Date()){
- if(!sitting.date)return false;
+ const last=sitting.officialSessions.at(-1);
+ const date=last?.date??sitting.date;
+ if(!date)return false;
  const today=todayInIreland(now);
  const start=readTime(sitting.time);
- const end=readTime(sitting.end)??(start===null?0:start+120);
+ const end=readTime(last?.end??sitting.end)??(start===null?0:start+120);
  const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Dublin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
- return sitting.date<today||sitting.date===today&&end<=(readTime(time)??0);
+ return date<today||date===today&&end<=(readTime(time)??0);
 }
 
 export function assessmentSubject(snapshot:LegacyStudySnapshot,subjectId:string){

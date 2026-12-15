@@ -1,5 +1,6 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {readDate} from '../planner/planner-model.ts';
+import {officialSessions} from './official-exam-import.ts';
 import {invalidatePlans} from '../classes/class-topic-commands.ts';
 
 export const jcGrades=[['distinction','Distinction',85,100],['higherMerit','Higher Merit',70,84],['merit','Merit',55,69],['achieved','Achieved',40,54],['partiallyAchieved','Partially Achieved',20,39],['notGraded','Not Graded',0,19]] as const;
@@ -34,7 +35,8 @@ export function readAssessments(snapshot:LegacyStudySnapshot,today=todayInIrelan
   return [{key:String(index),id,deletable:!!id&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&Array.isArray(e.sittings),name:text(e.name)||({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[text(e.kind)]||(test?'Test':'Exam'),start:readDate(e.start),end:readDate(e.end),group,sittings:sittings.flatMap((s,i)=>{
    if(!isRecord(s))return [];
    const subjectId=text(s.subjectId),result=isRecord(s.result)?s.result:null;
-   return [{key:String(i),subjectId,subject:text(s.subjectName)||subjects.get(subjectId)||'Subject',date:readDate(s.date),time:text(s.time),end:text(s.end),notes:text(s.notes),result,topicsUnknown:s.topicsUnknown===true,topicOutcomes:topicOutcomes(snapshot,s),editable:!!id&&!!subjectId&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&sittings.filter(x=>isRecord(x)&&x.subjectId===subjectId).length===1&&(s.result===undefined||s.result===null||isRecord(s.result))}];
+   const papers=typeof e.officialYear==='number'?officialSessions(s.officialSessions,e.officialYear)??[]:[];
+   return [{key:String(i),subjectId,subject:text(s.subjectName)||subjects.get(subjectId)||'Subject',date:readDate(s.date),time:text(s.time),end:text(s.end),notes:text(s.notes),officialSessions:papers,result,topicsUnknown:s.topicsUnknown===true,topicOutcomes:topicOutcomes(snapshot,s),editable:!!id&&!!subjectId&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&sittings.filter(x=>isRecord(x)&&x.subjectId===subjectId).length===1&&(s.result===undefined||s.result===null||isRecord(s.result))}];
   })}];
  }).sort((a,b)=>(a.start??'9999').localeCompare(b.start??'9999'));
  const coursework=rows(snapshot.examTasks).flatMap((t,i)=>isRecord(t)?[{key:String(i),title:text(t.title)||'Coursework',subject:subjects.get(text(t.subjectId))??'',date:readDate(t.dueDate),done:t.done===true,milestones:rows(t.milestones).flatMap(m=>isRecord(m)?[{label:text(m.title)||text(m.label)||'Milestone',done:m.done===true}]:[])}]:[]);

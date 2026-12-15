@@ -17,7 +17,7 @@ import {ExamSchedule} from './ExamSchedule';
 import {examPoints} from './exam-points-model';
 import {ExamPointsSummary} from './ExamPointsSummary';
 import {variant} from '../../site';
-import {OfficialExamCalendar} from './OfficialExamCalendar';
+import {useOfficialExamImport} from './useOfficialExamImport';
 import type {CalendarCommand} from './official-exam-calendar';
 import {PrepProjects} from '../exam-prep/PrepProjects';
 import type {PrepProjectSave} from '../exam-prep/prep-projects';
@@ -39,9 +39,10 @@ function TopicOutcomes({exam,sitting,save}:{exam:Assessment;sitting:Sitting;save
  {message&&<p role="status">{message}</p>}</div>;
 }
 export function AssessmentsView(props:AssessmentProps){
+ useOfficialExamImport(props.snapshot,props.saveExamSetup);
  return useContext(ParityContext)?<LegacyAssessments {...props}/>:<WorkspaceAssessments {...props}/>;
 }
-function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange,saveCalendar,onCalendarPendingChange}:AssessmentProps){
+function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange}:AssessmentProps){
  const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);const [removing,setRemoving]=useState(false),[removeMessage,setRemoveMessage]=useState('');
  const [testPending,setTestPending]=useState(false),[examPending,setExamPending]=useState(false),[courseworkPending,setCourseworkPending]=useState(false);
  const pending=editing!==null||removing||testPending||examPending||courseworkPending;
@@ -65,7 +66,6 @@ function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveT
  }
  return <section className="sl-stack" aria-label="Saved assessments">
  <p>Review your existing tests, examinations and coursework. {saveResult?'Result edits save to your verified account.':'This backup is read-only.'}</p>
- <OfficialExamCalendar snapshot={snapshot} {...(saveCalendar?{save:saveCalendar}:{})} onPendingChange={onCalendarPendingChange}/>
  {saveTest&&<TestEditor snapshot={snapshot} save={saveTest} onPendingChange={setTestPending}/>}
  {saveExamSetup&&<ExamSetup key={requestedExam?.sequence??0} initialExamId={requestedExam?.id} initialStep={requestedExam?.step} snapshot={snapshot} save={saveExamSetup} onPendingChange={setExamPending} {...(photoRequest?{photoRequest}:{})}/>}
  <div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams'].map(groupSection)}</div>
