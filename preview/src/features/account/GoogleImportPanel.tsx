@@ -73,7 +73,7 @@ export function GoogleImportPanel({services=all,disabled=false,onImport}:{servic
   {rows.length>0&&<div className="card section">
    <strong>Review {service?labels[service]:'Google'} information</strong>
    {service==='calendar'&&<p className="small">Recurring timed activities from your primary calendar for the next 28 days. Choose actual dated occurrences (including fortnightly or monthly schedules), or an optional weekly copy where a consistent pattern was detected. This is not a permanent sync.</p>}
-   {service==='classroom'&&<p className="small">Review class names and upcoming published assignments. Already submitted assignments may also be listed.</p>}
+   {service==='classroom'&&<p className="small">Review class names and upcoming published assignments. Assignments marked turned in or returned by Google are excluded.</p>}
    <div style={{maxHeight:280,overflowY:'auto',display:'grid',gap:10}}>
     {rows.map(row=><label key={row.key} style={{display:'flex',gap:8,alignItems:'flex-start'}}><NativeInput type="checkbox" checked={selected.includes(row.key)} disabled={disabled||busy} onChange={event=>setSelected(old=>event.target.checked?[...old.filter(key=>!row.group||!rows.some(other=>other.key===key&&other.group===row.group)),row.key]:old.filter(key=>key!==row.key))}/><span><strong>{row.label}</strong><br/><span className="small">{row.detail}</span></span></label>)}
    </div>
