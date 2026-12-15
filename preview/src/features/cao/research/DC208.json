@@ -1,0 +1,496 @@
+{
+  "code": "DC208",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Hons) Psychology, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "532"
+    },
+    {
+      "label": "Maths",
+      "value": "O4/H6"
+    },
+    {
+      "label": "PSI accreditation",
+      "value": "Currently listed until August 2028"
+    },
+    {
+      "label": "Placement",
+      "value": "INTRA year 3"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Degree focus",
+      "text": "Behavioural science, experimental research, statistics and biological and social psychology underpin later specialised study.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year two registration",
+      "text": "Five compulsory 5-credit modules plus one 5-credit choice each semester total 60 credits. Approved PASS leaders register an extra 5-credit module.",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Progression",
+      "text": "Current BPY regulations require 65 credits in first study period and 60 in each of periods 2 and 3. No carrying failed modules. First-year individual credit table not established.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Classification",
+      "text": "Year three contributes one third and year four two thirds to final classification.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Attendance",
+      "text": "75% attendance mandatory for PSY1009, PSY1094, PSY1024, PSY1095 and PSY1096. INTRA PSY1004 has no August resit under category 2.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement and research",
+      "text": "Third-year INTRA provides supervised experience in a relevant setting; research advances through group statistics work and a final-year project. Placement provider and remuneration are not guaranteed.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional eligibility",
+      "text": "PSI's current list gives accreditation until August 2028. A 2:2 or higher accredited qualification is needed for graduate membership; applicants starting after the check date should verify renewal and cohort coverage.",
+      "source_url": "https://www.psychologicalsociety.ie/accredited-courses/psi-accredited-undergraduate-courses-4",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "O4/H6 mathematics plus general DCU admission requirements; no advanced-entry route advertised.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison with Galway and UCC",
+      "text": "DC208 includes third-year INTRA; GY104 has study/work/research alternatives and CK120 is three years. Consider training opportunities and research methods rather than CAO points alone.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology",
+      "kind": "analysis"
+    },
+    {
+      "title": "Independent discussion",
+      "text": "A 2025 discussion comparing Irish psychology degrees highlights practical placements and educational psychology as reasons to consider DCU. Anonymous opinions are not verified claims of superiority.",
+      "source_url": "https://www.reddit.com/r/AskIreland/comments/1jt4dmk",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Exact second-year registration table and published indicative menus for years 1, 3 and 4."
+    },
+    {
+      "title": "Credit check",
+      "value": "50 required + 10 options; approved PASS extra 5."
+    },
+    {
+      "title": "Professional planning",
+      "value": "Undergraduate accreditation is not a professional psychology practice qualification."
+    }
+  ],
+  "caveats": [
+    "Years 1, 3 and 4 exact module credit/assessment tables outstanding.",
+    "PSI renewal after August 2028 unverified.",
+    "Independent discussion is anecdotal, not representative."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "title": "Introduction to Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Positive Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Child Development",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Cognition",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Critical thinking, Collaboration and Enterprise Skills",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Social Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Comparative Evolutionary Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Philosophy of Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Personality Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Research Methods and Statistics 1",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Psychology Research Skills",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Pre-professional training and skills",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to Anthropology",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to Marketing",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 2,
+      "code": "PSY1026",
+      "title": "Experimental Analysis of Behaviour",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "PSY1027",
+      "title": "Education Psychology",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "PSY1031",
+      "title": "Biological Psychology 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "PSY1089",
+      "title": "Sport Psychology",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "PSY1095",
+      "title": "Research Methods & Statistics 2",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "SOC1010",
+      "title": "Sociology, Health & Illness",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 2,
+      "code": "MNA1046",
+      "title": "Introduction To People Management",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 2,
+      "code": "NUR1092",
+      "title": "Making Sense of Mental Health & Illness",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 2,
+      "code": "PSY1013",
+      "title": "Perception",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "PSY1024",
+      "title": "Qualitative Research Skills & Analysis",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "PSY1025",
+      "title": "Biological Psychology 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "PSY1028",
+      "title": "Psychological Measurement & Assessment",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "PSY1029",
+      "title": "Health Psychology",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "HEA1004",
+      "title": "Sexual Health",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 2,
+      "code": "MNA1132",
+      "title": "Organisational Psychology",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 2,
+      "code": "PSY1020",
+      "title": "Science Communication & Media Skills",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 2,
+      "code": "PSY1030",
+      "title": "PASS Leadership",
+      "ects": 5,
+      "term": "Full year",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+      "selection_rule": "Additional module only if school-approved"
+    },
+    {
+      "year": 3,
+      "title": "Cognition across the Lifespan",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 3,
+      "title": "Computer Applications in Psychology Research",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 3,
+      "title": "INTRA",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 3,
+      "title": "Psychopharmacology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 3,
+      "title": "Advanced Developmental Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 3,
+      "title": "Group Research Project and Advanced Statistics",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 3,
+      "title": "Behaviour Change Across the Lifespan",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 3,
+      "title": "Psychology, Illness and Disability",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 3,
+      "title": "Innovation, Disruption and Sustainability",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Psychological Health, Difficulties and Disorders",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Social Psychology and Contemporary Issues",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Theoretical Issues and Approaches in Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Neuropsychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Psychology Research Project",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Behavioural Neuroscience Methods",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Psychoanalysis",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Law and Neuroscience",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Crime and Psychology",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Psychology of Self-Control",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Counselling and Psychology",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Uaneen Award: DCU’s Leadership and Engagement",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    },
+    {
+      "year": 4,
+      "title": "Talent Management",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology",
+    "https://www.dcu.ie/special-instructions/bpy-2-full-time",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://www.psychologicalsociety.ie/accredited-courses/psi-accredited-undergraduate-courses-4",
+    "https://www.reddit.com/r/AskIreland/comments/1jt4dmk"
+  ]
+}
