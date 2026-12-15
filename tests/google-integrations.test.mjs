@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calendarActivity,weeklyActivity} from '../preview/src/features/account/google-integrations.ts';
+import {applyGoogleImport} from '../preview/src/features/account/google-import.ts';
+
+const event={id:'a',recurringEventId:'series',summary:'Football',start:{dateTime:'2026-07-06T17:00:00+01:00'},end:{dateTime:'2026-07-06T18:00:00+01:00'}};
+test('recurring events use Dublin local time and omit private descriptions',()=>{
+ assert.deepEqual(calendarActivity(event),{id:'a',series:'series',title:'Football',date:'2026-07-06',start:'17:00',end:'18:00'});
+ assert.equal(calendarActivity({...event,visibility:'private'}).title,'Busy');
+ assert.equal(calendarActivity({...event,recurringEventId:undefined}),null);
+ assert.equal(calendarActivity({...event,status:'cancelled'}),null);
+ assert.equal(calendarActivity({...event,transparency:'transparent'}),null);
+ assert.equal(calendarActivity({...event,end:{dateTime:'2026-07-07T18:00:00+01:00'}}),null);
+});
+test('weekly copy only suggested for a consistent observed pattern',()=>{
+ const rows=['2026-07-06','2026-07-13','2026-07-20','2026-07-27'].map(date=>({...calendarActivity(event),date}));
+ assert.deepEqual(weeklyActivity(rows).weeklyDays,[0]);
+ assert.equal(weeklyActivity(rows.filter((_,i)=>i!==1)),null);
+ assert.equal(weeklyActivity(rows.slice(0,2)),null);
+ assert.equal(weeklyActivity(rows.map((r,i)=>i===1?{...r,start:'16:00'}:r)),null);
+});
+test('reviewed imports preserve unrelated data and do not duplicate identical items',()=>{
+ const source={settings:{firstName:'Old',theme:'dark'},subjects:[],tasks:[],events:[]};
+ const review={profile:{firstName:'New'},subjects:['Physics'],tasks:[{id:'task1',title:'Worksheet',due:'2099-01-01',source:'Physics'}],activities:[{id:'weekly',series:'series',title:'Football',date:'',start:'17:00',end:'18:00',weeklyDays:[0]}]};
+ const result=applyGoogleImport(source,review);
+ assert.ok(result.snapshot,result.error);
+ assert.equal(result.snapshot.settings.theme,'dark');
+ assert.equal(result.snapshot.settings.firstName,'New');
+ assert.equal(result.snapshot.events.length,1);
+ assert.equal(result.snapshot.tasks.length,1);
+ assert.equal(result.snapshot.tasks[0].subjectId,result.snapshot.subjects[0].id);
+ const repeated=applyGoogleImport(result.snapshot,review);
+ assert.equal(repeated.snapshot.events.length,1);
+ assert.equal(repeated.snapshot.subjects.length,1);
+ assert.equal(repeated.snapshot.tasks.length,1);
+ assert.equal(source.events.length,0);
+});
+test('conflicting activity import is rejected without changing the original',()=>{
+ const source={settings:{},subjects:[],events:[],tasks:[]};
+ const first={id:'a',series:'a',title:'Training',date:'',start:'17:00',end:'18:00',weeklyDays:[0]};
+ const result=applyGoogleImport(source,{activities:[first,{...first,id:'b',series:'b',title:'Lesson',start:'17:30'}]});
+ assert.ok(result.error);
+ assert.deepEqual(source.events,[]);
+});
