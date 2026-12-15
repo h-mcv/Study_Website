@@ -75,3 +75,22 @@ test('master deep_research is not lost: all 146 active records and DN670 detail 
  const links=JSON.parse(readFileSync(new URL('comparison-links.json',deepDirectory),'utf8'));assert.deepEqual(links['ucd-economics-ems-economics-finance'],['DN670','DN700','DN710']);
  assert.ok(Object.entries(links).every(([id,codes])=>groups.some(g=>g.id===id&&g.codes.every(code=>codes.includes(code)))&&codes.every(code=>courses.some(c=>c.code===code))));
 });
+
+const supplementalDirectory=new URL('../preview/src/features/cao/supplemental/',import.meta.url);
+test('master catalogue public section audit: all approved original course text is retained',()=>{
+ const baseline=JSON.parse(readFileSync(new URL('./fixtures/university-master-public-coverage.json',import.meta.url),'utf8'));
+ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return h.toString(16).padStart(8,'0')}
+ const map=new Map(courses.map(c=>[c.code,c]));
+ assert.equal(baseline.length,1406);assert.equal(baseline.reduce((n,r)=>n+r.s.length,0),1933);
+ for(const row of baseline){const c=map.get(row.c);assert.ok(c,row.c+' missing');assert.equal(hash(c.summary),row.summary,row.c+' original catalogue summary changed');const hs=new Set(c.sections.map(s=>hash(s.text)));for(const [index,h] of row.s)assert.ok(hs.has(h),row.c+' approved section '+index+' missing');}
+});
+test('supplemental source audit preserves admissions, comparisons and college details',()=>{
+ const facts=readdirSync(supplementalDirectory).filter(n=>/^facts-.*\.json$/.test(n)).flatMap(n=>JSON.parse(readFileSync(new URL(n,supplementalDirectory),'utf8')));
+ assert.equal(facts.length,710);assert.equal(facts.reduce((n,r)=>n+r.facts.length,0),1527);assert.equal(new Set(facts.map(r=>r.code)).size,710);assert.ok(facts.every(r=>courses.some(c=>c.code===r.code)));
+ assert.ok(facts.find(r=>r.code==='DC001').facts.some(f=>f.label==='Historical QQI/FET allocation'));
+ const details=JSON.parse(readFileSync(new URL('comparison-details.json',supplementalDirectory),'utf8'));assert.equal(details.length,28);assert.equal(details.reduce((n,r)=>n+r.sections.length,0),49);
+ assert.ok(details.every(r=>groups.some(g=>g.id===r.id)));
+ assert.equal(details.find(r=>r.id==='engineering-ireland').sections.find(s=>s.title==='Additional routes (catalogue inventory only)').value.length,52);
+ assert.equal(details.find(r=>r.id==='engineering-ireland').sections.find(s=>s.title==='Engineering disciplines and pathways').value.length,8);
+ const collegeDetails=JSON.parse(readFileSync(new URL('college-details.json',supplementalDirectory),'utf8'));assert.equal(collegeDetails.length,28);assert.ok(collegeDetails.every(r=>colleges.some(c=>c.institution===r.institution)));
+});

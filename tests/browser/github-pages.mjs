@@ -67,6 +67,15 @@ try{
  await efComparison.getByRole('button',{name:/DN670 · Economics and Finance/}).waitFor();
  await efComparison.getByRole('heading',{name:'Key differences',exact:true}).first().waitFor();
  assert.equal(new URL(page.url()).searchParams.get('course'),'DN670');
+ await page.goto(origin+base+'university-tools/?course=DC001');
+ await explorer.getByRole('heading',{name:'Additional admissions information',exact:true}).waitFor();
+ const additional=explorer.locator('details').filter({has:explorer.getByRole('heading',{name:'Additional admissions information',exact:true})}).first();
+ if(!(await additional.evaluate(el=>el.open)))await additional.locator('summary').click();
+ await additional.getByText('Historical QQI/FET allocation',{exact:true}).waitFor();
+ await page.goto(origin+base+'university-tools/?course=DN150');
+ const national=explorer.getByRole('region',{name:'Written comparisons',exact:true});
+ await national.getByText('Engineering disciplines and pathways',{exact:true}).waitFor({state:'attached'});
+ await national.getByText('Additional routes (catalogue inventory only)',{exact:true}).waitFor({state:'attached'});
  await page.goto(origin+base+'university-tools/?course=TR018');
  await explorer.getByRole('heading',{name:'Detailed course research',exact:true}).waitFor();
  await explorer.getByRole('heading',{name:'Modules and curriculum',exact:true}).waitFor();

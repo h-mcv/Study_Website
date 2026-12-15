@@ -37,9 +37,22 @@ export function loadResearch(code:string):Promise<CourseResearchProfile|null>{
  const pending=Promise.all([load?load().then(row=>row as CourseResearchProfile):Promise.resolve(null),loadDeep(code)]).then(([current,deep])=>mergeResearch(current,deep)).catch(error=>{cache.delete(code);throw error;});
  cache.set(code,pending);return pending;
 }
+const supplementalFacts=import.meta.glob('./supplemental/facts-*.json',{import:'default'});
+type AdditionalFactRow={code:string;facts:ResearchFact[]};
 let extras:Promise<Map<string,ResearchFact[]>>|undefined;
 export function loadAdditionalFacts(){
- if(!extras)extras=import('./research/extra-facts.json').then(m=>new Map((m.default as {code:string;facts:ResearchFact[]}[]).map(row=>[row.code,row.facts]))).catch(error=>{extras=undefined;throw error;});
+ if(!extras)extras=Promise.all([import('./research/extra-facts.json').then(m=>m.default),...Object.values(supplementalFacts).map(load=>load())]).then(chunks=>{
+  const result=new Map<string,ResearchFact[]>();
+  for(const chunk of chunks){
+   if(!Array.isArray(chunk))throw Error('Invalid supplemental admissions data');
+   for(const row of chunk as AdditionalFactRow[]){
+    const facts=result.get(row.code)??[];
+    for(const fact of row.facts)if(!facts.some(f=>normal(f.label)===normal(fact.label)&&JSON.stringify(f.value)===JSON.stringify(fact.value)))facts.push(fact);
+    result.set(row.code,facts);
+   }
+  }
+  return result;
+ }).catch(error=>{extras=undefined;throw error;});
  return extras;
 }
 export async function researchEvidence(codes:readonly string[],question:string,budget=4500){
