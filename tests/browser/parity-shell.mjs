@@ -756,7 +756,7 @@ try{
   const settingsModal=account.page.getByRole('dialog',{name:'Settings',exact:true});
   await settingsModal.getByRole('heading',{name:'Settings',exact:true}).waitFor();
   assert.equal(account.page.url(),settingsUrl);
-  await settingsModal.getByRole('button',{name:production?'Sign out':'Sign out of staging'}).waitFor();
+  await settingsModal.getByRole('button',{name:production?'Sign out':'Sign out of staging',exact:true}).waitFor();
   const profile=settingsModal.getByRole('form',{name:'Profile settings'});
   const yearChoices=profile.getByRole('group',{name:'School year',exact:true});
   assert.equal(await yearChoices.getByRole('button',{name:'6th Year',exact:true}).getAttribute('aria-pressed'),'true');
