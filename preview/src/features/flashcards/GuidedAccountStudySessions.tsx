@@ -18,7 +18,7 @@ import { type SaveAccountChange } from './AccountFlashcardEditor.tsx';
 import { adaptiveGradingInput,decodeAdaptiveGrade } from './adaptive-grading.ts';
 import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 
-import { adaptiveRefillScope,guidedGenerationAllowed } from './adaptive-bank.ts';
+import { adaptiveRefillScope,guidedGenerationAllowed,isAdaptiveReview } from './adaptive-bank.ts';
 import { requestAdaptiveBatch,applyGeneratedQuestions,type GenerationPlan,type GeneratedQuestion } from './adaptive-generation.ts';
 
 import { readDiagramTask } from './stored-diagram-task.ts';
@@ -53,11 +53,11 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
   const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
   const savedWorkingResults=result&&Array.isArray(result.workingResults)?result.workingResults:null;
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
-  const feed=entry.raw.nativeBankFeed===true;
+  const feed=isAdaptiveReview(entry.raw,entry.queue);
   const duration=useResponseDuration(feed&&!result&&!diagram&&recording.kind==='none'&&!entry.pendingAnswer&&!entry.raw.timelineQuestionId);
 
   async function pause(response: StudyAnswer) {
-    if (await save({ kind: 'checkpoint', ...cursor, answer: response })) close();
+    if (await save({ kind: feed?'pause-bank':'checkpoint', ...cursor, answer: response })) close();
   }
   async function reveal(){
     if(marking||!answer.trim())return;
@@ -177,9 +177,9 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
   );
 }
 
-export function GuidedAccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader, embedded=false,onStudyActiveChange }: {
+export function GuidedAccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader, embedded=false,onStudyActiveChange,onPause }: {
   snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
-  select: (id: string | null) => void; save: SaveAccountChange;embedded?:boolean;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;
+  select: (id: string | null) => void; save: SaveAccountChange;embedded?:boolean;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;onPause?:()=>void;
 }) {
   const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
@@ -200,7 +200,7 @@ export function GuidedAccountStudySessions({ snapshot, revision, selected, selec
         const updated=applyGeneratedQuestions(state,plan,questions);
         if('error' in updated)return updated;
         return applyStoredStudyCommand(updated.snapshot,{kind:'advance',sessionId:current.id,questionId:current.current.id});
-      })} close={() => select(null)} />
+      })} close={onPause&&!embedded&&isAdaptiveReview(current.raw,current.queue)?onPause:() => select(null)} />
   );
 
   if(embedded)return <p role="status">This review is completed or unavailable. Your saved answers remain in your account.</p>;

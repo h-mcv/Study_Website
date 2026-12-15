@@ -14,6 +14,7 @@ import { adaptiveGradingInput,decodeAdaptiveGrade } from './adaptive-grading.ts'
 import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 
 import { adaptiveRefillScope,isAdaptiveReview } from './adaptive-bank.ts';
+import {GuidedAccountStudySessions} from './GuidedAccountStudySessions';
 import {ParityContext} from '../../parity/presentation';
 import {AdaptiveSessionLayout} from './AdaptiveSessionLayout';
 import { requestAdaptiveBatch,applyGeneratedQuestions,type GenerationPlan,type GeneratedQuestion } from './adaptive-generation.ts';
@@ -227,6 +228,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
   const history: unknown[] = Array.isArray(learning.reviewHistory) ? learning.reviewHistory : [];
   const sessions: unknown[] = Array.isArray(learning.sessions) ? learning.sessions : [];
   const completed = sessions.filter(row => isRecord(row) && row.status === 'completed').slice(-10).reverse();
+  if(current&&(current.raw.nativeGuidedFeed===true||current.queue.some(q=>isRecord(q.taskData)&&['exactRecallAnswers','numericCriterion','algebraCriterion','workingCriterion','mathVariantV1'].some(key=>Object.hasOwn(q.taskData as object,key)))))return <GuidedAccountStudySessions snapshot={snapshot} revision={revision} selected={selected} select={select} save={save} request={request} readRecording={readRecording} courseReader={courseReader} {...(onPause?{onPause}:{})}/>;
   if (current) return (
     <SessionQuestion key={JSON.stringify([current.id, current.raw.round, current.index, current.current.id])}
       entry={current} snapshot={snapshot} request={request} readRecording={readRecording} courseReader={courseReader} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
