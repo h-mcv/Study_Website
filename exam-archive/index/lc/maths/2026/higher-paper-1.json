@@ -1,0 +1,1675 @@
+{
+  "formatVersion": 1,
+  "cycle": "lc",
+  "subject": "maths",
+  "year": 2026,
+  "level": "higher",
+  "paperNumber": 1,
+  "paperFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+  "paperSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+  "schemeFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+  "schemeSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+  "sourcePacket": 1,
+  "review": {
+    "topicClassification": "source-read",
+    "schemeScale": "source-read",
+    "cropGeometry": "candidate; shared stimuli and exact answer boxes require visual review",
+    "autoMarkingEnabled": false
+  },
+  "coordinateSystem": "physical PDF page, percent, top-left [left,top,right,bottom]",
+  "generalSchemePages": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "paperInstructionsPage": 3,
+  "scoring": {
+    "maximum": 300,
+    "sections": [
+      {
+        "id": "A",
+        "chooseBest": 5,
+        "parents": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6"
+        ],
+        "max": 150
+      },
+      {
+        "id": "B",
+        "chooseBest": 3,
+        "parents": [
+          "Q7",
+          "Q8",
+          "Q9",
+          "Q10"
+        ],
+        "max": 150
+      }
+    ]
+  },
+  "parents": [
+    {
+      "key": "Q1",
+      "max": 30,
+      "parts": [
+        "Q1A",
+        "Q1B",
+        "Q1C"
+      ]
+    },
+    {
+      "key": "Q2",
+      "max": 30,
+      "parts": [
+        "Q2A",
+        "Q2BI",
+        "Q2BII"
+      ]
+    },
+    {
+      "key": "Q3",
+      "max": 30,
+      "parts": [
+        "Q3A",
+        "Q3BI",
+        "Q3BII"
+      ]
+    },
+    {
+      "key": "Q4",
+      "max": 30,
+      "parts": [
+        "Q4A",
+        "Q4B",
+        "Q4C"
+      ]
+    },
+    {
+      "key": "Q5",
+      "max": 30,
+      "parts": [
+        "Q5A",
+        "Q5B",
+        "Q5C"
+      ]
+    },
+    {
+      "key": "Q6",
+      "max": 30,
+      "parts": [
+        "Q6A",
+        "Q6B",
+        "Q6C"
+      ]
+    },
+    {
+      "key": "Q7",
+      "max": 50,
+      "parts": [
+        "Q7A",
+        "Q7B",
+        "Q7C",
+        "Q7D",
+        "Q7E",
+        "Q7F"
+      ]
+    },
+    {
+      "key": "Q8",
+      "max": 50,
+      "parts": [
+        "Q8A",
+        "Q8B",
+        "Q8C",
+        "Q8D",
+        "Q8E",
+        "Q8F"
+      ]
+    },
+    {
+      "key": "Q9",
+      "max": 50,
+      "parts": [
+        "Q9AB",
+        "Q9C",
+        "Q9D",
+        "Q9E",
+        "Q9F",
+        "Q9G"
+      ]
+    },
+    {
+      "key": "Q10",
+      "max": 50,
+      "parts": [
+        "Q10A",
+        "Q10B",
+        "Q10C",
+        "Q10D",
+        "Q10E",
+        "Q10F"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "Q1A",
+      "parent": "Q1",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Surds",
+        "Radical equations",
+        "Solving equations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 4,
+          "rect": [
+            5,
+            16,
+            96,
+            50
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        7
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q1B",
+      "parent": "Q1",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Rearranging formulae",
+        "Algebraic fractions",
+        "Subject of a formula"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 4,
+          "rect": [
+            5,
+            50,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        7
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q1C",
+      "parent": "Q1",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Cubic equations",
+        "Polynomial division",
+        "Factor theorem",
+        "Quadratic factorisation"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 5,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        8,
+        9
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2A",
+      "parent": "Q2",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Infinite geometric series",
+        "Recurring decimals",
+        "Fractions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 6,
+          "rect": [
+            5,
+            8,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        10
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2BI",
+      "parent": "Q2",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Financial maths",
+        "APR",
+        "Equivalent interest rates",
+        "Compound interest"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 7,
+          "rect": [
+            5,
+            8,
+            96,
+            28
+          ]
+        }
+      ],
+      "contextPages": [
+        7
+      ],
+      "schemePages": [
+        11
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2BII",
+      "parent": "Q2",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Financial maths",
+        "Loan repayments",
+        "Annuities",
+        "Compound interest"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 7,
+          "rect": [
+            5,
+            28,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        7
+      ],
+      "schemePages": [
+        12
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3A",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Differentiation",
+        "Product rule",
+        "Chain rule",
+        "Trigonometric derivatives",
+        "Exact values"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 8,
+          "rect": [
+            5,
+            8,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        13
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3BI",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Integration",
+        "Antiderivatives",
+        "Constant of integration",
+        "Tangent slope"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 9,
+          "rect": [
+            5,
+            15,
+            96,
+            52
+          ]
+        }
+      ],
+      "contextPages": [
+        9
+      ],
+      "schemePages": [
+        14
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3BII",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Integration",
+        "Constant of integration",
+        "Initial conditions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 9,
+          "rect": [
+            5,
+            52,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        9
+      ],
+      "schemePages": [
+        15
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4A",
+      "parent": "Q4",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Complex numbers",
+        "Complex conjugates",
+        "Complex arithmetic"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 10,
+          "rect": [
+            5,
+            12,
+            96,
+            39
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        16
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4B",
+      "parent": "Q4",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Complex numbers",
+        "De Moivre’s theorem",
+        "Polar form",
+        "Modulus and argument"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 10,
+          "rect": [
+            5,
+            39,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        17
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4C",
+      "parent": "Q4",
+      "section": "A",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "topics": [
+        "Complex numbers",
+        "Polar form",
+        "Multiplication",
+        "Modulus and argument"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 11,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        18
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5A",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Indices",
+        "Fractional powers",
+        "Negative powers"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 12,
+          "rect": [
+            5,
+            8,
+            96,
+            33
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        19
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5B",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Sets",
+        "Venn diagrams",
+        "Rational and irrational numbers",
+        "Indices"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 12,
+          "rect": [
+            5,
+            33,
+            96,
+            94
+          ]
+        },
+        {
+          "page": 13,
+          "rect": [
+            5,
+            6,
+            96,
+            48
+          ]
+        }
+      ],
+      "contextPages": [
+        12,
+        13
+      ],
+      "schemePages": [
+        19,
+        20
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5C",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Logarithms",
+        "Exponential equations",
+        "Change of base"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 13,
+          "rect": [
+            5,
+            48,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        20
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6A",
+      "parent": "Q6",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Proof by induction",
+        "Factorials",
+        "Exponential inequalities"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 14,
+          "rect": [
+            5,
+            8,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        21
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6B",
+      "parent": "Q6",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Factorials",
+        "Quadratic equations",
+        "Natural numbers"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 15,
+          "rect": [
+            5,
+            6,
+            96,
+            38
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        22
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6C",
+      "parent": "Q6",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Geometric sequences",
+        "Geometric series",
+        "Inequalities"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 15,
+          "rect": [
+            5,
+            38,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        23
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7A",
+      "parent": "Q7",
+      "section": "B",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        2,
+        5
+      ],
+      "topics": [
+        "Functions",
+        "Substitution",
+        "Time conversion",
+        "Volume"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 16,
+          "rect": [
+            5,
+            27,
+            96,
+            46
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        24
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7B",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Differentiation",
+        "Rates of change",
+        "Polynomial derivatives"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 16,
+          "rect": [
+            5,
+            46,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        16
+      ],
+      "schemePages": [
+        24
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7C",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Differentiation",
+        "Increasing and decreasing functions",
+        "Quadratic inequalities"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 17,
+          "rect": [
+            5,
+            6,
+            96,
+            34
+          ]
+        }
+      ],
+      "contextPages": [
+        16
+      ],
+      "schemePages": [
+        25
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7D",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Related rates",
+        "Chain rule",
+        "Volume of a cylinder",
+        "Differentiation"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 17,
+          "rect": [
+            5,
+            34,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        16,
+        17
+      ],
+      "schemePages": [
+        26
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7E",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Optimisation",
+        "Differentiation",
+        "Local minimum",
+        "Rational functions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 18,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        27
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7F",
+      "parent": "Q7",
+      "section": "B",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        2,
+        5
+      ],
+      "topics": [
+        "Domain of functions",
+        "Rational functions",
+        "Continuity"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 19,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        18
+      ],
+      "schemePages": [
+        28
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8A",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        2,
+        5
+      ],
+      "topics": [
+        "Exponential functions",
+        "Substitution",
+        "Rounding"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 20,
+          "rect": [
+            5,
+            30,
+            96,
+            54
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        29
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8B",
+      "parent": "Q8",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Exponential functions",
+        "Negative exponents",
+        "Significant figures"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 20,
+          "rect": [
+            5,
+            54,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        20
+      ],
+      "schemePages": [
+        29
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8C",
+      "parent": "Q8",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Exponential equations",
+        "Logarithms"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 21,
+          "rect": [
+            5,
+            6,
+            96,
+            40
+          ]
+        }
+      ],
+      "contextPages": [
+        20
+      ],
+      "schemePages": [
+        30
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8D",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Differentiation",
+        "Exponential functions",
+        "Chain rule"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 21,
+          "rect": [
+            5,
+            40,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        20
+      ],
+      "schemePages": [
+        31
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8E",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "topics": [
+        "Linear approximation",
+        "Tangent",
+        "Exponential functions",
+        "Convexity"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 22,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        32
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8F",
+      "parent": "Q8",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Simultaneous equations",
+        "Ratio",
+        "Linear equations",
+        "Word problems"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 23,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        33
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9AB",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Arithmetic sequences",
+        "Number patterns",
+        "Arithmetic series",
+        "Tables"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 24,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        34
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9C",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Arithmetic series",
+        "Quadratic sequences",
+        "Simultaneous equations",
+        "Finite differences"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 25,
+          "rect": [
+            5,
+            6,
+            96,
+            42
+          ]
+        }
+      ],
+      "contextPages": [
+        24
+      ],
+      "schemePages": [
+        35
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9D",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Sequences",
+        "Symmetry",
+        "Number patterns"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 25,
+          "rect": [
+            5,
+            42,
+            96,
+            63
+          ]
+        }
+      ],
+      "contextPages": [
+        24
+      ],
+      "schemePages": [
+        36
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9E",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Arithmetic sequences",
+        "Nth term"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 25,
+          "rect": [
+            5,
+            63,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        24
+      ],
+      "schemePages": [
+        36
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9F",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Algebraic fractions",
+        "Substitution",
+        "Rearranging expressions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 26,
+          "rect": [
+            5,
+            27,
+            96,
+            50
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        36
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9G",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Algebraic fractions",
+        "Quadratic equations",
+        "Domain restrictions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 26,
+          "rect": [
+            5,
+            50,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        26
+      ],
+      "schemePages": [
+        37
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10A",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Functions",
+        "Graph transformations",
+        "Horizontal translations",
+        "Vertical translations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 27,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        38
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10B",
+      "parent": "Q10",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Periodic functions",
+        "Period",
+        "Graph transformations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 28,
+          "rect": [
+            5,
+            6,
+            96,
+            60
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        39
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10C",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Definite integration",
+        "Signed area",
+        "Piecewise linear functions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 28,
+          "rect": [
+            5,
+            60,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        28
+      ],
+      "schemePages": [
+        40
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10D",
+      "parent": "Q10",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Differentiation",
+        "Derivative graphs",
+        "Piecewise linear functions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 29,
+          "rect": [
+            5,
+            6,
+            96,
+            41
+          ]
+        }
+      ],
+      "contextPages": [
+        28,
+        29
+      ],
+      "schemePages": [
+        41
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10E",
+      "parent": "Q10",
+      "section": "B",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "topics": [
+        "Definite integration",
+        "Linearity of integration",
+        "Area"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 29,
+          "rect": [
+            5,
+            41,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        42
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10F",
+      "parent": "Q10",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Polynomial identities",
+        "Equating coefficients",
+        "Linear functions",
+        "Graph interpretation"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 30,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        43
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    }
+  ]
+}
