@@ -1,4 +1,5 @@
-import {useContext,useEffect,useId,useLayoutEffect,useRef,useState,type ChangeEvent,type FormEvent,type KeyboardEvent} from 'react';
+import {useCallback,useContext,useEffect,useId,useLayoutEffect,useRef,useState,type ChangeEvent,type FormEvent,type KeyboardEvent} from 'react';
+import {variant} from '../../site';
 import {ParityContext} from '../../parity/presentation';
 import {TimetableDialog} from '../planner/TimetableDialog';
 import '../planner/legacy-timetable.css';
@@ -22,7 +23,7 @@ function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;
  return url?<img src={url} alt="Shared chat attachment" style={{maxWidth:'100%',maxHeight:420,objectFit:'contain'}}/>:<><Button variant="outline" disabled={status==='Loading attachment…'} onClick={()=>void load()}>View attachment</Button>{status&&<p role="status">{status}</p>}</>;
 }
 
-export function ChatWorkspace({service,owner,ownName='',unreadRooms=[],onPendingChange,onRoomChange}:{service:StudyChat;owner:string;ownName?:string;unreadRooms?:readonly string[];onPendingChange:(pending:boolean)=>void;onRoomChange?:((roomId:string|null)=>void)|undefined}){
+function StudyChatWorkspace({service,owner,ownName='',unreadRooms=[],onPendingChange,onRoomChange}:{service:StudyChat;owner:string;ownName?:string;unreadRooms?:readonly string[];onPendingChange:(pending:boolean)=>void;onRoomChange?:((roomId:string|null)=>void)|undefined}){
  const parity=!!useContext(ParityContext);const [composer,setComposer]=useState<'room'|'direct'|null>(null);
  const dialogForm=useId();
  const [roomTab,setRoomTab]=useState('chat'),[leaderboard,setLeaderboard]=useState<ChatRoomScore[]|null>(null);
@@ -256,4 +257,29 @@ export function ChatWorkspace({service,owner,ownName='',unreadRooms=[],onPending
    {notice&&<p role="status">{notice}</p>}
   </TimetableDialog>}
  </section>;
+}
+
+
+const HELLO_CHAT_URL='https://hello-private-connections.lovable.app/app/chat/';
+
+/** Hello is a separate service: never forward StudyLC credentials or account data. */
+function HelloChatSwitcher(props:Parameters<typeof StudyChatWorkspace>[0]){
+ const [mode,setMode]=useState<'hello'|'study'>('hello');
+ const [pending,setPending]=useState(false);
+ const onPendingChange=useCallback((value:boolean)=>{setPending(value);props.onPendingChange(value);},[props.onPendingChange]);
+ return <div className="sl-stack hello-chat-switcher">
+  <div className="hello-chat-toolbar">
+   <Segmented label="Chat service" options={[{id:'hello',label:'Hello',disabled:pending},{id:'study',label:'StudyLC Chat'}]} value={mode} onChange={id=>{if(id==='study')setMode('study');else if(id==='hello'&&!pending)setMode('hello');}}/>
+   {mode==='hello'&&<a href={HELLO_CHAT_URL} target="_blank" rel="noopener noreferrer" className="hello-chat-external">Open Hello in new tab ↗</a>}
+  </div>
+  {mode==='hello'?<section className="hello-chat-panel" aria-label="Hello chat">
+   <p className="hello-chat-note">Sign in with your Hello account. If login or chat does not load here, open Hello in a new tab.</p>
+   <iframe className="hello-chat-frame" title="Hello chat" src={HELLO_CHAT_URL} referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"/>
+  </section>:<StudyChatWorkspace {...props} onPendingChange={onPendingChange}/>}
+  {mode==='study'&&pending&&<p className="small" role="status">Finish sending or clear your draft before switching to Hello.</p>}
+ </div>;
+}
+
+export function ChatWorkspace(props:Parameters<typeof StudyChatWorkspace>[0]){
+ return variant==='lc'?<HelloChatSwitcher {...props}/>:<StudyChatWorkspace {...props}/>;
 }

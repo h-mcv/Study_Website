@@ -14,3 +14,15 @@
 .parity-surface .chat-search-results { display:grid; gap:8px; margin-top:12px; }
 .parity-surface .chat-search-results .topic-row { align-items:center; justify-content:space-between; }
 @media(max-width:430px) { .parity-surface .chat-search-form { grid-template-columns:minmax(0,1fr); } }
+
+/* Hello is hosted separately; keep the service selector visible outside its frame. */
+.hello-chat-switcher { min-width:0; width:100%; }
+.hello-chat-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; }
+.hello-chat-external { font-size:0.875rem; overflow-wrap:anywhere; }
+.hello-chat-panel { min-width:0; display:grid; gap:8px; }
+.hello-chat-note { margin:0; font-size:0.875rem; color:var(--muted,currentColor); }
+.hello-chat-frame { display:block; width:100%; height:clamp(420px,calc(100dvh - 180px),1000px); border:1px solid var(--border,#d4d4d8); border-radius:12px; background:#fff; }
+@media(max-width:600px) {
+ .hello-chat-toolbar { align-items:flex-start; }
+ .hello-chat-frame { height:clamp(340px,calc(100dvh - 200px),850px); }
+}
