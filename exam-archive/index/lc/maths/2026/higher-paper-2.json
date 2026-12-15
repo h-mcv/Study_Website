@@ -413,7 +413,94 @@
       "schemePages": [
         50
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "geometric-construction"
+      ],
+      "skills": [
+        "axial symmetry",
+        "reflection",
+        "geometric construction",
+        "show construction lines"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-two-higher-level-ev.pdf",
+          "sourceSha256": "15dc629eb04c0b751e218b5dfa8324eab688fc75ae4d804cc414dfb241b90dba",
+          "regions": [
+            {
+              "page": 8,
+              "rect": [
+                9.23873,
+                9.02699,
+                91.04347,
+                53.68681
+              ]
+            }
+          ],
+          "rawText": "(a) \nThe diagram below shows the triangle 𝑡𝑡 and the line 𝑙𝑙. \n \nConstruct the image of the triangle 𝑡𝑡 under axial symmetry in 𝑙𝑙.   \n \nShow all construction lines clearly.   \nIf you use measurements, write them in an appropriate place on your solution. \n          \n \n𝑙𝑙 \n𝑡𝑡 \n",
+          "text": "(a) The diagram below shows the triangle t and the line l.\nConstruct the image of the triangle t under axial symmetry in l.\nShow all construction lines clearly.\nIf you use measurements, write them in an appropriate place on your solution.",
+          "figures": [
+            {
+              "page": 8,
+              "rect": [
+                14.27804,
+                18.29152,
+                90.53954,
+                53.44926
+              ],
+              "kind": "diagram-and-answer-space",
+              "alt": "Triangle t to the left of line l; draw the reflected image in the original construction box."
+            }
+          ],
+          "review": "visually checked against original PDF; normalize duplicated math glyphs and exclude neighboring hidden text"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 50,
+              "rect": [
+                9.40671,
+                7.60059,
+                93.05919,
+                45.24726
+              ]
+            }
+          ],
+          "rawText": "(a) \nAccurate image drawn, with either \nconstruction lines (line segments and arcs of \ncircles) and/or relevant lengths measured \nand marked in.   \nNote that, for example, one side could be \nreflected in 𝑙𝑙, and the triangle then \nconstructed using the other two side lengths \nor two angle measurements.  \n \nPerpendiculars from vertices of t to l:  \n4∙1 cm,  1∙2 cm, 6∙9 cm \nSides of t: 3∙3 cm, 4∙8 cm, 6∙2 cm \nAngles in t: 32°, 50°, 98° \n \nScale 10C (0, 3, 7, 10) \nTolerance: ±3 mm \nLow Partial Credit \n• Work of merit, for example, one relevant \nline drawn or one relevant measurement \nindicated \n• Reasonable image of triangle drawn under a \ndifferent transformation (translation, \nrotation, central symmetry, axial symmetry \nin a line other than the given line) \nHigh Partial Credit \n• Correct image (triangle) drawn, but no \nconstruction lines or measurements \n• Two vertices reflected correctly, with the \nrequired construction lines / measurements \nNote re * \n• Apply a * if one construction line / \nmeasurement is missing, otherwise correct 𝑉𝜋𝜋\n",
+          "text": "Accurate image drawn, with either construction lines (line segments and arcs of circles) and/or relevant lengths measured and marked in. Note that, for example, one side could be reflected in l, and the triangle then constructed using the other two side lengths or two angle measurements.\nPerpendiculars from vertices of t to l: 4.1 cm, 1.2 cm, 6.9 cm. Sides of t: 3.3 cm, 4.8 cm, 6.2 cm. Angles in t: 32°, 50°, 98°.\nScale 10C (0, 3, 7, 10). Tolerance: ±3 mm.\nLow Partial Credit: Work of merit, for example, one relevant line drawn or one relevant measurement indicated; reasonable image of triangle drawn under a different transformation (translation, rotation, central symmetry, axial symmetry in a line other than the given line).\nHigh Partial Credit: Correct image (triangle) drawn, but no construction lines or measurements; two vertices reflected correctly, with the required construction lines / measurements.\nNote re *: Apply a * if one construction line / measurement is missing, otherwise correct.",
+          "figures": [],
+          "review": "visually checked original row; general scheme conditions still pending"
+        },
+        "answerRegions": [
+          {
+            "page": 8,
+            "rect": [
+              14.27804,
+              18.29152,
+              90.53954,
+              53.44926
+            ],
+            "kind": "construction-box",
+            "tools": [
+              "ink",
+              "text",
+              "math",
+              "line",
+              "arc"
+            ],
+            "requiresPhysicalScale": true
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q3B",
