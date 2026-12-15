@@ -15,7 +15,7 @@
     "schemeScale": "source-read",
     "cropGeometry": "candidate; shared stimuli and exact answer boxes require visual review",
     "autoMarkingEnabled": false,
-    "contentEnrichment": "Q1A–Q3BII original question and scheme crop data recorded; raw extraction, final crop verification and editor integration pending for newly enriched entries"
+    "contentEnrichment": "Q1A–Q6C enriched with original question and marking scheme regions, normalized content, figures and answer regions; raw text and final validation pending for partial records"
   },
   "coordinateSystem": "physical PDF page, percent, top-left [left,top,right,bottom]",
   "generalSchemePages": [
@@ -1220,7 +1220,78 @@
       "schemePages": [
         16
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "complex-arithmetic"
+      ],
+      "skills": [
+        "complex conjugation",
+        "expand products",
+        "simplify imaginary powers"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                38.24591
+              ]
+            }
+          ],
+          "text": "In this question, i² = −1.\n(a) u is the complex number u = 3 − 7i. The conjugate of u is ū.\nWrite 2ū + 5iu in the form a + bi, where a,b ∈ ℝ.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 16,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                45.1285
+              ]
+            }
+          ],
+          "text": "ū = 3 + 7i. 2(3+7i)+5i(3−7i) (S1) = 6+14i+15i−35i² (S2) = 6+35+29i = 41+29i (S3). Scale 10C (0,3,7,10). If i² is not shown or dealt with, at most Low Partial Credit. Steps: correct substitution; expand both products before simplification; answer in correct form. Low: work of merit such as 3+7i or some correct substitution. High: two steps correct.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 10,
+            "rect": [
+              13.87489,
+              19.00418,
+              90.05241,
+              37.52138
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q4B",
@@ -1256,7 +1327,92 @@
       "schemePages": [
         17
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "apply-theorem"
+      ],
+      "skills": [
+        "modulus",
+        "argument",
+        "de Moivre’s theorem",
+        "exact rectangular form"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                38.48347,
+                91.04347,
+                85.04371
+              ]
+            }
+          ],
+          "text": "(b) Use de Moivre’s theorem to find the value of (3 − √3 i)⁸. Give your answer in the form a + bi, where a,b ∈ ℝ.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 17,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                74.58078
+              ]
+            }
+          ],
+          "text": "r=√(3²+(√3)²)=√12 (S1). Reference angle tan⁻¹(√3/3)=30° or π/6. θ=330° or −30° (11π/6 or −π/6) (S2). Apply de Moivre: (√12)⁸[cos(8×330°)+i sin(8×330°)] (S3) = 12⁴(cos120°+i sin120°)=20736(−1/2+i√3/2) (F*) = −10368+10368√3 i (S4). Scale 15D (0,3,8,12,15). Engage with polar form or de Moivre to earn any credit; no credit for unsupported correct answer. Four steps: r, θ, de Moivre, rectangular form; step 4 requires an attempt at de Moivre. Low: work of merit finding r or θ or using theorem. Mid: two steps. High: three steps. Apply * for factored a(b+ci) form or rounded imaginary part.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 10,
+            "rect": [
+              13.87489,
+              43.92341,
+              90.05241,
+              84.31918
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [
+          {
+            "page": 10,
+            "rect": [
+              9.23873,
+              8.67066,
+              91.04347,
+              11.16496
+            ],
+            "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+            "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+            "readOnly": true
+          }
+        ],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q4C",
@@ -1292,7 +1448,92 @@
       "schemePages": [
         18
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "construct-example"
+      ],
+      "skills": [
+        "polar multiplication",
+        "modulus",
+        "periodic angles",
+        "sign cases"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 11,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                59.98195
+              ]
+            }
+          ],
+          "text": "(c) w and v are the following two complex numbers, where a,b ∈ ℝ and θ is an angle in degrees:\nw = a(cos 160° + i sin 160°), v = b(cos θ + i sin θ).\nFor these two numbers, |w| = 5 and vw = −15. Use this information to find one possible set of values of a, b and θ.\na = ________, b = ________, θ = ________.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 18,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                62.70486
+              ]
+            }
+          ],
+          "text": "|a|=5, |b|=3. If both positive or both negative, θ=20° modulo 360°; if signs differ, θ=−160° or 200° modulo 360°. Example a=5 (S1), b=3 (S2); 15[cos(160+θ)+i sin(160+θ)]=−15, so 160+θ=180 (S3), θ=20° (S4). Scale 5D (0,2,3,4,5). Accept unsupported correct answer. Writing v=±3 and w=±5 without a,b is work of merit. Four steps: a, b, generates 160+θ, matching θ. If step 3 incorrect at most Mid Partial Credit. Low: work of merit, such as modulus formula or product expression. Mid: two steps. High: three including step 3.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 11,
+            "rect": [
+              13.87489,
+              22.0211,
+              90.05241,
+              59.05549
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [
+          {
+            "page": 10,
+            "rect": [
+              9.23873,
+              8.67066,
+              91.04347,
+              11.16496
+            ],
+            "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+            "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+            "readOnly": true
+          }
+        ],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q5A",
@@ -1326,7 +1567,121 @@
       "schemePages": [
         19
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "table-completion",
+        "short-answer"
+      ],
+      "skills": [
+        "express powers",
+        "negative indices",
+        "fractional indices"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                31.3569
+              ]
+            }
+          ],
+          "text": "(a) Write each of the following numbers in the form 4ʳ, where r ∈ ℚ. Numbers: 64, 1/16, 2. Complete the corresponding three cells in the table.",
+          "figures": [
+            {
+              "page": 12,
+              "rect": [
+                14.11006,
+                11.52128,
+                90.53954,
+                30.76302
+              ],
+              "kind": "table",
+              "alt": "Original table with three numbers and corresponding working cells."
+            }
+          ],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 19,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                34.44017
+              ]
+            }
+          ],
+          "text": "64=4³; 1/16=1/4²=4⁻²; 2=√4=4^(1/2). Scale 10C (0,3,7,10). Accept correct answers without supporting work. Low: work of merit, such as relevant work with indices. High: two parts correct. Apply * once if values of r (3,−2,1/2) are given instead of correct form.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 12,
+            "rect": [
+              27.22905,
+              16.45643,
+              46.26923,
+              29.91971
+            ],
+            "kind": "table-cell",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          },
+          {
+            "page": 12,
+            "rect": [
+              48.61251,
+              16.45643,
+              67.65269,
+              29.91971
+            ],
+            "kind": "table-cell",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          },
+          {
+            "page": 12,
+            "rect": [
+              69.99597,
+              16.45643,
+              89.03615,
+              29.91971
+            ],
+            "kind": "table-cell",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q5B",
@@ -1375,7 +1730,163 @@
         19,
         20
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "classification",
+        "diagram-completion",
+        "short-answer"
+      ],
+      "skills": [
+        "set membership",
+        "Venn diagrams",
+        "rational and irrational numbers",
+        "powers and multiples"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                32.42588,
+                91.04347,
+                87.77556
+              ]
+            },
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                47.62923
+              ]
+            }
+          ],
+          "text": "(b) The Venn diagram shows three sets in ℝ: A: all integer multiples of 4 (4m, m ∈ ℤ); B: all numbers 4ʳ, r ∈ ℚ; D: ℝ\\ℚ, the irrational numbers. A ∩ D is shaded; there are no elements in that part.\n(i) Write 64, 1/16, √3, √2, 12 and 1 in the correct region of the Venn diagram on the previous page.\n(ii) Write down one element in ℝ not in A, B or D. Do not use any of the numbers from (b)(i).",
+          "figures": [
+            {
+              "page": 12,
+              "rect": [
+                12.76624,
+                50.00475,
+                87.01203,
+                87.18168
+              ],
+              "kind": "diagram-and-answer-space",
+              "alt": "Original three-set Venn diagram, with A∩D shaded."
+            },
+            {
+              "page": 13,
+              "rect": [
+                23.01283,
+                11.52128,
+                77.10139,
+                16.27233
+              ],
+              "kind": "number-table",
+              "alt": "Six values to classify."
+            }
+          ],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 19,
+              "rect": [
+                9.23873,
+                34.44017,
+                93.22717,
+                65.67384
+              ]
+            },
+            {
+              "page": 20,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                42.63456
+              ]
+            }
+          ],
+          "text": "(i) Completed diagram: 12 in A only; 64 in A∩B; 1/16 and 1 in B only; √2 in B∩D; √3 in D only. (ii) Any rational number that is neither a multiple of 4 nor a rational power of 4; answer can be in answer space or diagram. Scale 10D (0,2,5,8,10). Accept correct answers without supporting work. Seven parts: six placements plus (ii). Low: one correct; Mid: three correct; High: five correct.",
+          "figures": [
+            {
+              "page": 20,
+              "rect": [
+                14.11006,
+                8.31314,
+                88.18786,
+                42.27828
+              ],
+              "kind": "completed-diagram",
+              "alt": "Original marking scheme Venn diagram with six values placed."
+            }
+          ],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 12,
+            "rect": [
+              13.21978,
+              52.70097,
+              86.64248,
+              86.96788
+            ],
+            "kind": "diagram-and-answer-space",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          },
+          {
+            "page": 13,
+            "rect": [
+              13.87489,
+              17.57887,
+              90.05241,
+              29.36146
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          },
+          {
+            "page": 13,
+            "rect": [
+              13.87489,
+              35.13398,
+              90.05241,
+              46.91657
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q5C",
@@ -1409,7 +1920,78 @@
       "schemePages": [
         20
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "algebraic-manipulation"
+      ],
+      "skills": [
+        "logarithms",
+        "change of base",
+        "solve exponential equation"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                47.86678,
+                91.04347,
+                81.5992
+              ]
+            }
+          ],
+          "text": "(c) For some real number k: 4ᵏ = 9. Find the value of k. Give your answer in the form a/log₃ b, where a,b ∈ ℕ are constants.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 20,
+              "rect": [
+                9.23873,
+                42.63456,
+                93.22717,
+                78.85611
+              ]
+            }
+          ],
+          "text": "Method 1: take log₃ of both sides (S1), k log₃4=2 (S2), k=2/log₃4 or 1/log₃2 (S3). Method 2: k=log₄9 (S2), k=log₃9/log₃4 (S1)=2/log₃4 (S3). Scale 10C (0,3,7,10). Three steps: equation in log₃, linear equation in k, k in correct form. First two steps in either order. Low: work of merit such as 9=3² or relevant logs; one step. High: two steps.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 13,
+            "rect": [
+              13.87489,
+              57.21446,
+              90.05241,
+              80.77965
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q6A",
@@ -1444,7 +2026,80 @@
       "schemePages": [
         21
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "proof",
+        "mathematical-induction"
+      ],
+      "skills": [
+        "base case",
+        "induction hypothesis",
+        "induction step",
+        "justify inequality",
+        "conclusion"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 14,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                70.90935
+              ]
+            }
+          ],
+          "text": "(a) Prove by induction that the following is true for all n ∈ ℕ and n ≥ 7: n! > 3ⁿ.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 21,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                81.46882
+              ]
+            }
+          ],
+          "text": "P(7): 7!=5040 and 3⁷=2187, so true (S1). Assume P(k), k!>3ᵏ for k≥7 (S2). To prove P(k+1), write (k+1)!=(k+1)k! (S3), > (k+1)3ᵏ > 3·3ᵏ=3^(k+1) because k≥7 (S4). Alternatively multiply the assumed inequality by k+1 and use the same bound. Conclude P(n) for all n≥7. Scale 15D (0,3,8,12,15). Four steps as above; first two can be in either order. Reason for the inequality must appear for step 4. Low: work of merit such as another checked n, stated P(k+1), or statement of induction principle. Mid: two steps. High: three. Apply * for omitted conclusion (base true, implication, all n≥7) or n>7 instead of n≥7.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 14,
+            "rect": [
+              13.87489,
+              16.16543,
+              90.05241,
+              70.03041
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q6B",
@@ -1478,7 +2133,78 @@
       "schemePages": [
         22
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "solve-equation"
+      ],
+      "skills": [
+        "factorial simplification",
+        "quadratic factorisation",
+        "natural-number constraint"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                37.77081
+              ]
+            }
+          ],
+          "text": "(b) Solve this equation in n ∈ ℕ: (n+1)!/(n−1)! = 156.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 22,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                46.67237
+              ]
+            }
+          ],
+          "text": "Method 1: (n+1)n=156; √156≈12.48; 13×12=156, n=12. Method 2: n²+n−156=0, (n−12)(n+13)=0, n=12 since n>0. Scale 5C (0,2,3,5). Accept verified correct n. Relevant factorial work required; at most Low if n(n+1) not used unless correct n verified. Low: work of merit, such as n(n+1) or one complete trial. High: significant work of merit, such as (n+1)n=156, or n(n+1) and √156. Apply * if both roots found without selecting 12.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 15,
+            "rect": [
+              13.87489,
+              13.45734,
+              90.05241,
+              37.02252
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q6C",
@@ -1512,7 +2238,79 @@
       "schemePages": [
         23
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "construct-example",
+        "calculation"
+      ],
+      "skills": [
+        "geometric sequence",
+        "negative common ratio",
+        "sum of terms",
+        "inequality constraints"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                37.88959,
+                91.04347,
+                88.607
+              ]
+            }
+          ],
+          "text": "(c) T₁,T₂,T₃,… is a geometric sequence where T₁<2; T₁+T₂=2; T₁+T₂+T₃<2. Find one possible geometric sequence for which this is true. State the first three terms and find S₃=T₁+T₂+T₃.\nT₁ = ________, T₂ = ________, T₃ = ________, S₃ = ________.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized transcription; raw extraction and independent clipped-render review pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 23,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                59.9734
+              ]
+            }
+          ],
+          "text": "Since S₃<S₂, r<0 and T₃<0; T₂>0 and T₁<0. Example T₁=−1 (S1); T₂=2−T₁=3 (S2); r=3/(−1)=−3, T₃=−9 (F*); S₃=2−9=−7 (S3). Scale 10C (0,3,7,10). Accept unsupported correct answer. Three steps: T₁<0; T₁+T₂=2; T₃ and S₃ found with T₁<0. Step 2 may be correct even if T₁>0. If T₃ correct relative to candidate work but S₃ not, consider step 3 correct with *. Low: work of merit such as a and ar or three geometric terms. High: two steps. Apply * if first three terms found but S₃ wrong or absent.",
+          "figures": [],
+          "review": "Source pages rendered and inspected; normalized solution and marking notes; raw extraction and general rules pending"
+        },
+        "answerRegions": [
+          {
+            "page": 15,
+            "rect": [
+              13.87489,
+              54.23318,
+              90.05241,
+              87.90622
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false,
+        "packageStatus": "source-page-reviewed; raw extraction and clipped-render review pending"
+      }
     },
     {
       "key": "Q7A",
