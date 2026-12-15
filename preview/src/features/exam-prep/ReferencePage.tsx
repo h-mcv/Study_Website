@@ -1,3 +1,4 @@
+import {localPath} from '../../pages-path';
 import { officialExams,examSources,courseworkSource,topicExamples } from './reference-content';
 import { topicPages } from './reference-topics';
 import { site,variant } from '../../site';
@@ -8,7 +9,7 @@ import type {StudyAccountConfig} from '../../data/account-config';
 const topics=topicPages;
 const archive='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
 export function ReferencePage({noticeConfig=null}:{noticeConfig?:StudyAccountConfig|null}={}){
- const path=location.pathname.replace(/\/$/,'');
+ const path=localPath(location.pathname).replace(/\/$/,'');
  const cycle=variant==='jc'?'jc':'lc';
  const prefix=cycle==='jc'?'junior-cycle':'leaving-cert';
  const match=new RegExp('^/'+prefix+'/exam-timetable/(2026|2027)$').exec(path);

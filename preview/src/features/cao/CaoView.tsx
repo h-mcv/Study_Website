@@ -1,3 +1,4 @@
+import {localPath} from '../../pages-path';
 import { useContext, useMemo, useState, lazy, Suspense } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyDialog} from '../../parity/LegacyDialog';
@@ -13,7 +14,7 @@ import type {createStudyAiJson} from '../../data/study-ai-json';
 const UniversityTools=lazy(()=>import('./UniversityTools').then(m=>({default:m.UniversityTools})));
 type CaoViewProps={snapshot:LegacyStudySnapshot;saveCourse?:((command:CourseCommand)=>Promise<boolean>)|undefined;searchTarget?:{id:string;close:()=>void}|undefined;aiRequest?:ReturnType<typeof createStudyAiJson>|undefined};
 export function CaoView(props:CaoViewProps){
- if(!props.searchTarget&&typeof window!=='undefined'&&/^\/university-tools\/?$/.test(window.location.pathname))return <Suspense fallback={<p role="status">Loading university tools…</p>}><UniversityTools snapshot={props.snapshot} saveCourse={props.saveCourse} aiRequest={props.aiRequest} resources={<CaoPlanner {...props} resourcesOnly/>}/></Suspense>;
+ if(!props.searchTarget&&typeof window!=='undefined'&&/^\/university-tools\/?$/.test(localPath(window.location.pathname)))return <Suspense fallback={<p role="status">Loading university tools…</p>}><UniversityTools snapshot={props.snapshot} saveCourse={props.saveCourse} aiRequest={props.aiRequest} resources={<CaoPlanner {...props} resourcesOnly/>}/></Suspense>;
  return <CaoPlanner {...props}/>;
 }
 const blank={code:'',name:'',points:'',notes:''};

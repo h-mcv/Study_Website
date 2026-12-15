@@ -1,3 +1,4 @@
+import {pagesBase,pagesHref,localPath} from './pages-path';
 import type {SpotifyReturn} from './data/spotify-auth';
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent,type CSSProperties } from 'react';
 import {useRetireLegacyRootWorker} from './mobile-install';
@@ -283,11 +284,11 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   useEffect(()=>{
     if(!clientNavigation)return;
     const pop=()=>{
-      const location=resolveCoreLocation(window.location.pathname,variant);
+      const location=resolveCoreLocation(localPath(window.location.pathname),variant);
       if(!location)return;
       if(accountPending){
         const current=(workspace?'/'+workspace:'/')+(navigation.practiceSection?'?section='+navigation.practiceSection:navigation.account.view==='settings'?'?section=settings':'');
-        if(window.location.pathname+window.location.search!==current)window.history.pushState(null,'',current);
+        if(window.location.pathname+window.location.search!==pagesHref(current))window.history.pushState(null,'',pagesHref(current));
         setNavigationMessage('Save or cancel the open account work before leaving this page.');
         return;
       }
@@ -301,8 +302,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     if(!clientNavigation||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;
     const url=new URL(event.currentTarget.href,window.location.href);
     if(accountPending){event.preventDefault();setNavigationMessage('Save or cancel the open account work before leaving this page.');return;}
-    if(url.origin!==window.location.origin||url.search||url.hash)return;
-    const target=resolveCoreLocation(url.pathname,variant);
+    if(url.origin!==window.location.origin||url.search||url.hash||(pagesBase&&!url.pathname.startsWith(pagesBase)))return;
+    const target=resolveCoreLocation(localPath(url.pathname),variant);
     if(!target)return;
     event.preventDefault();
     if(url.pathname!==window.location.pathname||window.location.search||window.location.hash)window.history.pushState(null,'',url.pathname);
@@ -310,12 +311,12 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   }
   const openNotebookMaths=useCallback(()=>{
     if(!clientNavigation)return;
-    if(window.location.pathname!=='/maths-helper')window.history.pushState(null,'','/maths-helper');
+    if(localPath(window.location.pathname)!=='/maths-helper')window.history.pushState(null,'',pagesHref('/maths-helper'));
     applyLocation('maths-helper');
   },[applyLocation,clientNavigation]);
   const openGuidedStudy=useCallback(()=>{
     if(!clientNavigation||accountPending)return false;
-    if(window.location.pathname!=='/study'||window.location.search)window.history.pushState(null,'','/study');
+    if(localPath(window.location.pathname)!=='/study'||window.location.search)window.history.pushState(null,'',pagesHref('/study'));
     applyLocation('study');
     setNavigation(previous=>({...previous,planner:{view:'Focus timer',request:previous.planner.request+1}}));
     return true;
@@ -326,7 +327,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   }
   function openAuth(mode:LandingAuthMode){
     if(accountPending){setNavigationMessage('Save or cancel the open account work before leaving this page.');return;}
-    if(!core&&route?.kind!=='papers'&&!parityShell){window.location.assign('/?auth='+mode);return;}
+    if(pagesBase){window.location.assign(site.origin+'/?auth='+mode);return;}
+    if(!core&&route?.kind!=='papers'&&!parityShell){window.location.assign(pagesHref('/?auth='+mode));return;}
     setPrivacy(false);setAuthMode(mode);window.scrollTo(0,0);
   }
   function openSearch(){
@@ -337,7 +339,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     if(!clientNavigation||accountPending)return false;
     const target=path.slice(1);
     if(path!=='/'&&!isWorkspaceRoute(target))return false;
-    if(window.location.pathname!==path||window.location.search)window.history.pushState(null,'',path);
+    if(localPath(window.location.pathname)!==path||window.location.search)window.history.pushState(null,'',pagesHref(path));
     applyLocation(isWorkspaceRoute(target)?target:null);
     return true;
   }
@@ -356,8 +358,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       if(navigation.account.view!=='settings')setSettingsOpen(true);
       return;
     }
-    if(!clientNavigation){window.location.assign('/account-preview?section=settings');return;}
-    window.history.pushState(null,'','/account-preview?section=settings');
+    if(!clientNavigation){window.location.assign(pagesHref('/account-preview?section=settings'));return;}
+    window.history.pushState(null,'',pagesHref('/account-preview?section=settings'));
     applyLocation('account-preview');
   }
   const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading your account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={parityShell&&tool?'tools':navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onStudyFocusChange={setStudyFocus} onNotebookMaths={openNotebookMaths} onOpenGuidedStudy={openGuidedStudy} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
@@ -386,7 +388,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       {!parityDesktop&&!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
-       {parityDesktop&&!parityAccount&&!parityAuth&&!parityRoot&&identity.status==='guest'&&<div className="parity-guest-banner"><div><strong>You're using {site.brand} as a guest.</strong><span>Your work is saved on this device. Create a free account to sync it across devices and unlock personalised features.</span></div><button type="button" className="button primary" onClick={()=>openAuth('signup')}>Sign up free</button></div>}
+       {parityDesktop&&!parityAccount&&!parityAuth&&!parityRoot&&identity.status==='guest'&&<div className="parity-guest-banner"><div><strong>You're using {site.brand} as a guest.</strong><span>{pagesBase?'This backup uses local browser storage only. Sign in on the official site for cloud sync and AI.':'Your work is saved on this device. Create a free account to sync it across devices and unlock personalised features.'}</span></div><button type="button" className="button primary" onClick={()=>openAuth('signup')}>Sign up free</button></div>}
        {parityAuth&&<button type="button" className="button ghost" onClick={()=>{if(accountPending)return;if(identity.status==='recovery'||identity.status==='unavailable')return;setAuthMode(null);}}>← Back</button>}
        {parityAuth&&!staging&&<p role="status">Account access is not configured in this isolated build. No production account is connected.</p>}
        {!core&&!(parityShell&&staging)&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}

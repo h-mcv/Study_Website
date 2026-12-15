@@ -1,3 +1,4 @@
+import {pagesBase} from './pages-path';
 import { useEffect, useState } from 'react';
 import { publicSiteOrigins, liveRelease, variant } from './site';
 import { inspectLegacyPreviewShell, requestShellStatus } from './features/mobile/offline-readiness';
@@ -10,7 +11,7 @@ export function useMobileInstall() {
  useEffect(() => {
   const mobileBrand=variant;
   // Never replace a live installed app's service worker from an isolated preview.
-  if (!import.meta.env.PROD || mobileBrand==='hub' || (!liveRelease&&publicSiteOrigins.includes(window.location.origin))
+  if (pagesBase || !import.meta.env.PROD || mobileBrand==='hub' || (!liveRelease&&publicSiteOrigins.includes(window.location.origin))
     || !('serviceWorker' in navigator) || !window.isSecureContext) return;
 
   const workers = navigator.serviceWorker;
