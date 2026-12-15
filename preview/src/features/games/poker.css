@@ -1,0 +1,48 @@
+.poker-game,.poker-menu{width:100%;max-width:980px;margin-inline:auto;min-width:0}
+.poker-mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.poker-mode-grid section{min-width:0}
+.poker-menu-hero{text-align:center;padding:24px 12px}
+.poker-menu-hero>span{display:block;color:#187959;font-size:2rem;letter-spacing:.25em}
+.poker-menu-hero h2{margin:.5rem 0}
+.poker-menu-hero p{margin:0}
+.poker-top,.poker-room-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.poker-top{font-size:.875rem}
+.poker-room-bar strong{display:inline-block;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.poker-felt{background:radial-gradient(ellipse at center,#24764d,#134a36 80%);border:6px solid #44362e;border-radius:32px;color:#fff;padding:18px 12px;box-shadow:inset 0 0 0 2px #ffffff30;min-width:0}
+.poker-seats{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:8px}
+.poker-seat{flex:0 1 124px;min-width:85px;min-height:110px;text-align:center;padding:8px 6px;border:2px solid #ffffff24;border-radius:12px;background:#102e24;font-size:.8rem}
+.poker-seat[data-active=true],.poker-own[data-active=true]{border-color:#f6cb68;box-shadow:0 0 0 2px #f6cb682b}
+.poker-seat[data-folded=true]{opacity:.64}
+.poker-seat-name{font-weight:700;overflow-wrap:anywhere}
+.poker-dealer{display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;background:#fff;color:#152f26;font-weight:800;width:1.25rem;height:1.25rem;font-size:.7rem}
+.poker-mini-cards,.poker-own-cards,.poker-community{display:flex;justify-content:center;align-items:center;gap:5px}
+.poker-mini-cards{margin:6px 0;min-height:38px}
+.poker-card{display:inline-flex;flex:none;flex-direction:column;justify-content:center;align-items:center;gap:1px;width:clamp(36px,8vw,60px);height:clamp(50px,11vw,82px);border:1px solid #c9d1c9;border-radius:7px;background:#fff;color:#18201f;line-height:1;font-size:clamp(16px,3vw,26px);font-variant-numeric:tabular-nums;box-shadow:0 2px 4px #0003}
+.poker-card[data-red=true]{color:#b52235}
+.poker-card-back{background:repeating-linear-gradient(45deg,#244b7a 0 4px,#315f97 4px 8px);color:#c9d9ed;border:2px solid #fff}
+.poker-mini-cards .poker-card{width:25px;height:36px;font-size:13px;border-radius:4px}
+.poker-empty{width:clamp(36px,8vw,60px);height:clamp(50px,11vw,82px);border-radius:7px;border:1px dashed #ffffff65;box-sizing:border-box}
+.poker-center{padding:16px 0 12px;text-align:center}
+.poker-pot{font-size:.85rem;margin-bottom:12px}.poker-pot strong{display:block;font-size:1.5rem;color:#ffe4a0}
+.poker-status{min-height:1.5rem;font-weight:600;margin:12px 0 0;overflow-wrap:anywhere}
+.poker-own{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:0 auto;border-radius:12px;border:2px solid #ffffff35;background:#102e24;width:min(100%,330px);box-sizing:border-box}
+.poker-own small{color:#d8e6df}
+.poker-controls,.poker-actions,.poker-raise{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.poker-controls{flex-direction:column;padding-top:12px}
+.poker-actions{margin-top:8px}
+.poker-raise{width:100%;padding-top:8px}
+.poker-raise label{display:flex;gap:8px;align-items:center}
+.poker-raise input[type=number]{width:85px;min-width:0}
+.poker-raise input[type=range]{flex:1;min-width:85px;max-width:220px}
+.poker-lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.poker-lobby>div{border:1px solid currentColor;border-radius:8px;padding:10px;font-weight:600}
+@media(max-width:500px){.poker-felt{border-width:4px;border-radius:20px;padding:12px 6px}.poker-seat{flex:0 1 92px;padding:6px 3px}.poker-center{padding-top:12px}.poker-community{gap:4px}.poker-actions>button{flex:1 1 auto}.poker-own{padding:9px}.poker-top{gap:6px}}
+
+.poker-room-list{display:grid;gap:8px}
+.poker-room-list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--sl-border, #85858566);border-radius:8px}
+.poker-room-list-item>div{min-width:0}
+.poker-room-list-item small{display:block;margin-top:3px}
+.poker-room-bar h3{margin:0}
+@media(max-width:500px){.poker-room-list-item{padding:9px;gap:8px}}
+
+.poker-saved-balance{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--sl-border,#85858566);border-radius:8px}.poker-saved-balance strong{font-variant-numeric:tabular-nums;font-size:1.15rem}.poker-saved-balance p{margin:4px 0 0}

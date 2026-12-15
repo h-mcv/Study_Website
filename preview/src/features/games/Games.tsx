@@ -1,3 +1,5 @@
+import {Poker} from './Poker';
+import type {SupabaseClient} from '@supabase/supabase-js';
 import {NativeButton} from '../../ui/native-controls';
 import {GameLeaderboard,OnlineUltimate} from './OnlineGames';
 import type {UltimateOnlinePort,LeaderboardOnlinePort} from './game-online';
@@ -226,11 +228,12 @@ function BlockBlast(){
 }
 
 const catalogue=[
- ['solitaire','Solitaire'],['blackjack','Blackjack'],['higherlower','Higher or Lower'],['snake','Snake'],['2048','2048'],['tictactoe','Tic-Tac-Toe'],['simon','Simon Says'],['whackamole','Whack-a-Mole'],['minesweeper','Minesweeper'],['breakout','Breakout'],['flappybird','Flappy Bird'],['blockblast','Block Blast'],['wordle','Wordle'],['crossword','Crossword'],['connections','Connections'],['ultimatettt','Ultimate Tic-Tac-Toe'],['wordassoc','Word Solitaire'],['jellybusters','Jelly Busters'],['crossyroad','Crossy Road'],['openkrillion','OpenKrillion']
+ ['poker','Texas Hold’em'],['solitaire','Solitaire'],['blackjack','Blackjack'],['higherlower','Higher or Lower'],['snake','Snake'],['2048','2048'],['tictactoe','Tic-Tac-Toe'],['simon','Simon Says'],['whackamole','Whack-a-Mole'],['minesweeper','Minesweeper'],['breakout','Breakout'],['flappybird','Flappy Bird'],['blockblast','Block Blast'],['wordle','Wordle'],['crossword','Crossword'],['connections','Connections'],['ultimatettt','Ultimate Tic-Tac-Toe'],['wordassoc','Word Solitaire'],['jellybusters','Jelly Busters'],['crossyroad','Crossy Road'],['openkrillion','OpenKrillion']
 ] as const;
-const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast,wordle:Wordle,connections:Connections,crossword:Crossword,blackjack:Blackjack,solitaire:Solitaire,breakout:Breakout,flappybird:FlappyBird,wordassoc:WordSolitaire,ultimatettt:UltimateTicTacToe,crossyroad:CrossyRoad,jellybusters:JellyBusters,openkrillion:OpenKrillion};
+const migrated={poker:Poker,tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast,wordle:Wordle,connections:Connections,crossword:Crossword,blackjack:Blackjack,solitaire:Solitaire,breakout:Breakout,flappybird:FlappyBird,wordassoc:WordSolitaire,ultimatettt:UltimateTicTacToe,crossyroad:CrossyRoad,jellybusters:JellyBusters,openkrillion:OpenKrillion};
 type GameId=keyof typeof migrated;
 const legacyGameInfo={
+ poker:{icon:'♠️',description:'Play Texas Hold’em against AI opponents or invite friends to a live table. Virtual chips only.'},
   "2048": {
     "icon": "🔢",
     "description": "Slide and merge matching tiles to reach 2048."
@@ -323,23 +326,23 @@ export function BreakGamePicker({close}:{close:()=>void}){
   <div className="sl-row"><Button variant="ghost" onClick={()=>selected?setSelected(null):close()}>{selected?'← All break games':'← Back to break'}</Button>{selected&&<Button variant="outline" onClick={close}>Return to break</Button>}</div>
   {Game&&selected?<><h4>{catalogue.find(([id])=>id===selected)?.[1]}</h4><Game key={selected}/></>:<>
    <h4>Pick a quick game</h4>
-   <div className="app-tool-grid">{catalogue.filter(([id])=>id!=='openkrillion'&&isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
+   <div className="app-tool-grid">{catalogue.filter(([id])=>id!=='openkrillion'&&id!=='poker'&&isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
   </>}
   <p className="sl-help">The break clock continues. Games here are local recreation; personal scores, online matches and daily challenges remain in Games.</p>
  </section>;
 }
-export function Games({snapshot,save,online,leaderboards,onPendingChange}:{snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;online?:UltimateOnlinePort|undefined;leaderboards?:LeaderboardOnlinePort|undefined;onPendingChange?:((pending:boolean)=>void)|undefined}={}){
+export function Games({snapshot,save,online,leaderboards,onPendingChange,pokerClient}:{pokerClient?:SupabaseClient|undefined;snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;online?:UltimateOnlinePort|undefined;leaderboards?:LeaderboardOnlinePort|undefined;onPendingChange?:((pending:boolean)=>void)|undefined}={}){
  const parity=!!useContext(ParityContext);
  const [selected,setSelected]=useState<GameId|null>(null);
  const Game=selected?migrated[selected]:null;
- const localGame=Game&&(selected==='ultimatettt'?<UltimateTicTacToe onlineAvailable={!!online}/>:<Game/>);
+ const localGame=Game&&(selected==='poker'?<Poker client={pokerClient}/>:selected==='ultimatettt'?<UltimateTicTacToe onlineAvailable={!!online}/>:<Game/>);
  const originalKrillion=browserLegacyPreviewLink(site.origin+'/openkrillion/');
  if(parity)return <section className="parity-landing parity-games" aria-label="Games workspace">
   {!Game||!selected?<><div className="page-header"><div><h1>Games</h1><p className="muted">Quick, simple games for a study break — nothing study-related, just a few minutes of fun.</p></div></div><div className="class-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><NativeButton type="button" className="class-tile" key={id} aria-label={label} onClick={()=>{if(isMigrated(id))setSelected(id);}}><strong><span aria-hidden="true">{legacyGameInfo[id].icon} </span>{label}</strong><span className="small">{legacyGameInfo[id].description}</span></NativeButton>)}</div></>:<>
-   {selected==='openkrillion'?<>
+   {selected==='openkrillion'||selected==='poker'?<>
     <NativeButton type="button" className="subject-page-back" onClick={()=>setSelected(null)}>← Back to Games</NativeButton>
     <div className="page-header"><div><h1>{legacyGameInfo[selected].icon} {catalogue.find(([id])=>id===selected)?.[1]}</h1><p className="muted">{legacyGameInfo[selected].description}</p></div></div>
-    <div className="card parity-game-holder"><Game/></div>
+    <div className="card parity-game-holder">{localGame}</div>
    </>:<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange}
     back={()=>setSelected(null)} legacyHeading={<div><h1>{legacyGameInfo[selected].icon} {catalogue.find(([id])=>id===selected)?.[1]}</h1><p className="muted">{legacyGameInfo[selected].description}</p></div>}>
     <div className="parity-game-layout"><div className="card parity-game-holder">{online&&selected==='ultimatettt'?<><OnlineUltimate key={online.ownerId} port={online}/><details className="sl-disclosure"><summary>Play locally on this device</summary>{localGame}</details></>:localGame}</div>
@@ -350,7 +353,7 @@ export function Games({snapshot,save,online,leaderboards,onPendingChange}:{snaps
  </section>;
  return <section className="study-panel sl-stack" aria-label="Games workspace">
   <p>Take a short study break. These games are for recreation, not learning evidence. {save?'You can save personal game records to your account.':'Preview scores stay in this visit.'} {online?'Online Ultimate Tic-Tac-Toe is available.':'Online matches are not connected.'} {leaderboards?'Leaderboard publication is available.':'Leaderboard publication is not connected.'}</p>
-  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'?<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}>{localGame}{leaderboards&&<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>}{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><Game/></>}</>:<>
+  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'&&selected!=='poker'?<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}>{localGame}{leaderboards&&<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>}{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button>{localGame}</>}</>:<>
    <h2>Play in the React preview</h2><div className="app-tool-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
    {originalKrillion&&<p><a href={originalKrillion}>Original OpenKrillion daily game and settings ↗</a></p>}
   </>}

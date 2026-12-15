@@ -663,7 +663,8 @@ try{
   await nav.getByRole('link',{name:'Fun',exact:true}).click();
   const games=account.page.getByRole('region',{name:'Games workspace'});
   await games.locator('.class-grid').waitFor();
-  assert.equal(await games.locator('.class-tile').count(),20);
+  assert.equal(await games.locator('.class-tile').count(),21);
+  await games.getByRole('button',{name:/Texas Hold/}).waitFor();
   await games.getByRole('button',{name:'Tic-Tac-Toe',exact:true}).getByText(/Classic 3x3/).waitFor();
   await games.getByRole('button',{name:'Tic-Tac-Toe',exact:true}).click();
   await games.getByRole('group',{name:'Tic-Tac-Toe board',exact:true}).waitFor();
