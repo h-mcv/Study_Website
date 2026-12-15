@@ -27,3 +27,7 @@ verify_jwt = false
 [functions.poker]
 # Validates every user bearer token via auth.getUser before accessing rooms.
 verify_jwt = false
+
+[functions.google-connection]
+# Google callback and scheduled worker authenticate internally; user POSTs verify Auth JWTs.
+verify_jwt = false
