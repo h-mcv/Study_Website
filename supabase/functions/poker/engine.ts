@@ -238,7 +238,9 @@ export function chooseBotAction(o:BotObservation,random=Math.random):{action:Act
  const cheap=opts.call<=own.stack*0.09&&opts.call<own.stack;
  const unopened=preflop&&o.bet<=o.bigBlind&&opts.call<=o.bigBlind;
  const floor=clamp(0.55/(others+1)+caution*0.5,0.07,0.29);
- if(cheap&&unopened&&equity>=floor)return {action:'call'};
+ // Some speculative hands still fold in larger tables. Vary this by bot
+ // personality without changing sound calls or heads-up blind completions.
+ if(cheap&&unopened&&equity>=floor&&(others===1||strength>=0.32||random()<clamp(0.52-caution*2,0.35,0.7)))return {action:'call'};
  const smallRaise=preflop&&o.bet<=3*o.bigBlind&&opts.call<=2.5*o.bigBlind;
  const smallFlop=o.street==='flop'&&opts.call<=1.5*o.bigBlind;
  if(cheap&&(smallRaise||smallFlop)&&equity>=floor&&callReturn>=opts.call*(0.78+caution))return {action:'call'};
