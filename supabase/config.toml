@@ -25,4 +25,5 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.poker]
-verify_jwt = true
+# Validates every user bearer token via auth.getUser before accessing rooms.
+verify_jwt = false
