@@ -1,0 +1,457 @@
+{
+  "code": "GY318",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Biopharmaceutical Chemistry, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "532"
+    },
+    {
+      "label": "Average intake",
+      "value": "20 (university page)"
+    },
+    {
+      "label": "Placement",
+      "value": "Paid, 20–26 weeks"
+    },
+    {
+      "label": "QQI places",
+      "value": "4"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Scientific focus",
+      "text": "Chemical and biological study of medicines, including therapeutic biomolecules, drug discovery and manufacturing validation.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First year",
+      "text": "Three 15-credit science foundations and one 15-credit mathematics or computing choice. School chemistry is useful, but not necessary according to the FAQ.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Second year",
+      "text": "The published menu has 60 compulsory credits in chemistry, molecular biology, pharmacology and research skills. The 10-credit computer/chemical research module integrates transferable skills.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Third year",
+      "text": "60 credits of chemical analysis, drug design, molecular genetics, protein biochemistry and experimental chemistry; industrial validation introduces regulated manufacturing.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement timing",
+      "text": "The course description places 20–26 paid weeks in year three, while CH4117 records 20 credits in stage four. A graduate testimonial describes year-four placement. Verify the calendar; registration stage is not proof of actual dates.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final stage",
+      "text": "Published table has 20 placement credits, 10 dissertation and 30 taught credits. The overview mentions an on-campus alternative but does not publish its full replacement menu.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment",
+      "text": "Laboratory reports, exams, presentations, quizzes and research projects assess applied and theoretical skills.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry alternatives",
+      "text": "The published QQI list has four places with specified eligible awards and distinction requirements including maths. Consult the current detailed table.",
+      "source_url": "https://universityofgalway.ie/access/entryroutes/qqifetac/qqifetaceligibilityrequirements/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career comparison",
+      "text": "Compare GY304 for biotechnology and TU867 for CORU-regulated hospital diagnostics. GY318 focuses on therapeutic development and industrial chemistry, not a medical scientist qualification.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Industry discussion",
+      "text": "A PharmaEire discussion distinguishes hospital diagnostic qualifications from pharma-oriented laboratory science. This is general anonymous sector advice, not a review of GY318.",
+      "source_url": "https://www.reddit.com/r/PharmaEire/comments/1jrnsdc",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "All 37 published core/choice rows; alternative final-year curriculum unavailable."
+    },
+    {
+      "title": "Credit validation",
+      "value": "45+15 then 60/60/60."
+    },
+    {
+      "title": "Placement",
+      "value": "Paid industrial experience, with timing discrepancy recorded."
+    }
+  ],
+  "caveats": [
+    "Current module-specific assessment weighting and alternative final-year menu not established.",
+    "Independent course-specific student review and employment rate not verified.",
+    "Exact placement calendar requires confirmation."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "PH101",
+      "title": "Physics",
+      "ects": 15,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 1,
+      "code": "BO101",
+      "title": "Biology",
+      "ects": 15,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 1,
+      "code": "CH101",
+      "title": "Chemistry",
+      "ects": 15,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 1,
+      "code": "MA161",
+      "title": "Mathematical Studies",
+      "ects": 15,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "selection_rule": "Choose one 15-credit subject"
+    },
+    {
+      "year": 1,
+      "code": "MP180",
+      "title": "Applied Mathematics",
+      "ects": 15,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "selection_rule": "Choose one 15-credit subject"
+    },
+    {
+      "year": 1,
+      "code": "MA180",
+      "title": "Mathematics (Honours)",
+      "ects": 15,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "selection_rule": "Choose one 15-credit subject"
+    },
+    {
+      "year": 1,
+      "code": "CS1102",
+      "title": "Computing and Data Science",
+      "ects": 15,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "selection_rule": "Choose one 15-credit subject"
+    },
+    {
+      "year": 2,
+      "code": "PM208",
+      "title": "Fundamental Concepts in Pharmacology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "PM209",
+      "title": "Applied Concepts in Pharmacology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "BI208",
+      "title": "Protein Structure and Function",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "BO201",
+      "title": "Molecular and Cellular Biology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "CH203",
+      "title": "Physical Chemistry",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "CH204",
+      "title": "Inorganic Chemistry",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "CH205",
+      "title": "Analytical & Environmental Chemistry",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "BI206",
+      "title": "Gene Technologies and Molecular Medicine",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "BI207",
+      "title": "Metabolism and Cell Signalling",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "CH202",
+      "title": "Organic Chemistry",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 2,
+      "code": "CH3101",
+      "title": "Computers and Chemical Research",
+      "ects": 10,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "BI319",
+      "title": "Molecular Biology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "CH326",
+      "title": "Analytical Chemistry & Molecular Structure",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "CH311",
+      "title": "Organic Chemistry",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "CH333",
+      "title": "Experimental Chemistry I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "CH332",
+      "title": "Drug Design & Drug Discovery",
+      "ects": 10,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "CH3103",
+      "title": "Validation in the Pharmaceutical and Medical Devices Industry",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "BI317",
+      "title": "Human Molecular Genetics",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "BI321",
+      "title": "Protein Biochemistry",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "CH313",
+      "title": "Physical Chemistry",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "CH307",
+      "title": "Inorganic Chemistry",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 3,
+      "code": "CH334",
+      "title": "Experimental Chemistry II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 4,
+      "code": "CH4117",
+      "title": "Work Placement",
+      "ects": 20,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "cohort": "Published credit registration; placement calendar differs"
+    },
+    {
+      "year": 4,
+      "code": "CH4116",
+      "title": "Biopharmaceutical Chemistry Dissertation",
+      "ects": 10,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+      "cohort": "Published credit registration; placement calendar differs"
+    },
+    {
+      "year": 4,
+      "code": "CH438",
+      "title": "Bioorganic Chemistry",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 4,
+      "code": "CH4113",
+      "title": "Organic Chemistry",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 4,
+      "code": "CH445",
+      "title": "Advanced Inorganic Chemistry",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 4,
+      "code": "CH4115",
+      "title": "Biopharmaceutical Chemistry",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 4,
+      "code": "CH432",
+      "title": "Physical Chemistry II",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    },
+    {
+      "year": 4,
+      "code": "CH446",
+      "title": "Bioinorganic and Inorganic Medicinal Chemistry",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html"
+    }
+  ],
+  "sources": [
+    "https://www.universityofgalway.ie/courses/undergraduate-courses/biopharmaceutical-chemistry.html",
+    "https://universityofgalway.ie/access/entryroutes/qqifetac/qqifetaceligibilityrequirements/",
+    "https://www.reddit.com/r/PharmaEire/comments/1jrnsdc"
+  ]
+}
