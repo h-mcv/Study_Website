@@ -7,7 +7,7 @@ const dbName='studylc-generated-papers-v1',storeName='papers';
 function database():Promise<IDBDatabase>{
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open(dbName,1);
-  req.onupgradeneeded=()=>{const store=req.result.createObjectStore(storeName,{keyPath:'id'});store.createIndex('scope','scope');};
+  req.onupgradeneeded=()=>{const store=req.result.createObjectStore(storeName,{keyPath:['scope','id']});store.createIndex('scope','scope');};
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Close other StudyLC tabs and retry.'));
  });
 }
