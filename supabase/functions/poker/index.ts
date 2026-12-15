@@ -12,8 +12,13 @@ Deno.serve(async(req:Request)=>{
  if(origin&&!permittedOrigin(origin))return reply({error:'Origin not allowed'},403);
  const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
  if(!token)return reply({error:'Sign in to play online'},401);
- const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
  try{
+  // Validate user JWTs with Supabase Auth itself, including rotatable signing
+  // keys. The legacy gateway JWT check is deliberately disabled in config.
+  const secretKeys=Deno.env.get('SUPABASE_SECRET_KEYS');
+  const serverKey=(secretKeys?JSON.parse(secretKeys).default:undefined)??Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if(!serverKey)throw Error('Missing backend credentials');
+  const db=createClient(Deno.env.get('SUPABASE_URL')!,serverKey,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:auth,error:authError}=await db.auth.getUser(token);
   if(authError||!auth.user||auth.user.is_anonymous)return reply({error:'Sign in to play online'},401);
   const uid=auth.user.id,body=await req.json();
