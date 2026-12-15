@@ -234,7 +234,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const mathsDraft=account&&notebookMaths?.owner===account.accountId?notebookMaths:null;
   useEffect(()=>{if(notebookMaths&&(view!=='maths'||!account||notebookMaths.owner!==account.accountId))setNotebookMaths(null);},[view,account,notebookMaths]);
   function handoffNotebookMaths(draft:NotebookMathsDraft){
-    if(!account||!cloud||session.getSnapshot()!==account||view!=='classes'||notebookPending||gamePending||studyBusy||!lookupNotebookNote(cloud.snapshot,draft.subjectId,draft.noteId))throw Error('The saved note or verified account changed. Prepare the question again.');
+    if(!account||!cloud||session.getSnapshot()!==account||view!=='classes'||studyBusy||!canLeaveAccountWork(true)||!canLeavePaper()||!lookupNotebookNote(cloud.snapshot,draft.subjectId,draft.noteId))throw Error('The saved note or verified account changed. Prepare the question again.');
     if(!draft.question.trim()||draft.question.length>6000||draft.image&&(draft.image.type!=='image/jpeg'||draft.image.size>8000000))throw Error('Choose a supported question crop.');
     setNotebookMaths({owner:cloud.ownerId,id:crypto.randomUUID(),draft});
     setView('maths');onNotebookMaths?.();
@@ -251,7 +251,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const protectedPending=otherPending||sparkyPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
-  function canLeaveAccountWork(){
+  function canLeaveAccountWork(allowNotebookCrop=false){
     if(desktopFlashcardPending){setMessage('Keep the unfinished flashcard form open or export it before continuing.');return false;}
     if(profilePending||inlineProfilePending||studyPrefsPending||schoolPending||yearPending||setupPending||appearancePending||planningPending||maintenancePending){setMessage('Save or cancel the open account settings before continuing.');return false;}
     if(calendarPending){setMessage('Save or discard the personal exam date before continuing.');return false;}
@@ -267,7 +267,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     if(plannerPending){setMessage('Save or cancel the open planner form before continuing.');return false;}
     if(gradePending){setMessage('Save or cancel the open assessment or grade draft before continuing.');return false;}
     if(chatPending){setMessage('Finish or discard the current chat changes before continuing.');return false;}
-    if(gamePending||notebookPending||languagePending){setMessage('Save or cancel the open notebook, language or game changes before continuing.');return false;}
+    if(gamePending||(!allowNotebookCrop&&notebookPending)||languagePending){setMessage('Save or cancel the open notebook, language or game changes before continuing.');return false;}
     return canLeaveMobileEditor();
   }
   function chooseView(next:AccountView){
