@@ -1,4 +1,4 @@
-import type {PaperDocument} from './paper-catalogue.ts';
+import {validPaperIdentity,type PaperDocument} from './paper-catalogue.ts';
 import type {GeneratedExam} from './exam-generator.ts';
 import {renderGeneratedPdf} from './generated-exam-pdf.ts';
 
@@ -20,16 +20,16 @@ export function generatedPaperDocuments(source:PaperDocument,uuid:string,created
  delete scheme.schemeFile;
  return {paper,scheme};
 }
-function valid(value:unknown,scope:string):value is SavedAiPaper{
+export function validAiPaper(value:unknown,scope:string):value is SavedAiPaper{
  if(!value||typeof value!=='object')return false;
  const v=value as SavedAiPaper;
- return v.scope===scope&&typeof v.id==='string'&&v.paper?.id===v.id&&v.paper.generated===true&&v.scheme?.generated===true&&v.paper.schemeFile===v.scheme.id&&v.paperPdf instanceof Blob&&v.schemePdf instanceof Blob&&v.paperPdf.type==='application/pdf'&&v.schemePdf.type==='application/pdf'&&v.paperPdf.size===v.paper.bytes&&v.schemePdf.size===v.scheme.bytes;
+ return v.scope===scope&&typeof v.id==='string'&&Number.isSafeInteger(v.createdAt)&&v.createdAt>0&&v.paper?.id===v.id&&v.paper.generated===true&&v.paper.kind==='paper'&&v.scheme?.generated===true&&v.scheme.kind==='scheme'&&v.paper.schemeFile===v.scheme.id&&/^\b(lc|jc)\/[a-z0-9-]+\/\d{4}\/ai-[a-f0-9-]{36}\/paper\.pdf$/.test(v.id)&&v.scheme.id===v.id.replace(/paper\.pdf$/,'scheme.pdf')&&validPaperIdentity(v.paper)&&validPaperIdentity(v.scheme)&&v.paper.cycle===v.scheme.cycle&&v.paper.subjectId===v.scheme.subjectId&&typeof v.paper.subjectName==='string'&&typeof v.paper.label==='string'&&typeof v.scheme.label==='string'&&typeof v.paper.language==='string'&&['lc','jc'].includes(v.paper.cycle)&&['higher','ordinary','foundation','common','unknown'].includes(v.paper.level)&&v.paperPdf instanceof Blob&&v.schemePdf instanceof Blob&&v.paperPdf.type==='application/pdf'&&v.schemePdf.type==='application/pdf'&&v.paperPdf.size===v.paper.bytes&&v.schemePdf.size===v.scheme.bytes&&v.paperPdf.size>0&&v.schemePdf.size>0&&v.paperPdf.size<=32*1024*1024&&v.schemePdf.size<=32*1024*1024;
 }
 export async function listAiPapers(scope:string):Promise<SavedAiPaper[]>{
  const db=await database();
  try{return await new Promise((resolve,reject)=>{
   const transaction=db.transaction(storeName,'readonly'),request=transaction.objectStore(storeName).index('scope').getAll(scope);
-  request.onsuccess=()=>resolve((request.result as unknown[]).filter(v=>valid(v,scope)).sort((a,b)=>b.createdAt-a.createdAt));request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>resolve((request.result as unknown[]).filter(v=>validAiPaper(v,scope)).sort((a,b)=>b.createdAt-a.createdAt));request.onerror=()=>reject(request.error);
  });}finally{db.close();}
 }
 export async function saveAiPaper(scope:string,source:PaperDocument,exam:GeneratedExam,signal:AbortSignal):Promise<SavedAiPaper>{
@@ -38,6 +38,11 @@ export async function saveAiPaper(scope:string,source:PaperDocument,exam:Generat
  if(paperPdf.size>32*1024*1024||schemePdf.size>32*1024*1024)throw Error('Generated PDF exceeds the interactive viewer size limit.');
  const createdAt=Date.now(),docs=generatedPaperDocuments(source,crypto.randomUUID(),createdAt,paperPdf.size,schemePdf.size);
  const row:SavedAiPaper={id:docs.paper.id,scope,createdAt,...docs,paperPdf,schemePdf};
+ await cacheAiPaper(row,signal);
+ return row;
+}
+export async function cacheAiPaper(row:SavedAiPaper,signal:AbortSignal){
+ if(!validAiPaper(row,row.scope))throw Error('Invalid generated PDF pair.');
  const db=await database();
  try{
   if(signal.aborted)throw Error('Generation cancelled.');
@@ -46,9 +51,8 @@ export async function saveAiPaper(scope:string,source:PaperDocument,exam:Generat
    signal.addEventListener('abort',abort,{once:true});
    const cleanup=()=>signal.removeEventListener('abort',abort);
    transaction.oncomplete=()=>{cleanup();resolve();};transaction.onerror=()=>{cleanup();reject(transaction.error);};transaction.onabort=()=>{cleanup();reject(transaction.error??Error('Save cancelled.'));};
-   transaction.objectStore(storeName).add(row);
+   transaction.objectStore(storeName).put(row);
   });
-  return row;
  }finally{db.close();}
 }
 export function aiPaperFiles(rows:readonly SavedAiPaper[]){
