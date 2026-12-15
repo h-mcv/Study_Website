@@ -1,0 +1,546 @@
+{
+  "code": "DN410",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Hons) Radiography, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Professional recognition",
+      "value": "CORU approved qualification"
+    },
+    {
+      "label": "Clinical blocks",
+      "value": "4 + 4 + 10 + 12 weeks described in current overview"
+    },
+    {
+      "label": "Minimum subjects",
+      "value": "English, Irish, maths, third language, lab science and another recognised subject at O6/H7; general matriculation also applies"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course purpose",
+      "text": "Diagnostic radiography combines patient interaction, anatomy, imaging physics and interpretation; it differs from radiation therapy and medical device engineering.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "kind": "analysis"
+    },
+    {
+      "title": "Professional eligibility",
+      "text": "CORU lists UCD's honours radiography BSc as an approved qualification. Graduates must still apply for professional registration.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/radiographers-and-radiation-therapists/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Curriculum and placement",
+      "text": "The current programme overview describes four clinical weeks in each of the first two years, a ten-week third-year block and a final twelve-week block. These stated blocks sum to 30 weeks; do not treat that as a definitive total of all practice hours.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Credit structure",
+      "text": "Stages 1–3 each list 55 core credits plus an elective; stage 4 has 45 core and 15 required option credits. International electives are conditional and may not be repeated in later stages.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical assessment example",
+      "text": "RDGY10170 uses three individually mandatory pass/fail components: portfolio/record of clinical practice 20%, extremity imaging practical 40%, chest imaging practical 40%. The descriptor lists 230 hours, including 135 hours on placement.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10170&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical entry and attendance",
+      "text": "Students must complete mandatory entry instruction, HSELand courses and required practical training before placement. Missing clinical time must be made up; vaccinations and programme requirements apply. RDGY10110 is a prerequisite for RDGY10170.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10170&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "International options",
+      "text": "The programme describes a possible three-month Erasmus exchange and international electives. Places are not automatic; the academic module table specifies mutually exclusive final-year option groups.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Student experience: independent anecdote",
+      "text": "An anonymous self-described first-year student on r/UCD reports anatomy-heavy study, manageable introductory maths/physics with revision, helpful practical and virtual simulation labs, and demanding but rewarding exam periods. Identity and representativeness are not verified; no employment claims are adopted from the thread.",
+      "source_url": "https://www.reddit.com/r/UCD/comments/1pwfez5/radiography_mature_student/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Admissions",
+      "text": "The catalogue specifies O6/H7 in English, Irish, mathematics, a third language, laboratory science and one further recognised subject. Consult UCD for exemptions and general matriculation rules.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career comparison",
+      "text": "Radiographers acquire diagnostic images and care for patients. Radiation therapists instead deliver treatment, and biomedical engineers design technology. Consider patient-facing work, compulsory placements and professional registration when choosing between these paths.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "All listed core rows and named option rows in the current four-stage catalogue."
+    },
+    {
+      "title": "Credit check",
+      "value": "55 + 5 elective in stages 1–3; 45 + 15 required option in stage 4."
+    },
+    {
+      "title": "Clinical assessment example",
+      "value": "Current RDGY10170 descriptor: all three components must pass."
+    }
+  ],
+  "caveats": [
+    "Full individual module assessment weights beyond RDGY10170 and exact placement-hours total remain unverified.",
+    "International elective availability and placement sites vary.",
+    "Independent feedback is a single anonymous account, not survey evidence."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ANAT10180",
+      "title": "Anatomy for Diagnostic Imaging 1",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDGY10090",
+      "title": "Healthcare Imaging and Information Systems",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDGY10110",
+      "title": "Practice of Radiography 1",
+      "ects": 10,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDGY10120",
+      "title": "Technology 1",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDGY10180",
+      "title": "Radiography Professionalism 1",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDGY10070",
+      "title": "Practice of Radiography 2",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDGY10130",
+      "title": "Technology 2",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDGY10190",
+      "title": "Anatomy for Diagnostic Imaging 2",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "RDGY10170",
+      "title": "Clinical Practice Rad 1",
+      "ects": 10,
+      "term": "Summer",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10170&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Portfolio and clinical hours 20%; extremity practical 40%; chest practical 40%; all components must pass",
+      "workload": "230 hours: 135 clinical, 60 autonomous, 30 specified activities, 5 lectures"
+    },
+    {
+      "year": 2,
+      "code": "RDGY20070",
+      "title": "Practice of Radiography 3",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "RDGY20180",
+      "title": "Clinical Practice of Radiography 2",
+      "ects": 10,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "RDGY20230",
+      "title": "Radiation Protection",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "RDGY20260",
+      "title": "Radiology Informatics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "RDGY20270",
+      "title": "Radiography Professionalism 2",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ANAT20010",
+      "title": "Clinical Human Anatomy III",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PHYS20090",
+      "title": "Principles of Physiology",
+      "ects": 10,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "RDGY30370",
+      "title": "Radiographic Image Interpretation",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "RDGY30530",
+      "title": "Paediatric Radiography",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "RDGY30300",
+      "title": "Clinical Practice of Radiography 3-1",
+      "ects": 10,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "RDGY30310",
+      "title": "Clinical Practice of Radiography 3-2",
+      "ects": 10,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "RDGY30580",
+      "title": "Ultrasound",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "RDGY41220",
+      "title": "Cross Sectional Anatomy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PATH30070",
+      "title": "Mechanisms of Disease",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "RDGY30590",
+      "title": "Computed Tomography",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "RDGY30640",
+      "title": "Interventional Radiology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "RDGY30870",
+      "title": "Introduction to Research and Evidence-based Practice in Radiography",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "RDGY31000",
+      "title": "DXA & Mammography",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "RDGY30090",
+      "title": "Radiography Research Project",
+      "ects": 10,
+      "term": "Autumn–Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "RDGY30280",
+      "title": "Clinical Practice of Radiography 4",
+      "ects": 10,
+      "term": "Spring–Summer",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "FLME30030",
+      "title": "Legal Med & Professionalism",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "PATH30010",
+      "title": "Systematic Pathology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "RDGY30100",
+      "title": "Magnetic Resonance Imaging",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "RDGY30120",
+      "title": "Professional Completion",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "RDGY30620",
+      "title": "Nuclear Medicine",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+    },
+    {
+      "year": 4,
+      "code": "RDGY30400",
+      "title": "Erasmus Radiography (abroad)",
+      "ects": 15,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "A",
+      "selection_rule": "Choose this or both group B modules"
+    },
+    {
+      "year": 4,
+      "code": "RDGY30800",
+      "title": "Cardiac interventional imaging",
+      "ects": 7.5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "Both modules if not taking group A"
+    },
+    {
+      "year": 4,
+      "code": "RDGY30810",
+      "title": "Erasmus clinical practice",
+      "ects": 7.5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "B",
+      "selection_rule": "Both modules if not taking group A"
+    },
+    {
+      "year": 1,
+      "code": "RDGY30450",
+      "title": "Radiography/Radiology International Elective A",
+      "ects": 5,
+      "term": "Summer",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "International electives",
+      "selection_rule": "Prior approval and confirmed placement; each module may be taken only once across stages"
+    },
+    {
+      "year": 1,
+      "code": "RDGY31010",
+      "title": "OPTIMAX Radiog Int Elec B",
+      "ects": 5,
+      "term": "Summer",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "International electives",
+      "selection_rule": "Prior approval and confirmed placement; each module may be taken only once across stages"
+    },
+    {
+      "year": 2,
+      "code": "RDGY30450",
+      "title": "Radiography/Radiology International Elective A",
+      "ects": 5,
+      "term": "Summer",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "International electives",
+      "selection_rule": "Prior approval and confirmed placement; each module may be taken only once across stages"
+    },
+    {
+      "year": 2,
+      "code": "RDGY31010",
+      "title": "OPTIMAX Radiog Int Elec B",
+      "ects": 5,
+      "term": "Summer",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "International electives",
+      "selection_rule": "Prior approval and confirmed placement; each module may be taken only once across stages"
+    },
+    {
+      "year": 3,
+      "code": "RDGY30450",
+      "title": "Radiography/Radiology International Elective A",
+      "ects": 5,
+      "term": "Summer",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "International electives",
+      "selection_rule": "Prior approval and confirmed placement; each module may be taken only once across stages"
+    },
+    {
+      "year": 3,
+      "code": "RDGY31010",
+      "title": "OPTIMAX Radiog Int Elec B",
+      "ects": 5,
+      "term": "Summer",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_group": "International electives",
+      "selection_rule": "Prior approval and confirmed placement; each module may be taken only once across stages"
+    },
+    {
+      "year": 2,
+      "code": "FDSC10010",
+      "title": "Food Diet and Health",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_rule": "Suggested elective; other eligible electives possible"
+    },
+    {
+      "year": 3,
+      "code": "FDSC10010",
+      "title": "Food Diet and Health",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+      "selection_rule": "Suggested elective; other eligible electives possible"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/radiographers-and-radiation-therapists/",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10170&TERMCODE=202600&p_tag=MODULE",
+    "https://www.reddit.com/r/UCD/comments/1pwfez5/radiography_mature_student/"
+  ]
+}
