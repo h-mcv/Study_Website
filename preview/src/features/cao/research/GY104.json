@@ -1,0 +1,551 @@
+{
+  "code": "GY104",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Psychology, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "534"
+    },
+    {
+      "label": "Year 3",
+      "value": "Study abroad, work or research placement alternatives"
+    },
+    {
+      "label": "PSI accreditation",
+      "value": "Until February 2030 on PSI list"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course structure",
+      "text": "Psychology foundations and methods lead to advanced quantitative and qualitative research and application. The course is scientific training, not a therapist qualification.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year catalogue",
+      "text": "Psychology carries 20 credits in three rows; the remaining 40 credits are drawn from other 20-credit subject groups, subject to timetabling. Selected groups below are examples.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Second-year gap",
+      "text": "The online table labels the psychology core as 60 credits but lists only ten 5-credit modules. The missing 10 credits are not invented.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Third-year options",
+      "text": "Choose an overseas study route or work/research placement combined with taught content. The work route is roughly one 12-week spring term; research internships may involve a university research team.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final-year discrepancy",
+      "text": "The narrative describes a four-year degree, but the structured public catalogue stops at year 3 and lists research project and advanced modules under that heading. The advanced rows are retained as catalogue-labelled rather than asserted to be year-four registration.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Independent research",
+      "text": "The advanced catalogue shows Research Project 1 (5 ECTS) and Research Project 2 (10 ECTS). Students conduct supervised research; the actual cohort's credit allocation must be checked.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "International destinations",
+      "text": "European links include Munich, Padova, Maastricht and Salzburg; additional exchanges may be competitive.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Accreditation",
+      "text": "PSI lists this BSc as accredited until February 2030. The university also states BPS graduate-membership eligibility. Professional psychology normally requires postgraduate training; check eligibility requirements.",
+      "source_url": "https://www.psychologicalsociety.ie/accredited-courses/psi-accredited-undergraduate-courses-4",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "Two H5 and four O6/H7 including English, Irish and another language. One QQI place is advertised with five distinctions including Psychology 5N0754.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "Unlike three-year CK120, this route has a dedicated third-year experience option. Compare accreditation, research methods, placement scope and costs, not points alone.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Verified core credits",
+      "value": "20 in first-year psychology; 50 visible in year two."
+    },
+    {
+      "title": "Catalogue gap",
+      "value": "Advanced table numbering differs from programme overview; no fabricated fourth-year table."
+    },
+    {
+      "title": "Placement decision",
+      "value": "Work placement, research internship or study abroad."
+    }
+  ],
+  "caveats": [
+    "Exact current four-year registration sequence and 10 missing second-year credits require clarification.",
+    "No verified individual assessment weights or course-specific independent student review.",
+    "Not all first-year elective subjects enumerated."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "PS122",
+      "title": "Introductory Psychology 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 1,
+      "code": "PS1103",
+      "title": "Introduction to Research Methods and Practical Skills in Psychology",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 1,
+      "code": "PS124",
+      "title": "Introductory Psychology 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 1,
+      "code": "EC1108",
+      "title": "Skills for Economics I",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "selection_group": "Economics"
+    },
+    {
+      "year": 1,
+      "code": "EC135",
+      "title": "Principles of Microeconomics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "selection_group": "Economics"
+    },
+    {
+      "year": 1,
+      "code": "EC1109",
+      "title": "Skills for Economics II",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "selection_group": "Economics"
+    },
+    {
+      "year": 1,
+      "code": "EC136",
+      "title": "Principles of Macroeconomics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "selection_group": "Economics"
+    },
+    {
+      "year": 1,
+      "code": "PISK1102",
+      "title": "Critical Thinking and Logic",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "selection_group": "Philosophy"
+    },
+    {
+      "year": 1,
+      "code": "PI120",
+      "title": "Philosophical Questions and Issues",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "selection_group": "Philosophy"
+    },
+    {
+      "year": 1,
+      "code": "PI107",
+      "title": "Introduction to the History of Philosophy",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "selection_group": "Philosophy"
+    },
+    {
+      "year": 1,
+      "code": "PI108",
+      "title": "Introduction to Practical Ethics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "selection_group": "Philosophy"
+    },
+    {
+      "year": 2,
+      "code": "PS413",
+      "title": "Qualitative Research Methods",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS220",
+      "title": "Psychology of Learning",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS214",
+      "title": "Developmental Psychology 1",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS403",
+      "title": "Biological Psychology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS415",
+      "title": "Perception, Attention and Performance",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS219",
+      "title": "Research Methods in Psychology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS338",
+      "title": "Theories of Personality",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS3104",
+      "title": "Professional Skills in Psychology",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS428",
+      "title": "Social Psychology",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 2,
+      "code": "PS3122",
+      "title": "Cognitive Psychology",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html"
+    },
+    {
+      "year": 3,
+      "title": "Study abroad",
+      "status": "indicative",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "pathway": "Year 3 experience alternatives"
+    },
+    {
+      "year": 3,
+      "title": "Work placement",
+      "status": "indicative",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "pathway": "Year 3 experience alternatives"
+    },
+    {
+      "year": 3,
+      "title": "Research placement",
+      "status": "indicative",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "pathway": "Year 3 experience alternatives"
+    },
+    {
+      "year": 3,
+      "code": "PS322",
+      "title": "Health Psychology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS334",
+      "title": "Applied Behaviour Analysis",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS420",
+      "title": "Psychological Measurement: Theory and Practice",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS405",
+      "title": "Advanced Research Methods in Psychology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS325",
+      "title": "Research Project 1",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS4102",
+      "title": "Forensic and Clinical Psychology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS327",
+      "title": "Research Project 2",
+      "ects": 10,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS418",
+      "title": "Issues in the Cognitive Neurosciences",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS3100",
+      "title": "Historical and Conceptual Issues in Psychology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS342",
+      "title": "Introduction to Positive Psychology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS340",
+      "title": "Neuropsychology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS408",
+      "title": "Human Sexuality",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS3106",
+      "title": "Language and Cognition",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS3118",
+      "title": "Introduction to Consumer Psychology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS336",
+      "title": "Psychology, Society and Human Values",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS3114",
+      "title": "Introduction to Communication Skills and Counselling",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS345",
+      "title": "Applied Developmental Psychology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "LW365",
+      "title": "Criminology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS4100",
+      "title": "Technology and Health",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    },
+    {
+      "year": 3,
+      "code": "PS3123",
+      "title": "Exploring Routes to Wellbeing",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+      "cohort": "Public catalogue labelled year 3; programme overview describes these as final-year topics; actual cohort registration unconfirmed",
+      "pathway": "Advanced psychology catalogue"
+    }
+  ],
+  "sources": [
+    "https://www.universityofgalway.ie/courses/undergraduate-courses/science-psychology.html",
+    "https://www.psychologicalsociety.ie/accredited-courses/psi-accredited-undergraduate-courses-4"
+  ]
+}
