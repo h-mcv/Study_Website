@@ -1,5 +1,9 @@
+import {applyNoteCommand,plainNoteText,type NoteCommand} from '../classes/note-commands.ts';
+import {applyTopicCommand,type TopicCommand} from '../classes/class-topic-commands.ts';
+import {applyWordbankCommand,type WordbankCommand} from '../classes/wordbank-commands.ts';
+import {applyFolderCommand,readFolders,type FolderCommand} from '../flashcards/folder-commands.ts';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {readPlannerData} from '../planner/backup-planner.ts';
+import {readPlannerData,distinctRecords} from '../planner/backup-planner.ts';
 import {applyPlannerCommand,type PlannerCommand} from '../planner/planner-commands.ts';
 import {readDate,readTime,timeLabel,addDays,type EventKind} from '../planner/planner-model.ts';
 import {applyFlashcardCommand,editableFlashcardDecks,type FlashcardCommand} from '../flashcards/flashcard-commands.ts';
@@ -60,6 +64,28 @@ const definitions={
  remove_cao_course:{description:'Remove one CAO choice from preference list.',fields:{course:ref}},
  move_cao_course:{description:'Move course one place up or down; direction -1 or 1.',fields:{course:ref,direction:v=>v===-1||v===1}},
  favourite_cao_course:{description:'Favourite or unfavourite specified CAO course code.',fields:{code,selected:bool}},
+ set_subject_target:{description:'Set weekly study target in minutes for subject.',fields:{subject:ref,minutes:integer(0,10080)}},
+ set_subject_level:{description:'Set subject level H/O/F/common or empty.',fields:{subject:ref,level:oneOf('H','O','F','common','')}},
+ set_subject_colour:{description:'Set subject colour using #RRGGBB.',fields:{subject:ref,color:v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)}},
+ set_subject_exam:{description:'Set whether a subject is an exam subject.',fields:{subject:ref,examSubject:bool}},
+ create_topic:{description:'Add study topic to subject.',fields:{subject:ref,title:str()}},
+ rename_topic:{description:'Rename an existing topic.',fields:{topicRef:ref,title:str()}},
+ set_topic_status:{description:'Set topic status learning/paused/done.',fields:{topicRef:ref,status:oneOf('learning','paused','done')}},
+ set_topic_rating:{description:'Set confidence on completed topic good/ok/bad.',fields:{topicRef:ref,rating:oneOf('good','ok','bad')}},
+ rate_topic_difficulty:{description:'Record student-reported difficulty easy/normal/challenging.',fields:{topicRef:ref,rating:oneOf('easy','normal','challenging')}},
+ create_notebook_section:{description:'Create notebook section in subject.',fields:{subject:ref,title:str(70)}},
+ rename_notebook_section:{description:'Rename an existing notebook section.',fields:{section:ref,title:str(70)}},
+ create_note:{description:'Create new text note in an existing notebook section, or section empty for new subject notebook.',fields:{subject:ref,section:v=>v===''||ref(v),title:str(120),text:str(6000,true)}},
+ create_notebook_board:{description:'Create blank maths or whiteboard page in existing section, or section empty for new notebook.',fields:{subject:ref,section:v=>v===''||ref(v),title:str(120),type:oneOf('maths','whiteboard')}},
+ rename_note:{description:'Rename a note without editing contents.',fields:{note:ref,title:str(120)}},
+ append_note_text:{description:'Append plain text to an existing plain-text document; cannot flatten rich notes.',fields:{note:ref,text:str(6000)}},
+ add_vocabulary:{description:'Add one foreign-language phrase and English translation to wordbank.',fields:{subject:ref,phrase:str(500),english:str(500)}},
+ add_verb:{description:'Add one foreign-language infinitive and English translation.',fields:{subject:ref,infinitive:str(160),english:str(500)}},
+ add_synonyms:{description:'Add word and list of synonyms.',fields:{subject:ref,word:str(160),synonyms:v=>Array.isArray(v)&&v.length>=1&&v.length<=30&&v.every(str(160))}},
+ create_flashcard_folder:{description:'Create private flashcard folder in subject.',fields:{subject:ref,title:str(120)}},
+ rename_flashcard_folder:{description:'Rename a flashcard folder.',fields:{folder:ref,title:str(120)}},
+ assign_flashcard_folder:{description:'Move a deck into same-subject folder; empty folder removes membership.',fields:{deck:ref,folder:v=>v===''||ref(v)}},
+ delete_flashcard_deck:{description:'Delete one explicitly requested private deck and all its cards; confirmation required.',fields:{deck:ref}},
 } satisfies Record<string,Definition>;
 export const assistantToolDescriptions=Object.entries(definitions).map(([name,d])=>name+'('+Object.keys(d.fields).join(', ')+'): '+d.description).join('\n');
 export function decodeAssistantTool(value:unknown):AssistantToolCall|undefined{
@@ -77,7 +103,10 @@ function targets(snapshot:LegacyStudySnapshot){
  return {p,subjects:p.subjects,tasks:p.tasks.filter(t=>t.type==='homework'||t.type==='project'),
   events:p.events,holidays:p.holidays,
   reminders:(p.reminders??[]).filter(r=>!r.dismissed),
-  decks:editableFlashcardDecks(snapshot),courses:readCourses(snapshot)};
+  decks:editableFlashcardDecks(snapshot),courses:readCourses(snapshot),
+  topics:distinctRecords(snapshot.classTopics).filter(x=>typeof x.label==='string'&&typeof x.subjectId==='string'),
+  sections:distinctRecords(snapshot.subjectNoteSections).filter(x=>typeof x.name==='string'&&typeof x.subjectId==='string'),
+  notes:distinctRecords(snapshot.subjectNotes).filter(x=>typeof x.title==='string'&&typeof x.subjectId==='string'),folders:readFolders(snapshot)??[]};
 }
 export function assistantToolContext(snapshot:LegacyStudySnapshot,question=''){
  const t=targets(snapshot);
@@ -94,17 +123,21 @@ export function assistantToolContext(snapshot:LegacyStudySnapshot,question=''){
   holidays:pick(t.holidays,12,x=>x.name+' '+x.start,(x,i)=>({ref:'h'+(i+1),title:short(x.name),start:x.start,end:x.end,category:x.kind})),
   decks:pick(t.decks,25,x=>short(x.raw.topic)+' '+(t.p.subjects.find(s=>s.id===x.raw.subjectId)?.name??''),(x,i)=>({ref:'d'+(i+1),topic:short(x.raw.topic),subject:short(t.p.subjects.find(s=>s.id===x.raw.subjectId)?.name),cards:x.cards.length})),
   courses:pick(t.courses,15,x=>x.name+' '+x.code,(x,i)=>({ref:'c'+(i+1),name:short(x.name),code:x.code,points:x.lastYearPoints})),
+  topics:pick(t.topics,20,x=>short(x.label),(x,i)=>({ref:'p'+(i+1),title:short(x.label),subject:short(t.p.subjects.find(s=>s.id===x.subjectId)?.name),status:short(x.status)})),
+  sections:pick(t.sections,15,x=>short(x.name),(x,i)=>({ref:'n'+(i+1),title:short(x.name),subject:short(t.p.subjects.find(s=>s.id===x.subjectId)?.name)})),
+  notes:pick(t.notes,20,x=>short(x.title),(x,i)=>({ref:'w'+(i+1),title:short(x.title),subject:short(t.p.subjects.find(s=>s.id===x.subjectId)?.name),type:short(x.type)})),
+  folders:pick(t.folders,15,x=>x.name,(x,i)=>({ref:'f'+(i+1),title:short(x.name),subject:short(t.p.subjects.find(s=>s.id===x.subjectId)?.name)})),
   favourites:readFavourites(snapshot).slice(0,30),
   term:t.p.term,planningMode:t.p.planningMode??null,
   counts:{tasks:t.p.tasks.length,events:t.p.events.length,subjects:t.p.subjects.length},
  };
- const lists=[context.tasks,context.events,context.reminders,context.holidays,context.decks,context.courses,context.subjects];
+ const lists=[context.tasks,context.events,context.reminders,context.holidays,context.decks,context.courses,context.topics,context.sections,context.notes,context.folders,context.subjects];
  while(JSON.stringify(context).length>6000){const longest=lists.reduce((a,b)=>a.length>=b.length?a:b);if(!longest.length)break;longest.pop();}
  return context;
 }
 export function toolReferencesVisible(call:AssistantToolCall,context:ReturnType<typeof assistantToolContext>){
- const lists={task:context.tasks,event:context.events,reminder:context.reminders,holiday:context.holidays,deck:context.decks,course:context.courses,subject:context.subjects};
- return Object.entries(lists).every(([key,rows])=>!Object.hasOwn(call.args,key)||key==='subject'&&call.args[key]===''||rows.some(row=>row.ref===call.args[key]));
+ const lists={task:context.tasks,event:context.events,reminder:context.reminders,holiday:context.holidays,deck:context.decks,course:context.courses,subject:context.subjects,topicRef:context.topics,section:context.sections,note:context.notes,folder:context.folders};
+ return Object.entries(lists).every(([key,rows])=>!Object.hasOwn(call.args,key)||['subject','section','folder'].includes(key)&&call.args[key]===''||rows.some(row=>row.ref===call.args[key]));
 }
 function item<T>(rows:readonly T[],prefix:string,value:unknown):T|undefined{
  return typeof value==='string'&&value.startsWith(prefix)?rows[Number(value.slice(1))-1]:undefined;
@@ -115,12 +148,17 @@ export function prepareAssistantTool(value:unknown,snapshot:LegacyStudySnapshot,
  const a=call.args,t=targets(snapshot);
  const s=(key:string)=>a[key] as string, n=(key:string)=>a[key] as number, b=(key:string)=>a[key] as boolean;
  const task=item(t.tasks,'t',a.task),event=item(t.events,'e',a.event),reminder=item(t.reminders,'r',a.reminder),holiday=item(t.holidays,'h',a.holiday),deck=item(t.decks,'d',a.deck),course=item(t.courses,'c',a.course);
+ const topic=item(t.topics,'p',a.topicRef),section=item(t.sections,'n',a.section),note=item(t.notes,'w',a.note),folder=item(t.folders,'f',a.folder);
  const selectedSubject=item(t.subjects,'s',a.subject);
  if(Object.hasOwn(a,'subject')&&a.subject!==''&&!selectedSubject)return null;
  const subjectId=selectedSubject?.id??'';
  const subjectName=selectedSubject?.name??'No subject';
  const planner=(label:string,command:PlannerCommand):Prepared=>({label,change:current=>applyPlannerCommand(current,command)});
  const flash=(label:string,command:FlashcardCommand):Prepared=>({label,change:current=>applyFlashcardCommand(current,command)});
+ const notebook=(label:string,command:NoteCommand):Prepared=>({label,change:current=>applyNoteCommand(current,command)});
+ const topicAction=(label:string,command:TopicCommand):Prepared=>({label,change:current=>applyTopicCommand(current,command,today)});
+ const wordbank=(label:string,command:WordbankCommand):Prepared=>({label,change:current=>applyWordbankCommand(current,command,today)});
+ const folderAction=(label:string,command:FolderCommand):Prepared=>({label,change:current=>applyFolderCommand(current,command)});
  const cao=(label:string,command:CourseCommand):Prepared|null=>allowCao?{label,change:current=>applyCourseCommand(current,command)}:null;
  const dateRange=()=>s('start')<=s('end');
  const timeRange=()=>readTime(a.start)!<readTime(a.end)!&&readTime(a.start)!<1440;
@@ -183,6 +221,49 @@ export function prepareAssistantTool(value:unknown,snapshot:LegacyStudySnapshot,
   case 'remove_cao_course':return course?cao('Remove CAO choice: '+course.name+' ('+course.code+')',{kind:'delete',id:course.id}):null;
   case 'move_cao_course':return course?cao('Move CAO choice '+course.name+(a.direction===-1?' up':' down'),{kind:'move',id:course.id,direction:a.direction as -1|1}):null;
   case 'favourite_cao_course':return cao((b('selected')?'Favourite ':'Unfavourite ')+s('code'),{kind:'favourite',code:s('code'),selected:b('selected')});
+  case 'set_subject_target':case 'set_subject_level':case 'set_subject_colour':case 'set_subject_exam':{
+   const profile=t.p.subjectProfiles?.find(p=>p.id===subjectId);if(!profile)return null;
+   const {id,...changes}=profile;
+   if(call.name==='set_subject_target')changes.target=n('minutes');
+   if(call.name==='set_subject_level')changes.level=a.level as typeof changes.level;
+   if(call.name==='set_subject_colour')changes.color=s('color');
+   if(call.name==='set_subject_exam')changes.examSubject=b('examSubject');
+   return planner('Edit subject: '+subjectName,{kind:'edit-subject',id,changes});
+  }
+  case 'create_topic':return subjectId?topicAction('Create topic in '+subjectName+': '+s('title'),{kind:'add',subjectId,label:s('title')}):null;
+  case 'rename_topic':case 'set_topic_status':case 'set_topic_rating':case 'rate_topic_difficulty':{
+   if(!topic||typeof topic.subjectId!=='string')return null;
+   const identity={subjectId:topic.subjectId,id:topic.id};
+   const command:TopicCommand=call.name==='rename_topic'?{kind:'rename',...identity,label:s('title')}:call.name==='set_topic_status'?{kind:'status',...identity,status:a.status as 'learning'|'paused'|'done'}:call.name==='set_topic_rating'?{kind:'rating',...identity,rating:a.rating as 'good'|'ok'|'bad'}:{kind:'difficulty',...identity,rating:a.rating as 'easy'|'normal'|'challenging'};
+   return topicAction('Update topic: '+short(topic.label,160)+' — '+short(t.p.subjects.find(x=>x.id===topic.subjectId)?.name),command);
+  }
+  case 'create_notebook_section':return subjectId?notebook('Create notebook section in '+subjectName,{kind:'add-section',subjectId,name:s('title')}):null;
+  case 'rename_notebook_section':return section&&typeof section.subjectId==='string'&&typeof section.name==='string'?notebook('Rename notebook section: '+section.name+' — '+short(t.p.subjects.find(x=>x.id===section.subjectId)?.name),{kind:'rename-section',subjectId:section.subjectId,id:section.id,name:s('title'),expectedName:section.name}):null;
+  case 'create_note':case 'create_notebook_board':{
+   if(!subjectId||a.section!==''&&(!section||section.subjectId!==subjectId))return null;
+   const newSection=a.section==='';
+   if(newSection&&(t.sections.some(x=>x.subjectId===subjectId)||t.notes.some(x=>x.subjectId===subjectId)))return null;
+   const sectionId=section?.id??crypto.randomUUID();
+   const identity={subjectId,sectionId,title:s('title'),...(newSection?{defaultSectionId:sectionId}:{})};
+   const command:NoteCommand=call.name==='create_note'?{kind:'add-note',...identity,text:s('text')}:{kind:'add-board',...identity,noteType:a.type as 'maths'|'whiteboard'};
+   return notebook('Create page in '+subjectName+' / '+(section?short(section.name):'General'),command);
+  }
+  case 'rename_note':{
+   if(!note||typeof note.subjectId!=='string'||typeof note.title!=='string')return null;
+   return notebook('Rename notebook page: '+note.title+' — '+short(t.p.subjects.find(x=>x.id===note.subjectId)?.name),{kind:'edit-page',subjectId:note.subjectId,id:note.id,changes:{title:{expected:note.title,value:s('title')}}});
+  }
+  case 'append_note_text':{
+   if(!note||typeof note.subjectId!=='string'||note.type!=='document'||typeof note.html!=='string')return null;
+   const previous=plainNoteText(note.html);if(previous===null)return null;
+   return notebook('Append text to '+short(note.title,160)+' — '+short(t.p.subjects.find(x=>x.id===note.subjectId)?.name),{kind:'edit-text',subjectId:note.subjectId,id:note.id,text:previous+(previous?'\n':'')+s('text'),expectedHtml:note.html});
+  }
+  case 'add_vocabulary':return subjectId?wordbank('Add vocabulary to '+subjectName,{kind:'vocab',subjectId,phrase:s('phrase'),english:s('english')}):null;
+  case 'add_verb':return subjectId?wordbank('Add verb to '+subjectName,{kind:'verb',subjectId,infinitive:s('infinitive'),english:s('english')}):null;
+  case 'add_synonyms':return subjectId?wordbank('Add synonyms to '+subjectName,{kind:'synonyms',subjectId,word:s('word'),synonyms:a.synonyms as string[]}):null;
+  case 'create_flashcard_folder':return subjectId?folderAction('Create flashcard folder in '+subjectName,{kind:'save-folder',subjectId,name:s('title')}):null;
+  case 'rename_flashcard_folder':return folder?folderAction('Rename flashcard folder: '+folder.name+' — '+short(t.p.subjects.find(x=>x.id===folder.subjectId)?.name),{kind:'save-folder',id:folder.id,subjectId:folder.subjectId,name:s('title')}):null;
+  case 'assign_flashcard_folder':return deck&&(a.folder===''||folder&&folder.subjectId===deck.raw.subjectId)?folderAction('Move '+short(deck.raw.topic)+' to '+(folder?.name??'no folder'),{kind:'assign-folder',deckId:deck.raw.id,folderId:folder?.id??''}):null;
+  case 'delete_flashcard_deck':return deck?flash('Delete deck '+short(deck.raw.topic,200)+' and its '+deck.cards.length+' cards — '+short(t.p.subjects.find(x=>x.id===deck.raw.subjectId)?.name),{kind:'delete-deck',deckId:deck.raw.id}):null;
   default:return null;
  }
 }
