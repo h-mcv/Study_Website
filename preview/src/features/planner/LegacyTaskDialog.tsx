@@ -29,8 +29,15 @@ export function LegacyTaskDialog({task,data,save,close,onSaved}:{task:PlannerTas
   }catch{setError('The task was not confirmed saved. Your changes are still open.');}
   finally{saving.current=false;setBusy(false);}
  }
+ async function remove(){
+  if(!task||olderTest||saving.current||!window.confirm('Delete '+task.title+'? Logged study history will be retained.'))return;
+  saving.current=true;setBusy(true);setError('');
+  try{if(await save({kind:'delete-task',id:task.id})){onSaved?.('Task deleted.');close();}else setError('Deletion not confirmed.');}
+  catch{setError('The task could not be deleted.');}finally{saving.current=false;setBusy(false);}
+ }
  return <TimetableDialog label={task?'Edit task':'Add task'} close={dismiss} actions={<>
   <NativeButton unstyled type="button" className="button" disabled={busy} onClick={dismiss}>{olderTest?'Close':'Cancel'}</NativeButton>
+  {task&&!olderTest&&<NativeButton unstyled type="button" className="button danger" disabled={busy} onClick={()=>void remove()}>Delete task</NativeButton>}
   {!olderTest&&<NativeButton unstyled type="submit" className="button primary" form={formId} disabled={busy}>{task?'Save changes':'Add task'}</NativeButton>}
  </>}>
   <form id={formId} className="legacy-task-form" onSubmit={submit}>

@@ -1,7 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {NativeButton} from '../../ui/native-controls';
-import sparkyIcon from '../assistant/sparky-icon.png';
 import {closetArt} from '../rewards/closet-art';
 import wave from '../../../../sprite-files/Waving.png';
 import pointDownRight from '../../../../sprite-files/PointingDownAndRight.png';
@@ -101,19 +100,12 @@ export function LegacySetupAssistant({snapshot,welcomeRequest=0,disabled=false,o
  const checkpoint=setupCheckpoint(snapshot),firstName=typeof snapshot.settings.firstName==='string'&&snapshot.settings.firstName.trim()||'there';
  const [step,setStep]=useState<Step|null>(welcomeRequest>0?'welcome':null);
  const receivedWelcome=useRef(welcomeRequest);
- const recall=useRef<HTMLButtonElement>(null),returnFocus=useRef(false);
  useEffect(()=>{
   if(welcomeRequest===receivedWelcome.current)return;
   receivedWelcome.current=welcomeRequest;
   if(welcomeRequest>0)setStep('welcome');
  },[welcomeRequest]);
- useEffect(()=>{
-  if(step!==null||!returnFocus.current)return;
-  returnFocus.current=false;
-  recall.current?.focus({preventScroll:true});
- },[step]);
  function dismiss(){
-  returnFocus.current=true;
   setStep(null);
  }
  function page(index:number){
@@ -121,9 +113,7 @@ export function LegacySetupAssistant({snapshot,welcomeRequest=0,disabled=false,o
   if(!next){dismiss();return;}
   if(navigate(next.path)!==false)setStep({page:index});
  }
- if(step===null)return checkpoint==='setup-good'?null:<NativeButton unstyled ref={recall} className="setup-assistant-recall" type="button" title="Bring Sparky back" disabled={disabled} onClick={()=>setStep(checkpoint)}>
-  <img src={sparkyIcon} alt=""/>Need Sparky?
- </NativeButton>;
+ if(step===null)return null;
  let pose:keyof typeof art,text:string,actions:ReactNode,target=false;
  if(typeof step==='object'){
   const current=setupTourPages[step.page];

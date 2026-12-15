@@ -58,6 +58,7 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
       <strong>{a.name}</strong><span>{dates} · {a.sittings.length} subject{a.sittings.length===1?'':'s'}{title==='Exams'&&noteCount?' · '+noteCount+' with notes':''}</span>
       {title==='Exams'&&a.sittings.length>0&&<div className="small">{a.sittings.map(s=><div key={s.key}>{s.subject} · {assessmentDate(s.date)} · {s.time||'—'}{s.end?'–'+s.end:''}</div>)}</div>}
      </NativeButton>
+     {a.group!=='Exams'&&editTests.some(t=>t.id===a.id)&&<NativeButton type="button" className="button ghost" disabled={removing} aria-label={'Edit test '+a.name} onClick={event=>{event.stopPropagation();setScreen({kind:'editTest',key:modalIdentity(a)});}}>Edit</NativeButton>}
      {points&&<span className={'pill'+(points.status==='ready'?' good':'')}>{examPointsLabel(points)}</span>}
      {removeAssessment&&a.deletable&&<NativeButton type="button" className="button ghost danger" aria-label={'Delete '+a.name} disabled={removing} onClick={event=>{event.stopPropagation();void remove(a);}}>×</NativeButton>}
     </div>;
@@ -69,7 +70,7 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
   {screen?.kind==='info'&&<AssessmentDialog title="How exam study time works" close={close} actions={<NativeButton type="button" className="button" onClick={close}>Close</NativeButton>}><p>Add an exam and its subjects get extra weight in your study blocks as it gets closer, tapering off to light review in exam week.</p></AssessmentDialog>}
   {current&&screen?.kind==='test'&&current.sittings[0]&&<LegacyAssessmentTest snapshot={snapshot} sitting={current.sittings[0]} close={close} {...(editTests.some(t=>t.id===current.id)?{edit:()=>setScreen({kind:'editTest',key:modalIdentity(current)})}:{})} {...(saveResult&&current.sittings[0].editable?{enterResult:()=>openResult(current,current.sittings[0]!)}:{})}/>}
   {current&&screen?.kind==='exam'&&<LegacyAssessmentSchedule snapshot={snapshot} assessment={current} close={close} {...(current.deletable&&saveEvent?{saveEvent}:{})} {...(editExams.some(e=>e.existingId===current.id)?{edit:()=>setScreen({kind:'editExam',key:modalIdentity(current)}),addStudy:()=>setScreen({kind:'study',key:modalIdentity(current)})}:{})} {...(saveResult?{openResult:s=>openResult(current,s)}:{})}/>}
-  {current&&currentSitting&&screen?.kind==='result'&&saveResult&&<LegacyAssessmentResult key={current.id+':'+currentSitting.subjectId} examId={current.id} sitting={currentSitting} save={saveResult} close={close} onSaved={()=>setScreen({kind:'exam',key:modalIdentity(current)})}/>}
+  {current&&currentSitting&&screen?.kind==='result'&&saveResult&&<LegacyAssessmentResult key={current.id+':'+currentSitting.subjectId} examId={current.id} sitting={currentSitting} save={saveResult} close={close} onSaved={()=>setScreen({kind:current.group==='Exams'?'exam':'test',key:modalIdentity(current)})}/>}
   {(screen?.kind==='new'||test||exam)&&<LegacyAssessmentWizard snapshot={snapshot} close={close} {...(saveTest?{saveTest}:{})} {...(saveExamSetup?{saveExam:saveExamSetup}:{})} {...(photoRequest?{photoRequest}:{})} {...(test?{test}:{})} {...(exam?{exam}:{})} studyOnly={screen?.kind==='study'}/>}
  </>;
  if(searchTarget)return current?dialogs:<AssessmentDialog title="Assessment unavailable" close={close}><p>This assessment could not be opened.</p></AssessmentDialog>;
@@ -81,7 +82,6 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
  </section>;
  return <section className="parity-landing parity-assessments legacy-assessments" aria-label="Saved assessments">
   <div className="page-header"><div><h1>Tests and Exams</h1><p className="muted">Everything you're being assessed on, from class tests to state exams.</p></div>{(saveTest||saveExamSetup)&&<NativeButton type="button" className="button primary" disabled={pending} onClick={()=>setScreen({kind:'new'})}>＋ Add a test or exam</NativeButton>}</div>
-  <div className="row prep-entry-links"><a className="button" href="/tests-and-exams?section=exams">Exam timetable</a><a className="button" href="/tests-and-exams?section=coursework">Coursework manager</a></div>
   <div className="tests-exams-columns"><div className="tests-exams-column">{group('Upcoming tests')}{group('Waiting for results')}{group('Completed tests')}</div><div className="tests-exams-column">{group('Exams')}</div></div>
   {message&&<p role="status">{message}</p>}
   <LegacyCoursework snapshot={snapshot} onPendingChange={setCourseworkPending} {...(saveCoursework?{save:saveCoursework}:{})}/>

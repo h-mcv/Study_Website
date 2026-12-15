@@ -35,7 +35,7 @@ export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,check
  const tabs=<Segmented label="Insights workspace" options={[{id:'results',label:'Results'},{id:'practice',label:'Practice & mistakes'},...(variant==='lc'?[{id:'curriculum',label:'Course spec'}]:[])].map(option=>({...option,disabled:(practicePending&&option.id!=='practice')||(coursePending&&option.id!=='curriculum')}))} value={tab} onChange={value=>{if(!practicePending&&!coursePending)setTab(value);}}/>;
  if(tab==='practice')return <section className={panelClass} aria-label="Saved study insights">{tabs}<ExamPrepHistory snapshot={snapshot} onPendingChange={reportPending} {...(saveExamPrep?{save:saveExamPrep}:{})}/></section>;
  if(variant==='lc'&&tab==='curriculum')return <section className={panelClass} aria-label="Saved study insights"><h3>Course specification insights</h3>{tabs}{current?<><SelectField label="Curriculum subject" options={specs.map(({subject})=>({id:subject.id,label:subject.name}))} value={current.subject.id} disabled={coursePending} onChange={setCurriculumSubject}/><CourseSpecView onPendingChange={reportCourse} key={current.subject.id} spec={current.spec} subjectId={current.subject.id} snapshot={snapshot} {...(courseSpecReader?{reader:courseSpecReader}:{})} {...(courseSpecImporter?{importer:courseSpecImporter}:{})} {...(checkCoverage?{checkCoverage}:{})}/></>:<p>No archived specification matches your active subjects.</p>}</section>;
- if(parity)return <LegacyResultsInsights result={result}/>;
+ if(parity)return <LegacyResultsInsights result={result} snapshot={snapshot}/>;
  if(!result)return <section>{tabs}<p role="status">Saved results could not be read safely.</p></section>;
  const subjects=[...new Map(result.observations.map(row=>[row.subjectId,row.subject]))];
  const subject=subjects.some(([id])=>id===selected)?selected:'';
@@ -44,7 +44,7 @@ export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,check
  const trend=[...new Map(recent.map(row=>[row.subjectId,row.subject]))].map(([id,label])=>({id,label,markers:true,points:recent.flatMap((row,i)=>row.subjectId===id?[{x:i+1,y:row.percent}]:[])}));
  const pairs=filtered.filter(row=>row.source==='exam'&&row.loggedMinutes!==null).slice(-1000);
  return <section className={panelClass} aria-label="Saved study insights">
-  {parity?<div className="page-header"><p className="muted">Trends from your own logged data — the more you use the app, the more useful this becomes.</p><a className="button" href="/insights?section=readiness">Exam readiness</a></div>:<h3>Insights from your saved results</h3>}{tabs}
+  {parity?<div className="page-header"><p className="muted">Trends from your own logged data — the more you use the app, the more useful this becomes.</p></div>:<h3>Insights from your saved results</h3>}{tabs}
   {!parity&&<p>Read-only projection of the opened study snapshot. Results are not predictions; grade-band midpoints are labelled as estimates.</p>}
   {variant==='lc'&&<div className={chartCard}>
    {parity?<h2>CAO trajectory over time</h2>:<h4>CAO trajectory over time</h4>}

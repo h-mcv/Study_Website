@@ -25,14 +25,6 @@ import './legacy-paper-archive.css';
 
 type State={status:'loading'}|{status:'error'}|{status:'ready';documents:PaperDocument[];skipped:number};
 const PAGE_SIZE=24;
-function ArchiveLinks({subject}:{subject?:string}){
- const options=[['questions','Questions by topic'],['mock','Custom mocks'],['marking','AI answer correction']] as const;
- return <div className="row prep-entry-links">{options.map(([section,label])=>{
-  const query=new URLSearchParams({section});
-  if(subject&&section!=='mock')query.set('subject',subject);
-  return <a className={'button'+(subject&&section==='questions'?' primary':'')} key={section} href={'/past-papers?'+query}>{label}</a>;
- })}</div>;
-}
 function PdfPanel({document,title,page,localFile}:{document:PaperDocument;title:string;page?:number;localFile?:File|undefined}){
  const [localUrl,setLocalUrl]=useState(''),[localError,setLocalError]=useState('');
  useEffect(()=>{
@@ -158,7 +150,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   {!parity&&<p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>}
   {parity&&!paper&&workspace!=='papers'&&<><a href="/past-papers" className="subject-page-back">← Browse papers</a><header className="page-header"><div><h1>Past Papers</h1></div></header></>}
   {!liveRelease&&section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&section!=='ai-marking'&&section!=='results'&&<div className="sl-notice" data-tone="info">This section isn't available in the paper workspace. <a href="/past-papers">Browse papers</a></div>}
-  {(!parity||workspace!=='papers'&&workspace!=='questions'&&!paper)&&<Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'},{id:'marking',label:'Record results'},{id:'ai-marking',label:'AI answer correction'}].map(option=>({...option,disabled:(gradePending&&option.id!=='marking')||(markingPending&&option.id!=='ai-marking')}))} value={workspace} onChange={value=>{if(!gradePending&&!markingPending){if(value==='ai-marking')setMarkingSource(undefined);setWorkspace(value);}}}/>}
+  {(!parity||workspace!=='papers'&&workspace!=='questions'&&!paper)&&<Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'marking',label:'Record results'}].map(option=>({...option,disabled:(gradePending&&option.id!=='marking')||(markingPending&&option.id!=='ai-marking')}))} value={workspace} onChange={value=>{if(!gradePending&&!markingPending){if(value==='ai-marking')setMarkingSource(undefined);setWorkspace(value);}}}/>}
    {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}
    {workspace==='ai-marking'&&<PracticeMarking key={markingSource?.paper.id+':'+markingSource?.page+':'+markingSource?.preferred} onPendingChange={reportMarking} {...(markingSource?{source:markingSource}:{})} {...(markingRequest?{request:markingRequest}:{})} {...(snapshot?{snapshot}:{})} {...(savePracticeResult?{save:savePracticeResult}:{})}/>}
   {state.status==='loading'?<>{parity&&workspace==='papers'&&<h1>Past Papers</h1>}<p role="status">Loading exam archive…</p></>:state.status==='error'?<div className="sl-stack">{parity&&workspace==='papers'&&<h1>Past Papers</h1>}<p role="alert">The exam archive could not be loaded. No saved data has changed.</p>{parity&&folderControl}<Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button>{liveRelease?<a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">Open the official exam archive</a>:<a href={site.origin+'/past-papers'}>Open original past papers</a>}</div>:<>
@@ -167,7 +159,6 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
     <NativeButton unstyled type="button" className="subject-page-back" onClick={()=>{if(subject)chooseSubject('');else setSubjectSearch('');}}>{subject?'← Back to subjects':'← Back to levels'}</NativeButton>
     <header className="page-header"><div><h1>{displayName}</h1><p className="muted">{subject?'Pick a paper to open it and start filling it in, or search a topic across every paper below.':'Pick a subject.'}</p></div>
     {!subject&&<NativeInput type="text" aria-label="Search subjects" value={subjectSearch} onChange={event=>setSubjectSearch(event.target.value)} placeholder="Search subjects…"/>}</header>
-    <ArchiveLinks {...(subject?{subject}:{})}/>
     {!subject&&legacyRecentsRead&&<details className="archive-history"><summary>Recent papers</summary>
      {visibleRecents.length>0&&<section aria-label="Recently opened documents"><div className="exam-year-list">{visibleRecents.slice(0,5).map(recent=>{const doc=docs.find(d=>d.id===recent.file)!;return <div className="exam-paper-row" key={doc.id}><span>{doc.subjectName} — {doc.label} ({doc.year})</span><NativeButton type="button" className="button" onClick={()=>open(doc)}>Continue</NativeButton></div>;})}</div></section>}
      <Button variant="outline" onClick={recoverRecents}>Restore original recent papers</Button>{recentsMessage&&<p role="status">{recentsMessage}</p>}</details>}
