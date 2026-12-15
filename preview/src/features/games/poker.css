@@ -44,3 +44,5 @@
 .poker-room-list-item small{display:block;margin-top:3px}
 .poker-room-bar h3{margin:0}
 @media(max-width:500px){.poker-room-list-item{padding:9px;gap:8px}}
+
+.poker-saved-balance{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--sl-border,#85858566);border-radius:8px}.poker-saved-balance strong{font-variant-numeric:tabular-nums;font-size:1.15rem}.poker-saved-balance p{margin:4px 0 0}
