@@ -38,7 +38,7 @@ for(const file of html){
 for(const required of ['index.html','mobile/index.html','flashcards.html','games.html','account-preview.html','past-papers.html','scientific-calculator.html']){
  if(!html.includes(required)) throw new Error('Missing staging page: '+required);
 }
-if(variant==='jc'&&html.some(file=>['cao-planner.html','formula-book.html','cao-points-calculator.html'].includes(file))) throw new Error('LC-only route in JC package.');
+if(variant==='jc'&&html.some(file=>['university-tools.html','cao-planner.html','formula-book.html','cao-points-calculator.html'].includes(file))) throw new Error('LC-only route in JC package.');
 const redirects=releaseAliases(variant).map(([source,destination])=>({source,destination,permanent:false}));
 const config={cleanUrls:true,redirects,headers:[{source:'/(.*)',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]}]};
 await writeFile(path.join(out,'vercel.json'),JSON.stringify(config,null,2)+'\n');
