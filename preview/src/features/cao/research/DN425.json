@@ -1,0 +1,472 @@
+{
+  "code": "DN425",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Sport, Health & Exercise Science, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "3 years, 180 ECTS"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "532 (existing catalogue)"
+    },
+    {
+      "label": "Placement",
+      "value": "Third year, 140 hours in PERS30080"
+    },
+    {
+      "label": "Research",
+      "value": "15-credit thesis and biostatistics"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Programme distinction",
+      "text": "A scientific study of exercise, physical activity and performance, not a concurrent PE teaching or physiotherapy qualification.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Credit structure",
+      "text": "55 fixed first-stage credits and 5 elective; stages two and three each have 50 fixed and 10 options/electives.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-stage foundation",
+      "text": "Anatomy, physiology, nutrition and quantitative science underpin exercise testing and coaching.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Second-stage application",
+      "text": "Human performance testing, motor learning, exercise prescription, biomechanics and research methods prepare students for final-year work.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement assessment",
+      "text": "PERS30080 comprises 140 placement hours, 90 independent and 20 lecture hours. The placement form accounts for 40% and reflective evaluation 60%, on pass/fail scales.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30080&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement prerequisites",
+      "text": "Advanced Strength and Conditioning and Testing and Evaluation of Human Performance are prerequisites for PERS30080.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30080&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final research",
+      "text": "The final stage includes a 15-credit research/biostatistics module; the course describes collaborative research work and applied practical assessments.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "International opportunity",
+      "text": "A trimester exchange or overseas work placement may be available; allocation is not guaranteed.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "English, Irish, maths, a lab science and two other subjects at O6/H7 plus general matriculation. UCD displays 531 for 2026 without round; existing 532 retained pending official reconciliation.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional pathways",
+      "text": "UCD says graduates may apply for ISESA accreditation. Clinical professions and teaching require further relevant qualifications. Compare DN262 for nutrition depth and DC205 for teaching.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "All currently listed named modules and options."
+    },
+    {
+      "title": "Credit validation",
+      "value": "55/50/50 core; elective balances 5/10/10."
+    },
+    {
+      "title": "Work placement assessment",
+      "value": "40% practical form, 60% reflective report; 250 total effort hours."
+    }
+  ],
+  "caveats": [
+    "Other module assessment weights and independent reviews not verified.",
+    "ISESA eligibility stated by university; specific cohort recognition not independently established.",
+    "Catalogue points differ from unspecified-round university value."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ANAT10130",
+      "title": "Anatomy for Sports Science I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "BIOC00010",
+      "title": "Chemistry-Biochemistry",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PERS10170",
+      "title": "Human Physiology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PERS20020",
+      "title": "Introduction to Nutrition for Health and Exercise",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "SMGT10100",
+      "title": "Coaching and Leadership",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "SMGT10260",
+      "title": "Core Academic Skills for Sport & Exercise",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ANAT10140",
+      "title": "Anatomy for Sports Science II",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PERS10010",
+      "title": "Fundamentals of Strength & Conditioning",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PERS10160",
+      "title": "Introduction to Physics and Biomechanics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PERS10180",
+      "title": "Introduction to Exercise Physiology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PHTY10040",
+      "title": "Functional Anatomy and Kinesiology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "PERS20030",
+      "title": "Sort your life out and thrive",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "selection_rule": "One 5-credit option or general elective"
+    },
+    {
+      "year": 1,
+      "code": "SMGT10060",
+      "title": "Sociology of Sport",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "selection_rule": "One 5-credit option or general elective"
+    },
+    {
+      "year": 2,
+      "code": "PERS20040",
+      "title": "Motor Control and Skill Acquisition",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PERS20050",
+      "title": "Sport and Exercise Biomechanics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PERS20190",
+      "title": "Testing and Evaluation of Human Performance",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PERS20200",
+      "title": "Exercise as Medicine",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "SMGT20250",
+      "title": "Psychology of Sport & Exercise",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PERS20010",
+      "title": "Advanced Strength & Conditioning",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PERS20170",
+      "title": "Optimisation of Human Performance",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PERS30010",
+      "title": "Applied Nutrition for Health, Exercise and Sport Performance",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "PHTY30120",
+      "title": "Research Methods",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "SMGT20260",
+      "title": "Applied Sport Psychology",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "IS10050",
+      "title": "Digital Information Literacy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "selection_rule": "5 credits in autumn"
+    },
+    {
+      "year": 2,
+      "code": "NMHS20860",
+      "title": "Culture, Health & Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "selection_rule": "5 credits in autumn"
+    },
+    {
+      "year": 2,
+      "code": "PERS20030",
+      "title": "Sort your life out and thrive",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "selection_rule": "5 credits in spring"
+    },
+    {
+      "year": 2,
+      "code": "PHTY20280",
+      "title": "Born to Run: The Science of Human Endurance",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "selection_rule": "5 credits in spring"
+    },
+    {
+      "year": 3,
+      "code": "PERS30080",
+      "title": "Applied Practice in Sport Science",
+      "ects": 10,
+      "term": "Autumn–Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30080&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Placement assessment 40%; reflective evaluation 60%",
+      "workload": "250 hours: 140 placement, 90 independent, 20 lectures"
+    },
+    {
+      "year": 3,
+      "code": "PERS30110",
+      "title": "Research Thesis and Biostatistics",
+      "ects": 15,
+      "term": "Autumn–Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PERS30120",
+      "title": "Advanced Exercise Physiology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PERS30260",
+      "title": "Sports Injury Management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "SMGT30270",
+      "title": "Changing Physical Activity Behaviour",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PERS30090",
+      "title": "Applied Biomechanics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PERS30100",
+      "title": "Performance Analysis",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "NMHS20860",
+      "title": "Culture, Health & Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PHTY30450",
+      "title": "Digital Transformation in Health, Rehabilitation and Sport",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "EDUC10300",
+      "title": "Public Engagement with Science",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PERS20030",
+      "title": "Sort your life out and thrive",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "PHTY20280",
+      "title": "Born to Run: The Science of Human Endurance",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30080&TERMCODE=202600&p_tag=MODULE"
+  ]
+}
