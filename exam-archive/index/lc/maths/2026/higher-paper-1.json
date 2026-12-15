@@ -15,7 +15,7 @@
     "schemeScale": "source-read",
     "cropGeometry": "candidate; shared stimuli and exact answer boxes require visual review",
     "autoMarkingEnabled": false,
-    "contentEnrichment": "Q1A–Q6C enriched with original question and marking scheme regions, normalized content, figures and answer regions; raw text and final validation pending for partial records"
+    "contentEnrichment": "Section A Q1A–Q6C: 18 units with original question and scheme crops, raw and normalized text, relevant figures, types and answer regions; final independent verification and editor integration pending."
   },
   "coordinateSystem": "physical PDF page, percent, top-left [left,top,right,bottom]",
   "generalSchemePages": [
@@ -328,7 +328,8 @@
           ],
           "text": "(b) Rearrange the following to write p in terms of n and s, where n, p, and s are positive real numbers:\n1/n + 2/p = 3/s.\np = ___________________________",
           "figures": [],
-          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nRearrange the following to write 𝑝𝑝 in terms of 𝑛𝑛 and 𝑠𝑠, where 𝑛𝑛, 𝑝𝑝, and 𝑠𝑠 are positive real \nnumbers: \n1\n𝑛𝑛+ 2\n𝑝𝑝= 3\n𝑠𝑠 \n \n𝑝𝑝= ___________________________ \n"
         },
         "scheme": {
           "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
@@ -346,7 +347,8 @@
           ],
           "text": "Method 1: 2/p = 3/s − 1/n (S1); 2/p = (3n−s)/(sn); p/2 = sn/(3n−s) (S2); p = 2sn/(3n−s) (S3).\nMethod 2: ps + 2ns = 3np; ps − 3np = −2ns (S1); p(s−3n) = −2ns (S2); p = −2ns/(s−3n) (S3).\nMethod 3: 2/p = 3/s − 1/n (S1); p/2 = 1/(3/s − 1/n) (S2); p = 2/(3/s − 1/n) (S3).\nScale 10D (0, 2, 5, 8, 10). A cross on its own (indicating cross-multiplication) is not work of merit. Three steps: isolate terms with p; write ap=b with a,b independent of p; find p. Low: work of merit, e.g. relevant common denominator. Mid: one step correct. High: two steps correct.",
           "figures": [],
-          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) \nMethod 𝟏𝟏: \n⇔ \n2\n𝑝𝑝=\n3\n𝑠𝑠−\n1\n𝑛𝑛 \n...S1 \n⇔ \n2\n𝑝𝑝=\n3𝑛𝑛−𝑠𝑠\n𝑠𝑠𝑠𝑠 \n \n⇔ \n𝑝𝑝\n2 =\n𝑠𝑠𝑠𝑠\n3𝑛𝑛−𝑠𝑠 \n...S2 \n⇔  \n𝑝𝑝= \n2𝑠𝑠𝑠𝑠\n3𝑛𝑛−𝑠𝑠 \n...S3 \n \nMethod 𝟐𝟐: \n⇔ \n𝑝𝑝𝑝𝑝+ 2𝑛𝑛𝑛𝑛= 3𝑛𝑛𝑛𝑛 \n⇔ \n𝑝𝑝𝑝𝑝−3𝑛𝑛𝑛𝑛= −2𝑛𝑛𝑛𝑛 \n...S1 \n⇔ \n𝑝𝑝(𝑠𝑠−3𝑛𝑛) = −2𝑛𝑛𝑛𝑛 ...S2 \n⇔ \n𝑝𝑝= \n−2𝑛𝑛𝑛𝑛\n𝑠𝑠−3𝑛𝑛 \n...S3 \n \nMethod 𝟑𝟑: \n⇔ \n2\n𝑝𝑝=\n3\n𝑠𝑠−\n1\n𝑛𝑛 \n...S1 \n⇔ \n𝑝𝑝\n2 = \n1\n3\n𝑠𝑠 − 1\n𝑛𝑛\n \n...S2 \n⇔ \n𝑝𝑝= \n2\n3\n𝑠𝑠 − 1\n𝑛𝑛\n \n...S3 \nScale 10D (0, 2, 5, 8, 10) \nNote: a cross on its own (indicating cross-\nmultiplication) is not considered work of merit. \nConsider solution as consisting of 3 steps: \nStep 1: Isolates term(s) with 𝑝𝑝 \nStep 2: Writes as 𝑎𝑎𝑎𝑎= 𝑏𝑏, with 𝑎𝑎, 𝑏𝑏 ind. of 𝑝𝑝 \nStep 3: Finds 𝑝𝑝 \nLow Partial Credit \n• Work of merit, for example, finds a relevant \ncommon denominator \nMid Partial Credit \n• 1 step correct \nHigh Partial Credit \n• 2 steps correct \n"
         },
         "answerRegions": [
           {
@@ -370,7 +372,7 @@
         "renderMode": "source-pdf-clipped; keep original aspect ratio",
         "editorStatus": "layout recorded; integration pending",
         "automaticMarkingReady": false,
-        "packageStatus": "original-clips-and-normalized-content-checked; raw extraction pending"
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
       }
     },
     {
@@ -438,7 +440,8 @@
           ],
           "text": "(c) 2x² + 4x − 6 is a factor of 8x³ + 6x² − 44x + 30.\nUsing this fact, or otherwise, solve the equation:\n8x³ + 6x² − 44x + 30 = 0.\nx = ________, x = ________, and x = ________",
           "figures": [],
-          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(c) \n2𝑥𝑥2 + 4𝑥𝑥−6  is a factor of  8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30. \n \nUsing this fact, or otherwise, solve the equation: \n8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30 = 0 \n \n𝑥𝑥= ________  , \n𝑥𝑥= ________  , \nand \n𝑥𝑥= ________ \n"
         },
         "scheme": {
           "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
@@ -468,16 +471,28 @@
             {
               "page": 8,
               "rect": [
-                16.79769,
-                7.71935,
-                52.40879,
-                91.08831
+                17.30162,
+                10.56957,
+                51.40093,
+                21.49542
               ],
-              "kind": "model-solution-column",
-              "alt": "Original polynomial division, multiplication array, coefficient matching and roots; includes vector table."
+              "kind": "long-division",
+              "alt": "Original polynomial long division."
+            },
+            {
+              "page": 8,
+              "rect": [
+                17.97353,
+                30.52112,
+                51.73688,
+                38.59674
+              ],
+              "kind": "worked-method-table",
+              "alt": "Original polynomial multiplication array."
             }
           ],
-          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; standalone array crop pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending. Both standalone visual method regions reviewed against source page.",
+          "rawText": "(c) \n1. Finding linear factor, Method 1: \n \n  4𝑥𝑥−5 \n2𝑥𝑥2 + 4𝑥𝑥−6  ඥ8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30 \n \n     8𝑥𝑥3 + 16𝑥𝑥2 −24𝑥𝑥  \n \n −10𝑥𝑥2 −20𝑥𝑥+ 30 \n \n −10𝑥𝑥2 −20𝑥𝑥+ 30  \n \n       0 \nSets up long division \n \n… S3 \nFinds first term in quotient (4𝑥𝑥) \n… S4 \n1. Finding linear factor, Method 2: \n \n2𝑥𝑥2 \n+4𝑥𝑥 \n−6 \n4𝑥𝑥 \n8𝑥𝑥3 \n16𝑥𝑥2 \n−24𝑥𝑥 \n−5 \n−10𝑥𝑥2 \n−20𝑥𝑥 \n30 \nSets up array \n \n \n… S3 \nFinds either 4𝑥𝑥 or −5 \n \n… S4 \n1. Finding linear factor, Method 3: \n \n(2𝑥𝑥2 + 4𝑥𝑥−6)(𝑎𝑎𝑎𝑎+ 𝑏𝑏) … S3 \n \n= 8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30 \n𝑥𝑥3: \n2𝑎𝑎𝑥𝑥3 = 8𝑥𝑥3   so   𝑎𝑎= 4  \nConstant:−6𝑏𝑏= 30   so   𝑏𝑏= −5 \nFinds either 𝑎𝑎= 4 or 𝑏𝑏= −5 \n… S4 \n \n2. Finding roots: \n \n2𝑥𝑥2 + 4𝑥𝑥−6 = 0 \n⇔ \n𝑥𝑥2 + 2𝑥𝑥−3 = 0 \n⇔ \n(𝑥𝑥+ 3)(𝑥𝑥−1) = 0 \n… S1 \n⇔ \n𝑥𝑥= −3  or  𝑥𝑥= 1 \n… S2 \n \nAnd \n4𝑥𝑥−5 = 0 \n⇔ \n𝑥𝑥=\n5\n4 \n \n \n…S5 \nAnswer: 𝑥𝑥= −3,  𝑥𝑥= 1,  and  𝑥𝑥= \n5\n4 \nScale 15D (0, 3, 8, 12, 15) \nAccept answers if fully verified (including by \nsubstitution). \nConsider Methods 1 to 3 of solution as \nconsisting of 5 steps: \nStep 1:  Factorises 2𝑥𝑥2 + 4𝑥𝑥−6 / fully  \n \nsubstituted quadratic formula \nStep 2:  Finds two roots of quadratic factor \nStep 3: Sets up long division / array / product \nStep 4.  Finds one term in quotient (4𝑥𝑥 or −5) \nStep 5.  Finds 𝑥𝑥=\n5\n4 \nFinds linear factor by observation, even if only \none term is correct, is Steps 3 and 4 completed \nConsider Method 4 of solution (next page) as \nconsisting of 5 steps: \nStep 1: Finds 1 root \nStep 2.  Sets up long division / array / product \nStep 3.  Finds quotient  \nStep 4:  Factorises quotient / fully  \n \nsubstituted quadratic formula \nStep 5:  Finds two roots of quadratic factor \n \nLow Partial Credit \n• Work of merit, for example,  \ntrials (at least 2) values; 1 step correct \n• Correct answers without supporting work \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 4 steps correct  \n\n(c) \ncntd \nMethod 4: \nDoesn’t use given quadratic factor, for \nexample: \n8(13) + 6(12) −44(1) + 30 = 0  \nSo 𝑥𝑥= 1 is one root \n...S1 \nand 𝑥𝑥−1 is a factor \n \nSets up division of 𝑥𝑥−1 in to  \n8𝑥𝑥3 + 6𝑥𝑥2 −44𝑥𝑥+ 30 ... \n...S2 \n... to find 8𝑥𝑥2 + 14𝑥𝑥−30 \n...S3 \nThen \n8𝑥𝑥2 + 14𝑥𝑥−30 = 0 \n⇔ \n(4𝑥𝑥−5)(2𝑥𝑥+ 6) = 0 \n... S4 \n⇔ \n𝑥𝑥= 5\n4  or  𝑥𝑥= −3 \n... S5 \nSee previous page for marking notes. \n"
         },
         "answerRegions": [
           {
@@ -501,7 +516,7 @@
         "renderMode": "source-pdf-clipped; keep original aspect ratio",
         "editorStatus": "layout recorded; integration pending",
         "automaticMarkingReady": false,
-        "packageStatus": "original-clips-and-normalized-content-checked; raw extraction pending"
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
       }
     },
     {
@@ -565,7 +580,8 @@
           ],
           "text": "(a) By writing the recurring part as an infinite geometric series, express the following number in the form a/b where a,b ∈ ℕ:\n4.3̇6̇ = 4.36363636 …",
           "figures": [],
-          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(a) \nBy writing the recurring part as an infinite geometric series, express the following number  \nin the form  \n𝑎𝑎\n𝑏𝑏  where 𝑎𝑎, 𝑏𝑏∈ℕ: \n4∙3̇6̇ = 4∙36363636 … \n \n"
         },
         "scheme": {
           "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
@@ -583,7 +599,8 @@
           ],
           "text": "4.3̇6̇ = 4 + 36/100 + 36/100² + 36/100³ + … . The series has a=36/100 and r=1/100. Sum = (36/100)/(1−1/100). Then 4 + 36/99 = 432/99 or 146/33 or 48/11.\nScale 10C (0,3,7,10). Accept unsimplified or partly simplified fraction in form a/b. At most Low Partial Credit if no infinite geometric series is used. Low: work of merit, e.g. identifies a or r, or writes two relevant terms. High: sum formula substituted correctly. Apply * if incorrect answer form, e.g. mixed number 4 4/11, or if 4 units omitted.",
           "figures": [],
-          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(a) \n4∙3̇6̇ = 4 +\n36\n100 +\n36\n1002 +\n36\n1003 + ⋯ \nThis is 4 + a geometric series, \nwith  𝑎𝑎=\n36\n100  and  𝑟𝑟=\n1\n100 . \nSum of geometric series: \nቀ36\n100ቁ\n1−1\n100\n \nThen 4∙3̇ 6̇ = 4 + \nቀ36\n100ቁ\n1−1\n100\n \n \n= 4 + \n36\n100−1 \n \n= 4 + \n36\n99 \n \n= \n432\n99    or   \n146\n33    or   \n48\n11 \nScale 10C (0, 3, 7, 10)  \nAccept an unsimplified or \npartially-simplified fraction, as long as it \nis in the form \n𝑎𝑎\n𝑏𝑏 \nAward at most Low Partial Credit if an \ninfinite geometric series is not used \nLow Partial Credit \n• Work of merit, for example, identifies \n𝑎𝑎 or 𝑟𝑟, or writes two relevant terms in \ngeometric sequence \nHigh Partial Credit \n• Formula for sum of infinite geometric \nseries substituted correctly  \nNotes re * \n• Apply a * if the answer is in an \nincorrect form, for example, 4\n4\n11 \n• Apply a * if 4 [units] is not included \n"
         },
         "answerRegions": [
           {
@@ -607,7 +624,7 @@
         "renderMode": "source-pdf-clipped; keep original aspect ratio",
         "editorStatus": "layout recorded; integration pending",
         "automaticMarkingReady": false,
-        "packageStatus": "original-clips-and-normalized-content-checked; raw extraction pending"
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
       }
     },
     {
@@ -674,7 +691,8 @@
           ],
           "text": "(b) Rya is taking out a loan to buy a car. The annual interest rate (APR) for her loan is 8.4%.\n(i) Show that this APR is equivalent to a monthly interest rate of 0.67%, correct to 2 decimal places.",
           "figures": [],
-          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nRya is taking out a loan to buy a car.  The annual interest rate (APR) for her loan is 8∙4%. \n \n(i) \nShow that this APR is equivalent to a monthly interest rate of 0∙67%,  \ncorrect to 2 decimal places. \n \n"
         },
         "scheme": {
           "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
@@ -692,7 +710,8 @@
           ],
           "text": "(1+0.084)^(1/12)−1 = 0.00674… = 0.67% [2 D.P.]. Scale 5C (0,2,3,5). Considering 1.0067^12 and finding 8.34…% is an error (High Partial Credit at most). Accept i=0.00674…=0.0067. No Credit: correct answer without work. Low: work of merit, e.g. 0.084, 1/12, or converting 0.67% to 0.0067. High: indicates (1+0.084)^(1/12) or equivalent; finds interest 8.3…% or 8.4% using (1.0067)^12=1.0834…. Apply * if shows (1+0.084)^(1/12)−1=0.0067 without showing rounding explicitly (0.00674).",
           "figures": [],
-          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) (i) \n(1 + 0∙084)\n1\n12 −1 = 0∙00674 …   \n \n= 0∙67%  [2 D.P.] \nScale 5C (0, 2, 3, 5) \nNote that considering 1∙006712 and \nfinding 8∙34 … % is considered an error, \nso High Partial Credit at most \nAccept “𝑖𝑖= 0∙00674 … = 0∙0067”  \nNo Credit \n• Correct answer (0∙67%) without \nsupporting work \nLow Partial Credit \n• Work of merit, for example, 0∙084, \n1\n12 \nor 0.67% converted to 0.0067 \nHigh Partial Credit \n• Indicates (1 + 0∙084)\n1\n12 or equivalent \n• Finds interest = 8∙3 … %  or  8∙4%  \nusing (1∙0067)12 = 1∙0834 … \nNote re * \n• Apply a * if shows (1 + 0∙084)\n1\n12 −\n1 = 0∙0067 but doesn’t show \nrounding explicitly  \n(i.e. doesn’t show 0∙00674) \n"
         },
         "answerRegions": [
           {
@@ -716,7 +735,7 @@
         "renderMode": "source-pdf-clipped; keep original aspect ratio",
         "editorStatus": "layout recorded; integration pending",
         "automaticMarkingReady": false,
-        "packageStatus": "original-clips-and-normalized-content-checked; raw extraction pending"
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
       }
     },
     {
@@ -787,7 +806,8 @@
           ],
           "text": "(ii) Rya’s loan is for €14 000. To pay off the loan, she makes equal repayments each month for 5 years. She makes the first repayment one month after she takes out the loan.\nFind the amount of each repayment Rya makes, correct to the nearest cent, and hence find the total amount of interest that Rya pays over the 5 years.\nAssume that the monthly interest rate for the loan is 0.67%.\nMonthly repayment = € ______________; Total interest = € _________________",
           "figures": [],
-          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": " \n(ii) \nRya’s loan is for €14 000.   \nTo pay off the loan, she makes equal repayments each month for 5 years.  \nShe makes the first repayment one month after she takes out the loan. \n \n \nFind the amount of each repayment Rya makes, correct to the nearest cent,  \nand hence find the total amount of interest that Rya pays over the 5 years. \n \n \nAssume that the monthly interest rate for the loan is 0∙67%. \n \nMonthly repayment = € ______________  \nTotal interest = € _________________ \n"
         },
         "scheme": {
           "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
@@ -805,7 +825,8 @@
           ],
           "text": "Method 1: i=0.0067, P=14000, t=60. A=P·i(1+i)^t/((1+i)^t−1); substitute (S1); A=284.137…=€284.14 (S2). Interest =284.14×60−14000=17048.40−14000=€3048.40 (S3).\nMethod 2: present value A/1.0067 + A/1.0067² + … + A/1.0067⁶⁰ = 14000. Geometric sum of discount factors = [(1/1.0067)(1−1/1.0067⁶⁰)]/[1−1/1.0067] (S1). A×49.2719…=14000, A=€284.14 (S2); interest €3048.40 (S3).\nScale 15D (0,3,8,12,15). t=59 treated as error. Accept 3048.4. Steps: fully correct substitution into geometric/amortisation formula; find A based on formula; find interest based on A. Low: work of merit e.g. 0.67% as decimal, t=60, or some correct substitution. Mid: one step correct. High: two steps correct. Apply * for incorrect rounding including early rounding; apply * if more accurate rate than 0.67% is used.",
           "figures": [],
-          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) (ii) Method 𝟏𝟏: \n𝑖𝑖= 0∙0067, 𝑃𝑃= 14 000, 𝑡𝑡= 60   \nAmortisation formula: \n𝐴𝐴 \n= 𝑃𝑃 \n𝑖𝑖(1+𝑖𝑖)𝑡𝑡\n(1+𝑖𝑖)𝑡𝑡−1  \n \n= 14 000 ቂ\n 0∙0067(1∙0067)60 \n(1∙0067)60−1\nቃ  \n…S1 \n \n= 284∙137 … \n \n= [€]284∙14  [2 D.P.] \n…S2 \n \nSo, interest = 284∙14 × 60 −14 000  \n \n= 17 048∙40 −14 000 \n \n= [€]3048∙40 \n… S3 \n \nMethod 𝟐𝟐: \n[Letting repayment amount be 𝐴𝐴, present \nvalue of loan is:] \n𝐴𝐴\n1∙0067 +\n𝐴𝐴\n1∙00672 + ⋯+\n𝐴𝐴\n1∙006760 = 14 000   \n \n1\n1∙0067 + ⋯+\n1\n1∙006760  \n \n=\n1\n1∙0067 ቀ1 − \n1\n1∙006760ቁ\n1 − \n1\n1∙0067\n …S1 \n \n⇔ \n𝐴𝐴× (49∙2719 … ) = 14 000 \n⇔ \n𝐴𝐴= \n14 000\n49∙2719…  \n \n     = [€]284∙14  [2 D.P.] \n…S2 \n \nSo, interest  = [€]3048∙40 \n…S3 \nScale 15D (0, 3, 8, 12, 15) \nNote: 𝑡𝑡= 59 is treated as an error. \nAccept 3048∙4. \nConsider solution as consisting of 3 \nsteps: \nStep 1:  Fully correct substitution into \ngeometric / amortisation \nformula \nStep 2: Finds value of 𝐴𝐴,  \nbased on geometric / \namortisation formula \nStep 3.  Finds interest,  \nbased on 𝐴𝐴 from Step 2 \nLow Partial Credit \n• Work of merit, for example, writes \n0∙67% as a decimal, or 𝑡𝑡= 60 \n• Some correct substitution in \ngeometric / amortisation formula \nMid Partial Credit \n• 1 step correct \nHigh Partial Credit \n• 2 steps correct \nNote re * \n• Apply a * for incorrect rounding \n(including early rounding) \n• Apply a * if a more accurate value \nthan 0∙67%  is used (for example, \n0∙00674). \n"
         },
         "answerRegions": [
           {
@@ -842,7 +863,7 @@
         "renderMode": "source-pdf-clipped; keep original aspect ratio",
         "editorStatus": "layout recorded; integration pending",
         "automaticMarkingReady": false,
-        "packageStatus": "original-clips-and-normalized-content-checked; raw extraction pending"
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
       }
     },
     {
@@ -909,7 +930,8 @@
           ],
           "text": "(a) The function f(x) = (7x²)(cos(3x)). Use the product rule to find f′(x), and hence find the value of f′(π), in terms of π.\nf′(x):\nf′(π):",
           "figures": [],
-          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(a) \nThe function 𝑓𝑓(𝑥𝑥) = (7𝑥𝑥2)(cos(3𝑥𝑥)). \n \nUse the product rule to find 𝑓𝑓′(𝑥𝑥), and hence find the value of  𝑓𝑓′(𝜋𝜋), in terms of 𝜋𝜋. \n \n𝑓𝑓′(𝑥𝑥) : \n𝑓𝑓′(𝜋𝜋) : \n"
         },
         "scheme": {
           "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
@@ -927,7 +949,8 @@
           ],
           "text": "u(x)=7x², u′(x)=14x; v(x)=cos(3x), v′(x)=−3 sin(3x). f′(x)=7x²(−3 sin(3x))+cos(3x)(14x). Thus f′(π)=−21π² sin(3π)+cos(3π)(14π)=−14π.\nScale 10D (0,2,5,8,10). Accept correct f′(x) without supporting work. Some correct differentiation required for any credit. Incorrect calculator mode is an error. Low: work of merit finding f′(x), e.g. finds u′(x). Mid: finds f′(x), or work of merit in both parts (e.g. some correct substitution of π). High: one part correct and work of merit in the other. Apply * if answer in incorrect form, e.g. −43.98….",
           "figures": [],
-          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(a) \n𝑢𝑢(𝑥𝑥) = 7𝑥𝑥2   so   𝑢𝑢′(𝑥𝑥) = 14𝑥𝑥 \n𝑣𝑣(𝑥𝑥) = cos(3𝑥𝑥)   so   𝑣𝑣′(𝑥𝑥) = −3 sin(3𝑥𝑥) \nThen, \n 𝑓𝑓′(𝑥𝑥) = 7𝑥𝑥2(−3 sin(3𝑥𝑥)) + cos(3𝑥𝑥) (14𝑥𝑥)  \n \nSo  𝑓𝑓′(𝜋𝜋) = −21(𝜋𝜋2) sin(3𝜋𝜋) + cos(3𝜋𝜋) (14𝜋𝜋) \n \n= −14𝜋𝜋 \nScale 10D (0, 2, 5, 8, 10) \nAccept correct 𝑓𝑓′(𝑥𝑥) without supporting \nwork. \nSome correct differentiation required to \nget any credit. \nCalculator in the incorrect mode is \ntreated as an error. \nLow Partial Credit \n• Work of merit in finding 𝑓𝑓′(𝑥𝑥), for \nexample, finds 𝑢𝑢’(𝑥𝑥) \nMid Partial Credit \n• Finds 𝑓𝑓′(𝑥𝑥) \n• Work of merit in finding 𝑓𝑓′(𝑥𝑥) and  \nwork of merit in finding 𝑓𝑓′(𝜋𝜋)  \n(for example, some correct \nsubstitution of 𝜋𝜋 in 𝑓𝑓′(𝑥𝑥)) \nHigh Partial Credit \n• One part is correct (finds 𝑓𝑓′(𝑥𝑥) or \n𝑓𝑓′(𝜋𝜋)) and work of merit in the other \npart \nNote re * \n• Apply a * if the answer is in an \nincorrect form, for example, \n−43∙98 … \n"
         },
         "answerRegions": [
           {
@@ -951,7 +974,7 @@
         "renderMode": "source-pdf-clipped; keep original aspect ratio",
         "editorStatus": "layout recorded; integration pending",
         "automaticMarkingReady": false,
-        "packageStatus": "original-clips-and-normalized-content-checked; raw extraction pending"
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
       }
     },
     {
@@ -1019,7 +1042,8 @@
           ],
           "text": "(b) The function g(x) has the following second derivative: g″(x)=30x−18.\nThe slope of the tangent to the curve y=g(x) at the point (−1, 8) is −2.\n(i) By integrating g″(x), use this information to find an expression in x for g′(x), the first derivative of g(x).\ng′(x) = ______________________________________",
           "figures": [],
-          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": "(b) \nThe function 𝑔𝑔(𝑥𝑥) has the following second derivative:  \n𝑔𝑔′′(𝑥𝑥) = 30𝑥𝑥−18 \n \nThe slope of the tangent to the curve 𝑦𝑦= 𝑔𝑔(𝑥𝑥) at the point (−1, 8) is −2. \n \n(i) \nBy integrating 𝑔𝑔′′(𝑥𝑥), use this information to find an expression in 𝑥𝑥 for 𝑔𝑔′(𝑥𝑥), the \nfirst derivative of 𝑔𝑔(𝑥𝑥).  \n 𝑥𝑔𝑥\n𝑔𝑔′(𝑥𝑥) = ______________________________________ \n"
         },
         "scheme": {
           "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
@@ -1037,7 +1061,8 @@
           ],
           "text": "g′(x)=30x²/2−18x+k=15x²−18x+k (S1). g′(−1)=15(−1)²−18(−1)+k (S2). Since g′(−1)=−2, 15(−1)²−18(−1)+k=−2 (S3); k=−33−2=−35 (F*); g′(x)=15x²−18x−35 (S4).\nScale 10D (0,2,5,8,10). Differentiating given function is not work of merit. Steps: integrate 30x and −18; substitute x=−1 in g′(x) (possibly without constant); use −2 correctly; find expression for g′(x). Constant needed for steps 3 or 4. Low: indicates integration, integrates one term fully correctly, or substitutes x=−1. Mid: two steps correct. High: three steps correct. Apply * if all three terms found but not given as single expression.",
           "figures": [],
-          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) (i) \n𝑔𝑔′(𝑥𝑥) =\n30𝑥𝑥2\n2\n−18𝑥𝑥+ 𝑘𝑘 \n… S1 \n \n= 15𝑥𝑥2 −18𝑥𝑥+ 𝑘𝑘  \n \n𝑔𝑔′(−1) = 15(−1)2 −18(−1) + 𝑘𝑘  \n…S2 \n𝑔𝑔′(−1) = −2  \nSo, \n15(−1)2 −18(−1) + 𝑘𝑘= −2 \n … S3 \ni.e. \n𝑘𝑘= −33 −2 = −35 \n ...F* \nand \n𝑔𝑔′(𝑥𝑥) = 15𝑥𝑥2 −18𝑥𝑥−35 \n… S4 \nScale 10D (0, 2, 5, 8, 10) \nNote: differentiating the given function is \nnot considered work of merit. \nConsider solution as consisting of 4 \nsteps: \nStep 1:  Integrates 30𝑥𝑥 and −18 \nStep 2: Subs 𝑥𝑥= −1 in expression for  \n𝑔𝑔′(𝑥𝑥)  [which might not have a \nconstant of integration] \nStep 3: Uses −2 correctly \nStep 4.  Finds expression for 𝑔𝑔′(𝑥𝑥) \nConstant of integration is needed for \nSteps 3 or 4 to be correct \nLow Partial Credit \n• Work of merit, for example, indicates \nintegration, or some correct \nintegration (that is, a fully correct \nterm), or substitutes in 𝑥𝑥= −1 \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 3 steps correct \nNote re * \n• Apply a * if all three terms in 𝑔𝑔′(𝑥𝑥) \nare found, but 𝑔𝑔′(𝑥𝑥) is not given as a \nsingle expression \n"
         },
         "answerRegions": [
           {
@@ -1061,7 +1086,7 @@
         "renderMode": "source-pdf-clipped; keep original aspect ratio",
         "editorStatus": "layout recorded; integration pending",
         "automaticMarkingReady": false,
-        "packageStatus": "original-clips-and-normalized-content-checked; raw extraction pending"
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
       }
     },
     {
@@ -1128,7 +1153,8 @@
           ],
           "text": "(ii) Hence, find an expression in x for g(x).\ng(x) = __________________________________________________________",
           "figures": [],
-          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized text supplied separately.",
+          "rawText": " \n(ii) \nHence, find an expression in 𝑥𝑥 for 𝑔𝑔(𝑥𝑥). \n 𝑔𝑥\n𝑔𝑔(𝑥𝑥) = __________________________________________________________ \n"
         },
         "scheme": {
           "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
@@ -1146,7 +1172,8 @@
           ],
           "text": "g(x)=15x³/3−18x²/2−35x+h=5x³−9x²−35x+h (S1). Substitute x=−1 (S2). g(−1)=8, so 5(−1)³−9(−1)²−35(−1)+h=8 (S3); h=8−21=−13 (F*); g(x)=5x³−9x²−35x−13 (S4).\nScale 10D (0,2,5,8,10). Steps: integrate all terms in g′(x) from (b)(i); substitute x=−1 (possibly without constant); use 8 correctly; find expression for g(x). Constant needed for steps 3 or 4. Low: some correct integration (one fully correct term), or brings down g′(x) from (b)(i). Mid: two steps correct. High: three steps correct. Apply * if all four terms found but not given as a single expression.",
           "figures": [],
-          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; clipped image re-rendered and visually checked"
+          "review": "Original clipped PDF rendered and visually checked; raw extracted text may include PDF glyph artefacts, normalized solution and marking notes supplied separately; general rules pending.",
+          "rawText": "(b) (ii) \n𝑔𝑔(𝑥𝑥) =\n15𝑥𝑥3\n3\n−\n18𝑥𝑥2\n2\n−35𝑥𝑥+ ℎ \n            … S1 \n \n= 5𝑥𝑥3 −9𝑥𝑥2 −35𝑥𝑥+ ℎ  \n𝑔𝑔(−1) = 5(−1)3 −9(−1)2 −35(−1) + ℎ \n \n  \n \n \n            …S2 \n𝑔𝑔(−1) = 8,   \nSo, \n5(−1)3 −9(−1)2 −35(−1) + ℎ= 8      …S3 \ni.e. \nℎ= 8 −21 = −13 \n ...F* \nand \n𝑔𝑔(𝑥𝑥) = 5𝑥𝑥3 −9𝑥𝑥2 −35𝑥𝑥−13      …S4 \nScale 10D (0, 2, 5, 8, 10) \nConsider solution as consisting of 4 \nsteps: \nStep 1:  Integrates all terms in 𝑔𝑔′(𝑥𝑥) \nfrom part (b)(i) \nStep 2: Subs 𝑥𝑥= −1 in expression for  \n𝑔𝑔(𝑥𝑥)  [which might not have a \nconstant of integration] \nStep 3: Uses 8 correctly \nStep 4.  Finds expression for 𝑔𝑔(𝑥𝑥) \nConstant of integration is needed for \nSteps 3 or 4 to be correct \nLow Partial Credit \n• Work of merit, for example, some \ncorrect integration [that is, a fully \ncorrect term], or brings down 𝑔𝑔’(𝑥𝑥) \nfrom (b)(i) \nMid Partial Credit \n• 2 steps correct \nHigh Partial Credit \n• 3 steps correct \nNote re * \n• Apply a * if all four terms in 𝑔𝑔(𝑥𝑥) \nare found, but 𝑔𝑔(𝑥𝑥) is not given as a \nsingle expression \n"
         },
         "answerRegions": [
           {
@@ -1185,7 +1212,7 @@
         "renderMode": "source-pdf-clipped; keep original aspect ratio",
         "editorStatus": "layout recorded; integration pending",
         "automaticMarkingReady": false,
-        "packageStatus": "original-clips-and-normalized-content-checked; raw extraction pending"
+        "packageStatus": "original-clips-and-content-recorded; final independent review and editor integration pending"
       }
     },
     {
