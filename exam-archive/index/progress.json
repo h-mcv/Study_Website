@@ -1,0 +1,191 @@
+{
+  "formatVersion": 1,
+  "totalArchivePapers": 488,
+  "receivedPackets": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "totalPackets": 98,
+  "sourcePapersReceived": 25,
+  "completedTopicAndScalePapers": 5,
+  "completedUnits": 212,
+  "automaticMarkingReadyPapers": 0,
+  "completed": [
+    {
+      "paperFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "units": 42,
+      "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+      "schemeSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2026/paper-paper-two-higher-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-2.json",
+      "units": 41,
+      "sourceSha256": "15dc629eb04c0b751e218b5dfa8324eab688fc75ae4d804cc414dfb241b90dba",
+      "schemeSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2026/paper-paper-one-ordinary-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2026/ordinary-paper-1.json",
+      "units": 42,
+      "sourceSha256": "654bc1d7c23510347caed2216feb32859bc621cedee7d4e22400b927d17d2178",
+      "schemeSha256": "d1fece45040f61853727329509c8ac9fd63d8fc73513b1c3f39592b92145ba62",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2026/paper-paper-two-ordinary-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2026/ordinary-paper-2.json",
+      "units": 45,
+      "sourceSha256": "e069a3f0153e768707271a20a5202730a111eb7f28e75b95da0abfa2378a2f7e",
+      "schemeSha256": "d1fece45040f61853727329509c8ac9fd63d8fc73513b1c3f39592b92145ba62",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2026/paper-foundation-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2026/foundation.json",
+      "units": 42,
+      "sourceSha256": "b4c21ebd58e6cea814a3005dde000bf420020a0b051ba5c130938977cfb9a0f",
+      "schemeSha256": "ae403d3e36d6470345bee460684aa3ec9576679ffdea06f75e25e6eecdad5e97",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
+    }
+  ],
+  "queued": [
+    {
+      "packet": 2,
+      "paperFile": "lc/maths/2025/paper-paper-one-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 2,
+      "paperFile": "lc/maths/2025/paper-paper-two-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 2,
+      "paperFile": "lc/maths/2025/paper-foundation-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": false
+    },
+    {
+      "packet": 2,
+      "paperFile": "lc/maths/2024/paper-paper-one-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 2,
+      "paperFile": "lc/maths/2024/paper-paper-two-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 3,
+      "paperFile": "lc/maths/2024/paper-foundation-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 3,
+      "paperFile": "lc/maths/2023/paper-paper-one-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 3,
+      "paperFile": "lc/maths/2023/paper-paper-two-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 3,
+      "paperFile": "lc/maths/2023/paper-foundation-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 3,
+      "paperFile": "lc/maths/2022/paper-paper-one-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 4,
+      "paperFile": "lc/maths/2022/paper-paper-two-higher-level.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 4,
+      "paperFile": "lc/maths/2021/paper-paper-one-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 4,
+      "paperFile": "lc/maths/2021/paper-paper-two-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 4,
+      "paperFile": "lc/maths/2021/paper-foundation-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": false
+    },
+    {
+      "packet": 4,
+      "paperFile": "lc/maths/2020/paper-paper-one-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 5,
+      "paperFile": "lc/maths/2020/paper-paper-two-higher-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    },
+    {
+      "packet": 5,
+      "paperFile": "lc/maths/2020/paper-paper-one-ordinary-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": false
+    },
+    {
+      "packet": 5,
+      "paperFile": "lc/maths/2020/paper-paper-two-ordinary-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": false
+    },
+    {
+      "packet": 5,
+      "paperFile": "lc/maths/2020/paper-foundation-level-ev.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": false
+    },
+    {
+      "packet": 5,
+      "paperFile": "lc/maths/2019/paper-paper-one-higher-level.pdf",
+      "stage": "not yet categorised",
+      "schemeAvailableInPacket": true
+    }
+  ],
+  "notes": [
+    "All source hashes of received PDFs verified against packet manifests.",
+    "Index is not wired into production search yet. Question crop regions and precise answer geometry require separate review; the first two papers include candidate crop rectangles, the remaining three have page ranges.",
+    "Full criterion-level scheme compilation and review are outstanding. Allowed mark scales are taken from the supplied official schemes; grouped subparts share one scale.",
+    "Do not treat these records as production marking rubrics."
+  ]
+}
