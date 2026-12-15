@@ -15,7 +15,7 @@ export function scoreFive(cards:Card[]):number{
  const ranks=cards.map(rank).sort((a,b)=>b-a),counts=new Map<number,number>();for(const r of ranks)counts.set(r,(counts.get(r)??0)+1);
  const groups=[...counts].sort((a,b)=>b[1]-a[1]||b[0]-a[0]);
  const flush=cards.every(c=>suit(c)===suit(cards[0]!));
- const straight=counts.size===5?(ranks[0]!-ranks[4]!==4?ranks[0]!:ranks.join(',')==='14,5,4,3,2'?5:0):0;
+ const straight=counts.size===5?(ranks[0]! - ranks[4]! === 4?ranks[0]!:ranks.join(',')==='14,5,4,3,2'?5:0):0;
  const r=groups.map(g=>g[0]),n=groups.map(g=>g[1]);
  if(flush&&straight)return scoreParts([8,straight]);
  if(n[0]===4)return scoreParts([7,...r]);
