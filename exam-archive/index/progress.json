@@ -10,8 +10,8 @@
   ],
   "totalPackets": 98,
   "sourcePapersReceived": 25,
-  "completedTopicAndScalePapers": 14,
-  "completedUnits": 576,
+  "completedTopicAndScalePapers": 18,
+  "completedUnits": 741,
   "automaticMarkingReadyPapers": 0,
   "completed": [
     {
@@ -148,39 +148,54 @@
       "schemeSha256": "e29a0c5bbc7174e05070790de76ff1438f52441bfc3b2325ed28aad4f51d1ce0",
       "stage": "topic-and-scale-indexed",
       "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2022/paper-paper-two-higher-level.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2022/higher-paper-2.json",
+      "units": 43,
+      "sourceSha256": "e0e4d90375d23ccfebf9106b31036dd4748d835378a252782ee653b3126cd7f7",
+      "schemeSha256": "e29a0c5bbc7174e05070790de76ff1438f52441bfc3b2325ed28aad4f51d1ce0",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2021/paper-paper-one-higher-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2021/higher-paper-1.json",
+      "units": 44,
+      "sourceSha256": "33115ccba18b6973ee31c4aba967a0971755974e8c236734e3aeb575694eb9ef",
+      "schemeSha256": "922339c8452f8bb99b2fc80718df5e397ef7a7742e22c1abdf6945cb98b9d830",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2021/paper-paper-two-higher-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2021/higher-paper-2.json",
+      "units": 42,
+      "sourceSha256": "5e406fc416cdfb662cfb21d0c128aef93669a14daac02e275187b7c9139f2196",
+      "schemeSha256": "922339c8452f8bb99b2fc80718df5e397ef7a7742e22c1abdf6945cb98b9d830",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2021/paper-foundation-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2021/foundation.json",
+      "units": 58,
+      "sourceSha256": "26ca2e3155a686aa63690cebc120d03479e78d04a833fd6f640d35684a359d17",
+      "schemeSha256": null,
+      "stage": "topic-indexed-scheme-missing",
+      "automaticMarkingReady": false
+    },
+    {
+      "paperFile": "lc/maths/2020/paper-paper-one-higher-level-ev.pdf",
+      "indexFile": "exam-archive/index/lc/maths/2020/higher-paper-1.json",
+      "units": 36,
+      "sourceSha256": "b37788585cff1a1768470f7572c02b8ff7fc9fd6627d9dc1e345917d21e51044",
+      "schemeSha256": "6626b366d885fd127e00d38737223dcda09da805980f8a126b0cf251e6da6365",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
     }
   ],
   "queued": [
-    {
-      "packet": 4,
-      "paperFile": "lc/maths/2022/paper-paper-two-higher-level.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": true
-    },
-    {
-      "packet": 4,
-      "paperFile": "lc/maths/2021/paper-paper-one-higher-level-ev.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": true
-    },
-    {
-      "packet": 4,
-      "paperFile": "lc/maths/2021/paper-paper-two-higher-level-ev.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": true
-    },
-    {
-      "packet": 4,
-      "paperFile": "lc/maths/2021/paper-foundation-level-ev.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": false
-    },
-    {
-      "packet": 4,
-      "paperFile": "lc/maths/2020/paper-paper-one-higher-level-ev.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": true
-    },
     {
       "packet": 5,
       "paperFile": "lc/maths/2020/paper-paper-two-higher-level-ev.pdf",
@@ -218,13 +233,14 @@
     "Full criterion-level scheme compilation and review are outstanding. Allowed mark scales are taken from the supplied official schemes; grouped subparts share one scale.",
     "Do not treat these records as production marking rubrics.",
     "Packet 002 complete at topic-index level. Four papers have year- and component-specific base scales; 2025 Foundation has no supplied scheme, so its 59 subpart groupings and marks are unverified. Conditional full-credit-minus-one deductions require rubric review. 2025 Higher P1 Q10 scheme headers say 40, but printed paper and sum of scales say 50.",
-    "Packet 003 topic and base scale mapping complete. All five paper and scheme hashes independently checked against ZIP bytes; 2023 HL duplicate scheme aliases have identical hashes. 2022 HL P1 raw maximum is 220 with best four Section A and best two Section B questions. Full rubric and visual crop review outstanding. Resume using HANDOFF.md."
+    "Packet 003 topic and base scale mapping complete. All five paper and scheme hashes independently checked against ZIP bytes; 2023 HL duplicate scheme aliases have identical hashes. 2022 HL P1 raw maximum is 220 with best four Section A and best two Section B questions. Full rubric and visual crop review outstanding. Resume using HANDOFF.md.",
+    "Packet 004: all 5 papers and 3 distinct schemes verified against SHA256 and page counts. Four papers have base scales mapped, 2021 Foundation (58 printed subparts) has no supplied scheme. 2022/2021 HL raw maximum 220, 2021 Foundation 230, 2020 HL P1 compulsory 300 with unequal Section B question weights (50,45,55). Topic and base scale pass only; visual crop, full conditional rubric and independent source review outstanding. Resume packet 005."
   ],
-  "completedTopicOnlyPapers": 1,
-  "completedTopicPapers": 15,
-  "topicOnlyEntries": 59,
-  "totalIndexedEntries": 635,
+  "completedTopicOnlyPapers": 2,
+  "completedTopicPapers": 20,
+  "topicOnlyEntries": 117,
+  "totalIndexedEntries": 858,
   "handoffFile": "exam-archive/index/HANDOFF.md",
-  "lastCompletedPacket": 3,
-  "nextPacket": 4
+  "lastCompletedPacket": 4,
+  "nextPacket": 5
 }
