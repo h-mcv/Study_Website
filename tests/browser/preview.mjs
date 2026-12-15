@@ -804,19 +804,22 @@ async function checkScientificAndCao(page,site,origin,variant){
   await page.getByRole('button',{name:'Add result',exact:true}).click();
   await page.getByLabel('Grade 2',{exact:true}).selectOption('H2');
   await page.getByText('213 points',{exact:true}).first().waitFor();
-  await page.getByLabel('Target points').fill('625');
+  assert.equal(await page.getByLabel('Target points',{exact:true}).count(),0);
+  await page.goto(origin+'/university-tools?tab=target');
+  await page.getByLabel('Target CAO points',{exact:true}).fill('625');
   await page.getByRole('button',{name:'Find grade combinations'}).click();
   await page.getByText('6×H1 (+25 eligible HL Maths bonus)',{exact:true}).waitFor();
  }else assert.equal((await page.request.get(origin+'/cao-points-calculator')).status(),404);
 }
 
 async function checkOrganisationTools(page,site,origin,variant){
- for(const [slug,title,lcOnly] of [["grade-boundaries","Grade boundaries",false],["study-catch-up-planner","Study catch-up planner",false],["essay-planner","Essay planner",false],["pomodoro-timer","Pomodoro focus timer",false],["coursework-deadlines","Coursework deadline calendar",true],["subject-choice-adviser","Subject choice adviser",true],["cao-eligibility-checker","CAO eligibility checker",true],["sraith-pictiur-randomiser","Sraith Pictiúr randomiser",true],["marks-needed-calculator","Marks-needed calculator",true]]){
+ for(const [slug,title,lcOnly] of [["grade-boundaries","Grade boundaries",false],["study-catch-up-planner","Study catch-up planner",false],["essay-planner","Essay planner",false],["pomodoro-timer","Pomodoro focus timer",false],["coursework-deadlines","Coursework deadline calendar",true],["subject-choice-adviser","Subject choice adviser",true],["sraith-pictiur-randomiser","Sraith Pictiúr randomiser",true],["marks-needed-calculator","Marks-needed calculator",true]]){
   if(lcOnly&&variant==='jc'){assert.equal((await page.request.get(origin+'/tools/'+slug)).status(),404);continue;}
   assert.equal((await page.goto(origin+'/tools/'+slug)).status(),200);
   assert.equal(await page.title(),title+' | '+site.brand+' Preview');
   await page.getByRole('heading',{name:title,exact:true}).waitFor();
  }
+ assert.equal((await page.request.get(origin+'/tools/cao-eligibility-checker')).status(),404,'Retired calculator is not compiled');
  await page.goto(origin+'/tools/grade-boundaries');
  await page.getByLabel('Percentage',{exact:true}).fill('91');
  await page.getByLabel('Grade scale').selectOption('H');

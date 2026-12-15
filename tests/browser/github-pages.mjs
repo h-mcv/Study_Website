@@ -91,7 +91,7 @@ try{
  assert.equal(new URL(page.url()).searchParams.get('course'),'DN670');
  await page.goto(origin+base+'university-tools/?course=DC001');
  await explorer.getByRole('heading',{name:'Additional admissions information',exact:true}).waitFor();
- const additional=explorer.locator('details').filter({has:explorer.getByRole('heading',{name:'Additional admissions information',exact:true})}).first();
+ const additional=explorer.locator('details').filter({has:page.getByRole('heading',{name:'Additional admissions information',exact:true})}).first();
  if(!(await additional.evaluate(el=>el.open)))await additional.locator('summary').click();
  await additional.getByText('Historical QQI/FET allocation',{exact:true}).waitFor();
  await page.goto(origin+base+'university-tools/?course=DN150');
