@@ -74,3 +74,17 @@ test('one-off appointments require explicit opt-in and retain privacy masking',(
  assert.equal(calendarActivity(single,true).title,'Busy');
  assert.equal(calendarActivity(single,true).series,'single:a');
 });
+
+test('reviewed repeat Google task imports refresh deadlines without duplicating or overwriting local edits',()=>{
+ const snapshot={settings:{},subjects:[],tasks:[],events:[]};
+ const task={provider:'tasks',id:'list:task',title:'Worksheet',due:'2027-01-05',source:'School'};
+ const first=applyGoogleImport(snapshot,{tasks:[task]}).snapshot;
+ assert.equal(first.tasks.length,1);
+ const updated=applyGoogleImport(first,{tasks:[{...task,due:'2027-01-07'}]}).snapshot;
+ assert.equal(updated.tasks.length,1);
+ assert.equal(updated.tasks[0].id,first.tasks[0].id);
+ assert.equal(updated.tasks[0].due,'2027-01-07');
+ const edited={...updated,tasks:[{...updated.tasks[0],title:'My worksheet'}]};
+ assert.ok(applyGoogleImport(edited,{tasks:[{...task,due:'2027-01-09'}]}).error);
+ assert.equal(edited.tasks[0].title,'My worksheet');
+});
