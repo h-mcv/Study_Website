@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
-import {buildControlReference} from './scripts/website-control-reference.ts';
+import {buildControlReference,renderControlReference} from './scripts/website-control-reference.ts';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import {reactStartupReport} from './scripts/react-startup-report.ts';
 import {applicationScriptAudit} from './scripts/react-script-audit.ts';
 import { previewMobileAssets } from './scripts/preview-mobile-assets.ts';
@@ -27,6 +27,8 @@ export default defineConfig(({ command }) => {
   }else if(productionKey)throw new Error('Production key requires STUDY_REACT_PRODUCTION_CANDIDATE=1.');
   const designPreview = variant !== 'hub' && (command === 'serve' || process.env.STUDY_DESIGN_PREVIEW === '1');
 
+  const controlReference=variant==='hub'?[]:buildControlReference(fromRoot('./preview/src')).filter(row=>variant==='lc'||!row.lcOnly);
+  const controlManual:Plugin={name:'study-website-control-reference',generateBundle(){if(variant!=='hub')this.emitFile({type:'asset',fileName:'website-control-reference.md',source:renderControlReference(controlReference)});}};
   return {
     root: fromRoot('./preview/'),
     appType: 'mpa',
@@ -44,9 +46,9 @@ export default defineConfig(({ command }) => {
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
-    }, react(),reactStartupReport(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
+    }, react(),controlManual,reactStartupReport(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
     define: {
-      __STUDY_CONTROL_REFERENCE__: JSON.stringify(variant==='hub'?[]:buildControlReference(fromRoot('./preview/src')).filter(row=>variant==='lc'||!row.lcOnly)),
+      __STUDY_CONTROL_REFERENCE__: JSON.stringify(controlReference),
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
       __STUDY_PARITY_SHELL__: JSON.stringify(process.env.STUDY_PARITY_SHELL==='1'),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),
