@@ -683,7 +683,7 @@ try{
   await games.getByRole('group',{name:'Ultimate Tic-Tac-Toe board',exact:true}).waitFor();
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();
   const helloUrl='https://hello-private-connections.lovable.app/app/chat/';
-  const helloEmbedUrl='https://hello-private-connections.lovable.app/app/chat?embed=true';
+  const helloEmbedUrl='https://hello-private-connections.lovable.app/chat?embed=true';
   if(variant==='lc')await account.page.route(helloEmbedUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Hello fixture</title><h1>Hello chat fixture</h1>'}));
   await nav.getByRole('link',{name:'Chat',exact:true}).click();
   if(variant==='lc'){
