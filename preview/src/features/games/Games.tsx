@@ -75,7 +75,7 @@ function TileGame(){
 function Minesweeper(){
  const [state,setState]=useState(startMines),[mode,setMode]=useState('reveal');
  useReportWin(state.status==='won');
- return <div className="sl-stack"><p role="status">{state.status==='won'?'You cleared the board!':state.status==='lost'?'Mine hit — game over.':'Flags: '+state.flagged.length+' / 10}</p>
+ return <div className="sl-stack"><p role="status">{state.status==='won'?'You cleared the board!':state.status==='lost'?'Mine hit — game over.':'Flags: '+state.flagged.length+' / 10'}</p>
   <Segmented label="Cell action" options={[{id:'reveal',label:'Reveal'},{id:'flag',label:'Flag'}]} value={mode} onChange={setMode}/>
   <div className="react-game-grid react-mine-grid" style={{gridTemplateColumns:'repeat(9,minmax(0,1fr))'}} role="group" aria-label="Minesweeper board">{Array.from({length:81},(_,i)=>{
    const revealed=state.revealed.includes(i),mine=revealed&&state.mines.includes(i),flagged=state.flagged.includes(i),count=revealed&&!mine?adjacentMines(state,i):0;
