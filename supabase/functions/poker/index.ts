@@ -23,7 +23,7 @@ Deno.serve(async(req:Request)=>{
   const db=createClient(Deno.env.get('SUPABASE_URL')!,serverKey,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:auth,error:authError}=await db.auth.getUser(token);
   if(authError||!auth.user||auth.user.is_anonymous)return reply({error:'Sign in to play online'},401);
-  const uid=auth.user.id,body=await req.json();
+  const user=auth.user,uid=user.id,body=await req.json();
   if(!body||typeof body!=='object'||typeof body.op!=='string')return reply({error:'Invalid request'},400);
   // Match the name displayed in StudyLC account settings. Read only the
   // authenticated user's two profile fields, not the rest of their workspace.
@@ -34,7 +34,7 @@ Deno.serve(async(req:Request)=>{
    loadedName=true;
    const {data:profile,error}=await db.from('study_state').select('first_name:state->settings->>firstName,last_name:state->settings->>lastName').eq('user_id',uid).maybeSingle();
    if(error)throw error;
-   const meta=auth.user.user_metadata??{};
+   const meta=user.user_metadata??{};
    accountName=pokerDisplayName(profile?.first_name,profile?.last_name)??pokerDisplayName(meta.given_name,meta.family_name,meta.full_name??meta.name);
    return accountName;
   };
