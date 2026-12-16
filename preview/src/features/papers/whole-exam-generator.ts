@@ -7,7 +7,7 @@ import {browserLayoutIssues,readWholeExam,type WholeExam} from './whole-exam-lay
 import {isRecord} from '../../data/legacy-snapshot.ts';
 
 export type WholeExamSource={label:string;data:string};
-export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string;repairMode?:'patch'};
+export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string;repairMode?:'patch'|'semantic-patch';format?:'semantic-v1';template?:string;rendered?:{paper:string;scheme:string}};
 export type WholeExamCall=(body:WholeExamRequest,signal:AbortSignal)=>Promise<unknown>;
 function base64(data:Uint8Array){
  let binary='';for(let i=0;i<data.length;i+=32768)binary+=String.fromCharCode(...data.subarray(i,i+32768));return btoa(binary);
@@ -44,7 +44,8 @@ export function applyExamRepair(draft:unknown,patch:unknown):unknown{
  return copy;
 }
 
-export async function generateWholeExam(input:{paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;loadCurriculum:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;call:WholeExamCall;signal:AbortSignal;progress:(message:string)=>void}):Promise<WholeExam>{
+export type WholeExamInputs={paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;loadCurriculum:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;call:WholeExamCall;signal:AbortSignal;progress:(message:string)=>void};
+export async function loadWholeExamSources(input:WholeExamInputs){
  const {paper,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires specialist resources that cannot reliably be generated.');
  const pairs=examReferencePairs(paper,input.docs,input.preferred).slice(0,2);
@@ -67,6 +68,10 @@ export async function generateWholeExam(input:{paper:PaperDocument;docs:readonly
  if(spec)add('Official course specification',await fetchArchivePdf(courseSpecUrl(spec),signal));
  else{const id=officialExamCurriculumId(paper);if(!id)throw Error('No matching official course specification is available.');add('Official course specification',await input.loadCurriculum(id,signal));}
  const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label});
+ return {sources,identity};
+}
+export async function generateWholeExam(input:WholeExamInputs):Promise<WholeExam>{
+ const {signal,progress}=input,{sources,identity}=await loadWholeExamSources(input);
  const request=async(stage:WholeExamRequest['stage'],draft?:unknown,issues?:string)=>{
   if(signal.aborted)throw Error('Generation cancelled.');
   return input.call({stage,identity,sources,...(draft!==undefined?{draft:JSON.stringify(draft)}:{}),...(issues?{issues,repairMode:'patch' as const}:{})},signal);
