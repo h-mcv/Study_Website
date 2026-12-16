@@ -201,7 +201,9 @@ try{
  if(studyViewport)await page.setViewportSize(studyViewport);
  const question=await smartTest.locator('.study-question-prompt').innerText();const known=[['Desayunar','To have breakfast'],['Me levanto','I get up'],['La asignatura','The subject']];const answer=known.find(([front])=>question.includes(front));assert.ok(answer,'Expected a seeded Spanish question, got '+question);
  await smartTest.getByLabel('Your answer',{exact:true}).fill(answer[1]);
- page.once('dialog',dialog=>dialog.dismiss());await session.getByRole('button',{name:'Minimise guided study'}).click();assert.equal(await smartTest.getByLabel('Your answer',{exact:true}).inputValue(),answer[1],'Cancelling minimise keeps unsaved answer');
+ const cancelMinimise=page.waitForEvent('dialog',{timeout:5000}).then(async dialog=>{const message=dialog.message();await dialog.dismiss();assert.match(message,/current answer has not been saved/);});
+ await Promise.all([cancelMinimise,session.getByRole('button',{name:'Minimise guided study'}).click()]);
+ assert.equal(await smartTest.getByLabel('Your answer',{exact:true}).inputValue(),answer[1],'Cancelling minimise keeps unsaved answer');
  await smartTest.getByRole('button',{name:'Check and save',exact:true}).click();await smartTest.getByText('Saved result · 100%',{exact:true}).waitFor();
  // The browser-only sample snapshot and its changes survive a reload.
  const demo=await page.evaluate(()=>new Promise((resolve,reject)=>{const open=indexedDB.open('studylc-react-preview-planner',1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction('planners','readonly').objectStore('planners').get('lc:pages-demo-v1');read.onerror=()=>{db.close();reject(read.error);};read.onsuccess=()=>{const result=read.result;db.close();resolve(result?.snapshot);};};}));

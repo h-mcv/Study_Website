@@ -54,7 +54,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
   const savedWorkingResults=result&&Array.isArray(result.workingResults)?result.workingResults:null;
   const savedOrder=readLegacyReviewResponse(entry.current,entry.raw,entry.pendingAnswer);
   const dirty=!result&&!diagram&&(answer!==entry.pendingAnswer||model?.kind==='timeline'&&savedOrder.kind==='timeline'&&JSON.stringify(order.map(i=>items[i]))!==JSON.stringify(savedOrder.items));
-  useEffect(()=>{if(diagram)return;onExitWarning?.(marking?'Answer preparation or marking is still in progress. Leaving may cancel it. Continue?':dirty?'Your current answer has not been saved. Use Save answer and pause to keep it, or leave and discard it. Continue?':undefined);return()=>onExitWarning?.(undefined);},[dirty,marking,diagram,onExitWarning]);
+  useLayoutEffect(()=>{if(diagram)return;onExitWarning?.(marking?'Answer preparation or marking is still in progress. Leaving may cancel it. Continue?':dirty?'Your current answer has not been saved. Use Save answer and pause to keep it, or leave and discard it. Continue?':undefined);return()=>onExitWarning?.(undefined);},[dirty,marking,diagram,onExitWarning]);
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=isAdaptiveReview(entry.raw,entry.queue);
   const duration=useResponseDuration(feed&&!result&&!diagram&&recording.kind==='none'&&!entry.pendingAnswer&&!entry.raw.timelineQuestionId);
