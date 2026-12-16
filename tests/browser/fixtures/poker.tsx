@@ -24,4 +24,4 @@ const fake={
  channel,
  removeChannel:(c:FixtureChannel)=>{c.close();return Promise.resolve('ok');}
 };
-createRoot(document.getElementById('app')!).render(<main className="sl-ui" style={{maxWidth:1000,margin:'0 auto',padding:8}}><Poker client={fake as unknown as SupabaseClient}/></main>);
+createRoot(document.getElementById('app')!).render(<main className="sl-ui" style={{maxWidth:1000,margin:'0 auto',padding:8}}><Poker client={fake as unknown as SupabaseClient} accountName={uid==='a'?'Taylor Quinn':'Jamie Reed'}/></main>);
