@@ -1,0 +1,57 @@
+/* Scoped to the arcade refresh. OpenKrillion retains its original presentation. */
+.arcade-refresh{--arcade-accent:#6366f1;--arcade-tint:color-mix(in srgb,var(--arcade-accent) 11%,var(--sl-surface,transparent));min-width:0}
+.arcade-refresh[data-game="snake"],.arcade-refresh[data-game="jellybusters"]{--arcade-accent:#16a36d}
+.arcade-refresh[data-game="breakout"],.arcade-refresh[data-game="flappybird"],.arcade-refresh[data-game="crossyroad"]{--arcade-accent:#0d94b7}
+.arcade-refresh[data-game="2048"],.arcade-refresh[data-game="blockblast"],.arcade-refresh[data-game="whackamole"]{--arcade-accent:#d97706}
+.arcade-refresh[data-game="wordle"],.arcade-refresh[data-game="crossword"],.arcade-refresh[data-game="connections"],.arcade-refresh[data-game="wordassoc"]{--arcade-accent:#16856c}
+.arcade-refresh[data-game="poker"],.arcade-refresh[data-game="solitaire"],.arcade-refresh[data-game="blackjack"],.arcade-refresh[data-game="higherlower"]{--arcade-accent:#177b59}
+.arcade-refresh .react-game-grid{gap:7px;margin-inline:auto;width:100%;max-width:480px}
+.arcade-refresh .react-game-cell,.arcade-refresh .react-game-tile{border-radius:10px;min-width:0;font-variant-numeric:tabular-nums;transition:background .16s,transform .12s,box-shadow .16s;box-shadow:inset 0 -2px 0 #0000000c}
+.arcade-refresh .react-game-cell:not(:disabled):hover{transform:translateY(-1px);border-color:var(--arcade-accent);box-shadow:0 3px 12px #00000013}
+.arcade-refresh button:not(:disabled):active{transform:scale(.97)}
+.arcade-refresh button:focus-visible,.arcade-refresh [tabindex]:focus-visible{outline:3px solid var(--arcade-accent);outline-offset:3px}
+.arcade-refresh .react-tile-grid{padding:10px;border-radius:16px;background:var(--arcade-tint);touch-action:none}
+.arcade-refresh .react-game-tile{font-size:clamp(16px,4vw,30px);font-weight:800}
+.arcade-refresh .react-mine-grid{gap:4px;padding:8px;background:var(--arcade-tint);border-radius:12px}
+.arcade-refresh .react-mine-grid .react-game-cell{padding:0;min-height:0;aspect-ratio:1;border-radius:5px}
+.arcade-refresh .react-simon-pad{min-height:100px;border-radius:20px;font-weight:700;box-shadow:inset 0 -6px 0 #0003}
+.arcade-refresh .react-playing-card{margin-inline:auto;box-shadow:0 10px 24px #0002;border-radius:14px}
+.arcade-refresh [role="status"]{border:1px solid color-mix(in srgb,var(--arcade-accent) 25%,transparent);background:var(--arcade-tint);border-radius:12px;padding:10px 14px;min-width:0;overflow-wrap:anywhere}
+.arcade-refresh [role="img"]{max-width:100%;margin-inline:auto}
+.arcade-refresh .sl-row{flex-wrap:wrap}
+.arcade-refresh .arcade-score{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums;padding:11px 14px;border:1px solid color-mix(in srgb,var(--arcade-accent) 30%,transparent);border-radius:12px;background:var(--arcade-tint)}
+.arcade-refresh .arcade-score span{flex:1;min-width:85px}
+.arcade-refresh .arcade-score b{display:block;font-size:1.45rem;line-height:1.15}
+.arcade-refresh .arcade-score small{font-weight:500;opacity:.8}
+.arcade-refresh .arcade-control-row{justify-content:center;gap:8px}
+.arcade-refresh .arcade-control-row button{min-width:52px;min-height:44px}
+.arcade-refresh .arcade-wordle-board{max-width:340px}
+.arcade-refresh .arcade-wordle-board .react-game-tile{border:1px solid color-mix(in srgb,currentColor 22%,transparent);letter-spacing:.04em}
+.arcade-refresh .arcade-keyboard{max-width:520px;width:100%;margin-inline:auto}
+.arcade-refresh .arcade-keyboard button{min-height:42px}
+.arcade-refresh .arcade-connections-board button{border-radius:12px;font-weight:750;line-height:1.2}
+.arcade-refresh .arcade-connections-board button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--arcade-accent)}
+.arcade-catalogue .class-tile:not([data-game="openkrillion"]){position:relative;overflow:hidden;text-align:left;min-height:145px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:18px;border-radius:16px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);transition:transform .15s,box-shadow .15s}
+.arcade-catalogue .class-tile:not([data-game="openkrillion"]):hover{transform:translateY(-3px);box-shadow:0 8px 22px #0002}
+.arcade-catalogue .class-tile:not([data-game="openkrillion"]) strong{display:flex;flex-direction:column;gap:8px;font-size:1.08rem}
+.arcade-catalogue .class-tile:not([data-game="openkrillion"]) strong span{font-size:1.9rem;line-height:1.1}
+.arcade-catalogue .class-tile:not([data-game="openkrillion"]) .small{line-height:1.45}
+.arcade-catalogue .class-tile:not([data-game="openkrillion"])::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--sl-accent,#6366f1);opacity:.65}
+.arcade-refresh[data-game="poker"] .poker-felt{box-shadow:inset 0 0 55px #0004,0 10px 25px #0002}
+.arcade-refresh[data-game="poker"] .poker-card{box-shadow:0 2px 5px #0004}
+@media(max-width:600px){.arcade-refresh .react-game-grid{gap:4px}.arcade-refresh .react-game-cell{min-width:0}.arcade-refresh .react-mine-grid{gap:2px}.arcade-refresh .react-simon-pad{min-height:86px}.arcade-catalogue .class-tile:not([data-game="openkrillion"]){padding:12px;min-height:126px}.arcade-refresh .arcade-connections-board button{font-size:clamp(10px,2.7vw,14px)}}
+@media(prefers-reduced-motion:reduce){.arcade-refresh *,.arcade-catalogue .class-tile{transition:none!important;animation:none!important;transform:none!important}}
+
+.arcade-refresh .arcade-card-hand{padding:16px;background:#156448;border-radius:14px;min-height:110px;align-items:center}
+.arcade-refresh .arcade-playing-card{position:relative;display:grid;place-items:center;flex:none;width:clamp(48px,12vw,76px);aspect-ratio:5/7;border:1px solid #d6dde5;border-radius:9px;background:#fff;box-shadow:0 3px 8px #0003;font:700 14px/1 system-ui}
+.arcade-refresh .arcade-playing-card>b{position:absolute;top:6px;left:6px;display:grid;gap:2px;text-align:center}
+.arcade-refresh .arcade-playing-card>b:last-child{top:auto;left:auto;bottom:6px;right:6px;transform:rotate(180deg)}
+.arcade-refresh .arcade-playing-card>span{font-size:clamp(23px,6vw,36px)}
+.arcade-refresh .arcade-playing-card.arcade-card-back{background:repeating-linear-gradient(45deg,#244ba5 0 4px,#3567bd 4px 8px);color:white;border:4px solid white;font-size:28px}
+.arcade-refresh .arcade-solitaire-tableau{background:#176649;border-radius:12px;padding:8px;min-height:160px}
+.arcade-refresh .arcade-solitaire-tableau button{border-radius:5px}
+.arcade-refresh .assoc-react-category[data-complete=true]{border-color:#19a46e;box-shadow:inset 0 0 0 1px #19a46e}
+.arcade-refresh .assoc-react-pile button[aria-pressed=true]{outline:3px solid var(--arcade-accent);outline-offset:2px}
+.arcade-refresh[data-game="poker"] [role="status"]{background:transparent;border:0;padding:0}
+.arcade-refresh [role="group"][aria-label$="controls"]{margin-inline:auto}
+.arcade-refresh progress{height:8px;border-radius:10px}
