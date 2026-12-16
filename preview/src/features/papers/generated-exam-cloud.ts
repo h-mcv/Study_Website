@@ -64,22 +64,72 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
  }
  async function generateWhole(body:WholeExamRequest,signal:AbortSignal):Promise<unknown>{
   current(signal);
-  const abort=()=>new Promise<never>((_,reject)=>{signal.addEventListener('abort',()=>reject(Error('Generation cancelled.')),{once:true});});
-  let timer:ReturnType<typeof setTimeout>|undefined;
-  try{
-   const {data,error}=await Promise.race([client.functions.invoke<{result:unknown;error?:string}>('whole-exam-generate',{body}),abort(),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('Exam AI request timed out. No incomplete paper was saved.')),148_000);})]);
-   current(signal);
-   if(error){
-    const context=(error as {context?:unknown}).context;
-    if(context instanceof Response){
-     const payload:unknown=await context.json().catch(()=>null);
-     if(payload&&typeof payload==='object'&&'error' in payload&&typeof payload.error==='string')throw Error(payload.error);
+  type Reply={status?:string;ticket?:string;result?:unknown;error?:string};
+  async function invoke(payload:WholeExamRequest|{stage:'poll'|'cancel';ticket:string},cancellable=true):Promise<Reply>{
+   let timer:ReturnType<typeof setTimeout>|undefined;
+   let rejectAbort:()=>void=()=>{};
+   try{
+    const cancelled=new Promise<never>((_,reject)=>{rejectAbort=()=>reject(Error('Generation cancelled.'));if(cancellable)signal.addEventListener('abort',rejectAbort,{once:true});});
+    if(cancellable)current(signal);
+    const {data,error}=await Promise.race([client.functions.invoke<Reply>('whole-exam-background',{body:payload}),cancelled,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('Exam job connection timed out.')),105_000);})]);
+    if(cancellable)current(signal);
+    if(error){
+     const context=(error as {context?:unknown}).context;
+     if(context instanceof Response){
+      const payload:unknown=await context.json().catch(()=>null);
+      if(payload&&typeof payload==='object'&&'error' in payload&&typeof payload.error==='string')throw Error(payload.error);
+     }
+     throw Error('The PDF-capable AI service could not be reached.');
     }
-    throw Error('The PDF-capable AI service could not be reached.');
+    if(!data||data.error)throw Error(data?.error??'Invalid exam AI response.');
+    return data;
+   }finally{if(timer!==undefined)clearTimeout(timer);signal.removeEventListener('abort',rejectAbort);}
+  }
+  async function pause(ms:number){
+   current(signal);
+   await new Promise<void>((resolve,reject)=>{
+    const cancel=()=>{clearTimeout(timer);signal.removeEventListener('abort',cancel);reject(Error('Generation cancelled.'));};
+    const timer=setTimeout(()=>{signal.removeEventListener('abort',cancel);resolve();},ms);
+    signal.addEventListener('abort',cancel,{once:true});
+   });
+   current(signal);
+  }
+  // Recover a submitted job after a temporary network problem without generating again.
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)));
+  const cacheKey='studylc:whole-exam-job:'+owner+':'+Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+  let ticket:string|undefined;
+  try{ticket=sessionStorage.getItem(cacheKey)??undefined;}catch{/* Storage is optional. */}
+  const forget=()=>{try{sessionStorage.removeItem(cacheKey);}catch{/* Storage is optional. */}};
+  const remember=(value:string)=>{try{sessionStorage.setItem(cacheKey,value);}catch{/* Storage is optional. */}};
+  try{
+   let response:Reply;
+   if(ticket)response={status:'pending'};
+   else{
+    response=await invoke(body);
+    if(response.status==='pending'){
+     if(typeof response.ticket!=='string')throw Error('Exam job receipt was missing.');
+     ticket=response.ticket;remember(ticket);
+    }
    }
-   if(!data||data.error||!('result' in data))throw Error(data?.error??'Invalid exam AI response.');
-   return data.result;
-  }finally{if(timer!==undefined)clearTimeout(timer);}
+   const deadline=Date.now()+20*60_000;
+   let failures=0;
+   while(response.status==='pending'){
+    if(!ticket)throw Error('Exam job receipt was missing.');
+    if(Date.now()>deadline)throw Error('Gemini is still generating the exam. Click Create exam to reconnect to this job.');
+    await pause(failures?15000:8000);
+    try{response=await invoke({stage:'poll',ticket});failures=0;}
+    catch(error){
+     if(signal.aborted)throw error;
+     const message=error instanceof Error?error.message:'';
+     if(/ended with status|expired examination job|invalid document JSON|empty or oversized/.test(message)){forget();throw error;}
+     if(++failures>=4)throw Error(message+' Click Create exam to reconnect to the submitted job.');
+    }
+   }
+   if(response.status!=='completed'||!('result' in response))throw Error('Invalid completed exam response.');
+   forget();return response.result;
+  }finally{
+   if(signal.aborted&&ticket){forget();void invoke({stage:'cancel',ticket},false).catch(()=>{});}
+  }
  }
  return {save,sync,loadCurriculum,generateWhole};
 }
