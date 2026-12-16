@@ -1,6 +1,30 @@
 import type {createStudyAiJson} from '../../data/study-ai-json.ts';
 
 type Request=ReturnType<typeof createStudyAiJson>;
+/** Bound every model call, including an unresponsive provider or transport.
+ * Timeouts never cache partial output and the original cancel signal wins. */
+export function withExamDeadline(request:Request,timeoutMs=75_000):Request{
+ return async(input,decode,signal)=>{
+  if(signal?.aborted)return {status:'cancelled'};
+  const control=new AbortController();
+  const cancel=()=>control.abort();
+  signal?.addEventListener('abort',cancel,{once:true});
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  let expired=false;
+  try{
+   const deadline=new Promise<{status:'timed-out'|'cancelled'}>(resolve=>{
+    control.signal.addEventListener('abort',()=>resolve({status:expired?'timed-out':'cancelled'}),{once:true});
+    timer=setTimeout(()=>{expired=true;control.abort();},timeoutMs);
+   });
+   if(signal?.aborted)cancel();
+   const result=await Promise.race([deadline,request(input,decode,control.signal)]);
+   return expired?{status:'timed-out'}:signal?.aborted?{status:'cancelled'}:result;
+  }finally{
+   if(timer!==undefined)clearTimeout(timer);
+   signal?.removeEventListener('abort',cancel);
+  }
+ };
+}
 const PREFIX='studylc:ai-exam-checkpoint:v3:';
 const TTL=7*24*60*60*1000;
 async function digest(text:string){
@@ -30,6 +54,7 @@ export async function beginExamCheckpoint(scope:string,identity:string,request:R
  const run=typeof existing==='string'&&/^[a-f0-9-]{36}$/.test(existing)?existing:crypto.randomUUID();
  write(runKey,run);
  const runPrefix=group+'output:'+run+':',sourcePrefix=group+'source:';
+ const timedRequest=withExamDeadline(request);
  const wrapped:Request=async(input,decode,signal)=>{
   if(signal?.aborted)return {status:'cancelled'};
   const source=input.system.startsWith('You are a specialist Irish examination source analyst.');
@@ -40,7 +65,7 @@ export async function beginExamCheckpoint(scope:string,identity:string,request:R
    try{const value=decode(cached);if(value!==undefined)return {status:'ready',value};}catch{/* Revalidate before reuse. */}
   }
   let raw:unknown;
-  const result=await request(input,value=>{const parsed=decode(value);if(parsed!==undefined)raw=value;return parsed;},signal);
+  const result=await timedRequest(input,value=>{const parsed=decode(value);if(parsed!==undefined)raw=value;return parsed;},signal);
   if(result.status==='ready'&&raw!==undefined&&!signal?.aborted)write(key,raw);
   return result;
  };
