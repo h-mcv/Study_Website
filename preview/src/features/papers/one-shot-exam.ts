@@ -9,13 +9,16 @@ const marker=(line:string)=>line.trim().replace(/^#+\s*/,'').replace(/^\*+|\*+$/
 export function splitOneShotExam(response:unknown){
  if(typeof response!=='string'||response.length>600_000)throw Error('The one-prompt response did not contain readable document text.');
  const lines=response.replace(/\r\n?/g,'\n').split('\n');
- const explicit=(line:string,label:string)=>line.trim().toLowerCase()==='=== '+label+' ===';
+ const explicit=(line:string,label:string)=>/^={3,}.*={3,}$/.test(line.trim())&&marker(line)===label;
  const markedPaper=lines.findIndex(l=>explicit(l,'question paper'));
  const paperStart=markedPaper>=0?markedPaper:lines.findIndex(l=>marker(l)==='question paper');
  const markedScheme=lines.findIndex((l,i)=>i>paperStart&&explicit(l,'marking scheme'));
  const schemeStart=markedScheme>=0?markedScheme:lines.findIndex((l,i)=>i>paperStart&&marker(l)==='marking scheme');
  if(schemeStart<0)throw Error('The AI did not return a separate marking scheme in its one response.');
- const end=lines.findIndex((l,i)=>i>schemeStart&&marker(l)==='end');
+ // An ordinary 'End' heading can be legitimate marking content. Only the
+ // explicit delimiter (at the end of the response) is a completion receipt.
+ const last=lines.findLastIndex(l=>l.trim()!==''&&!/^\x60\x60\x60$/.test(l.trim()));
+ const end=last>schemeStart&&explicit(lines[last]!,'end')?last:-1;
  const paper=lines.slice(paperStart+1,schemeStart).join('\n').trim(),scheme=lines.slice(schemeStart+1,end<0?undefined:end).join('\n').trim();
  if(!paper||!scheme)throw Error('The AI returned an empty question paper or marking scheme.');
  return {paper,scheme,ended:end>=0};
@@ -45,6 +48,7 @@ export function composeOneShotText(text:string,measure:(block:LayoutText,text:st
   const space=/^\[ANSWER LINES:\s*(\d{1,3})\s*\]$/i.exec(trimmed);
   if(space){for(let i=0;i<Math.min(60,Number(space[1]));i++){ensure(19);y+=17;page.blocks.push({type:'line',x:margin,y,x2:width-margin,y2:y,weight:.35,gray:.45});}y+=7;continue;}
   if(!trimmed){y+=6;continue;}
+  if(/^_{5,}$/.test(trimmed)){ensure(19);y+=17;page.blocks.push({type:'line',x:margin,y,x2:width-margin,y2:y,weight:.35,gray:.45});continue;}
   if(/^[-*_]{3,}$/.test(trimmed)){ensure(12);page.blocks.push({type:'line',x:margin,y:y+4,x2:width-margin,y2:y+4,weight:.5,gray:.4});y+=12;continue;}
   if(/^\|?\s*:?-{2,}/.test(trimmed)&&trimmed.includes('|'))continue;
   const heading=/^(#{1,6})\s+(.+)$/.exec(trimmed);
@@ -52,7 +56,6 @@ export function composeOneShotText(text:string,measure:(block:LayoutText,text:st
   if(heading){ensure(45);paragraph(clean(heading[2]!),{bold:true,size:heading[1]!.length===1?20:heading[1]!.length===2?16:13,...(heading[1]!.length===1?{align:'center' as const}:{})});}
   else if(trimmed.startsWith('|')&&trimmed.endsWith('|'))paragraph(clean(trimmed),{font:'mono',size:10});
   else if(/^(\*\*|__).+(\*\*|__)$/.test(trimmed))paragraph(clean(trimmed),{bold:true});
-  else if(/^_{5,}$/.test(trimmed)){ensure(19);y+=17;page.blocks.push({type:'line',x:margin,y,x2:width-margin,y2:y,weight:.35,gray:.45});}
   else paragraph(clean(line));
  }
  if(page.blocks.length)pages.push(page);
