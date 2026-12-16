@@ -34,3 +34,6 @@ verify_jwt = false
 
 [functions.whole-exam-generate]
 verify_jwt = true
+
+[functions.whole-exam-background]
+verify_jwt = true

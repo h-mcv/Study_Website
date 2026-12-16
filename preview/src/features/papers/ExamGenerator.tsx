@@ -15,7 +15,7 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
   if(!request||!cloud||active.current)return;
   const controller=new AbortController();active.current=controller;setBusy(true);setAiCalls(0);setMessage('Preparing sources…');
   try{
-   const result=await generateWholeExam({paper,docs,signal:controller.signal,loadCurriculum:cloud.loadCurriculum,call:async(body,signal)=>{if(active.current===controller)setAiCalls(n=>n+1);return cloud.generateWhole(body,signal);},progress:m=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{})});
+   const result=await generateWholeExam({paper,docs,signal:controller.signal,loadCurriculum:cloud.loadCurriculum,call:(body,signal)=>cloud.generateWhole(body,signal,()=>{if(active.current===controller)setAiCalls(n=>n+1);},m=>{if(active.current===controller)setMessage(m);}),progress:m=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{})});
    if(active.current!==controller||controller.signal.aborted)return;
    setFinalizing(true);setMessage('Rendering and saving both PDF files…');
    const {paperPdf,schemePdf}=await renderWholeExamPair(result,controller.signal);
