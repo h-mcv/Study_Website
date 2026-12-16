@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {decodeWholeExam,drawLayoutPage,inspectWholeExamLayout} from '../preview/src/features/papers/whole-exam-layout.ts';
-import {decodeWholeReview,generateWholeExam} from '../preview/src/features/papers/whole-exam-generator.ts';
+import {decodeWholeExam,drawLayoutPage,inspectWholeExamLayout,readWholeExam} from '../preview/src/features/papers/whole-exam-layout.ts';
+import {decodeWholeReview,generateWholeExam,applyExamRepair} from '../preview/src/features/papers/whole-exam-generator.ts';
 import {renderWholeExamPair} from '../preview/src/features/papers/whole-exam-pdf.ts';
 const text={type:'text',x:40,y:40,width:500,height:45,size:12,text:'Question 1: calculate x.',font:'serif'};
 const page={width:595.28,height:841.89,blocks:[text,{type:'line',x:40,y:100,x2:540,y2:100,weight:0.5},{type:'rect',x:40,y:120,width:500,height:200,weight:0.5}]};
@@ -64,11 +64,38 @@ test('whole exam pipeline repairs a malformed or overflowing draft, reviews it, 
    assert.equal(body.sources.length,5);
    assert.ok(body.sources.every(s=>s.data.startsWith('JVBERi0')));
    if(body.stage==='generate')return {...fixture,paper:[{...page,blocks:[{...text,height:3}]}]};
-   if(body.stage==='repair'){assert.match(body.issues,/does not fit/);return fixture;}
+   if(body.stage==='repair'){assert.match(body.issues,/does not fit/);assert.equal(body.repairMode,'patch');return {changes:[{path:'paper.0',valueJson:JSON.stringify(page)}]};}
    assert.deepEqual(JSON.parse(body.draft),decodeWholeExam(fixture));return {pass:true,issues:[]};
   }});
   assert.deepEqual(stages,['generate','repair','review']);
   const pair=await renderWholeExamPair(result,new AbortController().signal);
   assert.ok(pair.paperPdf.size>0&&pair.schemePdf.size>0);
  }finally{if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}
+});
+
+test('contract reports exact bad fields instead of asking for a complete rewrite',()=>{
+ const bad={...fixture,total:21,paper:[{...page,blocks:[{...text,x:590}]}]};
+ const result=readWholeExam(bad);
+ assert.equal(result.value,undefined);
+ assert.ok(result.issues.some(i=>i.startsWith('paper.0.blocks.0:')));
+ assert.ok(result.issues.some(i=>i.startsWith('total:')&&i.includes('20')));
+});
+test('fractional marks, optional styling, numeric IDs and blank pages are supported without changing marks',()=>{
+ const raw={...fixture,total:12.5,questions:[{id:1,marks:12.5,parts:[{id:1,marks:12.5}]}],sections:[{choose:1,ids:[1]}],paper:[{...page,blocks:[{...text,font:null,italic:null}]},{...page,blocks:[]}]};
+ const result=readWholeExam(raw);
+ assert.deepEqual(result.issues,[]);
+ assert.equal(result.value.questions[0].marks,12.5);
+ assert.equal(result.value.questions[0].id,'1');
+ assert.equal(result.value.paper[1].blocks.length,0);
+});
+test('targeted repairs preserve all other content and reject hostile or conflicting paths',()=>{
+ const original=structuredClone(fixture);
+ const patched=applyExamRepair(original,{changes:[{path:'paper.0.blocks.0.height',valueJson:'60'}]});
+ assert.equal(patched.paper[0].blocks[0].height,60);
+ assert.deepEqual(patched.scheme,original.scheme);
+ assert.deepEqual(patched.questions,original.questions);
+ assert.equal(original.paper[0].blocks[0].height,45);
+ assert.throws(()=>applyExamRepair(original,{changes:[{path:'__proto__.polluted',valueJson:'true'}]}),/Unsupported/);
+ assert.throws(()=>applyExamRepair(original,{changes:[{path:'paper.0.blocks.99',valueJson:'{}'}]}),/outside/);
+ assert.throws(()=>applyExamRepair(original,{changes:[{path:'paper.0',valueJson:'{}'},{path:'paper.0.blocks.0.height',valueJson:'30'}]}),/Conflicting/);
 });

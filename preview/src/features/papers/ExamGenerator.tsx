@@ -1,8 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '../../ui/controls';
 import type {createStudyAiJson} from '../../data/study-ai-json.ts';
-import {generateWholeExam} from './whole-exam-generator.ts';
-import {renderWholeExamPair} from './whole-exam-pdf.ts';
+import {discardSemanticDraft,generateSemanticWholeExam} from './semantic-exam-generator.ts';
 import type {AiPaperCloud} from './generated-exam-cloud.ts';
 import {saveAiPdfPair,type SavedAiPaper} from './generated-exam-store.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
@@ -10,16 +9,16 @@ import type {PaperDocument} from './paper-catalogue.ts';
 export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,onSaved}:{paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string|undefined;folder?:ReadonlyMap<string,File>|null|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;scope:string;cloud?:AiPaperCloud|undefined;onSaved:(row:SavedAiPaper,synced:boolean)=>void}){
  const [busy,setBusy]=useState(false),[finalizing,setFinalizing]=useState(false),[message,setMessage]=useState(''),[aiCalls,setAiCalls]=useState(0);
  const active=useRef<AbortController|null>(null);
- useEffect(()=>()=>{active.current?.abort();active.current=null;},[]);
+ useEffect(()=>()=>{active.current?.abort('scope-changed');active.current=null;},[scope,paper.id]);
  async function start(){
   if(!request||!cloud||active.current)return;
   const controller=new AbortController();active.current=controller;setBusy(true);setAiCalls(0);setMessage('Preparing sources…');
   try{
-   const result=await generateWholeExam({paper,docs,signal:controller.signal,loadCurriculum:cloud.loadCurriculum,call:(body,signal)=>cloud.generateWhole(body,signal,()=>{if(active.current===controller)setAiCalls(n=>n+1);},m=>{if(active.current===controller)setMessage(m);}),progress:m=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{})});
+   const result=await generateSemanticWholeExam({paper,docs,scope,signal:controller.signal,loadCurriculum:cloud.loadCurriculum,call:(body,signal)=>cloud.generateWhole(body,signal,()=>{if(active.current===controller)setAiCalls(n=>n+1);},m=>{if(active.current===controller)setMessage(m);}),progress:m=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{})});
    if(active.current!==controller||controller.signal.aborted)return;
-   setFinalizing(true);setMessage('Rendering and saving both PDF files…');
-   const {paperPdf,schemePdf}=await renderWholeExamPair(result,controller.signal);
-   const row=await saveAiPdfPair(scope,paper,paperPdf,schemePdf,controller.signal);
+   setFinalizing(true);setMessage('Saving the verified PDF pair…');
+   const row=await saveAiPdfPair(scope,paper,result.paperPdf,result.schemePdf,controller.signal);
+   result.complete();
    let synced=false;
    if(cloud&&!controller.signal.aborted){setMessage('Syncing PDF pair to your account…');try{await cloud.save(row,controller.signal);synced=true;}catch{/* The atomic browser copy is retained for retry. */}}
    if(active.current===controller&&!controller.signal.aborted)onSaved(row,synced);
@@ -29,7 +28,8 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
  return <div className="sl-stack" aria-label="AI exam generation">
   <div className="sl-row">
    <Button disabled={busy||!request||!cloud} onClick={()=>void start()}>{busy?'Creating exam…':'Create exam'}</Button>
-   {busy&&!finalizing&&<Button variant="outline" onClick={()=>{active.current?.abort();active.current=null;setBusy(false);setMessage('Generation cancelled.');}}>Cancel</Button>}
+   {!busy&&message&&message!=='Generation cancelled.'&&<Button variant="outline" onClick={()=>{void discardSemanticDraft(scope,paper.id).then(()=>setMessage('Unfinished draft discarded.'));}}>Discard unfinished exam</Button>}
+   {busy&&!finalizing&&<Button variant="outline" onClick={()=>{active.current?.abort('cancel-exam');active.current=null;void discardSemanticDraft(scope,paper.id);setBusy(false);setMessage('Generation cancelled.');}}>Cancel</Button>}
   </div>
   {!request||!cloud?<p className="sl-help">Sign in to create an exam.</p>:message&&<p role="status">{message}{busy&&aiCalls>0?' · '+aiCalls+' AI requests this attempt':''}</p>}
  </div>;

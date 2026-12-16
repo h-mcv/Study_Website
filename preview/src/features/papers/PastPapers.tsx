@@ -123,7 +123,9 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const allDocs=useMemo(()=>[...docs,...aiPapers.flatMap(row=>[row.paper,row.scheme])],[docs,aiPapers]);
  const browseDocs=docs;
  const examTemplates=useMemo(()=>subject?subjectExamTemplates(docs,subject):[],[docs,subject]);
- const generatorTemplate=examTemplates.find(d=>!level||d.level===level)??examTemplates[0];
+ const [generationFormat,setGenerationFormat]=useState('');
+ const eligibleFormats=examTemplates.filter(d=>(!level||d.level===level)&&(!language||d.language===language));
+ const generatorTemplate=eligibleFormats.find(d=>d.id===generationFormat)??eligibleFormats[0];
  const subjects=[...new Map(allDocs.map(doc=>[doc.subjectId,doc.subjectName]))].sort((a,b)=>a[1].localeCompare(b[1]));
  const years=[...new Set(browseDocs.filter(doc=>!subject||doc.subjectId===subject).map(doc=>doc.year))].sort((a,b)=>b-a);
  const languages=[...new Set(browseDocs.map(doc=>doc.language))].sort();
@@ -158,7 +160,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   setPaper(doc);setScheme(null);setPdfFailed(false);setDirty(false);
  };
  const section=new URLSearchParams(location.search).get('section');
- function chooseSubject(next:string){setSubject(next);setYear('');setLevel('');setLanguage('');setKind('paper');setQuery('');clearPage();}
+ function chooseSubject(next:string){setGenerationFormat('');setSubject(next);setYear('');setLevel('');setLanguage('');setKind('paper');setQuery('');clearPage();}
  const archiveYears=[...new Set(results.map(doc=>doc.year))].sort((a,b)=>b-a);
  const heading=paper?paper.subjectName+' — '+paper.label:undefined;
  const browseName=subjects.find(([id])=>id===subject)?.[1];
@@ -173,7 +175,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   if(!canLeave())return;
   setSubject(row.paper.subjectId);setPdfPage(undefined);setPaper(row.paper);setScheme(null);setPdfFailed(false);setDirty(false);
  }
- const generationPanel=subject&&(generatorTemplate?<ExamGenerator key={generatorTemplate.id} paper={generatorTemplate} docs={docs} folder={folder} request={markingRequest} scope={aiScope} cloud={aiPaperCloud} onSaved={savedAi}/>:<p className="sl-help">No supported written exam format with matching marking schemes is available for this subject yet.</p>);
+ const generationPanel=subject&&(generatorTemplate?<><div className="sl-stack">{eligibleFormats.length>1&&<SelectField label="AI paper format" options={eligibleFormats.map(d=>({id:d.id,label:d.label+' · '+d.language+' · '+d.year+' reference'}))} value={generatorTemplate.id} onChange={setGenerationFormat}/>}<ExamGenerator key={aiScope+':'+generatorTemplate.id} paper={generatorTemplate} docs={docs} folder={folder} request={markingRequest} scope={aiScope} cloud={aiPaperCloud} onSaved={savedAi}/></div></>:<p className="sl-help">No matching written examination format is available for the selected level and language.</p>);
  const aiList=(subjectId:string)=><section className="sl-stack" aria-label="AI papers"><h3>AI papers</h3>{aiMessage&&<p role="status">{aiMessage}</p>}{aiPapers.filter(row=>!subjectId||row.paper.subjectId===subjectId).map(row=><div key={row.id} className="exam-paper-row"><span>{row.paper.subjectName} · {row.paper.label}</span><div className="row"><Button variant="outline" onClick={()=>open(row.scheme)}>Marking scheme</Button><Button onClick={()=>open(row.paper)}>Open AI paper</Button></div></div>)}{!aiPapers.some(row=>!subjectId||row.paper.subjectId===subjectId)&&<p className="sl-help">No AI papers saved yet. Create a new practice paper above.</p>}</section>;
  const paperActions=paper?.kind==='paper'&&<div className="archive-viewer-actions row">{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{parity?(scheme?.id===suggestion.id?'Close Marking Scheme':'Marking Scheme'):(scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme')}</Button>}{paper.generated?<Button variant="outline" onClick={()=>{const file=fileFor(paper);if(!file)return;const url=URL.createObjectURL(file);const a=window.document.createElement('a');a.href=url;a.download='ai-paper.pdf';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),2000);}}>Download PDF</Button>:parity?<details><summary>Paper options</summary>{paperOptions}</details>:paperOptions}</div>;
  return <section className={parity?'parity-landing parity-papers sl-stack':'study-panel sl-stack'} aria-label="Past papers">

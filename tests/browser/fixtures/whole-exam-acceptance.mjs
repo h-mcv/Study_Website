@@ -1,0 +1,41 @@
+import {generateSemanticWholeExam} from '../../../preview/src/features/papers/semantic-exam-generator.ts';
+import {composeInBrowser,readSemanticExam} from '../../../preview/src/features/papers/semantic-exam.ts';
+import {browserLayoutIssues,readWholeExam} from '../../../preview/src/features/papers/whole-exam-layout.ts';
+import {renderWholeExamPair} from '../../../preview/src/features/papers/whole-exam-pdf.ts';
+import {saveAiPdfPair,listAiPapers} from '../../../preview/src/features/papers/generated-exam-store.ts';
+import {readPaperCatalogue} from '../../../preview/src/features/papers/paper-catalogue.ts';
+import {subjectExamTemplates} from '../../../preview/src/features/papers/exam-generator.ts';
+
+const signal=new AbortController().signal;
+const encode=async blob=>{
+ const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
+ for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+ return btoa(binary);
+};
+export async function renderAndStore(exam,source,scope,pair){
+ const decoded=readWholeExam(exam);
+ if(!decoded.value)throw Error(decoded.issues.join('; '));
+ const issues=browserLayoutIssues(decoded.value);
+ if(issues.length)throw Error(issues.join('; '));
+ const {paperPdf,schemePdf}=pair??await renderWholeExamPair(decoded.value,signal);
+ const row=await saveAiPdfPair(scope,source,paperPdf,schemePdf,signal);
+ const restored=(await listAiPapers(scope)).find(item=>item.id===row.id);
+ if(!restored)throw Error('Both generated PDFs must survive a local database read.');
+ if((await listAiPapers(scope+'-other')).length)throw Error('Generated PDF scope leaked.');
+ return {id:row.id,metadata:{paper:row.paper,scheme:row.scheme,createdAt:row.createdAt},paper:await encode(restored.paperPdf),scheme:await encode(restored.schemePdf),paperPages:exam.paper.length,schemePages:exam.scheme.length};
+}
+export async function renderSemanticAndStore(raw,source,scope){
+ const decoded=readSemanticExam(raw);if(!decoded.value)throw Error(decoded.issues.join('; '));
+ return renderAndStore(composeInBrowser(decoded.value),source,scope);
+}
+export async function runLive(subjectId,scope){
+ const response=await fetch('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json',{credentials:'omit'});
+ if(!response.ok)throw Error('Official reference archive unavailable.');
+ const {documents}=readPaperCatalogue(await response.json(),'lc');
+ const source=subjectExamTemplates(documents,subjectId).find(d=>d.level==='higher');
+ if(!source)throw Error('No matching Higher Level written paper for '+subjectId);
+ const started=Date.now();
+ const result=await generateSemanticWholeExam({paper:source,docs:documents,scope,signal,loadCurriculum:async id=>Uint8Array.from(await window.examLoadCurriculum(id)),call:body=>window.examProviderCall(body),progress:message=>window.examProgress(message)});
+ const pair=await renderAndStore(result.exam,source,scope,result);result.complete();
+ return {...pair,source:{subjectId:source.subjectId,year:source.year,label:source.label},elapsedMs:Date.now()-started};
+}
