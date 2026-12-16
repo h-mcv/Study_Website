@@ -6,6 +6,8 @@ import {PositionedPdfPage,type PageRenderState} from './PositionedPdfPage';
 import {NearbyPaperPage} from './NearbyPaperPage';
 
 export function NativeSchemeViewer({document,title,localFile}:{document:PaperDocument;title:string;localFile?:File|undefined}){
+ const [generatedUrl,setGeneratedUrl]=useState('');
+ useEffect(()=>{if(!document.generated||!localFile){setGeneratedUrl('');return;}const url=URL.createObjectURL(localFile);setGeneratedUrl(url);return()=>URL.revokeObjectURL(url);},[document,localFile]);
  const [pdf,setPdf]=useState<RenderedPdf|null>(null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0);
  useEffect(()=>{
   const controller=new AbortController();
@@ -23,7 +25,7 @@ export function NativeSchemeViewer({document,title,localFile}:{document:PaperDoc
  return <section className="parity-paper-scheme-viewer" aria-label={title}>
   <header className="parity-scheme-header"><h3>{title}</h3>
    <span className="small">{document.subjectName} · {document.year} · {document.label}</span>
-   <a className="button ghost" href={documentUrl(document)} target="_blank" rel="noreferrer">Open PDF in a new tab</a>
+   {(!document.generated||generatedUrl)&&<a className="button ghost" href={document.generated?generatedUrl:documentUrl(document)} target="_blank" rel="noreferrer">Open PDF in a new tab</a>}
   </header>
   {pdf?<div className="parity-scheme-pages" aria-label="Marking scheme pages" tabIndex={0}>
    {Array.from({length:pdf.numPages},(_,index)=><SchemePage key={index+1} pdf={pdf} number={index+1}/>)}

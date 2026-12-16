@@ -48,6 +48,7 @@ export async function fetchArchivePdf(url:string,signal:AbortSignal){
  return data;
 }
 export async function openRenderedPdf(document:PaperDocument,signal:AbortSignal,localFile?:File):Promise<RenderedPdf>{
+ if(document.generated){if(!localFile)throw Error('This saved AI PDF is unavailable on this device.');return openPdfData(await readLocalArchivePdf(localFile,maximumBytes),signal);}
  if(document.bytes>maximumBytes&&(!localFile||localFile.size>maximumBytes))throw Error('This PDF is too large for the positioned editor. Open it separately.');
  let data:Uint8Array;
  try{data=await fetchArchivePdf(documentUrl(document),signal);}
