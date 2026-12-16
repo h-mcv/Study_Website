@@ -3,7 +3,7 @@ import {courseSpecUrl} from '../classes/course-catalogue.ts';
 import {documentUrl,type PaperDocument} from './paper-catalogue.ts';
 import {fetchArchivePdf} from './pdf-renderer.ts';
 import {readLocalArchivePdf} from './local-paper-archive.ts';
-import {decodeWholeExam,type WholeExam} from './whole-exam-layout.ts';
+import {browserLayoutIssues,decodeWholeExam,type WholeExam} from './whole-exam-layout.ts';
 import {isRecord} from '../../data/legacy-snapshot.ts';
 
 export type WholeExamSource={label:string;data:string};
@@ -40,24 +40,33 @@ export async function generateWholeExam(input:{paper:PaperDocument;docs:readonly
  if(spec)add('Official course specification',await fetchArchivePdf(courseSpecUrl(spec),signal));
  else{const id=officialExamCurriculumId(paper);if(!id)throw Error('No matching official course specification is available.');add('Official course specification',await input.loadCurriculum(id,signal));}
  const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label});
- const request=async(stage:WholeExamRequest['stage'],draft?:WholeExam,issues?:string)=>{
+ const request=async(stage:WholeExamRequest['stage'],draft?:unknown,issues?:string)=>{
   if(signal.aborted)throw Error('Generation cancelled.');
-  return input.call({stage,identity,sources,...(draft?{draft:JSON.stringify(draft)}:{}),...(issues?{issues}:{})},signal);
+  return input.call({stage,identity,sources,...(draft!==undefined?{draft:JSON.stringify(draft)}:{}),...(issues?{issues}:{})},signal);
  };
- function checked(value:unknown){
-  if(isRecord(value)&&typeof value.unsupported==='string')throw Error('This exam format is unsupported: '+value.unsupported.slice(0,500));
-  const result=decodeWholeExam(value);if(!result)throw Error('The AI returned an invalid examination or layout. No incomplete paper was saved.');return result;
- }
  progress('Creating the complete exam and marking scheme from the five original PDFs…');
- let result=checked(await request('generate'));
+ let draft:unknown=await request('generate');
  for(let attempt=0;attempt<2;attempt++){
-  progress('Independently reviewing the complete examination, solutions and layouts…');
-  const review=decodeWholeReview(await request('review',result));
-  if(!review)throw Error('The AI could not verify the completed examination. No partial paper was saved.');
-  if(review.pass)return result;
-  if(attempt===1)throw Error('The revised examination did not pass review: '+review.issues.join('; ').slice(0,400));
+  if(isRecord(draft)&&typeof draft.unsupported==='string'&&draft.unsupported.trim())throw Error('This exam format is unsupported: '+draft.unsupported.slice(0,500));
+  const result=decodeWholeExam(draft);
+  let issues:string[];
+  if(!result)issues=['The returned JSON fails the document contract: supply both complete page arrays, valid page and block coordinates, supported block types, all question and part identifiers, and exactly matching question, section and exam totals. Do not delete questions or solutions.'];
+  else{
+   progress('Checking both document layouts against actual browser font measurements…');
+   issues=browserLayoutIssues(result);
+   if(!issues.length){
+    progress('Independently reviewing the complete examination, solutions and layouts…');
+    const review=decodeWholeReview(await request('review',result));
+    if(!review)throw Error('The AI could not verify the completed examination. No partial paper was saved.');
+    if(review.pass)return result;
+    issues=review.issues;
+   }
+  }
+  if(attempt===1)throw Error('The revised examination did not pass review: '+issues.join('; ').slice(0,400));
+  if(!isRecord(draft)||JSON.stringify(draft).length>600_000)throw Error('The AI returned an unusable examination draft.');
   progress('Correcting the issues found in the complete examination…');
-  result=checked(await request('repair',result,review.issues.join('\n').slice(0,4000)));
+  draft=await request('repair',result??draft,issues.join('\n').slice(0,4000));
  }
+
  throw Error('The examination did not pass verification.');
 }
