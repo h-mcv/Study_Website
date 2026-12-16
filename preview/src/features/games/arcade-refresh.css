@@ -73,7 +73,7 @@
 @keyframes arcade-deal{from{opacity:0;transform:translateY(-9px) rotateY(-65deg) scale(.93)}to{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}
 @keyframes arcade-reveal{from{opacity:.15;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
 @keyframes arcade-mole{0%{opacity:0;transform:translateY(32%) scale(.6)}70%{opacity:1;transform:translateY(-5%) scale(1.1)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes arcade-flip{0%{transform:rotateX(0)}49%{transform:rotateX(90deg)}50%{transform:rotateX(-90deg)}100%{transform:rotateX(0)}}
+@keyframes arcade-flip{0%{transform:rotateX(0);background:transparent;color:inherit}49%{transform:rotateX(90deg);background:transparent;color:inherit}50%{transform:rotateX(-90deg);background:var(--letter-color);color:white}100%{transform:rotateX(0);background:var(--letter-color);color:white}}
 @keyframes arcade-solved{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes arcade-shake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
 .arcade-refresh .arcade-deal,.arcade-refresh .arcade-playing-card{animation:arcade-deal 200ms ease-out both}
@@ -98,7 +98,6 @@
 .arcade-refresh .poker-seat,.arcade-refresh .poker-own{transition:box-shadow 180ms,border-color 180ms,opacity 180ms}
 .arcade-refresh .poker-community .poker-card,.arcade-refresh .poker-own-cards .poker-card{animation:arcade-deal 210ms ease-out both}
 .arcade-refresh .poker-win-tag,.arcade-refresh .poker-result{animation:arcade-solved 220ms ease-out both}
-.arcade-refresh canvas,.arcade-refresh svg[role=img]{touch-action:none}
 @media(max-width:600px){.arcade-refresh .arcade-sliding-board{--tile-gap:4px;--tile-inset:7px;gap:var(--tile-gap);padding:var(--tile-inset)}}
 @media(prefers-reduced-motion:reduce){.arcade-refresh *,.arcade-catalogue .class-tile:not([data-game="openkrillion"]){animation:none!important;transition:none!important}}
 
