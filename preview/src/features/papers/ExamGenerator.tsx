@@ -35,11 +35,11 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
   <div className="sl-row">
    <Button disabled={busy||!request||!cloud} onClick={()=>void start('one-shot')}>{busy?'Creating exam…':rawDraft?'Resume PDF conversion':'Create exam (one prompt)'}</Button>
    <Button variant="outline" disabled={busy||!request||!cloud} onClick={()=>void start('reviewed')}>Reviewed generator</Button>
-   {!busy&&rawDraft&&<Button variant="outline" onClick={()=>{const url=URL.createObjectURL(new Blob([rawDraft],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ai-exam-response.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Download AI response</Button>}
+   {!busy&&rawDraft&&<Button variant="outline" onClick={()=>{const url=URL.createObjectURL(new Blob([rawDraft],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ai-exam-response.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Download AI response</Button>}
    {!busy&&(rawDraft||message&&message!=='Generation cancelled.')&&<Button variant="outline" onClick={()=>{void Promise.all([discardSemanticDraft(scope,paper.id),discardOneShotDraft(scope,paper.id)]).then(()=>{setRawDraft(null);setMessage('Unfinished draft discarded.');});}}>Discard unfinished exam</Button>}
    {busy&&!finalizing&&<Button variant="outline" onClick={()=>{active.current?.abort('cancel-exam');active.current=null;setBusy(false);setMessage('Generation cancelled.');}}>Cancel</Button>}
   </div>
-  {request&&cloud&&<p className="sl-help">One-prompt mode is experimental: no independent AI review or repair. Check the paper and marking scheme before using them.</p>}
+  {request&&cloud&&<p className="sl-help">Uses multiple past papers and the official syllabus. AI practice documents are not independently reviewed.</p>}
   {!request||!cloud?<p className="sl-help">Sign in to create an exam.</p>:message&&<p role="status">{message}{busy&&aiCalls>0?' · '+aiCalls+' AI requests this attempt':''}</p>}
  </div>;
 }
