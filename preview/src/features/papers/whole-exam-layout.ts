@@ -63,7 +63,7 @@ export function decodeWholeExam(v:unknown):WholeExam|undefined{
  if(total!==v.total||assigned.size!==ids.size)return;
  return {paper,scheme,minutes:v.minutes,total:v.total,questions,sections};
 }
-function lines(text:string,width:number,measure:(t:string)=>number){
+export function layoutTextRows(text:string,width:number,measure:(t:string)=>number){
  const result:string[]=[];
  for(const p of text.split(/\r?\n/)){
   let line='';
@@ -81,9 +81,9 @@ export function drawLayoutPage(ctx:CanvasRenderingContext2D,page:LayoutPage,cove
  for(const b of page.blocks){
   ctx.save();
   if(b.type==='text'){
-   ctx.font=(b.italic?'italic ':'')+(b.bold?'bold ':'')+b.size+'px '+(b.font==='serif'?'Georgia, Times New Roman, serif':b.font==='mono'?'monospace':'Arial, sans-serif');
+   ctx.font=(b.italic?'italic ':'')+(b.bold?'bold ':'')+b.size+'px '+(b.font==='serif'?'Times New Roman, serif':b.font==='mono'?'Courier New, monospace':'Arial, sans-serif');
    ctx.textBaseline='top';ctx.textAlign=b.align??'left';ctx.fillStyle='#000';
-   const rows=lines(b.text,b.width,t=>ctx.measureText(t).width),leading=b.size*1.16;
+   const rows=layoutTextRows(b.text,b.width,t=>ctx.measureText(t).width),leading=b.size*1.16;
    if(rows.length*leading>b.height+1)throw Error('Generated text does not fit its page area. No clipped examination was saved.');
    const x=b.align==='center'?b.x+b.width/2:b.align==='right'?b.x+b.width:b.x;
    rows.forEach((t,i)=>ctx.fillText(t,x,b.y+i*leading));
