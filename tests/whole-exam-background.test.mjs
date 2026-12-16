@@ -25,3 +25,25 @@ test('background submission rejects account changes before provider access',asyn
  const cloud=createAiPaperCloud(client,{getSnapshot:()=>({status:'account',accountId:'different-owner'})},'test-owner');
  await assert.rejects(cloud.generateWhole(body,new AbortController().signal),/account changed/);
 });
+
+test('terminal provider failure retries exactly once with the alternative model',async t=>{
+ const calls=[];let submitted=0;
+ const original=setTimeout;
+ t.mock.method(globalThis,'setTimeout',(fn,ms,...args)=>original(fn,ms===8000?0:ms,...args));
+ const client={functions:{invoke:async(_name,{body})=>{
+  calls.push(body);
+  if(body.stage==='generate')return {data:{status:'pending',ticket:body.retryModel?'alternative':'primary'},error:null};
+  return {data:body.ticket==='primary'?{status:'failed',error:'Gemini job failed: provider execution failure (INTERNAL).',retryable:true}:{status:'completed',result:{paper:'finished'}},error:null};
+ }}};
+ const cloud=createAiPaperCloud(client,{getSnapshot:()=>({status:'account',accountId:'test-owner-fallback'})},'test-owner-fallback');
+ assert.deepEqual(await cloud.generateWhole(body,new AbortController().signal,()=>submitted++),{paper:'finished'});
+ assert.deepEqual(calls.map(x=>[x.stage,x.retryModel??false]),[['generate',false],['poll',false],['generate',true],['poll',false]]);
+ assert.equal(submitted,2);
+});
+test('quota failure is reported without another generation request',async()=>{
+ let submitted=0;
+ const client={functions:{invoke:async()=>({data:{status:'failed',error:'Gemini quota exhausted (RESOURCE_EXHAUSTED).',retryable:false},error:null})}};
+ const cloud=createAiPaperCloud(client,{getSnapshot:()=>({status:'account',accountId:'test-owner-quota'})},'test-owner-quota');
+ await assert.rejects(cloud.generateWhole(body,new AbortController().signal,()=>submitted++),/RESOURCE_EXHAUSTED/);
+ assert.equal(submitted,1);
+});

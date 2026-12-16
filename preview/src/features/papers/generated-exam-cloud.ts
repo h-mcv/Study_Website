@@ -64,8 +64,8 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
  }
  async function generateWhole(body:WholeExamRequest,signal:AbortSignal,onSubmitted?:()=>void,onStatus?:(message:string)=>void):Promise<unknown>{
   current(signal);
-  type Reply={status?:string;ticket?:string;result?:unknown;error?:string};
-  async function invoke(payload:WholeExamRequest|{stage:'poll'|'cancel';ticket:string},cancellable=true):Promise<Reply>{
+  type Reply={status?:string;ticket?:string;result?:unknown;error?:string;retryable?:boolean};
+  async function invoke(payload:(WholeExamRequest&{retryModel?:boolean})|{stage:'poll'|'cancel';ticket:string},cancellable=true):Promise<Reply>{
    let timer:ReturnType<typeof setTimeout>|undefined;
    let rejectAbort:()=>void=()=>{};
    try{
@@ -81,7 +81,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
      }
      throw Error('The PDF-capable AI service could not be reached.');
     }
-    if(!data||data.error)throw Error(data?.error??'Invalid exam AI response.');
+    if(!data||data.error&&data.status!=='failed')throw Error(data?.error??'Invalid exam AI response.');
     return data;
    }finally{if(timer!==undefined)clearTimeout(timer);signal.removeEventListener('abort',rejectAbort);}
   }
@@ -97,26 +97,43 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   // Recover a submitted job after a temporary network problem without generating again.
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)));
   const cacheKey='studylc:whole-exam-job:'+owner+':'+Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
-  let ticket:string|undefined;
-  try{ticket=sessionStorage.getItem(cacheKey)??undefined;}catch{/* Storage is optional. */}
-  const forget=()=>{try{sessionStorage.removeItem(cacheKey);}catch{/* Storage is optional. */}};
-  const remember=(value:string)=>{try{sessionStorage.setItem(cacheKey,value);}catch{/* Storage is optional. */}};
+  let ticket:string|undefined,retryModel=false;
   try{
-   let response:Reply;
-   if(ticket)response={status:'pending'};
-   else{
-    onSubmitted?.();response=await invoke(body);
-    if(response.status==='pending'){
-     if(typeof response.ticket!=='string')throw Error('Exam job receipt was missing.');
-     ticket=response.ticket;remember(ticket);
-    }
+   const stored=sessionStorage.getItem(cacheKey);
+   if(stored){
+    try{const parsed=JSON.parse(stored);if(typeof parsed.ticket==='string'){ticket=parsed.ticket;retryModel=parsed.retryModel===true;}}catch{ticket=stored;}
    }
+  }catch{/* Storage is optional. */}
+  const forget=()=>{try{sessionStorage.removeItem(cacheKey);}catch{/* Storage is optional. */}};
+  const remember=(value:string)=>{try{sessionStorage.setItem(cacheKey,JSON.stringify({ticket:value,retryModel}));}catch{/* Storage is optional. */}};
+  async function submit():Promise<Reply>{
+   current(signal);
+   onSubmitted?.();
+   const response=await invoke({...body,...(retryModel?{retryModel:true}:{})});
+   if(response.status==='pending'){
+    if(typeof response.ticket!=='string')throw Error('Exam job receipt was missing.');
+    ticket=response.ticket;remember(ticket);
+   }
+   return response;
+  }
+  try{
+   let response:Reply=ticket?{status:'pending'}:await submit();
    const started=Date.now(),deadline=started+20*60_000;
    let failures=0;
-   while(response.status==='pending'){
-    if(!ticket)throw Error('Exam job receipt was missing.');
+   for(;;){
+    if(response.status==='failed'){
+     forget();ticket=undefined;
+     if(!retryModel&&response.retryable===true){
+      retryModel=true;
+      onStatus?.('Gemini could not complete the first job. Trying one alternative PDF-capable model…');
+      response=await submit();failures=0;continue;
+     }
+     throw Error(response.error??'Gemini could not complete the examination.');
+    }
+    if(response.status==='completed'&&'result' in response){forget();ticket=undefined;return response.result;}
+    if(response.status!=='pending'||!ticket){forget();throw Error('Invalid examination job response.');}
     if(Date.now()>deadline)throw Error('Gemini is still generating the exam. Click Create exam to reconnect to this job.');
-    onStatus?.((body.stage==='generate'?'Gemini is generating both documents':body.stage==='review'?'Gemini is checking the complete examination':'Gemini is repairing the examination')+' · '+Math.floor((Date.now()-started)/1000)+'s elapsed…');
+    onStatus?.((body.stage==='generate'?'Gemini is generating both documents':body.stage==='review'?'Gemini is checking the complete examination':'Gemini is repairing the examination')+(retryModel?' (alternative model)':'')+' · '+Math.floor((Date.now()-started)/1000)+'s elapsed…');
     await pause(failures?15000:8000);
     try{response=await invoke({stage:'poll',ticket});failures=0;}
     catch(error){
@@ -126,8 +143,6 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
      if(++failures>=4)throw Error(message+' Click Create exam to reconnect to the submitted job.');
     }
    }
-   if(response.status!=='completed'||!('result' in response))throw Error('Invalid completed exam response.');
-   forget();return response.result;
   }finally{
    if(signal.aborted&&ticket){forget();void invoke({stage:'cancel',ticket},false).catch(()=>{});}
   }
