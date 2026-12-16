@@ -6,7 +6,7 @@ export type SemanticPart={id:string;marks:number;prompt:string;answer:string;cri
 export type SemanticFigure={kind:'table';rows:string[][]}|{kind:'graph';xLabel:string;yLabel:string;xTicks?:{at:number;label:string}[];yTicks?:{at:number;label:string}[];series:{label:string;points:{x:number;y:number}[]}[]};
 export type SemanticQuestion={id:string;heading:string;stimulus:string;parts:SemanticPart[];figure?:SemanticFigure};
 export type SemanticSection={heading:string;instructions:string;choose:number;questions:SemanticQuestion[];adjustment?:{maximum:number;rule:string;evidence:string}};
-export type SemanticExam={minutes:number;total:number;title:string;instructions:string;markingInstructions:string;style:{font:'sans'|'serif';size:number;margin:number;answerStyle:'lines'|'blank';sectionBreak:boolean};sections:SemanticSection[]};
+export type SemanticExam={minutes:number;total:number;title:string;instructions:string;markingInstructions:string;style:{font:'sans'|'serif';size:number;margin:number;answerStyle:'lines'|'blank';sectionBreak:boolean;questionBreak:boolean;paperMarks:'parts'|'questions'|'section-only';instructionsPage:boolean};sections:SemanticSection[]};
 const str=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const number=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const integer=(v:unknown,min:number,max:number):v is number=>number(v,min,max)&&Number.isInteger(v);
@@ -44,7 +44,7 @@ export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string
  const {minutes,total,title,instructions,markingInstructions}=raw;
  if(!integer(minutes,15,360)||!number(total,1,1000)||!str(title,200)||!str(instructions,4000)||!str(markingInstructions,6000))return {issues:['document: invalid duration, total, title or instructions']};
  const style=raw.style;
- if(!isRecord(style)||(style.font!=='sans'&&style.font!=='serif')||!number(style.size,10,14)||!number(style.margin,35,65)||(style.answerStyle!=='lines'&&style.answerStyle!=='blank')||typeof style.sectionBreak!=='boolean')return {issues:['style: invalid font, size, margins, answer style or section break']};
+ if(!isRecord(style)||(style.font!=='sans'&&style.font!=='serif')||!number(style.size,10,14)||!number(style.margin,35,65)||(style.answerStyle!=='lines'&&style.answerStyle!=='blank')||typeof style.sectionBreak!=='boolean'||typeof style.questionBreak!=='boolean'||typeof style.instructionsPage!=='boolean'||!['parts','questions','section-only'].includes(String(style.paperMarks)))return {issues:['style: invalid font, size, margins, answer style or section break']};
  if(!Array.isArray(raw.sections)||!raw.sections.length||raw.sections.length>12)return {issues:['sections: expected 1–12 sections']};
  const sections:SemanticSection[]=[],seen=new Set<string>();let computed=0,count=0;
  for(const [si,s] of raw.sections.entries()){
@@ -95,10 +95,16 @@ export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string
  }
  if(!equal(total,computed))fail('total','declared '+total+' but required choices total '+computed);
  if(issues.length)return {issues};
- return {value:{minutes,total,title,instructions,markingInstructions,style:{font:style.font,size:style.size,margin:style.margin,answerStyle:style.answerStyle,sectionBreak:style.sectionBreak},sections},issues};
+ return {value:{minutes,total,title,instructions,markingInstructions,style:{font:style.font,size:style.size,margin:style.margin,answerStyle:style.answerStyle,sectionBreak:style.sectionBreak,questionBreak:style.questionBreak,instructionsPage:style.instructionsPage,paperMarks:style.paperMarks as SemanticExam['style']['paperMarks']},sections},issues};
 }
 /** Both documents are rendered from the same ledger. No AI positioning or
  * duplicated handwritten mark strings. Page breaks and working lines are local. */
+/** Persist only the verified structure, never previously generated prompts or answers.
+ * New drafts must keep every section, question, part, choice and mark. */
+export function semanticTemplate(exam:SemanticExam){
+ return {minutes:exam.minutes,total:exam.total,title:exam.title,style:exam.style,instructions:exam.instructions,markingInstructions:exam.markingInstructions,sections:exam.sections.map(s=>({heading:s.heading,instructions:s.instructions,choose:s.choose,...(s.adjustment?{adjustment:s.adjustment}:{}),questions:s.questions.map(q=>({id:q.id,heading:q.heading,figureKind:q.figure?.kind??null,parts:q.parts.map(p=>({id:p.id,marks:p.marks,choice:p.choice??null,space:p.space,figureKind:p.figure?.kind??null,solutionFigureKind:p.solutionFigure?.kind??null}))}))}))};
+}
+export function templateMatches(exam:SemanticExam,template:unknown){return JSON.stringify(semanticTemplate(exam))===JSON.stringify(template);}
 export function composeSemanticExam(exam:SemanticExam,measure:(block:LayoutText,text:string)=>number):WholeExam{
  const width=595.28,height=841.89,m=exam.style.margin,bottom=height-m-25,bodyWidth=width-2*m;
  function compose(scheme:boolean):LayoutPage[]{
@@ -148,20 +154,21 @@ export function composeSemanticExam(exam:SemanticExam,measure:(block:LayoutText,
   }
   paragraph(exam.title,{bold:true,size:21,align:'center'});
   paragraph(scheme?'Marking scheme':exam.minutes+' minutes • '+exam.total+' marks',{bold:true,align:'center'});
-  y+=15;paragraph(scheme?exam.markingInstructions:exam.instructions);
+  y+=15;if(!scheme&&exam.style.instructionsPage)addPage();paragraph(scheme?exam.markingInstructions:exam.instructions);
   addPage();
   for(const [si,s] of exam.sections.entries()){
    if(si&&exam.style.sectionBreak)addPage();
-   ensure(80);paragraph(s.heading,{bold:true,size:16});paragraph('Answer '+s.choose+' of '+s.questions.length+' questions in this section.',{bold:true});paragraph(s.instructions);if(scheme&&s.adjustment)paragraph('Section adjustment: '+s.adjustment.rule,{indent:8});
-   for(const q of s.questions){
+   ensure(80);const sectionMax=s.adjustment?.maximum??(s.choose===s.questions.length?s.questions.reduce((n,q)=>n+assessedMaximum(q.parts)!,0):s.choose*assessedMaximum(s.questions[0]!.parts)!);paragraph(s.heading+' — '+sectionMax+' marks',{bold:true,size:16});paragraph('Answer '+s.choose+' of '+s.questions.length+' questions in this section.',{bold:true});paragraph(s.instructions);if(scheme&&s.adjustment)paragraph('Section adjustment: '+s.adjustment.rule,{indent:8});
+   for(const [qi,q] of s.questions.entries()){
+    if(qi>0&&exam.style.questionBreak&&!scheme)addPage();
     const max=assessedMaximum(q.parts)!;
-    ensure(65);paragraph(q.heading+' ['+max+' marks]',{bold:true,size:13});
+    ensure(65);paragraph(q.heading+(scheme||exam.style.paperMarks!=='section-only'?' ['+max+' marks]':''),{bold:true,size:13});
     if(!scheme){paragraph(q.stimulus);if(q.figure)drawFigure(q.figure);}
     const shown=new Set<string>();
     for(const p of q.parts){
      if(p.choice){if(!shown.has(p.choice)){shown.add(p.choice);paragraph('Answer either '+q.parts.filter(part=>part.choice===p.choice).map(part=>part.id).join(' or ')+'.',{bold:true,indent:8});}else paragraph('OR',{bold:true,indent:8});}
      ensure(45);
-     paragraph(p.id+'  '+(scheme?p.answer:p.prompt)+' ['+p.marks+' marks]',{indent:8});if(!scheme&&p.figure)drawFigure(p.figure);if(scheme&&p.solutionFigure)drawFigure(p.solutionFigure);
+     paragraph(p.id+'  '+(scheme?p.answer:p.prompt)+(scheme||exam.style.paperMarks==='parts'?' ['+p.marks+' marks]':''),{indent:8});if(!scheme&&p.figure)drawFigure(p.figure);if(scheme&&p.solutionFigure)drawFigure(p.solutionFigure);
      if(scheme){
       for(const c of p.criteria){paragraph(c.description+' ['+c.marks+' marks]',{indent:20});for(const band of c.bands??[])paragraph(band.marks+' — '+band.description,{indent:30});}
       paragraph(p.notes,{indent:20});
