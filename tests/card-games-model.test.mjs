@@ -33,12 +33,13 @@ test('solitaire moves legal sequences, flips exposed cards and guards foundation
 });
 
 test('twenty-one keeps the original shoe, refills when low and counts each completed hand once',()=>{
- const deck=[card('2'),card('3'),card('4'),card('5'),card('6'),card('7'),card('8'),card('9'),card('10'),card('J')];
+ const tail=[card('2'),card('3'),card('4'),card('5'),card('6'),card('7'),card('8'),card('9'),card('10'),card('J')];
+ const deck=[...freshDeck().filter(c=>!tail.some(t=>t.rank===c.rank&&t.suit===c.suit)).slice(0,20),...tail];
  const game=dealTwentyOne(deck,()=>.2);
  assert.deepEqual(game.player,[card('J'),card('10')]);
  // Natural 20 stays active and the shoe is retained after dealing.
- assert.equal(game.status,'playing');assert.equal(game.deck.length,6);
- assert.equal(deck.length,10);
+ assert.equal(game.status,'playing');assert.equal(game.deck.length,26);
+ assert.equal(deck.length,30);
  const hit={deck:[card('2','♥'),card('3','♥'),card('4','♥'),card('A','♥')],player:[card('10'),card('10','♦')],dealer:[card('10','♥'),card('7')],status:'playing'};
  const twentyOne=hitTwentyOne(hit,()=>.2);
  assert.equal(blackjackValue(twentyOne.player),21);assert.equal(twentyOne.status,'playing');
@@ -48,4 +49,18 @@ test('twenty-one keeps the original shoe, refills when low and counts each compl
  assert.equal(finished.wins,1);assert.equal(playTwentyOneVisit(finished,'stand'),finished);
  const dealt=playTwentyOneVisit(finished,'deal',()=>.2);assert.equal(dealt.hand,1);assert.ok(dealt.game.deck.length>0);
  const start=startTwentyOneVisit(()=>.2);assert.equal(start.hand,0);
+});
+
+test('Blackjack resolves natural 21 immediately and never duplicates cards within a hand',()=>{
+ const tail=[card('10','♥'),card('A','♥'),card('K'),card('A')];
+ const deck=[...freshDeck().filter(c=>!tail.some(t=>t.rank===c.rank&&t.suit===c.suit)),...tail];
+ assert.equal(dealTwentyOne(deck).status,'push');
+ const dealerNatural=[card('K','♥'),card('A','♥'),card('9'),card('A')];
+ assert.equal(dealTwentyOne([...freshDeck().filter(c=>!dealerNatural.some(t=>t.rank===c.rank&&t.suit===c.suit)),...dealerNatural]).status,'lost');
+ let visit=startTwentyOneVisit();for(let i=0;i<100;i++){
+  while(visit.game.status==='playing')visit=playTwentyOneVisit(visit,blackjackValue(visit.game.player)<17?'hit':'stand');
+  const cards=[...visit.game.deck,...visit.game.player,...visit.game.dealer].map(c=>c.rank+c.suit);
+  assert.equal(new Set(cards).size,cards.length);
+  visit=playTwentyOneVisit(visit,'deal');
+ }
 });
