@@ -17,7 +17,7 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
   try{
    const checkpoint=await beginExamCheckpoint(scope,JSON.stringify({paper:paper.id,preferred}),request);
    if(controller.signal.aborted)return;
-   const result=await generateExam({paper,docs,request:checkpoint.request,signal:controller.signal,progress:m=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{})});
+   const result=await generateExam({paper,docs,request:checkpoint.request,signal:controller.signal,progress:m=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{}),...(cloud?{loadCurriculum:cloud.loadCurriculum}:{})});
    if(active.current!==controller||controller.signal.aborted)return;
    setFinalizing(true);setMessage('Rendering and saving both PDF files…');
    const row=await saveAiPaper(scope,paper,result,controller.signal);
