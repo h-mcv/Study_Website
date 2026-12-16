@@ -34,7 +34,10 @@ export async function listAiPapers(scope:string):Promise<SavedAiPaper[]>{
 }
 export async function saveAiPaper(scope:string,source:PaperDocument,exam:GeneratedExam,signal:AbortSignal):Promise<SavedAiPaper>{
  if(signal.aborted)throw Error('Generation cancelled.');
- const paperPdf=renderGeneratedPdf(exam,source,false),schemePdf=renderGeneratedPdf(exam,source,true);
+ return saveAiPdfPair(scope,source,renderGeneratedPdf(exam,source,false),renderGeneratedPdf(exam,source,true),signal);
+}
+export async function saveAiPdfPair(scope:string,source:PaperDocument,paperPdf:Blob,schemePdf:Blob,signal:AbortSignal):Promise<SavedAiPaper>{
+ if(signal.aborted)throw Error('Generation cancelled.');
  if(paperPdf.size>32*1024*1024||schemePdf.size>32*1024*1024)throw Error('Generated PDF exceeds the interactive viewer size limit.');
  const createdAt=Date.now(),docs=generatedPaperDocuments(source,crypto.randomUUID(),createdAt,paperPdf.size,schemePdf.size);
  const row:SavedAiPaper={id:docs.paper.id,scope,createdAt,...docs,paperPdf,schemePdf};
