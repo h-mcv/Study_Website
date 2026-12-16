@@ -131,7 +131,7 @@ export function expire(h:Hand,now=Date.now()){if(h.street==='showdown'||now<h.de
 export type PublicHand=Omit<Hand,'deck'|'seats'>&{seats:Seat[];legal:Legal};
 export function publicHand(h:Hand,id:string):PublicHand{
  const {deck: _deck,...visible}=h;
- return {...visible,seats:h.seats.map(s=>({...s,hole:s.id===id||h.revealed.includes(s.id)?[...s.hole]:[]})),legal:legal(h,id)};
+ return {...visible,seats:h.seats.map(s=>({...s,hole:s.id===id||h.street==='showdown'?[...s.hole]:[]})),legal:legal(h,id)};
 }
 // The AI receives an explicit observation with no opponent hole cards or deck.
 type BotSeat=Pick<Seat,'id'|'stack'|'street'|'total'|'last'|'folded'> & {active:boolean};
