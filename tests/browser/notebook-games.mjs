@@ -154,7 +154,7 @@ try{
  play=await open('Higher or Lower');await play.getByRole('button',{name:'Higher',exact:true}).click();await play.getByRole('button',{name:'Play again'}).click();await back();
  play=await open('2048');const tileBoard=play.getByRole('group',{name:'2048 board'});
  await page.emulateMedia({reducedMotion:'no-preference'});await tileBoard.focus();
- const direction=await tileBoard.locator('[data-filled=true]').evaluateAll(nodes=>nodes.some(n=>Array.from(n.parentElement.children).indexOf(n)%4!==0)?'ArrowLeft':'ArrowRight');
+ const direction=await tileBoard.locator('[data-filled=true]').evaluateAll(nodes=>nodes.some(n=>Array.from(n.parentElement.children).indexOf(n)%4>=2)?'ArrowLeft':'ArrowRight');
  await page.keyboard.press(direction);
  const slide=await tileBoard.evaluate(async el=>{
   for(let i=0;i<5&&!el.querySelector('.arcade-tile-moving');i++)await new Promise(requestAnimationFrame);
@@ -167,7 +167,7 @@ try{
  assert.equal(slide,true,'2048 tiles must visibly travel between cells');
  await tileBoard.locator('.arcade-tile-motion-layer').waitFor({state:'detached'});
  await play.getByRole('button',{name:'Restart 2048'}).click();assert.equal(await play.locator('[data-filled=true]').count(),2);
- await page.emulateMedia({reducedMotion:'reduce'});await tileBoard.focus();const reducedDirection=await tileBoard.locator('[data-filled=true]').evaluateAll(nodes=>nodes.some(n=>Array.from(n.parentElement.children).indexOf(n)%4!==0)?'ArrowLeft':'ArrowRight');await page.keyboard.press(reducedDirection);
+ await page.emulateMedia({reducedMotion:'reduce'});await tileBoard.focus();const reducedDirection=await tileBoard.locator('[data-filled=true]').evaluateAll(nodes=>nodes.some(n=>Array.from(n.parentElement.children).indexOf(n)%4>=2)?'ArrowLeft':'ArrowRight');await page.keyboard.press(reducedDirection);
  assert.equal(await tileBoard.locator('.arcade-tile-motion-layer').count(),0);
  await page.emulateMedia({reducedMotion:'no-preference'});await back();
  play=await open('Minesweeper');await play.getByRole('button',{name:'Row 5, column 5, hidden'}).click();assert.ok(await play.locator('button[aria-label*="revealed"]').count()>0);await play.getByRole('button',{name:'Restart Minesweeper'}).click();assert.equal(await play.locator('button[aria-label$="hidden"]').count(),81);await back();
