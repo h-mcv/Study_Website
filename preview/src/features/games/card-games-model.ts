@@ -6,29 +6,29 @@ export function blackjackValue(hand:readonly Card[]){
  return total;
 }
 export type TwentyOne={deck:Card[];player:Card[];dealer:Card[];status:'playing'|'won'|'lost'|'push'};
-function drawTwentyOne(deck:Card[],random:Random){
- // The original shoe is reused between hands and replenished below four cards.
- if(deck.length<4)deck.splice(0,deck.length,...shuffle(freshDeck(),random));
- return deck.pop()!;
+function drawTwentyOne(deck:Card[]){
+ const card=deck.pop();if(!card)throw Error('Blackjack shoe unexpectedly exhausted.');return card;
 }
 export function dealTwentyOne(previous:readonly Card[],random:Random=Math.random):TwentyOne{
- const deck=[...previous],player=[drawTwentyOne(deck,random),drawTwentyOne(deck,random)],dealer=[drawTwentyOne(deck,random),drawTwentyOne(deck,random)];
+ // Reserve enough cards to finish a hand without reintroducing cards in play.
+ const deck=previous.length<24?shuffle(freshDeck(),random):[...previous],player=[drawTwentyOne(deck),drawTwentyOne(deck)],dealer=[drawTwentyOne(deck),drawTwentyOne(deck)];
  const state:TwentyOne={deck,player,dealer,status:'playing'};
- return blackjackValue(player)===21?standTwentyOne(state,random):state;
+ const p=blackjackValue(player)===21,d=blackjackValue(dealer)===21;
+ return p||d?{...state,status:p&&d?'push':p?'won':'lost'}:state;
 }
 export function startTwentyOne(random:Random=Math.random):TwentyOne{
  return dealTwentyOne(shuffle(freshDeck(),random),random);
 }
-export function hitTwentyOne(state:TwentyOne,random:Random=Math.random):TwentyOne{
+export function hitTwentyOne(state:TwentyOne,_random:Random=Math.random):TwentyOne{
  if(state.status!=='playing')return state;
- const deck=[...state.deck],player=[...state.player,drawTwentyOne(deck,random)];
+ const deck=[...state.deck],player=[...state.player,drawTwentyOne(deck)];
  // Hitting exactly 21 does not end a hand: the player still chooses Stand.
  return {...state,deck,player,status:blackjackValue(player)>21?'lost':'playing'};
 }
-export function standTwentyOne(state:TwentyOne,random:Random=Math.random):TwentyOne{
+export function standTwentyOne(state:TwentyOne,_random:Random=Math.random):TwentyOne{
  if(state.status!=='playing')return state;
  const deck=[...state.deck],dealer=[...state.dealer];
- while(blackjackValue(dealer)<17)dealer.push(drawTwentyOne(deck,random));
+ while(blackjackValue(dealer)<17)dealer.push(drawTwentyOne(deck));
  const p=blackjackValue(state.player),d=blackjackValue(dealer);
  return {...state,deck,dealer,status:p>21?'lost':d>21||p>d?'won':p===d?'push':'lost'};
 }
