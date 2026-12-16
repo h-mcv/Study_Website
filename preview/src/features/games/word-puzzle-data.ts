@@ -82,7 +82,7 @@ export const CROSSWORD_BANK = [
                 { word: 'INFLATION', clue: 'A general rise in prices over time' },
                 { word: 'BUDGET', clue: 'A plan for spending money' },
                 { word: 'INTEREST', clue: 'The fee charged for borrowing money' },
-            ].filter(e => e.word.length >= 3 && e.word.length <= 10);  {"word":"ACOUSTIC","clue":"Relating to sound"},
+  {"word":"ACOUSTIC","clue":"Relating to sound"},
   {"word":"ALGORITHM","clue":"Step-by-step procedure for solving a problem"},
   {"word":"AMPERE","clue":"SI unit of electric current"},
   {"word":"ANAGRAM","clue":"Word formed by rearranging another word's letters"},
@@ -263,6 +263,7 @@ export const CROSSWORD_BANK = [
   {"word":"YEAST","clue":"Single-celled fungus used in baking"},
   {"word":"ZENITH","clue":"Point directly overhead"},
   {"word":"ZYGOTE","clue":"Cell formed by fusion of gametes"},
+];
 
 export const CONNECTIONS_PUZZLES = [
                 { groups: [
