@@ -48,7 +48,7 @@ export type WholeExamInputs={paper:PaperDocument;docs:readonly PaperDocument[];p
 export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:1|2=2){
  const {paper,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires specialist resources that cannot reliably be generated.');
- const pairs=examReferencePairs(paper,input.docs,input.preferred).slice(0,referenceCount);
+ const pairs=examReferencePairs(paper,input.docs,input.preferred,referenceCount).slice(0,referenceCount);
  const sources:WholeExamSource[]=[];let totalBytes=0;
  function add(label:string,data:Uint8Array){
   if(signal.aborted)throw Error('Generation cancelled.');
