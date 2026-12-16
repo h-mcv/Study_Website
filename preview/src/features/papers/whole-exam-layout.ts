@@ -75,13 +75,58 @@ export function layoutTextRows(text:string,width:number,measure:(t:string)=>numb
  }
  return result;
 }
+
+export function layoutFont(b:LayoutText){
+ return (b.italic?'italic ':'')+(b.bold?'bold ':'')+b.size+'px '+(b.font==='serif'?'Times New Roman, serif':b.font==='mono'?'Courier New, monospace':'Arial, sans-serif');
+}
+type TextBounds={left:number;right:number;top:number;bottom:number;index:number};
+/** Use exactly the renderer's wrapping and font measurement before spending
+ * a review request. Text overlapping a table border is not inferred solely
+ * from the table's outer rectangle: check actual text-to-text ink bounds. */
+export function inspectWholeExamLayout(exam:WholeExam,measure:(block:LayoutText,text:string)=>number):string[]{
+ const issues:string[]=[];
+ for(const [kind,pages] of [['Paper',exam.paper],['Marking scheme',exam.scheme]] as const){
+  for(const [pi,page] of pages.entries()){
+   const bounds:TextBounds[]=[];
+   for(const [bi,b] of page.blocks.entries()){
+    if(issues.length>=20)return issues;
+    const label=kind+' page '+(pi+1)+', block '+(bi+1);
+    if(pi===0&&(b.y<22||b.type==='line'&&b.y2<22))issues.push(label+' crosses the reserved AI cover heading. Move it below 22 points.');
+    if(b.type!=='text')continue;
+    const rows=layoutTextRows(b.text,b.width,t=>measure(b,t)),leading=b.size*1.16;
+    if(rows.length*leading>b.height+1||rows.some(row=>measure(b,row)>b.width+.1)){
+     issues.push(label+' text does not fit: '+rows.length+' lines require '+Math.ceil(rows.length*leading)+'pt height (provided '+Math.floor(b.height)+'pt). Reposition or enlarge the block, keeping type readable.');
+     continue;
+    }
+    for(const [ri,row] of rows.entries()){
+     if(!row.trim())continue;
+     const width=measure(b,row),left=b.x+(b.align==='center'?(b.width-width)/2:b.align==='right'?b.width-width:0),top=b.y+ri*leading;
+     const rect={left,right:left+width,top,bottom:top+b.size,index:bi};
+     if(bounds.some(prev=>prev.index!==bi&&Math.min(rect.right,prev.right)-Math.max(rect.left,prev.left)>2&&Math.min(rect.bottom,prev.bottom)-Math.max(rect.top,prev.top)>2)){
+      issues.push(label+' overlaps other printed text. Separate the blocks without deleting content.');
+      break;
+     }
+     bounds.push(rect);
+    }
+   }
+  }
+ }
+ return issues.slice(0,20);
+}
+export function browserLayoutIssues(exam:WholeExam){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('Exam font measurements are unavailable in this browser.');
+ try{return inspectWholeExamLayout(exam,(b,t)=>{ctx.font=layoutFont(b);return ctx.measureText(t).width;});}
+ finally{canvas.width=1;canvas.height=1;}
+}
+
 /** Draw only validated data. No model HTML, JS, SVG markup, or remote resources are executed. */
 export function drawLayoutPage(ctx:CanvasRenderingContext2D,page:LayoutPage,coverLabel?:string){
  ctx.fillStyle='#fff';ctx.fillRect(0,0,page.width,page.height);
  for(const b of page.blocks){
   ctx.save();
   if(b.type==='text'){
-   ctx.font=(b.italic?'italic ':'')+(b.bold?'bold ':'')+b.size+'px '+(b.font==='serif'?'Times New Roman, serif':b.font==='mono'?'Courier New, monospace':'Arial, sans-serif');
+   ctx.font=layoutFont(b);
    ctx.textBaseline='top';ctx.textAlign=b.align??'left';ctx.fillStyle='#000';
    const rows=layoutTextRows(b.text,b.width,t=>ctx.measureText(t).width),leading=b.size*1.16;
    if(rows.length*leading>b.height+1)throw Error('Generated text does not fit its page area. No clipped examination was saved.');
