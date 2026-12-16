@@ -59,7 +59,7 @@ function inlineText(node:Node):string{
  if(node.nodeType===3)return node.textContent??'';
  if(node.nodeType!==1)return '';
  const el=node as Element,tag=upper(el);
- if(blocked.has(tag)||tag==='SVG')return '';
+ if(blocked.has(tag)||tag==='SVG'||el.classList.contains('exam-graph'))return '';
  if(tag==='BR')return '\n';
  const inner=Array.from(el.childNodes).map(inlineText).join('');
  if(tag==='SUP'||tag==='SUB'){
@@ -142,7 +142,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
     cells.push({x,w,lines,bold});col+=n;
    }
    if(col<count){const x=margin+widths.slice(0,col).reduce((a,b)=>a+b,0);cells.push({x,w:width-margin-x,lines:[''],bold:false});}
-   return {cells,header,lines:Math.max(1,...cells.map(c=>c.lines.length)),figures:row.flatMap(c=>Array.from(c.querySelectorAll('svg')))};
+   return {cells,header,lines:Math.max(1,...cells.map(c=>c.lines.length)),figures:row.flatMap(c=>Array.from(c.querySelectorAll('svg,.exam-graph')))};
   });
   const firstHeader=model[0]?.header?model[0]:undefined;
   function paint(row:(typeof model)[number],offset:number,n:number){
@@ -165,7 +165,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
     if(offset<row.lines){next();if(i>0&&firstHeader&&firstHeader.lines<=8)paint(firstHeader,0,firstHeader.lines);}
    }
    // Preserve diagrams supplied inside table cells rather than dropping them.
-   for(const figure of row.figures)diagram(figure);
+   for(const figure of row.figures)if(figure.classList.contains('exam-graph'))dataGraph(figure);else diagram(figure);
   }
   y+=12;
  }
@@ -200,7 +200,8 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(tag==='TABLE'){table(el);return;}
   if(tag==='HR'){rule();return;}
   if(tag==='H1'||tag==='H2'||tag==='H3'||tag==='H4'){
-   if(blueprint&&!scheme&&tag==='H3'&&/^\s*(?:question\s+)?(?:1[1-6])\b/i.test(cleanText(el)))next();
+   if(blueprint&&!scheme&&tag==='H2'&&/\bsection\s+B\b/i.test(cleanText(el)))next();
+   if(blueprint&&!scheme&&tag==='H3'&&/^\s*(?:question\s+)?(?:1[2-6])\b/i.test(cleanText(el)))next();
    ensure(tag==='H1'?65:42);
    if(tag==='H2'&&classes.contains('section-heading')){rule();paragraph(cleanText(el),{size:16,bold:true,gap:10});rule();}
    else paragraph(cleanText(el),{size:tag==='H1'?24:tag==='H2'?16:tag==='H3'?14:12,bold:true,align:classes.contains('center')||tag==='H1'?'center':'left',gap:tag==='H1'?16:8});
@@ -220,8 +221,8 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
     ensure(32);textBlock(markText,margin+bodyWidth-markWidth,y,markWidth,16,{size:11,bold:true,align:'right'});
     for(const row of rows){ensure(18);textBlock(row,margin,y,bodyWidth-markWidth-6,16,{size,bold:classes.contains('question')});y+=16;}
     y+=7;
-    for(const child of Array.from(el.children))if(child!==marks&&['SVG','FIGURE','TABLE'].includes(upper(child)))visit(child,depth+1);
-   }else if(!Array.from(el.children).some(c=>['TABLE','SVG','DIV','P','UL','OL','FIGURE'].includes(upper(c)))){
+    for(const child of Array.from(el.children))if(child!==marks&&(['SVG','FIGURE','TABLE'].includes(upper(child))||child.classList.contains('exam-graph')))visit(child,depth+1);
+   }else if(!Array.from(el.children).some(c=>['TABLE','SVG','DIV','P','UL','OL','FIGURE','PRE'].includes(upper(c)))){
     if(classes.contains('stimulus'))rule(.6);
     paragraph(cleanText(el),{size:tag==='FIGCAPTION'?10.5:classes.contains('marking-note')?11:12,bold:classes.contains('question')||classes.contains('prompt')||el.children.length===1&&['B','STRONG'].includes(upper(el.children[0]!)),italic:tag==='FIGCAPTION'||tag==='BLOCKQUOTE',align:classes.contains('center')?'center':'left',indent:tag==='BLOCKQUOTE'?15:0});
     if(classes.contains('stimulus'))rule(.6);
@@ -231,6 +232,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(['SPAN','B','STRONG','I','EM','U','SMALL','SUP','SUB'].includes(tag)){paragraph(cleanText(el),{bold:['B','STRONG'].includes(tag),italic:['I','EM'].includes(tag)});return;}
   for(const child of Array.from(el.childNodes))visit(child,depth+1);
  }
+ if(blueprint){const cover=document.createElement('section');cover.className='cover';visit(cover);}
  for(const node of Array.from(template.content.childNodes))visit(node);
  if(page.blocks.length)pages.push(page);
  if(!pages.length)throw Error('The examination markup has no printable content.');
