@@ -37,7 +37,7 @@ export function LegacyAssessmentResult({examId,sitting,save,close,onSaved,snapsh
  }
  return <AssessmentDialog title={sitting.subject+' result'} close={()=>{if(!attachmentOpen)close();}} busy={busy||attachmentOpen} actions={<>
   <NativeButton type="button" className="button" onClick={close} disabled={busy||attachmentOpen}>Cancel</NativeButton>
-  {r&&<NativeButton type="button" className="button danger" disabled={busy} onClick={()=>clearing?void submit(true):setClearing(true)}>{clearing?'Confirm clear result':'Clear result'}</NativeButton>}
+  {r&&<NativeButton type="button" className="button danger" disabled={busy||attachmentOpen} onClick={()=>clearing?void submit(true):setClearing(true)}>{clearing?'Confirm clear result':'Clear result'}</NativeButton>}
   <NativeButton type="submit" className="button primary" form={prefix+'form'} disabled={busy||clearing||attachmentOpen}>Save result</NativeButton>
  </>}><form id={prefix+'form'} className="form-grid" onSubmit={e=>{e.preventDefault();void submit();}}>
   <div className="field span-2"><label htmlFor={prefix+'kind'}>How is this graded?</label><NativeSelect id={prefix+'kind'} value={kind} onChange={e=>setKind(e.target.value)} disabled={busy}>

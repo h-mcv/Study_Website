@@ -137,11 +137,24 @@ try{
  if(originalViewport)await page.setViewportSize(originalViewport);
  await page.unroute(helloEmbed);
  await page.goto(origin+base+'tests-and-exams/');
+ await page.getByRole('button',{name:/Add a test or exam/}).click();
+ await page.getByRole('button',{name:'Past test / exam',exact:true}).click();
+ await page.getByRole('dialog',{name:'Add past results'}).getByRole('button',{name:'Mathematics',exact:true}).click();
+ const pastForm=page.getByRole('dialog',{name:'Past results · Mathematics'});
+ await pastForm.getByLabel('Percentage',{exact:true}).fill('71.5');
+ await pastForm.getByRole('button',{name:/Add another result/}).click();
+ await pastForm.getByLabel('Percentage',{exact:true}).nth(1).fill('83');
+ await pastForm.getByRole('button',{name:'Save 2 results',exact:true}).click();
+ await page.getByRole('region',{name:'Past results',exact:true}).getByText(/71.5%/).waitFor();
+ const completed=page.getByRole('region',{name:'Completed exams',exact:true});
+ await completed.getByRole('button',{name:/Demo completed exam period/}).click();
+ const review=page.getByRole('region',{name:'Completed exam review',exact:true});
+ await review.getByRole('heading',{name:'Subject results'}).waitFor();
+ await review.getByText('190',{exact:true}).waitFor();
+ await review.getByRole('button',{name:'Edit Mathematics result'}).click();
  const importer=page.getByRole('region',{name:'Marked exam import',exact:true});
- await importer.getByRole('button',{name:'Upload marked exam',exact:true}).click();
+ await importer.getByRole('button',{name:/Attach images/}).click();
  const samplePng=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=160;canvas.height=240;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,160,240);ctx.fillStyle='black';ctx.fillText('Example exam',15,30);return canvas.toDataURL('image/png').split(',')[1];});
- await importer.getByLabel('Subject',{exact:true}).selectOption({label:'Mathematics'});
- await importer.getByLabel('Exam title',{exact:true}).fill('Photo assembly test');
  await importer.locator('input[type=file]').setInputFiles([{name:'page-1.png',mimeType:'image/png',buffer:Buffer.from(samplePng,'base64')},{name:'page-2.png',mimeType:'image/png',buffer:Buffer.from(samplePng,'base64')}]);
  await importer.getByRole('checkbox',{name:/I may process this exam/}).check();
  await importer.getByRole('button',{name:'Prepare combined PDF',exact:true}).click();
@@ -155,6 +168,10 @@ try{
  await importer.getByRole('checkbox',{name:/I checked every included question and mark/}).check();
  await importer.getByRole('button',{name:'Save exam to learning system'}).click();
  await importer.getByText(/Exam saved. Confirmed covered questions/).waitFor();
+ const resultPopup=page.getByRole('dialog',{name:'Mathematics result',exact:true});
+ await resultPopup.getByRole('button',{name:'Save result',exact:true}).click();
+ await review.getByText('2 analysed questions saved for study',{exact:true}).waitFor();
+ await review.getByRole('button',{name:/Back to Tests and Exams/}).click();
  await page.goto(origin+base+'study/');
  await page.getByRole('button',{name:'▶ Start Study Mode'}).click();
  const setup=page.getByRole('dialog',{name:'Start Study Mode'});
@@ -172,7 +189,8 @@ try{
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
  // The browser-only sample snapshot and its changes survive a reload.
  const demo=await page.evaluate(()=>new Promise((resolve,reject)=>{const open=indexedDB.open('studylc-react-preview-planner',1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction('planners','readonly').objectStore('planners').get('lc:pages-demo-v1');read.onerror=()=>{db.close();reject(read.error);};read.onsuccess=()=>{const result=read.result;db.close();resolve(result?.snapshot);};};}));
- const imported=demo.settings.studyMaterialsV1;assert.ok(imported.materials.some(m=>m.kind==='school-exam'&&m.title.startsWith('Demo marked exam')));assert.ok(imported.questions.some(q=>q.teacherMarks===4&&q.losses.some(l=>l.category==='incorrect')&&q.sectionIds.length>0));
+ const imported=demo.settings.studyMaterialsV1;assert.ok(imported.materials.some(m=>m.kind==='school-exam'&&m.edition==='assessment:demo-completed-exam'));assert.ok(imported.questions.some(q=>q.teacherMarks===4&&q.losses.some(l=>l.category==='incorrect')&&q.sectionIds.length>0));
+ assert.equal(demo.exams.filter(e=>e.historical===true).length,2);
  assert.equal(demo.subjects.length,7);assert.equal(demo.flashcardDecks.length,7);assert.ok(demo.flashcardDecks.every(d=>d.aiQuiz.questions.length>0));
  assert.deepEqual(failures,[]);
  // The exact approved Pages origin opens the actual production account form.
