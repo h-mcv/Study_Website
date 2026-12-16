@@ -200,14 +200,16 @@ try{
  for(const width of [1280,768,390]){await page.setViewportSize({width,height:800});assert.ok(await session.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Study dialog must not overflow horizontally at '+width);const prompt=await smartTest.locator('.study-question-prompt').boundingBox();assert.ok(prompt&&prompt.width>Math.min(width*.65,650),'Question should occupy the main workspace at '+width);}
  if(studyViewport)await page.setViewportSize(studyViewport);
  const question=await smartTest.locator('.study-question-prompt').innerText();const known=[['Desayunar','To have breakfast'],['Me levanto','I get up'],['La asignatura','The subject']];const answer=known.find(([front])=>question.includes(front));assert.ok(answer,'Expected a seeded Spanish question, got '+question);
- await smartTest.getByLabel('Your answer',{exact:true}).fill(answer[1]);
+ const answerField=smartTest.getByRole('textbox',{name:'Your answer',exact:true});
+ await answerField.fill(answer[1]);
+ assert.equal(await answerField.inputValue({timeout:3000}),answer[1],'Typed answer remains accessible before minimising');
  await session.getByRole('button',{name:'Minimise guided study'}).click();
  const minimisePrompt=session.getByRole('region',{name:'Confirm minimise study',exact:true});
  await minimisePrompt.getByRole('alert').waitFor();
  assert.match(await minimisePrompt.getByRole('alert').innerText(),/current answer has not been saved/);
  await minimisePrompt.getByRole('button',{name:'Keep studying',exact:true}).click();
  await minimisePrompt.waitFor({state:'detached'});
- assert.equal(await smartTest.getByLabel('Your answer',{exact:true}).inputValue(),answer[1],'Cancelling minimise keeps unsaved answer');
+ assert.equal(await answerField.inputValue({timeout:3000}),answer[1],'Cancelling minimise keeps unsaved answer');
  await smartTest.getByRole('button',{name:'Check and save',exact:true}).click();await smartTest.getByText('Saved result · 100%',{exact:true}).waitFor();
  // The browser-only sample snapshot and its changes survive a reload.
  const demo=await page.evaluate(()=>new Promise((resolve,reject)=>{const open=indexedDB.open('studylc-react-preview-planner',1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction('planners','readonly').objectStore('planners').get('lc:pages-demo-v1');read.onerror=()=>{db.close();reject(read.error);};read.onsuccess=()=>{const result=read.result;db.close();resolve(result?.snapshot);};};}));
