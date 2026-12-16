@@ -129,6 +129,33 @@ export async function analyseExamEvidence(kind:EvidenceKind,source:string,text:s
  return [...unique.values()];
 }
 
+
+/** Index every readable source page locally. Quotes are real contiguous source
+ * excerpts, not model-generated claims about what a syllabus or scheme says.
+ * The question writer and independent reviewer interpret the selected excerpts. */
+export function indexExamEvidence(kind:Exclude<EvidenceKind,'format'>,source:string,text:string):ExamEvidence[]{
+ const result:ExamEvidence[]=[];
+ const pages=text.split(/(?=\[Page \d+\])/).filter(s=>s.trim());
+ for(const [i,page] of pages.entries()){
+  const pageId=/^\[Page (\d+)\]/.exec(page.trim())?.[1]??String(i+1);
+  const body=clean(page.replace(/^\s*\[Page \d+\]/,''));
+  if(!body)continue;
+  let start=0;
+  while(start<body.length){
+   let end=Math.min(start+850,body.length);
+   if(end<body.length){const boundary=body.lastIndexOf(' ',end);if(boundary>start+500)end=boundary;}
+   const quote=body.slice(start,end).trim();
+   if(quote.length>=5){
+    result.push({id:kind+'-'+source+'-'+(result.length+1),kind,source,location:pageId+':'+start,quote,topic:quote.slice(0,160),guidance:'Interpret this exact source excerpt in context; do not infer missing requirements.',questionType:'source excerpt'});
+   }
+   if(end===body.length)break;
+   start=Math.max(start+1,end-160);
+  }
+ }
+ if(!result.length)throw Error('No readable '+kind+' source evidence found in '+source+'.');
+ return result;
+}
+
 const words=(s:string)=>new Set(clean(s).toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter(w=>w.length>3&&!['question','marks','answer','using','explain','describe','following','which','given','from','with','what','each','that','this','should'].includes(w))??[]);
 export function rankEvidence(entries:readonly ExamEvidence[],query:string,used:ReadonlySet<string>=new Set()){
  const terms=words(query);
