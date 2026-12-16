@@ -1,4 +1,4 @@
-import {layoutFont,layoutTextRows,type LayoutPage,type LayoutText,type WholeExam} from './whole-exam-layout.ts';
+import {layoutFont,layoutTextRows,type LayoutPage,type LayoutBlock,type LayoutText,type WholeExam} from './whole-exam-layout.ts';
 const ascii=(s:string)=>new TextEncoder().encode(s);
 const n=(v:number)=>v.toFixed(3);
 const hex=(s:string)=>Array.from(s,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
@@ -15,7 +15,9 @@ function encodePdf(objects:PdfObject[]){
  const xref=length;text('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(offset=>String(offset).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(chunks,{type:'application/pdf'});
 }
-export async function renderWholeExamPdf(pages:LayoutPage[],scheme:boolean,signal:AbortSignal){
+export type PdfFigure={type:'figure';x:number;y:number;width:number;height:number;svg:string};
+export type PdfLayoutPage=Omit<LayoutPage,'blocks'>&{blocks:(LayoutBlock|PdfFigure)[]};
+export async function renderWholeExamPdf(pages:PdfLayoutPage[],scheme:boolean,signal:AbortSignal){
  const objects:PdfObject[]=[{head:'<< /Type /Catalog /Pages 2 0 R >>'},{head:''}],pageIds:number[]=[];
  const add=(head:string,data?:Uint8Array)=>{objects.push({head,...(data?{data}:{})});return objects.length;};
  const fontResources=fonts.map((name,i)=>'/F'+(i+1)+' '+add('<< /Type /Font /Subtype /Type1 /BaseFont /'+name+' /Encoding /WinAnsiEncoding >>')+' 0 R').join(' ');
@@ -30,7 +32,26 @@ export async function renderWholeExamPdf(pages:LayoutPage[],scheme:boolean,signa
    if(i===0)blocks.push({type:'text',x:0,y:2,width:page.width,height:18,size:10,text:scheme?'AI MARKING SCHEME - NOT AN OFFICIAL SEC DOCUMENT':'AI PAPER - NOT AN OFFICIAL SEC DOCUMENT',font:'sans',bold:true,align:'center'});
    for(const b of blocks){
     if(signal.aborted)throw Error('Generation cancelled.');
-    if(b.type==='text'){
+    if(b.type==='figure'){
+     // The caller supplies only sanitized, standalone SVG with no external
+     // resources, script, CSS or links. Render into a bounded image XObject.
+     if(!Number.isFinite(b.width)||!Number.isFinite(b.height)||b.width<=0||b.height<=0||b.svg.length>100_000)throw Error('Invalid examination diagram.');
+     const url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));
+     try{
+      const image=new Image();
+      await new Promise<void>((resolve,reject)=>{
+       const timer=setTimeout(()=>reject(Error('Diagram rendering timed out.')),8000);
+       image.onload=()=>{clearTimeout(timer);resolve();};image.onerror=()=>{clearTimeout(timer);reject(Error('An examination diagram could not be rendered.'));};image.src=url;
+      });
+      if(signal.aborted)throw Error('Generation cancelled.');
+      const scale=3;canvas.width=Math.ceil(b.width*scale);canvas.height=Math.ceil(b.height*scale);
+      ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,b.width,b.height);ctx.drawImage(image,0,0,b.width,b.height);
+      const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('Diagram encoding failed.')),'image/jpeg',.92));
+      const data=new Uint8Array(await blob.arrayBuffer());rasterBytes+=data.length;if(rasterBytes>8_000_000)throw Error('Generated examination exceeds the account storage limit.');
+      const name='Im'+(images.length+1),id=add('<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>',data);images.push('/'+name+' '+id+' 0 R');
+      commands.push('q '+n(b.width)+' 0 0 '+n(b.height)+' '+n(b.x)+' '+y(b.y+b.height)+' cm /'+name+' Do Q');
+     }finally{URL.revokeObjectURL(url);}
+    }else if(b.type==='text'){
      ctx.font=layoutFont(b);
      const measure=(s:string)=>ctx.measureText(s).width;
      const rows=layoutTextRows(b.text,b.width,measure,b.font==='mono'),leading=b.size*1.16;

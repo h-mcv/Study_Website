@@ -76,6 +76,28 @@ try{
    if(kind==='paper')assert.doesNotMatch(text,/limited availability of resources/);
    execFileSync('pdftoppm',['-r','96','-png',file,join(output,'one-shot-'+kind)],{stdio:'pipe'});
   }
+  const richPaper='<article><section class="cover"><h1>Leaving Certificate Practice Examination</h1><h2 class="center">Economics — Higher Level</h2><p class="center">150 minutes · 325 marks</p><p>Answer the required questions.</p></section><h2 class="section-heading">Section A (100 marks)</h2><h3>Question 1</h3><p class="question">(a) Explain the effect of this market change. <span class="marks">[6 marks]</span></p><div class="stimulus"><p>A hypothetical bicycle market has the following data.</p></div><table><thead><tr><th>Quantity</th><th>Price</th></tr></thead><tbody><tr><td>10</td><td>20</td></tr><tr><td>20</td><td>15</td></tr></tbody></table><figure><svg viewBox="0 0 480 280" xmlns="http://www.w3.org/2000/svg"><script>globalThis.examInjected=true</script><foreignObject x="0" y="0" width="100" height="100"><iframe src="https://invalid.example/"></iframe></foreignObject><image href="https://invalid.example/"/></svg></figure><figure><svg viewBox="0 0 480 280"><path d="M50 20 V235 H440" fill="none" stroke="black" stroke-width="2"/><path d="M70 45 Q240 65 405 215" fill="none" stroke="#17417a" stroke-width="3"/><path d="M70 215 L405 45" fill="none" stroke="black" stroke-width="3"/><text x="12" y="20" font-size="15">Price</text><text x="365" y="263" font-size="15">Quantity</text><text x="407" y="220" font-size="15">D</text><text x="409" y="43" font-size="15">S</text></svg><figcaption>Figure 1 — hypothetical market</figcaption></figure><div class="answer-lines" data-lines="6"></div><div class="graph-grid" data-mm="30"></div></article>';
+  const richScheme='<article><section class="cover"><h1>Practice Marking Scheme</h1><h2 class="center">Economics — Higher Level</h2><p class="center">325 marks</p></section><h2 class="section-heading">Section A</h2><table class="marking-table"><thead><tr><th>Q</th><th>Part</th><th>Possible responses and marking criteria</th><th>Marks</th></tr></thead><tbody>'+Array.from({length:36},(_,i)=>'<tr><td>'+String(i+1)+'</td><td>(a)</td><td><p><strong>Correct explanation.</strong> Award appropriate credit for accurate reasoning and the impact on the equilibrium price.</p><p>Accept alternative valid reasoning.</p></td><td>6</td></tr>').join('')+'</tbody></table><h2>Curriculum alignment (StudyLC)</h2><p>Market economy: interpretation of supply and demand.</p></article>';
+  const markup=await page.evaluate(async html=>{const m=await import('/fixture.js');return m.inspectRichMarkup(html);},richPaper);
+  assert.ok(markup.pages>=2&&markup.rules>=6&&markup.boxes>=5&&markup.allWithinPages);
+  assert.equal(markup.figures.length,1);
+  assert.ok(markup.figures.every(s=>!/<(?:script|foreignObject|iframe|image)\b|https:\/\/invalid\.example/i.test(s)));
+  const richRaw='=== QUESTION PAPER ===\n'+richPaper+'\n=== MARKING SCHEME ===\n'+richScheme+'\n=== END ===',richScope='rich-html-browser-recovery';
+  await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw:richRaw,source,scope:richScope});
+  await page.reload();
+  const richPair=await page.evaluate(async ({source,scope})=>{const m=await import('/fixture.js');return m.resumeOneShot(source,scope);},{source,scope:richScope});
+  for(const kind of ['paper','scheme']){
+   const file=join(output,'rich-html-'+kind+'.pdf');await writeFile(file,Buffer.from(richPair[kind],'base64'));
+   const info=execFileSync('pdfinfo',[file],{encoding:'utf8'});assert.equal(Number(/^Pages:\s+(\d+)/m.exec(info)?.[1]),richPair[kind+'Pages']);
+   assert.ok(richPair[kind+'Pages']>=2);
+   const text=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});
+   assert.match(text,kind==='paper'?/hypothetical bicycle market/:/Correct explanation/);
+   assert.doesNotMatch(text,/<article>|<table>|globalThis\.examInjected|https:\/\/invalid\.example/);
+   if(kind==='scheme'){assert.match(text,/Curriculum alignment/);assert.ok((text.match(/Possible responses/g)??[]).length>=2);}
+   execFileSync('pdftoppm',['-r','96','-png',file,join(output,'rich-html-'+kind)],{stdio:'pipe'});
+  }
+  assert.equal(await page.evaluate(()=>globalThis.examInjected),undefined);
+  console.log('RICH HTML BROWSER acceptance: covers, real tables, repeated headings, answer areas, diagrams, pagination, inert markup, PDF parsing and saved drafts verified.');
   console.log('ONE-SHOT BROWSER acceptance: raw response survived reload, both PDFs parsed and rasterized, account isolation and no additional AI call verified.');
  }
  assert.deepEqual(errors,[]);

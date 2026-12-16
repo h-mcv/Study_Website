@@ -53,6 +53,24 @@ test('whole exam edge handler: authentication, request body, status, signed rece
   providerStatus='requires_action';assert.equal((await send({stage:'poll',ticket})).data.retryable,false);
   providerStatus='failed';assert.equal((await send({stage:'poll',ticket})).data.status,'failed');
   providerStatus='cancelled';assert.equal((await send({stage:'cancel',ticket})).data.status,'cancelled');assert.equal(calls.at(-1).method,'POST');assert.match(calls.at(-1).url,/\/cancel$/);
+  providerStatus='in_progress';providerOutput='';
+  const richLabels=['Primary question paper','Primary marking scheme','Second question paper','Second marking scheme','Third question paper','Third marking scheme','Official course specification'];
+  const rich={...body,format:'one-shot-html-v2',sources:richLabels.map(label=>({label,data:'JVBERi0xLjQK'}))};
+  assert.equal((await send({...rich,sources:rich.sources.slice(0,3)})).http,400);
+  assert.equal((await send({...rich,stage:'repair'})).http,400);
+  const richJob=await send(rich);assert.equal(richJob.data.status,'pending');
+  const richRequest=calls.at(-1).body;
+  assert.equal(richRequest.input.filter(x=>x.type==='document').length,7);
+  assert.equal(richRequest.response_format,undefined);
+  assert.match(richRequest.input.at(-1).text,/controlling syllabus/);
+  assert.match(richRequest.input.at(-1).text,/not a rewording/);
+  assert.match(richRequest.input.at(-1).text,/Curriculum alignment/);
+  assert.match(richRequest.input.at(-1).text,/<table class="marking-table">/);
+  providerStatus='completed';providerOutput='=== QUESTION PAPER ===\n<article><p>New question</p></article>\n=== MARKING SCHEME ===\n<article><p>New answer</p></article>\n=== END ===';
+  assert.equal((await send({stage:'poll',ticket:richJob.data.ticket})).data.result,providerOutput);
+  providerStatus='in_progress';
+  const twoYears=await send({...rich,sources:rich.sources.filter(s=>!s.label.startsWith('Third'))});
+  assert.equal(twoYears.data.status,'pending');assert.equal(calls.at(-1).body.input.filter(x=>x.type==='document').length,5);
   providerHttp=429;const exhausted=await send(body);assert.equal(exhausted.data.retryable,false);assert.match(exhausted.data.error,/quota/);
  }finally{if(original===undefined)delete globalThis.Deno;else globalThis.Deno=original;delete globalThis.__examContractClient;}
 });
