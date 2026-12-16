@@ -152,7 +152,24 @@ try{
  let play=await open('Tic-Tac-Toe');
  await play.getByRole('button',{name:'Row 1, column 1, empty'}).click();await play.getByRole('button',{name:'Row 1, column 1, X'}).waitFor();await play.getByRole('button',{name:'Play again'}).click();await play.getByRole('button',{name:'Row 1, column 1, empty'}).waitFor();await back();
  play=await open('Higher or Lower');await play.getByRole('button',{name:'Higher',exact:true}).click();await play.getByRole('button',{name:'Play again'}).click();await back();
- play=await open('2048');await play.getByRole('group',{name:'2048 board'}).focus();await page.keyboard.press('ArrowLeft');await play.getByRole('button',{name:'Restart 2048'}).click();assert.equal(await play.locator('[data-filled=true]').count(),2);await back();
+ play=await open('2048');const tileBoard=play.getByRole('group',{name:'2048 board'});
+ await page.emulateMedia({reducedMotion:'no-preference'});await tileBoard.focus();
+ const direction=await tileBoard.locator('[data-filled=true]').evaluateAll(nodes=>nodes.some(n=>Array.from(n.parentElement.children).indexOf(n)%4!==0)?'ArrowLeft':'ArrowRight');
+ await page.keyboard.press(direction);
+ const slide=await tileBoard.evaluate(async el=>{
+  for(let i=0;i<5&&!el.querySelector('.arcade-tile-moving');i++)await new Promise(requestAnimationFrame);
+  const piece=Array.from(el.querySelectorAll('.arcade-tile-moving')).find(n=>Number(n.style.getPropertyValue('--tile-dx'))!==0||Number(n.style.getPropertyValue('--tile-dy'))!==0);
+  if(!piece)return false;
+  const animation=piece.getAnimations().find(a=>a.animationName==='arcade-slide');if(!animation)return false;
+  animation.pause();animation.currentTime=0;const start=piece.getBoundingClientRect();animation.currentTime=120;const end=piece.getBoundingClientRect();animation.play();
+  return Math.abs(start.x-end.x)+Math.abs(start.y-end.y)>5;
+ });
+ assert.equal(slide,true,'2048 tiles must visibly travel between cells');
+ await tileBoard.locator('.arcade-tile-motion-layer').waitFor({state:'detached'});
+ await play.getByRole('button',{name:'Restart 2048'}).click();assert.equal(await play.locator('[data-filled=true]').count(),2);
+ await page.emulateMedia({reducedMotion:'reduce'});await tileBoard.focus();const reducedDirection=await tileBoard.locator('[data-filled=true]').evaluateAll(nodes=>nodes.some(n=>Array.from(n.parentElement.children).indexOf(n)%4!==0)?'ArrowLeft':'ArrowRight');await page.keyboard.press(reducedDirection);
+ assert.equal(await tileBoard.locator('.arcade-tile-motion-layer').count(),0);
+ await page.emulateMedia({reducedMotion:'no-preference'});await back();
  play=await open('Minesweeper');await play.getByRole('button',{name:'Row 5, column 5, hidden'}).click();assert.ok(await play.locator('button[aria-label*="revealed"]').count()>0);await play.getByRole('button',{name:'Restart Minesweeper'}).click();assert.equal(await play.locator('button[aria-label$="hidden"]').count(),81);await back();
  play=await open('Snake');await play.getByRole('button',{name:'Start Snake'}).click();await play.getByRole('button',{name:'Pause',exact:true}).click();await play.getByText('Paused. Resume when ready.').waitFor();const beforeSnake=await play.locator('svg').innerHTML();await page.waitForTimeout(300);assert.equal(await play.locator('svg').innerHTML(),beforeSnake);await play.getByRole('button',{name:'Resume',exact:true}).click();await back();
  play=await open('Simon Says');await play.getByRole('button',{name:'Start',exact:true}).click();const lit=await play.getByRole('status').textContent();await play.getByText('Your turn — repeat the pattern.').waitFor();assert.ok(lit?.includes('Watch')||lit?.includes('Your turn'));await play.getByRole('button',{name:'Restart Simon'}).click();await back();
