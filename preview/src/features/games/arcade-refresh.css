@@ -41,3 +41,17 @@
 .arcade-refresh[data-game="poker"] .poker-card{box-shadow:0 2px 5px #0004}
 @media(max-width:600px){.arcade-refresh .react-game-grid{gap:4px}.arcade-refresh .react-game-cell{min-width:0}.arcade-refresh .react-mine-grid{gap:2px}.arcade-refresh .react-simon-pad{min-height:86px}.arcade-catalogue .class-tile:not([data-game="openkrillion"]){padding:12px;min-height:126px}.arcade-refresh .arcade-connections-board button{font-size:clamp(10px,2.7vw,14px)}}
 @media(prefers-reduced-motion:reduce){.arcade-refresh *,.arcade-catalogue .class-tile{transition:none!important;animation:none!important;transform:none!important}}
+
+.arcade-refresh .arcade-card-hand{padding:16px;background:#156448;border-radius:14px;min-height:110px;align-items:center}
+.arcade-refresh .arcade-playing-card{position:relative;display:grid;place-items:center;flex:none;width:clamp(48px,12vw,76px);aspect-ratio:5/7;border:1px solid #d6dde5;border-radius:9px;background:#fff;box-shadow:0 3px 8px #0003;font:700 14px/1 system-ui}
+.arcade-refresh .arcade-playing-card>b{position:absolute;top:6px;left:6px;display:grid;gap:2px;text-align:center}
+.arcade-refresh .arcade-playing-card>b:last-child{top:auto;left:auto;bottom:6px;right:6px;transform:rotate(180deg)}
+.arcade-refresh .arcade-playing-card>span{font-size:clamp(23px,6vw,36px)}
+.arcade-refresh .arcade-playing-card.arcade-card-back{background:repeating-linear-gradient(45deg,#244ba5 0 4px,#3567bd 4px 8px);color:white;border:4px solid white;font-size:28px}
+.arcade-refresh .arcade-solitaire-tableau{background:#176649;border-radius:12px;padding:8px;min-height:160px}
+.arcade-refresh .arcade-solitaire-tableau button{border-radius:5px}
+.arcade-refresh .assoc-react-category[data-complete=true]{border-color:#19a46e;box-shadow:inset 0 0 0 1px #19a46e}
+.arcade-refresh .assoc-react-pile button[aria-pressed=true]{outline:3px solid var(--arcade-accent);outline-offset:2px}
+.arcade-refresh[data-game="poker"] [role="status"]{background:transparent;border:0;padding:0}
+.arcade-refresh [role="group"][aria-label$="controls"]{margin-inline:auto}
+.arcade-refresh progress{height:8px;border-radius:10px}
