@@ -1,5 +1,6 @@
 import {layoutFont,layoutTextRows,type LayoutPage,type LayoutText} from './whole-exam-layout.ts';
-import {renderWholeExamPdf} from './whole-exam-pdf.ts';
+import {renderWholeExamPdf,type PdfLayoutPage} from './whole-exam-pdf.ts';
+import {composeRichExamHtml} from './rich-exam-html.ts';
 import {loadWholeExamSources,type WholeExamInputs} from './whole-exam-generator.ts';
 import {readOneShotDraft,saveOneShotDraft,discardOneShotDraft} from './one-shot-draft-store.ts';
 
@@ -69,7 +70,14 @@ export async function renderOneShotResponse(response:unknown,signal:AbortSignal)
  if(!ctx)throw Error('Exam rendering unavailable.');
  const measure=(b:LayoutText,t:string)=>{ctx.font=layoutFont(b);return ctx.measureText(t).width;};
  const notice='Experimental AI draft - not independently reviewed.'+(split.ended?'':' The response did not include its final completion marker; check for missing material.')+'\n\n';
- const paper=composeOneShotText(notice+split.paper,measure),scheme=composeOneShotText(notice+split.scheme,measure);
+  const compose=(text:string,isScheme:boolean):PdfLayoutPage[]=>{
+  if(!/<(?:article|section|div|h[1-4]|p|table|svg)\b/i.test(text))return composeOneShotText(notice+text,measure);
+  const pages=composeRichExamHtml(text,measure,isScheme);
+  const first=pages[0]!;
+  first.blocks.push({type:'text',x:44,y:24,width:first.width-88,height:21,size:9,font:'sans',align:'center',text:split.ended?'Experimental AI draft - not independently reviewed.':'Incomplete response marker - check for missing material before using this draft.'});
+  return pages;
+ };
+ const paper=compose(split.paper,false),scheme=compose(split.scheme,true);
  canvas.width=1;canvas.height=1;
  const paperPdf=await renderWholeExamPdf(paper,false,signal),schemePdf=await renderWholeExamPdf(scheme,true,signal);
  return {paperPdf,schemePdf,ended:split.ended,paperPages:paper.length,schemePages:scheme.length};
@@ -90,10 +98,10 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;o
   progress('Recovering the existing AI response; no new generation request…');
   input.onDraft?.(saved.raw);
  }else{
-  const {identity,sources}=await loadWholeExamSources(input,1);
-  progress('Sending the original PDFs to Gemini with one prompt…');
+  const {identity,sources}=await loadWholeExamSources(input,3);
+  progress('Sending multiple original papers, matching schemes and syllabus to Gemini…');
   if(signal.aborted)throw Error('Generation cancelled.');
-  const response=await input.call({stage:'generate',identity,sources,format:'one-shot-v1'},signal,capture);
+  const response=await input.call({stage:'generate',identity,sources,format:'one-shot-html-v2'},signal,capture);
   // Mocks and alternative clients may not implement the early capture callback.
   if(!captured)await capture(response);
  }
