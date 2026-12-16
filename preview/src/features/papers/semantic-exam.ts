@@ -41,11 +41,28 @@ export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string
  const issues:string[]=[];
  const fail=(path:string,why:string)=>{if(issues.length<40)issues.push(path+': '+why);};
  if(!isRecord(raw))return {issues:['document: expected complete semantic examination']};
- const {minutes,total,title,instructions,markingInstructions}=raw;
- if(!integer(minutes,15,360)||!number(total,1,1000)||!str(title,200)||!str(instructions,4000)||!str(markingInstructions,6000))return {issues:['document: invalid duration, total, title or instructions']};
+ // Accept lossless numeric strings, but never invent exam duration or marks.
+ const numeric=(value:unknown)=>typeof value==='string'&&/^\d+(?:\.\d+)?$/.test(value.trim())?Number(value.trim()):value;
+ const minutes=numeric(raw.minutes),total=numeric(raw.total),title=raw.title,instructions=raw.instructions,markingInstructions=raw.markingInstructions;
+ const describe=(v:unknown)=>v===undefined?'missing':v===null?'null':typeof v==='string'?'string ('+v.length+' characters)':typeof v==='number'&&Number.isFinite(v)?'number '+v:Array.isArray(v)?'array':typeof v;
+ if(!integer(minutes,15,360))fail('minutes','expected integer exam duration in minutes (15–360); received '+describe(raw.minutes));
+ if(!number(total,1,1000))fail('total','expected numeric maximum marks (1–1000); received '+describe(raw.total));
+ if(!str(title,300))fail('title','expected nonempty title (up to 300 characters); received '+describe(title));
+ if(!str(instructions,12000))fail('instructions','expected complete nonempty candidate instructions (up to 12000 characters); received '+describe(instructions));
+ if(typeof markingInstructions!=='string'||markingInstructions.length>16000)fail('markingInstructions','expected a string of general marking guidance, empty only if none is needed; received '+describe(markingInstructions));
  const style=raw.style;
- if(!isRecord(style)||(style.font!=='sans'&&style.font!=='serif')||!number(style.size,10,14)||!number(style.margin,35,65)||(style.answerStyle!=='lines'&&style.answerStyle!=='blank')||typeof style.sectionBreak!=='boolean'||typeof style.questionBreak!=='boolean'||typeof style.instructionsPage!=='boolean'||!['parts','questions','section-only'].includes(String(style.paperMarks)))return {issues:['style: invalid font, size, margins, answer style or section break']};
- if(!Array.isArray(raw.sections)||!raw.sections.length||raw.sections.length>12)return {issues:['sections: expected 1–12 sections']};
+ if(!isRecord(style))fail('style','expected a complete style object; received '+describe(style));
+ else{
+  if(style.font!=='sans'&&style.font!=='serif')fail('style.font','expected sans or serif');
+  if(!number(style.size,10,14))fail('style.size','expected 10–14 points');
+  if(!number(style.margin,35,65))fail('style.margin','expected 35–65 points');
+  if(style.answerStyle!=='lines'&&style.answerStyle!=='blank')fail('style.answerStyle','expected lines or blank');
+  for(const key of ['sectionBreak','questionBreak','instructionsPage'])if(typeof style[key]!=='boolean')fail('style.'+key,'expected boolean');
+  if(!['parts','questions','section-only'].includes(String(style.paperMarks)))fail('style.paperMarks','expected parts, questions or section-only');
+ }
+ if(!Array.isArray(raw.sections)||!raw.sections.length||raw.sections.length>12)fail('sections','expected 1–12 sections; received '+describe(raw.sections));
+ // Do not skip metadata diagnostics merely because the style or sections are missing.
+ if(!integer(minutes,15,360)||!number(total,1,1000)||!str(title,300)||!str(instructions,12000)||typeof markingInstructions!=='string'||markingInstructions.length>16000||!isRecord(style)||(style.font!=='sans'&&style.font!=='serif')||!number(style.size,10,14)||!number(style.margin,35,65)||(style.answerStyle!=='lines'&&style.answerStyle!=='blank')||typeof style.sectionBreak!=='boolean'||typeof style.questionBreak!=='boolean'||typeof style.instructionsPage!=='boolean'||!['parts','questions','section-only'].includes(String(style.paperMarks))||!Array.isArray(raw.sections)||!raw.sections.length||raw.sections.length>12)return {issues};
  const sections:SemanticSection[]=[],seen=new Set<string>();let computed=0,count=0;
  for(const [si,s] of raw.sections.entries()){
   const at='sections.'+si;
