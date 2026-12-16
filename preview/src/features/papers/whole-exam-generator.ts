@@ -7,7 +7,7 @@ import {browserLayoutIssues,readWholeExam,type WholeExam} from './whole-exam-lay
 import {isRecord} from '../../data/legacy-snapshot.ts';
 
 export type WholeExamSource={label:string;data:string};
-export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string;repairMode?:'patch'|'semantic-patch';format?:'semantic-v1'|'one-shot-v1';template?:string;rendered?:{paper:string;scheme:string}};
+export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string;repairMode?:'patch'|'semantic-patch';format?:'semantic-v1'|'one-shot-v1'|'one-shot-html-v2';template?:string;rendered?:{paper:string;scheme:string}};
 export type WholeExamCall=(body:WholeExamRequest,signal:AbortSignal,onResult?:(result:unknown)=>Promise<void>)=>Promise<unknown>;
 function base64(data:Uint8Array){
  let binary='';for(let i=0;i<data.length;i+=32768)binary+=String.fromCharCode(...data.subarray(i,i+32768));return btoa(binary);
@@ -45,10 +45,10 @@ export function applyExamRepair(draft:unknown,patch:unknown):unknown{
 }
 
 export type WholeExamInputs={paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;loadCurriculum:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;call:WholeExamCall;signal:AbortSignal;progress:(message:string)=>void};
-export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:1|2=2){
+export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:1|2|3=2){
  const {paper,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires specialist resources that cannot reliably be generated.');
- const pairs=examReferencePairs(paper,input.docs,input.preferred,referenceCount).slice(0,referenceCount);
+ const pairs=examReferencePairs(paper,input.docs,input.preferred,referenceCount===1?1:2).slice(0,referenceCount);
  const sources:WholeExamSource[]=[];let totalBytes=0;
  function add(label:string,data:Uint8Array){
   if(signal.aborted)throw Error('Generation cancelled.');
@@ -59,15 +59,30 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
   try{return await fetchArchivePdf(documentUrl(p),signal);}
   catch(error){const local=input.folder?.get(p.id);if(!local||signal.aborted)throw error;return readLocalArchivePdf(local,12_000_000);}
  }
- for(const [i,pair] of pairs.entries()){
-  progress('Loading original '+pair.paper.year+' examination and marking scheme PDFs…');
-  const label=i===0?'Primary':'Second';add(label+' question paper',await load(pair.paper));add(label+' marking scheme',await load(pair.scheme));
- }
+ // Reserve the entire official specification and both required pairs before
+ // considering a third pair. Never silently omit the syllabus or a scheme.
  progress('Loading the official course specification PDF…');
  const spec=archivedSpec(paper);
- if(spec)add('Official course specification',await fetchArchivePdf(courseSpecUrl(spec),signal));
- else{const id=officialExamCurriculumId(paper);if(!id)throw Error('No matching official course specification is available.');add('Official course specification',await input.loadCurriculum(id,signal));}
- const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label});
+ let specBytes:Uint8Array;
+ if(spec)specBytes=await fetchArchivePdf(courseSpecUrl(spec),signal);
+ else{const id=officialExamCurriculumId(paper);if(!id)throw Error('No matching official course specification is available.');specBytes=await input.loadCurriculum(id,signal);}
+ if(specBytes.length>=12_000_000)throw Error('The official course specification exceeds the combined reference limit.');
+ const years:number[]=[];
+ for(const [i,pair] of pairs.entries()){
+  const label=['Primary','Second','Third'][i]!;
+  progress('Loading original '+pair.paper.year+' examination and marking scheme PDFs…');
+  // A third year is useful but optional under the provider's request limit.
+  try{
+   const paperBytes=await load(pair.paper),schemeBytes=await load(pair.scheme);
+   if(totalBytes+paperBytes.length+schemeBytes.length+specBytes.length>12_000_000){
+    if(i===2)break;
+    throw Error('The two reference pairs and official specification exceed the 12 MB combined limit.');
+   }
+   add(label+' question paper',paperBytes);add(label+' marking scheme',schemeBytes);years.push(pair.paper.year);
+  }catch(error){if(i===2&&!signal.aborted)break;throw error;}
+ }
+ add('Official course specification',specBytes);
+ const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label,referenceYears:years});
  return {sources,identity};
 }
 export async function generateWholeExam(input:WholeExamInputs):Promise<WholeExam>{
