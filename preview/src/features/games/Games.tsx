@@ -11,7 +11,7 @@ import {JellyBusters} from './JellyBusters';
 import { useContext, useEffect, useRef, useState } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { Button, Segmented } from '../../ui/controls';
-import { adjacentMines, canMove2048, flagMine, guessCard, move2048, revealMine, start2048, startHigherLower, startMines, startSnake, snakeDirection, tickSnake, startMole, startBlocks, blockColors, canPlaceBlock, placeBlock, showMole, hideMole, hitMole, finishMole, type MoleState, ticComputer, ticWinner, type Direction, type TicCell } from './game-model';
+import { adjacentMines, chordMine, canMove2048, flagMine, guessCard, move2048, revealMine, start2048, startHigherLower, startMines, startSnake, snakeDirection, tickSnake, startMole, startBlocks, blockColors, canPlaceBlock, placeBlock, showMole, hideMole, hitMole, finishMole, type MoleState, ticComputer, ticWinner, type Direction, type TicCell } from './game-model';
 import { WordSolitaire, UltimateTicTacToe } from './AssociationGames';
 import { Breakout, FlappyBird, CrossyRoad } from './ArcadeGames';
 import { Blackjack, Solitaire } from './CardGames';
@@ -79,9 +79,9 @@ function Minesweeper(){
   <Segmented label="Cell action" options={[{id:'reveal',label:'Reveal'},{id:'flag',label:'Flag'}]} value={mode} onChange={setMode}/>
   <div className="react-game-grid react-mine-grid" style={{gridTemplateColumns:'repeat(9,minmax(0,1fr))'}} role="group" aria-label="Minesweeper board">{Array.from({length:81},(_,i)=>{
    const revealed=state.revealed.includes(i),mine=revealed&&state.mines.includes(i),flagged=state.flagged.includes(i),count=revealed&&!mine?adjacentMines(state,i):0;
-   return <Button key={i} variant={revealed?'ghost':'outline'} className="react-game-cell" style={{color:mine?'#d64545':flagged?'#e98b27':revealed&&count?['','#3267bd','#20834d','#b94343','#754ca2','#ad561f','#238b8b','#333','#666'][count]:undefined}} disabled={state.status!=='playing'||revealed} aria-label={'Row '+(Math.floor(i/9)+1)+', column '+(i%9+1)+', '+(mine?'mine':revealed?'revealed '+count:flagged?'flagged':'hidden')} onClick={()=>setState(mode==='flag'?flagMine(state,i):revealMine(state,i))} onContextMenu={e=>{e.preventDefault();setState(flagMine(state,i));}}>{mine?'×':revealed?count||'·':flagged?'⚑':''}</Button>;
+   return <Button key={i} variant={revealed?'ghost':'outline'} className="react-game-cell" style={{color:mine?'#d64545':flagged?'#e98b27':revealed&&count?['','#3267bd','#20834d','#b94343','#754ca2','#ad561f','#238b8b','#333','#666'][count]:undefined}} disabled={state.status!=='playing'||revealed&&(!count||mode==='flag')} aria-label={'Row '+(Math.floor(i/9)+1)+', column '+(i%9+1)+', '+(mine?'mine':revealed?'revealed '+count:flagged?'flagged':'hidden')} onClick={()=>setState(mode==='flag'?flagMine(state,i):revealed?chordMine(state,i):revealMine(state,i))} onContextMenu={e=>{e.preventDefault();setState(flagMine(state,i));}}>{mine?'×':revealed?count||'·':flagged?'⚑':''}</Button>;
   })}</div>
-  <p className="sl-help">The first revealed cell and its neighbours are safe. Switch to Flag mode or right-click a cell to flag it.</p><Button variant="outline" onClick={()=>setState(startMines())}>Restart Minesweeper</Button>
+  <p className="sl-help">The first reveal is safe. Flag mines, then tap a revealed number to open its other neighbours when enough flags are placed.</p><Button variant="outline" onClick={()=>{setState(startMines());setMode('reveal');}}>Restart Minesweeper</Button>
  </div>;
 }
 const colors=['Green','Red','Yellow','Blue'] as const;
@@ -109,7 +109,7 @@ function Simon(){
   else setStep(s=>s+1);
  }
  return <div className="sl-stack"><div className="arcade-score"><span><small>Round</small><b>{sequence.length}</b></span><span><small>Best</small><b>{best}</b></span><span><small>Progress</small><b>{phase==='play'?step+'/'+sequence.length:'—'}</b></span></div><p role="status">{phase==='idle'?'Press Start to begin.':phase==='watch'?'Watch the pattern'+(lit>=0?': '+colors[lit]:'…'):phase==='play'?'Your turn — repeat the pattern.':phase==='next'?'Correct! Next round…':'Wrong sequence — restart to try again.'}</p>
- <div className="react-game-grid" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))'}} role="group" aria-label="Simon pads">{colors.map((color,i)=><Button key={color} className="react-simon-pad" disabled={phase!=='play'} style={{background:colorValues[i],color:'white',opacity:phase==='watch'&&lit!==i?0.35:1,outline:lit===i?'4px solid currentColor':undefined}} onClick={()=>tap(i)}>{color}</Button>)}</div>
+ <div className="react-game-grid" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))'}} role="group" aria-label="Simon pads">{colors.map((color,i)=><Button key={color} className="react-simon-pad" aria-disabled={phase!=='play'} style={{background:colorValues[i],color:'white',opacity:phase==='watch'&&lit!==i?0.35:1,outline:lit===i?'4px solid currentColor':undefined,cursor:phase==='play'?'pointer':'default'}} onClick={()=>tap(i)}>{color}</Button>)}</div>
  <Button variant="outline" onClick={start}>{phase==='idle'?'Start':'Restart Simon'}</Button></div>;
 }
 
@@ -127,6 +127,7 @@ function Snake(){
  const touch=useRef<{x:number;y:number}|null>(null);
  const inPlay=started&&state.status==='playing';
  const running=inPlay&&!paused;
+ useEffect(()=>{const hide=()=>{if(document.hidden)setPaused(true);};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide);},[]);
  useReportScore(Math.max(best,state.score));
  useEffect(()=>{
   if(!running)return;
@@ -136,7 +137,7 @@ function Snake(){
   },snakeSpeeds[speed]);
   return()=>window.clearInterval(timer);
  },[running,speed,walls]);
- function turn(direction:Direction){if(running)pending.current=snakeDirection(state.direction,direction);}
+ function turn(direction:Direction){if(running&&snakeDirection(state.direction,direction)===direction)pending.current=direction;}
  function start(){setBest(v=>Math.max(v,state.score));pending.current='right';setState(startSnake(snakeSizes[size]));setPaused(false);setStarted(true);boardRef.current?.focus();}
  return <div className="sl-stack">
   <div className="arcade-score"><span><small>Score</small><b>{state.score}</b></span><span><small>Best</small><b>{Math.max(best,state.score)}</b></span><span><small>Length</small><b>{state.body.length}</b></span></div>
@@ -151,7 +152,7 @@ function Snake(){
     </svg>
   </div>
   <p role="status">{!started?'Choose your settings and start.':state.status==='lost'?'Game over.':state.status==='won'?'You filled the board!':paused?'Paused. Resume when ready.':'Collect apples without hitting the snake or solid walls.'}</p>
-  {inPlay?<div className="sl-row arcade-control-row">{(['left','up','down','right'] as const).map(direction=><Button variant="outline" key={direction} disabled={paused} onClick={()=>turn(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}<Button onClick={()=>{setPaused(v=>!v);if(paused)boardRef.current?.focus();}}>{paused?'Resume':'Pause'}</Button></div>:<>
+  {inPlay?<div className="sl-row arcade-control-row">{(['left','up','down','right'] as const).map(direction=><Button variant="outline" key={direction} disabled={paused} onClick={()=>turn(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}<Button onClick={()=>{setPaused(v=>!v);if(paused)boardRef.current?.focus();}}>{paused?'Resume':'Pause'}</Button><Button variant="outline" onClick={start}>Restart</Button></div>:<>
    <Segmented label="Speed" value={speed} options={[{id:'slow',label:'Slow'},{id:'normal',label:'Normal'},{id:'fast',label:'Fast'},{id:'extreme',label:'Extreme'}]} onChange={v=>{if(Object.hasOwn(snakeSpeeds,v)){setSpeed(v as keyof typeof snakeSpeeds);progress?.setPreference('speed',v);}}}/>
    <Segmented label="Board size" value={size} options={[{id:'small',label:'Small'},{id:'medium',label:'Medium'},{id:'large',label:'Large'}]} onChange={v=>{if(Object.hasOwn(snakeSizes,v)){setBest(b=>Math.max(b,state.score));const next=v as keyof typeof snakeSizes;setSize(next);progress?.setPreference('boardSize',next);setState(startSnake(snakeSizes[next]));setStarted(false);}}}/>
    <Segmented label="Walls" value={walls} options={[{id:'solid',label:'Solid'},{id:'wrap',label:'Wrap around'}]} onChange={v=>{setWalls(v);progress?.setPreference('walls',v);}}/>
@@ -165,7 +166,7 @@ function WhackAMole(){
  const [remaining,setRemaining]=useState(30),[best,setBest]=useState(0);
  const delay=useRef(400),deadline=useRef(0);
  const running=state.phase==='visible'||state.phase==='waiting';
- useReportScore(state.phase==='finished'?Math.max(best,state.score):best);
+ useReportScore(Math.max(best,state.score));
  useEffect(()=>{
   if(!running)return;
   const update=()=>setRemaining(Math.max(0,Math.ceil((deadline.current-Date.now())/1000)));
@@ -217,7 +218,7 @@ function BlockBlast(){
  return <div className="sl-stack">
   <p>Score: {state.score} · Best this visit: {Math.max(best,state.score)}</p>
   <div className="react-game-grid" style={{gridTemplateColumns:'repeat(8,minmax(0,1fr))',maxWidth:480}} role="group" aria-label="Block Blast board">
-   {state.grid.map((cell,i)=><Button key={i} variant="outline" className="react-game-cell" disabled={state.over} style={{padding:0,aspectRatio:'1',minWidth:0,background:cell===null?undefined:blockColors[cell],outline:cell===null&&piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?'1px dashed var(--arcade-accent)':'none'}} aria-label={'Row '+(Math.floor(i/8)+1)+', column '+(i%8+1)+', '+(cell===null?'empty':'filled')+(piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?', fits selected piece':'')} onClick={()=>place(i)}>{cell===null?'·':'■'}</Button>)}
+   {state.grid.map((cell,i)=><Button key={i} variant="outline" className="react-game-cell" disabled={state.over} style={{padding:0,aspectRatio:'1',minWidth:0,background:cell===null?undefined:blockColors[cell],outline:piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?'1px dashed var(--arcade-accent)':'none'}} aria-label={'Row '+(Math.floor(i/8)+1)+', column '+(i%8+1)+', '+(cell===null?'empty':'filled')+(piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?', fits selected piece':'')} onClick={()=>place(i)}>{cell===null?'·':'■'}</Button>)}
   </div>
   <div className="sl-row" role="group" aria-label="Available pieces">
    {state.pieces.map((p,i)=>{
