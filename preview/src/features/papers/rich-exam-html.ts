@@ -1,5 +1,6 @@
 import type {LayoutText} from './whole-exam-layout.ts';
 import {layoutTextRows} from './whole-exam-layout.ts';
+import {examGraph} from './exam-graph.ts';
 import type {PdfLayoutPage} from './whole-exam-pdf.ts';
 
 // Parse into a detached, inert template. Never insert AI markup into the DOM.
@@ -103,6 +104,10 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
   if(grid){for(let x=margin+16+14;x<width-margin;x+=14)push({type:'line',x,y,x2:x,y2:y+h,weight:.25,gray:.8});for(let yy=y+14;yy<y+h;yy+=14)push({type:'line',x:margin+16,y:yy,x2:width-margin,y2:yy,weight:.25,gray:.8});}
   y+=h+9;
  }
+ function dataGraph(el:Element){
+  const d=examGraph(JSON.parse(el.textContent??''));const w=Math.min(bodyWidth,470),h=w/d.ratio;
+  ensure(h+14);push({type:'figure',x:(width-w)/2,y,width:w,height:h,svg:d.svg});y+=h+9;
+ }
  function diagram(el:Element){
   const d=sanitizedExamSvg(el);
   if(!d){paragraph('[Diagram unavailable in this draft.]',{italic:true,size:10.5});return;}
@@ -167,6 +172,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
   const el=node as Element,tag=upper(el),classes=el.classList;
   if(blocked.has(tag))return;
   if(tag==='SVG'){diagram(el);return;}
+  if(classes.contains('exam-graph')){dataGraph(el);return;}
   if(classes.contains('page-break')){next();return;}
   if(classes.contains('answer-lines')){answerLines(Math.floor(Number(el.getAttribute('data-lines'))||5));return;}
   if(classes.contains('working-box')||classes.contains('graph-grid')){workingBox(Number(el.getAttribute('data-mm'))||45,classes.contains('graph-grid'));return;}
