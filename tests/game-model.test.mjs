@@ -43,7 +43,7 @@ test('Snake preserves original settings, blocks reversal and distinguishes solid
  const edge={...initial,body:[11,10,9],food:40};
  assert.equal(tickSnake(edge,'right',false,random).status,'lost');
  assert.equal(tickSnake(edge,'right',true,random).body[0],0);
- assert.equal(tickSnake({...initial,body:[13,12,24,25],direction:'right'},'down',false,random).status,'lost');
+ assert.equal(tickSnake({...initial,body:[13,12,24,25,26],direction:'right'},'down',false,random).status,'lost');
  assert.throws(()=>startSnake(10),/Invalid/);
 });
 test('Snake grows on food, keeps its old state intact and wins on a full board',()=>{
