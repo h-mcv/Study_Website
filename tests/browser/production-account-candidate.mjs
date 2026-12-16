@@ -132,6 +132,9 @@ try{
      assert.equal(input.query,'zzxyuniqueconcept');assert.ok(input.catalogue.some(entry=>entry.id==='circle-disc'));formulaRequests.push(input.query);
      return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify({id:'circle-disc'})}]}}]}});
     }
+    if(url.pathname==='/rest/v1/generated_exam_papers'&&request.method()==='GET'){
+     assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);assert.equal(url.searchParams.get('cycle'),'eq.'+variant);assert.equal(url.searchParams.get('select'),'paper_id');return route.fulfill({headers,json:[]});
+    }
     assert.equal(request.method(),'GET');
     if(url.pathname==='/auth/v1/user'){reads.push('user');return route.fulfill({headers,json:user});}
     if(url.pathname==='/rest/v1/study_state'&&url.searchParams.get('user_id')==='eq.'+user.id){

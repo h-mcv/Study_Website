@@ -2,7 +2,7 @@ import {isRecord} from '../../data/legacy-snapshot.ts';
 import type {createStudyAiJson} from '../../data/study-ai-json.ts';
 import {findCourseSpec,courseSpecUrl} from '../classes/course-catalogue.ts';
 import {findCurriculumSubject,resolveCurriculum} from '../../data/curriculum-cohorts.ts';
-import {schemeMatches,type PaperDocument} from './paper-catalogue.ts';
+import {schemeMatches,suggestedScheme,type PaperDocument} from './paper-catalogue.ts';
 import {fetchArchivePdf,openPdfData,openRenderedPdf,type RenderedPdf} from './pdf-renderer.ts';
 import {analyseExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,type ExamEvidence} from './exam-source-analysis.ts';
 
@@ -75,21 +75,37 @@ export function resemblesSource(text:string,source:string){
  return shared/a.size>=0.65;
 }
 const questionText=(q:ExamQuestion)=>q.stimulus+' '+q.parts.map(p=>p.prompt).join(' ');
-const compatibleLabel=(label:string)=>label.toLowerCase().replace(/\b(one|two|three)\b/g,m=>(({one:'1',two:'2',three:'3'} as Record<string,string>)[m]??m)).replace(/[^a-z0-9]+/g,' ').trim();
+export const compatibleLabel=(label:string)=>label.toLowerCase().replace(/\b(one|two|three)\b/g,m=>(({one:'1',two:'2',three:'3'} as Record<string,string>)[m]??m)).replace(/\bsec code\s+\d+\b/g,'').replace(/\b(english version|irish version|higher level|ordinary level|common level|foundation level|exam paper|question paper|written examination|written paper)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim()||'written';
 export function examReferencePairs(paper:PaperDocument,docs:readonly PaperDocument[],preferred?:string){
  const pair=(p:PaperDocument)=>{
   const candidates=schemeMatches(p,docs).filter(m=>m.sameLanguage&&!m.specialCode&&m.part!=='unconfirmed-component');
-  const chosen=candidates.find(m=>m.document.id===preferred&&p.id===paper.id)??candidates.find(m=>m.explicit)??(candidates.length===1?candidates[0]:undefined);
+  const suggested=suggestedScheme(p,docs);
+  const chosen=candidates.find(m=>m.document.id===preferred&&p.id===paper.id)??candidates.find(m=>m.document.id===suggested?.id)??candidates.find(m=>m.explicit)??(candidates.length===1&&candidates[0]?.part==='same-component'?candidates[0]:undefined);
   return chosen?{paper:p,scheme:chosen.document}:null;
  };
- const first=pair(paper);if(!first)throw Error('Choose a matching marking scheme for the open paper before creating an exam.');
- const candidates=docs.filter(d=>!d.generated&&d.kind==='paper'&&d.id!==paper.id&&d.cycle===paper.cycle&&d.subjectId===paper.subjectId&&d.level===paper.level&&d.language===paper.language&&compatibleLabel(d.label)===compatibleLabel(paper.label)).sort((a,b)=>Math.abs(a.year-paper.year)-Math.abs(b.year-paper.year)||b.year-a.year);
+ const first=pair(paper);if(!first)throw Error('No unambiguous marking scheme is available for this exam format.');
+ const curriculum=findCurriculumSubject(paper.cycle,paper.subjectName);
+ const transition=curriculum?resolveCurriculum(paper.cycle,curriculum.id,paper.year).transition:null;
+ const compatibleYear=(year:number)=>!transition||(year>=transition.firstRevisedExamYear)===(paper.year>=transition.firstRevisedExamYear);
+ const candidates=docs.filter(d=>compatibleYear(d.year)&&!d.generated&&d.kind==='paper'&&d.id!==paper.id&&d.cycle===paper.cycle&&d.subjectId===paper.subjectId&&d.level===paper.level&&d.language===paper.language&&compatibleLabel(d.label)===compatibleLabel(paper.label)).sort((a,b)=>Math.abs(a.year-paper.year)-Math.abs(b.year-paper.year)||b.year-a.year);
  const result=[first],years=new Set([paper.year]);
  for(const d of candidates){if(years.has(d.year))continue;const match=pair(d);if(match){result.push(match);years.add(d.year);}if(result.length===4)break;}
  if(result.length<2)throw Error('At least two matching exam years with marking schemes are required for an original exam.');
  return result;
 }
 
+/** Pick the newest usable template for each level and written component, not a particular year selected by the student. */
+export function subjectExamTemplates(docs:readonly PaperDocument[],subject:string){
+ const groups=new Map<string,PaperDocument>();
+ const candidates=docs.filter(d=>d.subjectId===subject&&!d.generated&&d.kind==='paper'&&d.level!=='unknown'&&!/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(d.label)).sort((a,b)=>b.year-a.year||a.id.localeCompare(b.id));
+ for(const paper of candidates){
+  const key=paper.level+'|'+paper.language+'|'+compatibleLabel(paper.label);
+  if(groups.has(key))continue;
+  try{examReferencePairs(paper,docs);groups.set(key,paper);}catch{/* Find an earlier valid pair rather than requiring users to pick a past paper. */}
+ }
+ const priority=(p:PaperDocument)=>p.level==='higher'||p.level==='common'?0:p.level==='ordinary'?1:2;
+ return [...groups.values()].sort((a,b)=>priority(a)-priority(b)||Number(!/english/i.test(a.language))-Number(!/english/i.test(b.language))||compatibleLabel(a.label).localeCompare(compatibleLabel(b.label))||b.year-a.year);
+}
 async function extract(pdf:RenderedPdf,signal:AbortSignal){
  let text='';
  try{
@@ -124,7 +140,13 @@ export function archivedSpec(paper:PaperDocument){
  if(cohort.transition&&paper.year<cohort.transition.firstRevisedExamYear)return null;
  return spec;
 }
-export async function generateExam(input:{paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;specFile?:File|null;specText?:string;request:Request;signal:AbortSignal;progress:(message:string)=>void}):Promise<GeneratedExam>{
+export function officialExamCurriculumId(paper:PaperDocument){
+ const subject=findCurriculumSubject(paper.cycle,paper.subjectName);
+ if(!subject)return null;
+ if(paper.cycle==='jc'&&['jc-french','jc-spanish','jc-german','jc-italian'].includes(subject.id))return 'jc-modern-foreign-languages';
+ return subject.id;
+}
+export async function generateExam(input:{loadCurriculum?:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;specFile?:File|null;specText?:string;request:Request;signal:AbortSignal;progress:(message:string)=>void}):Promise<GeneratedExam>{
  const {paper,docs,request,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires media or specialist materials that this written exam generator cannot reliably reproduce.');
  if(paper.level==='unknown')throw Error('The paper level could not be verified.');
@@ -142,7 +164,11 @@ export async function generateExam(input:{paper:PaperDocument;docs:readonly Pape
  if(input.specFile){if(input.specFile.size>32*1024*1024)throw Error('Specification PDF is too large.');specText=await extract(await openPdfData(new Uint8Array(await input.specFile.arrayBuffer()),signal),signal);specSource='User supplied: '+input.specFile.name;}
  else if(input.specText?.trim()){specText=input.specText.trim();specSource='User supplied course specification text';}
  else if(spec){specText=await extract(await openPdfData(await fetchArchivePdf(courseSpecUrl(spec),signal),signal),signal);specSource=spec.file;}
- else throw Error('Supply the official course specification for this exam year and cycle.');
+ else if(input.loadCurriculum){
+  const id=officialExamCurriculumId(paper);
+  if(!id)throw Error('No verified official syllabus is available for this exam format yet.');
+  specText=await extract(await openPdfData(await input.loadCurriculum(id,signal),signal),signal);specSource='Curriculum Online: '+id;
+ }else throw Error('No verified official syllabus is available for this exam format yet.');
  if(specText.length<150||specText.length>350000)throw Error('The course specification is missing or too large.');
  const primary=refs[0]!;
  const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label});

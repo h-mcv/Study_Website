@@ -12,7 +12,13 @@ type Viewport={width:number;height:number};
 type Rendering={promise:Promise<unknown>;cancel():void};
 type PdfPage={getViewport(input:{scale:number}):Viewport;render(input:{canvas:HTMLCanvasElement;viewport:Viewport;annotationMode:number}):Rendering;cleanup():void;getTextContent():Promise<{items:unknown[]}>};
 export type RenderedPdf={numPages:number;getPage(number:number):Promise<PdfPage>;destroy():Promise<void>};
-type LoadingTask={promise:Promise<RenderedPdf>;destroy():Promise<void>};
+type PdfProxy=Omit<RenderedPdf,'destroy'>;
+export type LoadingTask={promise:Promise<PdfProxy>;destroy():Promise<void>};
+/** PDF.js 6 owns destruction on its loading task, not the document proxy. */
+export function bindPdfLifetime(task:LoadingTask,proxy:PdfProxy):RenderedPdf{
+ let disposed:Promise<void>|undefined;
+ return {numPages:proxy.numPages,getPage:number=>proxy.getPage(number),destroy:()=>disposed??=Promise.resolve().then(()=>task.destroy())};
+}
 type PdfLibrary={OPS?:Readonly<Record<string,number>>;GlobalWorkerOptions:{workerSrc:string};getDocument(input:{data:Uint8Array;enableXfa:boolean;isEvalSupported:boolean;useWasm:boolean}):LoadingTask};
 let loaded:Promise<PdfLibrary>|null=null;
 function library(){
@@ -63,12 +69,14 @@ export async function openPdfData(data:Uint8Array,signal:AbortSignal):Promise<Re
  const pdf=await library();
  if(signal.aborted)throw Error('PDF loading cancelled.');
  const task=pdf.getDocument({data,enableXfa:false,isEvalSupported:false,useWasm:false});
- const cancel=()=>{void task.destroy().catch(()=>{});};
+ let disposal:Promise<void>|undefined;
+ const destroy=()=>disposal??=Promise.resolve().then(()=>task.destroy());
+ const cancel=()=>{void destroy().catch(()=>{});};
  signal.addEventListener('abort',cancel,{once:true});
  try{
   const result=await task.promise;
-  if(signal.aborted||!Number.isInteger(result.numPages)||result.numPages<1||result.numPages>1000){await result.destroy().catch(()=>{});throw Error('The PDF has an unsupported page count.');}
-  return result;
+  if(signal.aborted||!Number.isInteger(result.numPages)||result.numPages<1||result.numPages>1000){await destroy().catch(()=>{});throw Error('The PDF has an unsupported page count.');}
+  return bindPdfLifetime({promise:task.promise,destroy},result);
  }catch(error){cancel();throw error;}
  finally{signal.removeEventListener('abort',cancel);}
 }
