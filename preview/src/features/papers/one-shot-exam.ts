@@ -17,7 +17,7 @@ export function splitOneShotExam(response:unknown){
  if(schemeStart<0)throw Error('The AI did not return a separate marking scheme in its one response.');
  // An ordinary 'End' heading can be legitimate marking content. Only the
  // explicit delimiter (at the end of the response) is a completion receipt.
- const last=lines.findLastIndex(l=>l.trim()!==''&&!/^\x60\x60\x60$/.test(l.trim()));
+ let last=lines.length-1;while(last>=0&&(!lines[last]!.trim()||/^\x60\x60\x60$/.test(lines[last]!.trim())))last--;
  const end=last>schemeStart&&explicit(lines[last]!,'end')?last:-1;
  const paper=lines.slice(paperStart+1,schemeStart).join('\n').trim(),scheme=lines.slice(schemeStart+1,end<0?undefined:end).join('\n').trim();
  if(!paper||!scheme)throw Error('The AI returned an empty question paper or marking scheme.');
@@ -64,6 +64,7 @@ export function composeOneShotText(text:string,measure:(block:LayoutText,text:st
  return pages;
 }
 export async function renderOneShotResponse(response:unknown,signal:AbortSignal){
+ if(typeof response==='string'&&response.startsWith('=== PROVIDER INCOMPLETE ===\n'))throw Error('Gemini reached its generation limit before completing the exam. Its partial response is available for inspection.');
  const split=splitOneShotExam(response),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)throw Error('Exam rendering unavailable.');
  const measure=(b:LayoutText,t:string)=>{ctx.font=layoutFont(b);return ctx.measureText(t).width;};
