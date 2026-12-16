@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {splitExamSource,decodeExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,analyseExamEvidence} from '../preview/src/features/papers/exam-source-analysis.ts';
+import {splitExamSource,divideEvidenceBatch,decodeExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,analyseExamEvidence} from '../preview/src/features/papers/exam-source-analysis.ts';
 import {decodeExamQuestion} from '../preview/src/features/papers/exam-generator.ts';
 
 test('every page and long-page fragment is covered without sampling',()=>{
@@ -24,7 +24,7 @@ test('source analysis fails rather than silently dropping a failed batch',async(
  const input=Array.from({length:5},(_,i)=>'\n[Page '+(i+1)+']\n'+('course outcome statement ').repeat(600)).join('');
  let calls=0;
  const request=async()=>{calls++;return {status:calls===1?'ready':'rate-limited',value:[]};};
- await assert.rejects(analyseExamEvidence('outcome','spec',input,'test',request,new AbortController().signal,()=>{}),/could not verify/i);
+ await assert.rejects(analyseExamEvidence('outcome','spec',input,'test',request,new AbortController().signal,()=>{}),/rate limit/i);
  assert.equal(calls,2);
 });
 test('retrieval and evidence IDs constrain question scope',()=>{
@@ -45,4 +45,46 @@ test('mutually exclusive partial-credit scales are not additive',()=>{
  assert.equal(decodeExamQuestion({...question,parts:[{...part,criteria:[{...criterion,bands:[{marks:10,description:'Full'},{marks:7,description:'Partial'}]}]}]},slot),undefined);
  assert.equal(decodeExamQuestion({...question,parts:[{...part,criteria:[{...criterion,bands:[{marks:11,description:'Excess'},{marks:0,description:'None'}]}]}]},slot),undefined);
  assert.equal(decodeExamQuestion({...question,parts:[{...part,criteria:[criterion,criterion]}]},slot),undefined);
+});
+
+test('invalid model response is retried and accepted only after quote verification',async()=>{
+ const signal=new AbortController().signal;
+ const source='[Page 1] Learners should calculate acceleration from velocity and time.';
+ let calls=0;
+ const request=async(input,decode)=>{
+  calls++;
+  if(calls===1)return {status:'invalid-response'};
+  const rows=JSON.parse(input.text.slice(input.text.indexOf('\n')+1));
+  const result=decode({items:[{location:rows[0].id,quote:'calculate acceleration from velocity and time',topic:'Motion',guidance:'Calculate acceleration.',questionType:'calculation'}]});
+  return result===undefined?{status:'invalid-response'}:{status:'ready',value:result};
+ };
+ const verified=await analyseExamEvidence('outcome','spec',source,'fixture',request,signal,()=>{});
+ assert.equal(calls,2);assert.equal(verified.length,1);assert.equal(verified[0].topic,'Motion');
+});
+test('persistent invalid response triggers smaller verified batches, not skipped content',async()=>{
+ const source='[Page 1] Calculate acceleration.\n[Page 2] Explain energy conservation.';
+ let calls=0;
+ const request=async(input,decode)=>{
+  calls++;
+  const rows=JSON.parse(input.text.slice(input.text.indexOf('\n')+1));
+  if(rows.length>1)return {status:'invalid-response'};
+  const row=rows[0],quote=row.text.includes('acceleration')?'Calculate acceleration':'Explain energy conservation';
+  const value=decode({items:[{location:row.id,quote,topic:quote,guidance:quote,questionType:'skill'}]});
+  return value===undefined?{status:'invalid-response'}:{status:'ready',value};
+ };
+ const verified=await analyseExamEvidence('outcome','spec',source,'fixture',request,new AbortController().signal,()=>{});
+ assert.equal(calls,4);assert.equal(verified.length,2);
+});
+test('split fragments retain all source characters and overlapping boundary',()=>{
+ const text=Array.from({length:300},(_,i)=>'word'+i).join(' ');
+ const groups=divideEvidenceBatch([{id:'1:0',text}]);
+ assert.equal(groups.length,2);
+ assert.ok(text.startsWith(groups[0][0].text));assert.ok(text.endsWith(groups[1][0].text));
+ assert.ok(groups[0][0].text.length+groups[1][0].text.length>text.length);
+});
+test('PDF typography differences are normalized without accepting invented learning outcomes',()=>{
+ const rows=[{id:'1:0',text:'Learners’ under-\nstanding of co\u00adordinates.'}];
+ const row={location:'1:0',quote:"Learners' understanding of coordinates",topic:'Coordinates',guidance:'Assess coordinates',questionType:'skill'};
+ assert.ok(decodeExamEvidence({items:[row]},'outcome','spec',rows));
+ assert.equal(decodeExamEvidence({items:[{...row,quote:"Learners' understanding of calculus"}]},'outcome','spec',rows),undefined);
 });
