@@ -1,6 +1,6 @@
 {
   "code": "DC197",
-  "checked": "2026-12-15",
+  "checked": "2026-12-16",
   "facts": [
     {
       "label": "Award",
@@ -93,6 +93,48 @@
       "text": "EEG1009 uses the better of the combined coursework/examination result and the exam-only result, under the BEng programme rules.",
       "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
       "kind": "verified_summary"
+    },
+    {
+      "title": "Shared first-year audit",
+      "text": "The DCU registration advice table confirms ten compulsory modules totalling 60 ECTS, with 45–50 hours weekly estimated effort. Six have no formal examination weighting. The two year-long modules have detailed 2026/27 assessment components; other rows have verified aggregate splits, not full component tables.",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Engineering accreditation",
+      "text": "The November 2026 Engineers Ireland register lists Biomedical Engineering BEng(Hons) for graduates 2013–2026 as CEng with further learning, Washington Accord and EUR-ACE. The Biomedical Engineering MEng is separately listed at CEng standard for 2015–2026. These are educational standards, not automatic chartership, and later graduating cohorts need renewal confirmation.",
+      "source_url": "https://www.engineersireland.ie/LinkClick.aspx?fileticket=5gnb63-ktlg%3D&portalid=0&resourceView=1#page=9",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "QQI admission",
+      "text": "CAO lists any eligible major award with at least five distinctions plus a merit in 5N0556. Meeting requirements does not guarantee a quota offer.",
+      "source_url": "https://www.cao.ie/index.php?hei=dc&page=fetac_search2",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "2026 QQI quota",
+      "text": "Two approximate places; no eligible applicants recorded in 2026. This is not a zero-point entry threshold.",
+      "source_url": "https://www.dcu.ie/studentrecruitment/qqi-fet-2026-entry",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fees and entry routes",
+      "text": "The course page currently displays €2,393 student contribution, full EU fee €6,679 and €23,800 non-EU year-one fee; integrated fifth year €7,000 EU or €19,900 non-EU. Confirm fee year and eligibility. Mature applications through CAO by 1 February; advanced entry advertised subject to qualifications.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Biomedical MEng alternative",
+      "text": "DCU's standalone Mechanical and Manufacturing MEng biomedical major lists six core modules including a 30-credit research project, advanced tissue engineering, medical innovation, advanced finite element analysis, fluid dynamics and research methodology, plus three electives. This is a separate 90-credit postgraduate registration schedule, not evidence of integrated fifth-year requirements.",
+      "source_url": "https://www.dcu.ie/special-instructions/mmme-1",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Design and professional themes",
+      "text": "The 2026 prospectus groups the degree into eight themes, including engineering mechanics, biomaterials, regulation, rehabilitation, surgical technology and design. Paid INTRA is normally six months or ten for integrated students; actual employer and pay vary.",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/102/",
+      "kind": "verified_summary"
     }
   ],
   "details": [
@@ -107,12 +149,17 @@
     {
       "title": "Professional distinction",
       "value": "Developing medical devices is distinct from being qualified to use imaging equipment clinically."
+    },
+    {
+      "title": "First-year assessment audit",
+      "value": "All 10 shared compulsory modules, 60 ECTS and aggregate assessment splits; two detailed component tables checked."
     }
   ],
   "caveats": [
     "The full current advanced module credit and assessment tables are outstanding.",
     "The programme regulations name Engineers Ireland; exact current accreditation cohort and award scope still need verification.",
-    "No independent student reviews or course-specific graduate outcomes verified."
+    "No independent student reviews or course-specific graduate outcomes verified.",
+    "November 2026 accreditation register checked visually, but scope after 2026 graduation unverified. First-year splits audited; full component breakdowns verified for two modules. Current years 2–5 registration search endpoints inaccessible; later credits and assessments still missing."
   ],
   "modules": [
     {
@@ -122,12 +169,16 @@
       "ects": 5,
       "term": "Full year",
       "status": "core",
-      "source_url": "https://www.dcu.ie/getting-started",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EEG1000&yr=2027",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 70,
-        "exam": 30
-      }
+        "exam": 30,
+        "coursework": 70
+      },
+      "assessment": "Lifeskills portfolio 10%; career portfolio 10%; group research report 40%; reflective journal 10%; examination 30%.",
+      "assessment_split_verified": true,
+      "description": "125 hours; professional ethics, sustainability, communication and careers.",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -136,12 +187,16 @@
       "ects": 10,
       "term": "Full year",
       "status": "core",
-      "source_url": "https://www.dcu.ie/getting-started",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EEG1001&yr=2027",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "Individual/team project 36%; oral interview 7%; poster 7%; report 15%; drawing evaluation 35%.",
+      "assessment_split_verified": true,
+      "description": "250 hours; team electromechanical project, fabrication, CAD, drawing and laboratory skills; RC2 no August coursework resit.",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -153,9 +208,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 40,
-        "exam": 60
-      }
+        "exam": 60,
+        "coursework": 40
+      },
+      "assessment": "40% continuous assessment; 60% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -167,9 +224,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 40,
-        "exam": 60
-      }
+        "exam": 60,
+        "coursework": 40
+      },
+      "assessment": "40% continuous assessment; 60% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -181,9 +240,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -195,9 +256,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -209,9 +272,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -223,9 +288,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -237,9 +304,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 30,
-        "exam": 70
-      }
+        "exam": 70,
+        "coursework": 30
+      },
+      "assessment": "30% continuous assessment; 70% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -251,9 +320,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 2,
@@ -449,6 +520,12 @@
     "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/biomedical-engineering",
     "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
     "https://www.dcu.ie/getting-started",
-    "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/102/"
+    "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/102/",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EEG1000&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EEG1001&yr=2027",
+    "https://www.engineersireland.ie/LinkClick.aspx?fileticket=5gnb63-ktlg%3D&portalid=0&resourceView=1#page=9",
+    "https://www.cao.ie/index.php?hei=dc&page=fetac_search2",
+    "https://www.dcu.ie/studentrecruitment/qqi-fet-2026-entry",
+    "https://www.dcu.ie/special-instructions/mmme-1"
   ]
 }
