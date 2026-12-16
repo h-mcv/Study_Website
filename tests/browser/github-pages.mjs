@@ -184,6 +184,8 @@ try{
  const session=page.getByRole('dialog',{name:'Study Mode',exact:true});
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
  assert.ok(await session.evaluate(dialog=>dialog.classList.contains('parity-dialog-fullscreen')),'Guest study must open full screen');
+ const taskClock=session.getByRole('button',{name:'Show current task elapsed',exact:true});assert.equal(await taskClock.getAttribute('aria-pressed'),'false');await taskClock.click();assert.equal(await taskClock.getAttribute('aria-pressed'),'true');
+ await session.getByRole('button',{name:'Study music',exact:true}).click();await session.getByRole('region',{name:'Study music controls'}).getByRole('link',{name:/Open Spotify/}).waitFor();await session.getByRole('button',{name:'Close music panel',exact:true}).click();
  await session.getByRole('button',{name:'Minimise guided study'}).click();
  await page.getByRole('button',{name:'Return to guided study'}).click();
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();

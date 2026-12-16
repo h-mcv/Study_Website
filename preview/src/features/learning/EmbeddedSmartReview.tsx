@@ -13,9 +13,9 @@ import {type ReadRecording} from '../flashcards/MusicRecording';
 import {readReviewSummary} from '../flashcards/review-summary';
 import {embeddedDeckAllowed} from './class-coverage.ts';
 
-export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId,save,request,courseReader,readRecording}:{snapshot:LegacyStudySnapshot;revision:string;deckId:string;subjectId:string;reviewId:string;save:SaveAccountChange;request?:ReturnType<typeof createStudyAiJson>|undefined;courseReader?:CourseSpecReader|undefined;readRecording?:ReadRecording|undefined}){
+export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId,save,request,courseReader,readRecording,autoStart=false}:{autoStart?:boolean;snapshot:LegacyStudySnapshot;revision:string;deckId:string;subjectId:string;reviewId:string;save:SaveAccountChange;request?:ReturnType<typeof createStudyAiJson>|undefined;courseReader?:CourseSpecReader|undefined;readRecording?:ReadRecording|undefined}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[open,setOpen]=useState(true);
- const pending=useRef<AbortController|null>(null);
+ const pending=useRef<AbortController|null>(null),autoAttempted=useRef(false);
  useEffect(()=>()=>{pending.current?.abort();pending.current=null;},[]);
  const read=useMemo(()=>readLegacyReviewSessions(snapshot),[snapshot]);
  const entry=read.status==='ready'?read.entries.find(e=>e.status==='ready'&&e.id===reviewId):undefined;
@@ -51,12 +51,13 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
    else if(!controller.signal.aborted)setOpen(true);
   }catch{if(!controller.signal.aborted)setMessage('Review start was not confirmed.');}finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
+ useEffect(()=>{if(!autoStart||autoAttempted.current||!allowed||entry||damaged||finished||!readyBank&&!nativeExact&&!canGenerate)return;const id=window.setTimeout(()=>{if(autoAttempted.current)return;autoAttempted.current=true;void start();},0);return()=>window.clearTimeout(id);},[autoStart,allowed,entry,damaged,finished,readyBank,nativeExact,canGenerate,revision]);
  if(!allowed)return <p role="status">This deck's current covered-content scope cannot be confirmed. Skip the activity or review its chapter mapping.</p>;
  if(finished)return <p role="status">Smart Test complete. Your answers are saved.</p>;
  if(damaged||entry&&!validEntry)return <p role="status">The saved review has an incompatible or damaged scope. No questions were changed.</p>;
- return <div className="sl-card sl-stack" aria-label="Smart Test within Study Mode">
-  {!entry?<><Button disabled={busy||!readyBank&&!nativeExact&&!canGenerate} onClick={()=>void start()}>{busy?'Preparing Smart Test…':readyBank?'Start Smart Test for this deck':nativeExact?'Start approved answer practice':'Generate questions and start Smart Test'}</Button>{!readyBank&&!nativeExact&&!canGenerate&&<p>No questions available right now. Choose another activity.</p>}{busy&&<Button variant="outline" onClick={()=>pending.current?.abort()}>Cancel preparation</Button>}{message&&<p role="status">{message}</p>}</>:!open?<><p>Review paused. Saved responses remain in your account.</p><Button onClick={()=>setOpen(true)}>Resume this Smart Test</Button></>:<AccountStudySessions snapshot={snapshot} revision={revision} selected={reviewId} select={id=>setOpen(id===reviewId)} save={guardedSave} request={request} courseReader={courseReader} readRecording={readRecording} embedded/>}
+ return <section className={autoStart?'sl-stack study-smart-test':'sl-card sl-stack'} aria-label="Smart Test within Study Mode">
+  {!entry?<>{autoStart&&(busy||!autoAttempted.current)&&(readyBank||nativeExact||canGenerate)?<p role="status">Preparing your questions…</p>:<Button disabled={busy||!readyBank&&!nativeExact&&!canGenerate} onClick={()=>void start()}>{busy?'Preparing Smart Test…':readyBank?'Start Smart Test for this deck':nativeExact?'Start approved answer practice':'Generate questions and start Smart Test'}</Button>}{!readyBank&&!nativeExact&&!canGenerate&&<p>No questions available right now. Choose another activity.</p>}{busy&&<Button variant="outline" onClick={()=>pending.current?.abort()}>Cancel preparation</Button>}{message&&<p role="status">{message}</p>}</>:!open?<><p>Review paused. Saved responses remain in your account.</p><Button onClick={()=>setOpen(true)}>Resume this Smart Test</Button></>:<AccountStudySessions snapshot={snapshot} revision={revision} selected={reviewId} select={id=>setOpen(id===reviewId)} save={guardedSave} request={request} courseReader={courseReader} readRecording={readRecording} embedded/>}
   
   
- </div>;
+ </section>;
 }

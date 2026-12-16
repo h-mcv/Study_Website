@@ -79,7 +79,7 @@ export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false
 }
 
 const planningChoices:readonly {id:PlanningMode;label:string;description:string}[]=[
- {id:'topics',label:'Topic by topic',description:'Plan the exact topics and homework to work on.'},
+ {id:'topics',label:'Full planning',description:'The learning engine chooses topics, Smart Tests, practice questions and homework for you.'},
  {id:'subject',label:'Subject only',description:'Plan the subject; you choose what to do within it.'},
  {id:'none',label:'Nothing',description:'Leave study content for you to choose.'},
  {id:'custom',label:'My own timetable',description:'Build your own weekly study timetable: you choose which subjects go in each study session, and for how long.'}

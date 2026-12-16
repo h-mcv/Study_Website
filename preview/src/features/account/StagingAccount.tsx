@@ -22,6 +22,7 @@ import {Announcements} from './Announcements';
 import {AdminWorkspace} from './AdminWorkspace';
 import {spotifyReleaseEnabled,type SpotifyReturn} from '../../data/spotify-auth';
 import {SpotifyConnectionPanel} from './SpotifyConnectionPanel';
+import {createPortal} from 'react-dom';
 import { NativeButton } from '../../ui/native-controls';
 import { lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
@@ -208,6 +209,10 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [selection, setSelection] = useState<{ owner: string; id: string | null } | null>(null);
   const [remoteChange, setRemoteChange] = useState<object | null>(null);
   const account = snapshot.status === 'account' ? snapshot : null;
+  const [spotifyHost]=useState(()=>document.createElement('div'));
+  const spotifyHome=useRef<HTMLDivElement|null>(null);
+  const mountSpotifyHome=useCallback((node:HTMLDivElement|null)=>{spotifyHome.current=node;if(node&&!spotifyHost.isConnected)node.appendChild(spotifyHost);},[spotifyHost]);
+  const mountStudySpotify=useCallback((node:HTMLDivElement|null)=>{if(node)node.appendChild(spotifyHost);else spotifyHome.current?.appendChild(spotifyHost);},[spotifyHost]);
   const spotifyEnabled=spotifyReleaseEnabled({approved:import.meta.env.VITE_STUDY_SPOTIFY_APPROVED==='1',production,origin:window.location.origin});
   const mathsRequest = useMemo(() => createStudyAiJson(client.functions, session), [client, session]);
   const courseSpecReader=useMemo(()=>createCourseSpecReader(client.functions,session),[client,session]);
@@ -662,7 +667,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {account?.cloud.status==='absent'&&<NativeButton type="button" disabled={studyBusy||busy} onClick={()=>void initializeAccount()}>Create empty study workspace</NativeButton>}
       {view==='formula'&&!busy&&AccountFormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><AccountFormulaBook key={'accountformulabook:' + (account?.accountId??'guest')} {...(account?{request:mathsRequest}:{})}/></Suspense>}
       {view==='games'&&!busy&&!cloud&&(!presentation||snapshot.status!=='guest')&&(snapshot.status==='guest'||!!account)&&<><h1>Fun</h1><details className="card section"><summary>Sparky’s Closet</summary><ClosetGuest originalUrl={site.origin}/></details><Games key={'games:' + (account?.accountId??'guest')}/></>}
-      {account&&!mobile&&spotifyEnabled&&<SpotifyConnectionPanel key={'spotifyconnectionpanel:' + (account.accountId)} owner={account.accountId} auth={client.auth} session={session} config={config} transport={recoveryFetch.fetch} returned={spotifyReturn} disabled={busy||studyBusy||protectedPending}/>}
+      {account&&!mobile&&spotifyEnabled&&<><div ref={mountSpotifyHome} hidden={guidedVisible&&guidedActive}/>{createPortal(<SpotifyConnectionPanel key={'spotifyconnectionpanel:' + (account.accountId)} owner={account.accountId} auth={client.auth} session={session} config={config} transport={recoveryFetch.fetch} returned={spotifyReturn} disabled={busy||studyBusy||protectedPending} inStudy={guidedActive}/>,spotifyHost)}</>}
       {spotifyReturn&&!spotifyEnabled&&!mobile&&<p role="status">Spotify authorization is unavailable in this build. No connection was changed.</p>}
       {view==='closet'&&!busy&&!cloud&&(!presentation||snapshot.status!=='guest')&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={'featurerequests:' + (account?.accountId??'guest')} service={requests} session={session}/>}
@@ -812,7 +817,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
        <p className="empty">Reconnect to load your study records.</p>
       </TimetableDialog>}
       {selectedSearch&&!mobile&&searchOverlay()}
-      {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} data={guidedData} review={guidedReview} checkpointKey={studyCheckpointKey(cloud.ownerId,variant??'hub')??undefined} request={plannerAiRequest} renderEditor={scope=><GuidedFlashcardActivity key={JSON.stringify(scope)} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} scope={scope} owner={cloud.ownerId} {...(variant==='lc'||variant==='jc'?{brand:variant}:{})}/>} renderReview={scope=><EmbeddedSmartReview key={scope.reviewId} {...scope} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={plannerAiRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;}}/>} visible={(!!presentation||view==='planner')&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} close={()=>setGuidedVisible(false)} projectDay={projectGuidedDay} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
+      {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} musicMount={spotifyEnabled?mountStudySpotify:undefined} data={guidedData} review={guidedReview} checkpointKey={studyCheckpointKey(cloud.ownerId,variant??'hub')??undefined} request={plannerAiRequest} renderEditor={scope=><GuidedFlashcardActivity key={JSON.stringify(scope)} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} scope={scope} owner={cloud.ownerId} {...(variant==='lc'||variant==='jc'?{brand:variant}:{})}/>} renderReview={scope=><EmbeddedSmartReview autoStart key={scope.reviewId} {...scope} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={plannerAiRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;}}/>} visible={(!!presentation||view==='planner')&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} close={()=>setGuidedVisible(false)} projectDay={projectGuidedDay} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
     </>
   );
 }

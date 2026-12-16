@@ -17,7 +17,7 @@ const messages:Record<string,string>={
  disconnected:'No saved Spotify connection is available. Connect to Spotify first.',
  'rate-limited':'Spotify has limited requests. Try again later.'
 };
-export function SpotifyConnectionPanel({owner,auth,session,config,transport,returned,disabled=false}:{
+export function SpotifyConnectionPanel({owner,auth,session,config,transport,returned,disabled=false,inStudy=false}:{inStudy?:boolean;
  owner:string;auth:SupabaseClient['auth'];session:VerifiedStudySession;config:StudyAccountConfig;transport:typeof fetch;returned:SpotifyReturn|null;disabled?:boolean
 }){
  const [service,setService]=useState<SpotifyConnection|null>(null),[connected,setConnected]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
@@ -47,14 +47,13 @@ export function SpotifyConnectionPanel({owner,auth,session,config,transport,retu
  },[service,returned]);
  const locked=disabled||busy||!service;
  return <section className="sl-card sl-stack" aria-label="Spotify study music">
-  <h3>Study music with Spotify</h3>
-  <p>Connect an eligible Spotify Premium account. Your Spotify refresh credential is stored only in your own study account so you can use it on another device.</p>
-  <p className="sl-help">No listening data is saved in StudyLC or StudyJC. The original browser-only Spotify credential is not adopted automatically because it has no verified study-account owner.</p>
+  {!inStudy&&<><h3>Study music with Spotify</h3><p>Connect an eligible Spotify Premium account. Your Spotify refresh credential is stored only in your own study account so you can use it on another device.</p><p className="sl-help">No listening data is saved in StudyLC or StudyJC. The original browser-only Spotify credential is not adopted automatically because it has no verified study-account owner.</p></>}
   <div className="sl-row">
    <Button variant="outline" disabled={locked||connected} onClick={()=>void perform(connection=>connection.loadSaved(),'Saved Spotify connection loaded.',true)}>Load saved Spotify connection</Button>
-   <Button disabled={locked} onClick={()=>{if(window.confirm('Connect Spotify to this study account? This opens Spotify and leaves the current page. Save any open study work first. This replaces your saved Spotify connection if one exists.'))void perform(connection=>connection.begin(),'',false,true);}}>Connect Spotify</Button>
-   <Button variant="outline" disabled={locked} onClick={()=>{if(window.confirm('Remove this account’s saved Spotify connection? Revoke access separately in Spotify if you want to remove authorization there.')){setConnected(false);void perform(connection=>connection.disconnect(),'Spotify connection removed.',false);}}}>Disconnect Spotify</Button>
+   <Button disabled={locked||inStudy} onClick={()=>{if(window.confirm('Connect Spotify to this study account? This opens Spotify and leaves the current page. Save any open study work first. This replaces your saved Spotify connection if one exists.'))void perform(connection=>connection.begin(),'',false,true);}}>Connect Spotify</Button>
+   <Button variant="outline" disabled={locked||inStudy} onClick={()=>{if(window.confirm('Remove this account’s saved Spotify connection? Revoke access separately in Spotify if you want to remove authorization there.')){setConnected(false);void perform(connection=>connection.disconnect(),'Spotify connection removed.',false);}}}>Disconnect Spotify</Button>
   </div>
+  {inStudy&&!connected&&<p className="sl-help">Load your existing connection here. Connect a new account outside an active study session.</p>}
   {connected&&service&&<SpotifyPlayerPanel connection={service} session={session} owner={owner} transport={transport} disabled={locked}/>}
   {busy&&<p role="status">Checking Spotify…</p>}{message&&<p role="status">{message}</p>}
   <p><a href="https://open.spotify.com/" target="_blank" rel="noreferrer">Open Spotify</a> · <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noreferrer">Manage Spotify authorization</a></p>
