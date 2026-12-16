@@ -40,7 +40,7 @@
 .arcade-refresh[data-game="poker"] .poker-felt{box-shadow:inset 0 0 55px #0004,0 10px 25px #0002}
 .arcade-refresh[data-game="poker"] .poker-card{box-shadow:0 2px 5px #0004}
 @media(max-width:600px){.arcade-refresh .react-game-grid{gap:4px}.arcade-refresh .react-game-cell{min-width:0}.arcade-refresh .react-mine-grid{gap:2px}.arcade-refresh .react-simon-pad{min-height:86px}.arcade-catalogue .class-tile:not([data-game="openkrillion"]){padding:12px;min-height:126px}.arcade-refresh .arcade-connections-board button{font-size:clamp(10px,2.7vw,14px)}}
-@media(prefers-reduced-motion:reduce){.arcade-refresh *,.arcade-catalogue .class-tile{transition:none!important;animation:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.arcade-refresh *,.arcade-catalogue .class-tile:not([data-game="openkrillion"]){transition:none!important;animation:none!important}}
 
 .arcade-refresh .arcade-card-hand{padding:16px;background:#156448;border-radius:14px;min-height:110px;align-items:center}
 .arcade-refresh .arcade-playing-card{position:relative;display:grid;place-items:center;flex:none;width:clamp(48px,12vw,76px);aspect-ratio:5/7;border:1px solid #d6dde5;border-radius:9px;background:#fff;box-shadow:0 3px 8px #0003;font:700 14px/1 system-ui}
@@ -55,3 +55,49 @@
 .arcade-refresh[data-game="poker"] [role="status"]{background:transparent;border:0;padding:0}
 .arcade-refresh [role="group"][aria-label$="controls"]{margin-inline:auto}
 .arcade-refresh progress{height:8px;border-radius:10px}
+
+/* Motion is local to game pieces, never a delay on account writes. */
+.arcade-refresh .arcade-sliding-board{position:relative;--tile-gap:7px;--tile-inset:10px;gap:var(--tile-gap);padding:var(--tile-inset);overflow:hidden;user-select:none;touch-action:none}
+.arcade-refresh .arcade-sliding-board>.react-game-tile{position:relative;overflow:visible;background:color-mix(in srgb,var(--arcade-accent) 9%,var(--sl-surface-2,#d5c7b5));border:0;box-shadow:none}
+.arcade-refresh .arcade-tile-face,.arcade-refresh .arcade-tile-moving{display:grid;place-items:center;min-width:0;min-height:0;border-radius:10px;font-size:clamp(16px,4vw,30px);font-weight:800;font-variant-numeric:tabular-nums;box-shadow:inset 0 -2px 0 #0000000c}
+.arcade-refresh .arcade-tile-face{position:absolute;inset:0}
+.arcade-refresh .react-game-tile[data-filled=false] .arcade-tile-face{box-shadow:none}
+.arcade-refresh .arcade-sliding-board[data-sliding=true] .arcade-tile-face{visibility:hidden}
+.arcade-refresh .arcade-tile-motion-layer{position:absolute;inset:var(--tile-inset);display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:var(--tile-gap);pointer-events:none;z-index:2}
+.arcade-refresh .arcade-tile-moving{animation:arcade-slide 145ms cubic-bezier(.2,.8,.25,1) both;will-change:transform}
+@keyframes arcade-slide{from{transform:translate(0,0)}to{transform:translate(calc(var(--tile-dx)*100% + var(--tile-dx)*var(--tile-gap)),calc(var(--tile-dy)*100% + var(--tile-dy)*var(--tile-gap)))}}
+.arcade-refresh .arcade-tile-face[data-effect=merge]{animation:arcade-merge 175ms cubic-bezier(.2,.8,.3,1) both;z-index:1}
+.arcade-refresh .arcade-tile-face[data-effect=spawn]{animation:arcade-spawn 155ms ease-out both}
+@keyframes arcade-merge{0%{transform:scale(.94)}45%{transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes arcade-spawn{0%{opacity:0;transform:scale(.35)}75%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+@keyframes arcade-deal{from{opacity:0;transform:translateY(-9px) rotateY(-65deg) scale(.93)}to{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}
+@keyframes arcade-reveal{from{opacity:.15;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@keyframes arcade-mole{0%{opacity:0;transform:translateY(32%) scale(.6)}70%{opacity:1;transform:translateY(-5%) scale(1.1)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes arcade-flip{0%{transform:rotateX(0)}49%{transform:rotateX(90deg)}50%{transform:rotateX(-90deg)}100%{transform:rotateX(0)}}
+@keyframes arcade-solved{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes arcade-shake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+.arcade-refresh .arcade-deal,.arcade-refresh .arcade-playing-card{animation:arcade-deal 200ms ease-out both}
+.arcade-refresh .arcade-mark,.arcade-refresh .arcade-block-pop{display:inline-block;animation:arcade-merge 170ms ease-out both}
+.arcade-refresh .arcade-mark[data-mark=X]{color:#377ed7}.arcade-refresh .arcade-mark[data-mark=O]{color:#da5861}
+.arcade-refresh .arcade-cell-reveal{display:inline-block;animation:arcade-reveal 150ms ease-out both}
+.arcade-refresh .arcade-mine-hit{animation:arcade-merge 250ms ease-out both;color:#dc4545}
+.arcade-refresh .arcade-mole-pop{display:inline-block;font-size:clamp(27px,8vw,55px);animation:arcade-mole 125ms ease-out both}
+.arcade-refresh .react-simon-pad{transition:filter 90ms,opacity 100ms,box-shadow 100ms,transform 100ms}
+.arcade-refresh .react-simon-pad[data-lit=true]{filter:brightness(1.45);box-shadow:inset 0 -4px 0 #0003,0 0 20px color-mix(in srgb,currentColor 35%,transparent)}
+.arcade-refresh .react-simon-pad[aria-disabled=false]:active{filter:brightness(1.35);transform:scale(.96)}
+.arcade-refresh .arcade-score b{animation:arcade-reveal 130ms ease-out both}
+.arcade-refresh .arcade-wordle-board .arcade-letter{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit}
+.arcade-refresh .arcade-letter[data-typed=true]{animation:arcade-reveal 100ms ease-out both}
+.arcade-refresh .arcade-letter[data-result]{animation:arcade-flip 260ms ease-in-out both;animation-delay:calc(var(--letter-index,0)*45ms)}
+.arcade-refresh .arcade-solved-group{animation:arcade-solved 200ms ease-out both}
+.arcade-refresh .arcade-connections-board[data-wrong=true]{animation:arcade-shake 220ms ease-out}
+.arcade-refresh .assoc-react-landed strong{animation:arcade-solved 180ms ease-out both}
+.arcade-refresh .arcade-crossword-board>div{transition:background 100ms}
+.arcade-refresh .arcade-card-hand,.arcade-refresh .arcade-solitaire-tableau{transition:background 150ms}
+.arcade-refresh .arcade-solitaire-tableau button{transition:box-shadow 140ms,background 140ms,transform 120ms}
+.arcade-refresh .poker-seat,.arcade-refresh .poker-own{transition:box-shadow 180ms,border-color 180ms,opacity 180ms}
+.arcade-refresh .poker-community .poker-card,.arcade-refresh .poker-own-cards .poker-card{animation:arcade-deal 210ms ease-out both}
+.arcade-refresh .poker-win-tag,.arcade-refresh .poker-result{animation:arcade-solved 220ms ease-out both}
+.arcade-refresh canvas,.arcade-refresh svg[role=img]{touch-action:none}
+@media(max-width:600px){.arcade-refresh .arcade-sliding-board{--tile-gap:4px;--tile-inset:7px;gap:var(--tile-gap);padding:var(--tile-inset)}}
+@media(prefers-reduced-motion:reduce){.arcade-refresh *,.arcade-catalogue .class-tile:not([data-game="openkrillion"]){animation:none!important;transition:none!important}}
