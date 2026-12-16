@@ -15,11 +15,11 @@ type AiBody = {
 };
 
 interface AiClient {
-  invoke(name: 'ai-chat', options: { body: AiBody }): PromiseLike<{ data: unknown; error: unknown }>;
+  invoke(name: 'ai-chat', options: { body: AiBody; signal?: AbortSignal }): PromiseLike<{ data: unknown; error: unknown }>;
 }
 
 type AiFailure = { status: 'blocked' | 'cancelled' | 'invalid-request' | 'invalid-response'
-  | 'rate-limited' | 'unavailable' };
+  | 'rate-limited' | 'unavailable' | 'timed-out' };
 type AiResult<T> = AiFailure | { status: 'ready'; value: T };
 
 function isRateLimited(error: unknown) {
@@ -32,6 +32,7 @@ function readResponse(data: unknown): unknown {
   if (!isRecord(first) || !isRecord(first.content) || !Array.isArray(first.content.parts)) return;
   let text = '';
   for (const part of first.content.parts as unknown[]) {
+    if (isRecord(part) && part.thought === true) continue;
     if (!isRecord(part) || typeof part.text !== 'string' || text.length + part.text.length > 32_000) return;
     text += part.text;
   }
@@ -82,7 +83,7 @@ export function createStudyAiJson(
 
     async function invoke(): Promise<AiResult<T>> {
       try {
-        const { data, error } = await client.invoke('ai-chat', { body });
+        const { data, error } = await client.invoke('ai-chat', { body, signal: control.signal });
         if (control.signal.aborted) return { status: 'cancelled' };
         if (error != null) return { status: isRateLimited(error) ? 'rate-limited' : 'unavailable' };
         if (isRecord(data) && data.error != null) {
