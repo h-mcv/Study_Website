@@ -24,7 +24,7 @@ export function examGraph(raw:unknown){
  const series:Series[]=raw.series.map(s=>{
   if(!record(s))throw Error('Invalid graph curve.');
   const id=label(s.id),name=label(s.label);
-  if(!id||!name||!Array.isArray(s.points)||s.points.length<2||s.points.length>120)throw Error('Each curve needs a unique ID, label and ordered numeric points.');
+  if(!id||!name||name.length>32||!Array.isArray(s.points)||s.points.length<2||s.points.length>120)throw Error('Each curve needs a unique ID, label and ordered numeric points.');
   const points=s.points.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(finite))throw Error('Invalid plotted coordinate.');return {x:p[0]!,y:p[1]!};});
   if(points.some((p,i)=>!inside(p)||(i>0&&p.x<=points[i-1]!.x)))throw Error('Curve coordinates must be within the axes and strictly ordered by x.');
   return {id,label:name,points};
@@ -36,6 +36,7 @@ export function examGraph(raw:unknown){
   for(const m of raw.markers){
    if(!record(m)||!label(m.label))throw Error('Invalid graph marker.');
    const name=label(m.label)!;
+   if(name.length>24)throw Error('Use a short point label (24 characters or fewer).');
    if(Array.isArray(m.intersection)&&m.intersection.length===2){
     const [first,second]=m.intersection;
     const a=series.find(s=>s.id===first),b=series.find(s=>s.id===second);
@@ -53,7 +54,9 @@ export function examGraph(raw:unknown){
      }
     }
     if(roots.length!==1)throw Error('An equilibrium label requires exactly one intersection.');
-    markers.push({label:name,point:roots[0]!});
+    const root=roots[0]!;
+    if(m.series!==undefined){const curve=series.find(s=>s.id===m.series);const y=curve?valueAt(curve.points,root.x):undefined;if(!curve||y===undefined)throw Error('Projected marker is outside its identified curve.');markers.push({label:name,point:{x:root.x,y},series:curve.id});}
+    else markers.push({label:name,point:root});
    }else{
     const curve=series.find(s=>s.id===m.series);
     if(!curve||!finite(m.x))throw Error('Point labels must identify a curve and x coordinate.');
@@ -71,7 +74,7 @@ export function examGraph(raw:unknown){
  let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="Arial,sans-serif"><rect width="'+W+'" height="'+H+'" fill="white"/>';
  for(let i=0;i<=5;i++){
   const x=xmin+(xmax-xmin)*i/5,y=ymin+(ymax-ymin)*i/5;
-  svg+=line(X(x),T,X(x),B,'#ddd')+line(L,Y(y),R,Y(y),'#ddd')+txt(X(x),B+19,fmt(x))+txt(L-9,Y(y)+4,fmt(y),'end');
+  if(raw.showTicks!==false)svg+=line(X(x),T,X(x),B,'#ddd')+line(L,Y(y),R,Y(y),'#ddd')+txt(X(x),B+19,fmt(x))+txt(L-9,Y(y)+4,fmt(y),'end');
  }
  svg+=line(L,T,L,B)+line(L,B,R,B)+txt((L+R)/2,B+42,xLabel)+txt(8,16,yLabel,'start');
  const colors=['#111111','#245b97','#a3452d','#437147','#725398','#666666'];
