@@ -1,34 +1,66 @@
-import {drawLayoutPage,type LayoutPage,type WholeExam} from './whole-exam-layout.ts';
+import {layoutTextRows,type LayoutPage,type LayoutText,type WholeExam} from './whole-exam-layout.ts';
 const ascii=(s:string)=>new TextEncoder().encode(s);
-function makePdf(images:{width:number;height:number;pixelWidth:number;pixelHeight:number;data:Uint8Array}[]):Blob{
+const n=(v:number)=>v.toFixed(3);
+const hex=(s:string)=>Array.from(s,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+const ansi=(s:string)=>Array.from(s).every(c=>{const code=c.codePointAt(0)!;return code>=32&&code<=126||code>=160&&code<=255;});
+const fonts=['Helvetica','Helvetica-Bold','Helvetica-Oblique','Helvetica-BoldOblique','Times-Roman','Times-Bold','Times-Italic','Times-BoldItalic','Courier','Courier-Bold','Courier-Oblique','Courier-BoldOblique'];
+function fontId(b:LayoutText){return (b.font==='serif'?4:b.font==='mono'?8:0)+(b.bold?1:0)+(b.italic?2:0)+1;}
+function canvasFont(b:LayoutText){return (b.italic?'italic ':'')+(b.bold?'bold ':'')+b.size+'px '+(b.font==='serif'?'Times New Roman, serif':b.font==='mono'?'Courier New, monospace':'Arial, sans-serif');}
+type PdfObject={head:string;data?:Uint8Array};
+function encodePdf(objects:PdfObject[]){
  const chunks:Uint8Array<ArrayBuffer>[]=[];const offsets=[0];let length=0;
  const push=(data:Uint8Array)=>{const copy=new Uint8Array(data);chunks.push(copy);length+=copy.length;};
  const text=(s:string)=>push(ascii(s));
- const obj=(id:number,head:string,stream?:Uint8Array)=>{offsets[id]=length;text(id+' 0 obj\n'+head);if(stream){text('\nstream\n');push(stream);text('\nendstream');}text('\nendobj\n');};
- text('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
- obj(2,'<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
- for(const [i,p] of images.entries()){
-  const page=3+i*3,image=page+1,content=page+2;
-  obj(page,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+p.width+' '+p.height+'] /Resources << /XObject << /Im0 '+image+' 0 R >> >> /Contents '+content+' 0 R >>');
-  obj(image,'<< /Type /XObject /Subtype /Image /Width '+p.pixelWidth+' /Height '+p.pixelHeight+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.data.length+' >>',p.data);
-  const command=ascii('q '+p.width+' 0 0 '+p.height+' 0 0 cm /Im0 Do Q');obj(content,'<< /Length '+command.length+' >>',command);
- }
- const xref=length;text('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ text('%PDF-1.4\n');
+ for(const [i,obj] of objects.entries()){offsets.push(length);text((i+1)+' 0 obj\n'+obj.head);if(obj.data){text('\nstream\n');push(obj.data);text('\nendstream');}text('\nendobj\n');}
+ const xref=length;text('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(offset=>String(offset).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(chunks,{type:'application/pdf'});
 }
 export async function renderWholeExamPdf(pages:LayoutPage[],scheme:boolean,signal:AbortSignal){
- const images:{width:number;height:number;pixelWidth:number;pixelHeight:number;data:Uint8Array}[]=[];let bytes=0;
+ const objects:PdfObject[]=[{head:'<< /Type /Catalog /Pages 2 0 R >>'},{head:''}],pageIds:number[]=[];
+ const add=(head:string,data?:Uint8Array)=>{objects.push({head,...(data?{data}:{})});return objects.length;};
+ const fontResources=fonts.map((name,i)=>'/F'+(i+1)+' '+add('<< /Type /Font /Subtype /Type1 /BaseFont /'+name+' /Encoding /WinAnsiEncoding >>')+' 0 R').join(' ');
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Exam rendering unavailable.');
+ let rasterBytes=0;
  try{
   for(const [i,page] of pages.entries()){
    if(signal.aborted)throw Error('Generation cancelled.');
-   const scale=2.4;canvas.width=Math.ceil(page.width*scale);canvas.height=Math.ceil(page.height*scale);ctx.setTransform(scale,0,0,scale,0,0);
-   drawLayoutPage(ctx,page,i===0?(scheme?'AI MARKING SCHEME — NOT AN OFFICIAL SEC DOCUMENT':'AI PAPER — NOT AN OFFICIAL SEC DOCUMENT'):undefined);
-   const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Page rendering failed.')),'image/jpeg',.92));
-   const data=new Uint8Array(await blob.arrayBuffer());bytes+=data.length;if(bytes>8_500_000)throw Error('The rendered examination is too large for account storage.');
-   images.push({width:page.width,height:page.height,pixelWidth:canvas.width,pixelHeight:canvas.height,data});
+   const commands:string[]=[],images:string[]=[];
+   const y=(v:number)=>n(page.height-v);
+   const blocks=page.blocks.slice();
+   if(i===0)blocks.push({type:'text',x:0,y:2,width:page.width,height:18,size:10,text:scheme?'AI MARKING SCHEME - NOT AN OFFICIAL SEC DOCUMENT':'AI PAPER - NOT AN OFFICIAL SEC DOCUMENT',font:'sans',bold:true,align:'center'});
+   for(const b of blocks){
+    if(signal.aborted)throw Error('Generation cancelled.');
+    if(b.type==='text'){
+     ctx.font=canvasFont(b);
+     const measure=(s:string)=>ctx.measureText(s).width;
+     const rows=layoutTextRows(b.text,b.width,measure),leading=b.size*1.16;
+     if(rows.length*leading>b.height+1)throw Error('Generated text does not fit its page area. No clipped examination was saved.');
+     for(const [j,row] of rows.entries()){
+      if(!row)continue;
+      ctx.font=canvasFont(b);const width=measure(row),x=b.x+(b.align==='center'?(b.width-width)/2:b.align==='right'?b.width-width:0),top=b.y+j*leading;
+      if(ansi(row)){commands.push('0 g BT /F'+fontId(b)+' '+n(b.size)+' Tf 1 0 0 1 '+n(x)+' '+y(top+b.size*.9)+' Tm <'+hex(row)+'> Tj ET');continue;}
+      // Preserve unsupported Unicode visually, but ordinary text, rules and answer fields remain vector PDF content.
+      const scale=3,w=Math.ceil(width+4),h=Math.ceil(b.size*1.4);
+      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#000';ctx.font=canvasFont(b);ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(row,1,0);
+      const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('Unicode text rendering failed.')),'image/jpeg',.95));
+      const data=new Uint8Array(await blob.arrayBuffer());rasterBytes+=data.length;if(rasterBytes>8_000_000)throw Error('Generated examination exceeds the account storage limit.');
+      const name='Im'+(images.length+1),id=add('<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>',data);images.push('/'+name+' '+id+' 0 R');
+      commands.push('q '+n(w)+' 0 0 '+n(h)+' '+n(x-1)+' '+y(top+h)+' cm /'+name+' Do Q');
+     }
+    }else{
+     const path=b.type==='line'?n(b.x)+' '+y(b.y)+' m '+n(b.x2)+' '+y(b.y2)+' l':b.type==='rect'?n(b.x)+' '+y(b.y+b.height)+' '+n(b.width)+' '+n(b.height)+' re':(()=>{
+      const x=b.x+b.width/2,cy=page.height-b.y-b.height/2,rx=b.width/2,ry=b.height/2,k=.5522847498;
+      return n(x+rx)+' '+n(cy)+' m '+[ [x+rx,cy+k*ry,x+k*rx,cy+ry,x,cy+ry],[x-k*rx,cy+ry,x-rx,cy+k*ry,x-rx,cy],[x-rx,cy-k*ry,x-k*rx,cy-ry,x,cy-ry],[x+k*rx,cy-ry,x+rx,cy-k*ry,x+rx,cy] ].map(v=>v.map(n).join(' ')+' c').join(' ')+' h';
+     })();
+     commands.push('q '+n(b.weight)+' w '+n(b.gray??0)+' G '+(b.type!=='line'&&b.fill!==undefined?n(b.fill)+' g '+path+' B':path+' S')+' Q');
+    }
+   }
+   const data=ascii(commands.join('\n')),content=add('<< /Length '+data.length+' >>',data);
+   pageIds.push(add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+n(page.width)+' '+n(page.height)+'] /Resources << /Font << '+fontResources+' >> /XObject << '+images.join(' ')+' >> >> /Contents '+content+' 0 R >>'));
   }
-  return makePdf(images);
+  objects[1]={head:'<< /Type /Pages /Count '+pageIds.length+' /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] >>'};
+  const pdf=encodePdf(objects);if(pdf.size>8_500_000)throw Error('Generated examination exceeds the account storage limit.');return pdf;
  }finally{canvas.width=1;canvas.height=1;}
 }
 export async function renderWholeExamPair(exam:WholeExam,signal:AbortSignal){
