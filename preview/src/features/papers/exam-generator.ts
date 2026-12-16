@@ -4,7 +4,7 @@ import {findCourseSpec,courseSpecUrl} from '../classes/course-catalogue.ts';
 import {findCurriculumSubject,resolveCurriculum} from '../../data/curriculum-cohorts.ts';
 import {schemeMatches,suggestedScheme,type PaperDocument} from './paper-catalogue.ts';
 import {fetchArchivePdf,openPdfData,openRenderedPdf,type RenderedPdf} from './pdf-renderer.ts';
-import {analyseExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,type ExamEvidence} from './exam-source-analysis.ts';
+import {analyseExamEvidence,indexExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,type ExamEvidence} from './exam-source-analysis.ts';
 
 export type ExamSlot={id:string;marks:number;style:string};
 export type ExamSection={title:string;instructions:string;choose:number;questions:ExamSlot[]};
@@ -175,12 +175,13 @@ export async function generateExam(input:{loadCurriculum?:(id:string,signal:Abor
  if(specText.length<150||specText.length>350000)throw Error('The course specification is missing or too large.');
  const primary=refs[0]!;
  const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label});
- const outcomes=await analyseExamEvidence('outcome','spec',specText,identity,request,signal,progress);
+ progress('Indexing all readable syllabus, question and marking evidence locally…');
+ const outcomes=indexExamEvidence('outcome','spec',specText);
  const questionEvidence:ExamEvidence[]=[],markingEvidence:ExamEvidence[]=[];
  for(const [i,ref] of refs.entries()){
   const source=String(pairs[i]!.paper.year);
-  questionEvidence.push(...await analyseExamEvidence('question',source,ref.paper,identity,request,signal,progress));
-  markingEvidence.push(...await analyseExamEvidence('marking',source,ref.scheme,identity,request,signal,progress));
+  questionEvidence.push(...indexExamEvidence('question',source,ref.paper));
+  markingEvidence.push(...indexExamEvidence('marking',source,ref.scheme));
  }
  const format=await analyseExamEvidence('format','selected-'+paper.year,primary.paper,identity,request,signal,progress);
  const selectedQuestions=questionEvidence.filter(e=>e.source===String(paper.year));
@@ -194,59 +195,50 @@ export async function generateExam(input:{loadCurriculum?:(id:string,signal:Abor
  const plan=await call(request,base+' Extract the exact structural blueprint from the selected paper and its marking scheme; do NOT invent a new format yet. Preserve question numbers, section headings, all choice rules, marks, duration and written instructions. Split independent equal-mark choice groups into distinct sections. Never guess missing marks or duration. If unsupported choice rules or essential media cannot be represented return {"unsupported":true}. Schema: {"minutes":120,"total":300,"instructions":"...","sections":[{"title":"Section A","instructions":"...","choose":2,"questions":[{"id":"1","marks":50,"style":"question type, subpart pattern and mark allocations, not the original question text"}]}]}.',structureContext,decodeExamPlan,signal);
  const blueprintReview=await call(request,base+' Audit whether this blueprint preserves ALL official structural evidence: duration, every slot, mark allocation, section choice, instructions and total. Reject unsupported rules, omissions or guessed values. Return {"pass":true} or {"pass":false}.',identity+'\nFORMAT EVIDENCE\n'+formatText+'\nBLUEPRINT\n'+JSON.stringify(plan),v=>isRecord(v)&&typeof v.pass==='boolean'?{pass:v.pass}:undefined,signal);
  if(!blueprintReview.pass)throw Error('The extracted format did not pass the blueprint audit.');
- const general=rankEvidence(markingEvidence.filter(e=>/general|all questions|principle|convention|instructions|deduction|penalty|carried forward|rounding|alternative/i.test(e.topic+' '+e.questionType)),paper.label);
+ const general=rankEvidence(markingEvidence.filter(e=>/general|all questions|principle|convention|instructions|deduction|penalty|carried forward|rounding|alternative/i.test(e.quote)),paper.label+' general instructions marking conventions');
  const rulesAllowed=general.length?general:markingEvidence;
  const ruleContext=evidenceContext(rulesAllowed,14000);
- const generalRules=await call(request,base+' Identify the subject-wide marking conventions actually supported by these scheme excerpts, prioritising the selected year if schemes differ. Write concise examiner instructions for the new scheme: marks are maxima, mutually exclusive bands and alternative methods are not additive. Include only source-backed rules (never invent a penalty or assume a generic grading system). Return {"rules":[{"id":"evidence id","instruction":"applicable general marking instruction"}]}.',identity+'\n'+ruleContext,v=>{
-  if(!isRecord(v)||!Array.isArray(v.rules)||v.rules.length>30)return;
+ const generalRules=await call(request,base+' Identify the subject-wide marking conventions actually supported by these scheme excerpts, prioritising the selected year if schemes differ. Write at most 12 concise examiner instructions (each at most 250 characters) for the new scheme: marks are maxima, mutually exclusive bands and alternative methods are not additive. Include only source-backed rules (never invent a penalty or assume a generic grading system). Return {"rules":[{"id":"evidence id","instruction":"applicable general marking instruction"}]}.',identity+'\n'+ruleContext,v=>{
+  if(!isRecord(v)||!Array.isArray(v.rules)||v.rules.length>12)return;
   const rules:{id:string;instruction:string}[]=[];
-  for(const r of v.rules){if(!isRecord(r)||typeof r.id!=='string'||!rulesAllowed.some(e=>e.id===r.id&&ruleContext.includes(JSON.stringify(e)))||!str(r.instruction,800))return;rules.push({id:r.id,instruction:r.instruction});}
+  for(const r of v.rules){if(!isRecord(r)||typeof r.id!=='string'||!rulesAllowed.some(e=>e.id===r.id&&ruleContext.includes(JSON.stringify(e)))||!str(r.instruction,250))return;rules.push({id:r.id,instruction:r.instruction});}
   return rules;
  },signal);
  const rawSource=refs.map(r=>r.paper).join('\n');
  const questions:ExamQuestion[]=[],usedOutcomes=new Set<string>(),usedPatterns=new Set<string>();
  const slots=plan.sections.flatMap(s=>s.questions);
  for(const [index,slot] of slots.entries()){
-  progress('Planning curriculum and marking for question '+(index+1)+' of '+slots.length+'…');
+  progress('Selecting source evidence for question '+(index+1)+' of '+slots.length+'…');
   const section=plan.sections.find(s=>s.questions.includes(slot))!;
   const query=section.title+' '+slot.style;
   const patterns=rankEvidence(questionEvidence.filter(e=>e.questionType.toLowerCase()!=='format'),query,usedPatterns);
-  const patternText=evidenceContext(patterns,4300);
+  const patternText=evidenceContext(patterns,3300);
   const allowedPatterns=patterns.filter(e=>patternText.includes(JSON.stringify(e)));
   const eligible=outcomes.filter(e=>!/^(oral only|coursework only|practical only|performance only)$/i.test(e.questionType));
   const rankedOutcomes=rankEvidence(eligible,query+' '+allowedPatterns.map(e=>e.topic+' '+e.questionType).join(' '),usedOutcomes);
-  const outcomeText=evidenceContext(rankedOutcomes,6500);
+  const outcomeText=evidenceContext(rankedOutcomes,4600);
   const allowedOutcomes=rankedOutcomes.filter(e=>outcomeText.includes(JSON.stringify(e)));
   const rankedMarking=rankEvidence(markingEvidence,query+' '+allowedPatterns.map(e=>e.topic+' '+e.questionType).join(' '));
-  const markingText=evidenceContext(rankedMarking,6500);
+  const markingText=evidenceContext(rankedMarking,4600);
   const allowedMarking=rankedMarking.filter(e=>markingText.includes(JSON.stringify(e)));
-  const assignment=await call(request,base+' Plan a fresh question for this slot before writing it. Select 1–3 past-question models matching the tested skills and structure (not to copy), 1–4 actual curriculum outcomes within the correct level and written component, and 1–5 marking rules/examples matching the question style and planned skill. Prefer unused outcomes and models, while respecting the blueprint. Outcomes need not have appeared before. Check exact mark ladders, examiner terminology, alternatives, rounding, consequential error, caps and partial-credit boundaries when supported; prioritise the selected year if schemes conflict. Choose compatible evidence across all three categories. Return {"questionIds":["..."],"outcomeIds":["..."],"markingIds":["..."]}.',identity+'\nSLOT '+JSON.stringify(slot)+'\nPAST QUESTION MODELS\n'+patternText+'\nCURRICULUM\n'+outcomeText+'\nMARKING EVIDENCE\n'+markingText,v=>{
-   if(!isRecord(v))return;
-   const patternIds=decodeEvidenceSelection({ids:v.questionIds},allowedPatterns,1,3);
-   const outcomeIds=decodeEvidenceSelection({ids:v.outcomeIds},allowedOutcomes,1,4);
-   const markingIds=decodeEvidenceSelection({ids:v.markingIds},allowedMarking,1,5);
-   return patternIds&&outcomeIds&&markingIds?{patternIds,outcomeIds,markingIds}:undefined;
-  },signal);
-  const {patternIds,outcomeIds,markingIds}=assignment;
-  const selectedPatterns=allowedPatterns.filter(e=>patternIds.includes(e.id));
-  const selectedOutcomes=allowedOutcomes.filter(e=>outcomeIds.includes(e.id));
-  const selectedMarking=allowedMarking.filter(e=>markingIds.includes(e.id));
-  const selectedEvidence=[...selectedPatterns,...selectedOutcomes,...selectedMarking];
-  const evidenceText=JSON.stringify(selectedEvidence);
   const conventions=JSON.stringify(generalRules.map(r=>r.instruction));
-  const context=identity+'\nSLOT '+JSON.stringify(slot)+'\nSECTION '+section.title+'\nPREVIOUS GENERATED TOPICS '+questions.map(q=>q.topic+' — '+q.outcome).join('; ').slice(0,1200)+'\nSELECTED VERIFIED EVIDENCE\n'+evidenceText+'\nGENERAL MARKING CONVENTIONS\n'+conventions;
+  const context=identity+'\nSLOT '+JSON.stringify(slot)+'\nSECTION '+section.title+'\nPREVIOUS GENERATED TOPICS '+questions.map(q=>q.topic+' — '+q.outcome).join('; ').slice(0,1000)+'\nPAST QUESTION MODELS\n'+patternText+'\nCURRICULUM SOURCE EXCERPTS\n'+outcomeText+'\nMARKING SOURCE EXCERPTS\n'+markingText+'\nGENERAL MARKING CONVENTIONS\n'+conventions;
   if(context.length>20500)throw Error('The evidence for question '+slot.id+' exceeds the safe request limit.');
   let accepted:ExamQuestion|undefined,rejection='';
   for(let attempt=0;attempt<3&&!accepted;attempt++){
    progress('Writing and independently checking question '+(index+1)+' of '+slots.length+'…');
-   const candidate=await call(request,base+' Act as an expert examiner for this specific subject and level. Write a fully self-contained original question in the selected language. Match slot style and marks; use selected official outcomes as binding scope. Use a novel stimulus, reasoning path and combination of skills. Follow the actual selected subject marking evidence and conventions, including numeric partial-credit ladders and examiner terminology where supported. For each part, provide worked answer, allowable alternatives, explicit caps and conditions in markingNotes (use "No additional conditions" only when genuinely none). criteria are independent additive maxima; where the official scheme uses a mutually exclusive scale, create ONE criterion with the full maximum and bands containing the actual allowed marks including zero and maximum, with precise descriptors. Never add alternative methods/bands. Do not force a band scheme on a points scheme. Use appropriate essay/content/language criteria only if supported. Include the exact provided evidence IDs. No unavailable media or external texts. Return JSON {"id":"slot id","topic":"...","outcome":"short description","outcomeIds":["..."],"markingIds":["..."],"questionIds":["..."],"stimulus":"... or empty","parts":[{"label":"(a)","prompt":"...","marks":5,"answer":"...","criteria":[{"marks":5,"description":"...","bands":[{"marks":5,"description":"..."},{"marks":0,"description":"..."}]}],"markingNotes":"..."}]}. bands optional for additive criteria. '+(rejection?'Previous review rejected: '+rejection.slice(0,450):''),context,v=>{
+   const candidate=await call(request,base+' Act as an expert examiner for this specific subject and level. Write a fully self-contained original question in the selected language. First select compatible evidence IDs directly from the supplied source excerpts: 1–3 past-question models, 1–4 curriculum excerpts containing actual examinable outcomes and 1–5 marking excerpts containing applicable rules. Interpret the exact quoted text rather than assuming a source excerpt is an outcome or general rule. Exclude oral, practical and coursework-only material. Match slot style and marks; use the actual official outcomes as binding scope. Use a novel stimulus, reasoning path and combination of skills. Follow the actual selected subject marking evidence and conventions, including numeric partial-credit ladders and examiner terminology where supported. For each part, provide worked answer, allowable alternatives, explicit caps and conditions in markingNotes (use "No additional conditions" only when genuinely none). criteria are independent additive maxima; where the official scheme uses a mutually exclusive scale, create ONE criterion with the full maximum and bands containing the actual allowed marks including zero and maximum, with precise descriptors. Never add alternative methods/bands. Do not force a band scheme on a points scheme. Use appropriate essay/content/language criteria only if supported. Include only the exact IDs of the evidence you selected from each supplied category. No unavailable media or external texts. Return JSON {"id":"slot id","topic":"...","outcome":"short description","outcomeIds":["..."],"markingIds":["..."],"questionIds":["..."],"stimulus":"... or empty","parts":[{"label":"(a)","prompt":"...","marks":5,"answer":"...","criteria":[{"marks":5,"description":"...","bands":[{"marks":5,"description":"..."},{"marks":0,"description":"..."}]}],"markingNotes":"..."}]}. bands optional for additive criteria. '+(rejection?'Previous review rejected: '+rejection.slice(0,450):''),context,v=>{
     const q=decodeExamQuestion(v,slot);
     if(!q||!isRecord(v)||!q.parts.every(p=>p.markingNotes))return;
-    const matches=(value:unknown,ids:string[])=>Array.isArray(value)&&value.length===ids.length&&new Set(value).size===ids.length&&ids.every(id=>value.includes(id));
-    if(!matches(v.outcomeIds,outcomeIds)||!matches(v.markingIds,markingIds)||!matches(v.questionIds,patternIds))return;
-    return {...q,outcomeIds,markingIds,questionIds:patternIds};
+    const questionIds=decodeEvidenceSelection({ids:v.questionIds},allowedPatterns,1,3);
+    const outcomeIds=decodeEvidenceSelection({ids:v.outcomeIds},allowedOutcomes,1,4);
+    const markingIds=decodeEvidenceSelection({ids:v.markingIds},allowedMarking,1,5);
+    if(!questionIds||!outcomeIds||!markingIds)return;
+    return {...q,outcomeIds,markingIds,questionIds};
    },signal);
    if(resemblesSource(questionText(candidate),rawSource)||candidate.parts.some(p=>resemblesSource(p.prompt,rawSource))||questions.some(q=>resemblesSource(questionText(candidate),questionText(q)))){rejection='Question too similar to existing material.';continue;}
+   const selectedEvidence=[...allowedPatterns.filter(e=>candidate.questionIds?.includes(e.id)),...allowedOutcomes.filter(e=>candidate.outcomeIds?.includes(e.id)),...allowedMarking.filter(e=>candidate.markingIds?.includes(e.id))];
+   const evidenceText=JSON.stringify(selectedEvidence);
    const reviewContext=identity+'\nSLOT '+JSON.stringify(slot)+'\nVERIFIED EVIDENCE\n'+evidenceText+'\nMARKING CONVENTIONS\n'+conventions+'\nCANDIDATE\n'+JSON.stringify(candidate);
    if(reviewContext.length>21500){rejection='Candidate too long for complete independent review.';continue;}
    const review=await call(request,base+' Independently solve the generated question before reading the provided answer as authoritative. Audit each subpart against the exact outcome quotes and original scheme evidence. Verify scientific/mathematical accuracy, correct level, self-contained stimulus, originality beyond number/name changes, realistic difficulty, actual subject-specific marking logic, exact band values where applicable, caps, alternatives, rounding, consequential error where supported, and maximum marks. Do not give a generic pass. Return JSON {"solvable":true,"curriculum":true,"original":true,"difficulty":true,"marks":true,"markingLogic":true,"complete":true,"reason":"specific reason or verified summary"}. Each check must be independently true to accept.',reviewContext,v=>{
@@ -258,7 +250,7 @@ export async function generateExam(input:{loadCurriculum?:(id:string,signal:Abor
    if(review.pass)accepted=candidate;else rejection=review.reason;
   }
   if(!accepted)throw Error('Question '+slot.id+' failed originality or quality checks. No partial exam was published.');
-  outcomeIds.forEach(id=>usedOutcomes.add(id));patternIds.forEach(id=>usedPatterns.add(id));questions.push(accepted);
+  accepted.outcomeIds?.forEach(id=>usedOutcomes.add(id));accepted.questionIds?.forEach(id=>usedPatterns.add(id));questions.push(accepted);
  }
  progress('Checking whole-paper coverage and marking consistency…');
  const summary=questions.map(q=>({id:q.id,topic:q.topic,outcomeIds:q.outcomeIds,markingIds:q.markingIds,parts:q.parts.map(p=>({label:p.label,marks:p.marks}))}));
