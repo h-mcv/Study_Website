@@ -1,6 +1,6 @@
 {
   "code": "DC193",
-  "checked": "2026-12-15",
+  "checked": "2026-12-16",
   "facts": [
     {
       "label": "Award",
@@ -93,6 +93,42 @@
       "text": "EEG1009 uses the better of the combined coursework/examination result and the exam-only result, under the BEng programme rules.",
       "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
       "kind": "verified_summary"
+    },
+    {
+      "title": "Shared first-year audit",
+      "text": "The DCU registration advice table confirms ten compulsory modules totalling 60 ECTS, with 45–50 hours weekly estimated effort. Six have no formal examination weighting. The two year-long modules have detailed 2026/27 assessment components; other rows have verified aggregate splits, not full component tables.",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Engineering accreditation",
+      "text": "The November 2026 Engineers Ireland register lists Mechatronic Engineering BEng(Hons) for graduates 2013–2026 as CEng with further learning, Washington Accord and EUR-ACE. The register does not separately list a Mechatronic Engineering MEng title; ask DCU/Engineers Ireland how the integrated award is covered. These are educational standards, not automatic chartership, and later graduating cohorts need renewal confirmation.",
+      "source_url": "https://www.engineersireland.ie/LinkClick.aspx?fileticket=5gnb63-ktlg%3D&portalid=0&resourceView=1#page=9",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "QQI admission",
+      "text": "CAO lists any eligible major award with at least five distinctions plus a merit in 5N0556. Meeting requirements does not guarantee a quota offer.",
+      "source_url": "https://www.cao.ie/index.php?hei=dc&page=fetac_search2",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "2026 QQI quota",
+      "text": "Two approximate places; 390 QQI points cutoff in 2026.",
+      "source_url": "https://www.dcu.ie/studentrecruitment/qqi-fet-2026-entry",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fees and entry routes",
+      "text": "The course page currently displays €2,393 student contribution, full EU fee €6,679 and €23,800 non-EU year-one fee; integrated fifth year €7,000 EU or €19,900 non-EU. Confirm fee year and eligibility. Mature applications through CAO by 1 February; advanced entry advertised subject to qualifications.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechatronic-engineering",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Integrated route curriculum",
+      "text": "The 2026 prospectus differentiates year four integrated route (continued INTRA, research planning, robotics, entrepreneurship, simulation and management) from the BEng project. Fifth-year topics include machine learning, computer vision, automation, image processing, control, energy systems and the masters project. Exact credit tables not available.",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "kind": "verified_summary"
     }
   ],
   "details": [
@@ -107,12 +143,17 @@
     {
       "title": "Professional recognition",
       "value": "Engineers Ireland is named in programme regulations; check the current accredited award/cohort before enrolment."
+    },
+    {
+      "title": "First-year assessment audit",
+      "value": "All 10 shared compulsory modules, 60 ECTS and aggregate assessment splits; two detailed component tables checked."
     }
   ],
   "caveats": [
     "Current exact credits and assessment percentages for years 2–5 are outstanding.",
     "Integrated master's published classification adds to 90%; no invented correction.",
-    "Independent course-specific student experiences and verified current accreditation cohorts not established."
+    "Independent course-specific student experiences and verified current accreditation cohorts not established.",
+    "November 2026 accreditation register checked visually, but scope after 2026 graduation unverified. First-year splits audited; full component breakdowns verified for two modules. Current years 2–5 registration search endpoints inaccessible; later credits and assessments still missing."
   ],
   "modules": [
     {
@@ -122,12 +163,16 @@
       "ects": 5,
       "term": "Full year",
       "status": "core",
-      "source_url": "https://www.dcu.ie/getting-started",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EEG1000&yr=2027",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 70,
-        "exam": 30
-      }
+        "exam": 30,
+        "coursework": 70
+      },
+      "assessment": "Lifeskills portfolio 10%; career portfolio 10%; group research report 40%; reflective journal 10%; examination 30%.",
+      "assessment_split_verified": true,
+      "description": "125 hours; professional ethics, sustainability, communication and careers.",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -136,12 +181,16 @@
       "ects": 10,
       "term": "Full year",
       "status": "core",
-      "source_url": "https://www.dcu.ie/getting-started",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EEG1001&yr=2027",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "Individual/team project 36%; oral interview 7%; poster 7%; report 15%; drawing evaluation 35%.",
+      "assessment_split_verified": true,
+      "description": "250 hours; team electromechanical project, fabrication, CAD, drawing and laboratory skills; RC2 no August coursework resit.",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -153,9 +202,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 40,
-        "exam": 60
-      }
+        "exam": 60,
+        "coursework": 40
+      },
+      "assessment": "40% continuous assessment; 60% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -167,9 +218,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 40,
-        "exam": 60
-      }
+        "exam": 60,
+        "coursework": 40
+      },
+      "assessment": "40% continuous assessment; 60% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -181,9 +234,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -195,9 +250,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -209,9 +266,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -223,9 +282,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -237,9 +298,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 30,
-        "exam": 70
-      }
+        "exam": 70,
+        "coursework": 30
+      },
+      "assessment": "30% continuous assessment; 70% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 1,
@@ -251,9 +314,11 @@
       "source_url": "https://www.dcu.ie/getting-started",
       "cohort": "Published Getting Started table; verify registration",
       "exam_coursework": {
-        "coursework": 100,
-        "exam": 0
-      }
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% continuous assessment; 0% exam",
+      "assessment_split_verified": true
     },
     {
       "year": 2,
@@ -457,11 +522,129 @@
       "status": "core",
       "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechatronic-engineering",
       "cohort": "Indicative course page; exact registration status and credit allocation not confirmed"
+    },
+    {
+      "year": 4,
+      "title": "Robotics",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 4,
+      "title": "INTRA part 2",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 4,
+      "title": "Project Planning and Research",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 4,
+      "title": "Entrepreneurship for Engineers",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 4,
+      "title": "Mechanical Engineering Systems Simulation",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 4,
+      "title": "Introduction to Engineering Management",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 5,
+      "title": "Machine Learning",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 5,
+      "title": "Masters Project",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 5,
+      "title": "Image Processing and Analysis",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 5,
+      "title": "Computer Vision",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 5,
+      "title": "Manufacturing Automation",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 5,
+      "title": "Control Systems Analysis",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 5,
+      "title": "Mechatronic Systems Simulation and Control",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
+    },
+    {
+      "year": 5,
+      "title": "Advanced Sustainable Energy Systems",
+      "pathway": "Integrated MEng",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/",
+      "cohort": "2026 prospectus topic outline; credits not published"
     }
   ],
   "sources": [
     "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/mechatronic-engineering",
     "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
-    "https://www.dcu.ie/getting-started"
+    "https://www.dcu.ie/getting-started",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EEG1000&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EEG1001&yr=2027",
+    "https://www.engineersireland.ie/LinkClick.aspx?fileticket=5gnb63-ktlg%3D&portalid=0&resourceView=1#page=9",
+    "https://www.cao.ie/index.php?hei=dc&page=fetac_search2",
+    "https://www.dcu.ie/studentrecruitment/qqi-fet-2026-entry",
+    "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/97/"
   ]
 }
