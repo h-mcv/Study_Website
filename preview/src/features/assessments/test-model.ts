@@ -30,7 +30,7 @@ export function testTime(snapshot:LegacyStudySnapshot,subjectId:string,date:stri
 export function readEditableTests(snapshot:LegacyStudySnapshot){
  const all=rows(snapshot.exams);
  return all.flatMap(e=>{
-  if(!isRecord(e)||e.assessmentType!=='test'||!str(e.id)||unique(all,str(e.id))!==e||!Array.isArray(e.sittings)||e.sittings.length!==1||!isRecord(e.sittings[0]))return [];
+  if(!isRecord(e)||e.historical===true||e.assessmentType!=='test'||!str(e.id)||unique(all,str(e.id))!==e||!Array.isArray(e.sittings)||e.sittings.length!==1||!isRecord(e.sittings[0]))return [];
   const s=e.sittings[0];
   if(!courseworkSubjects(snapshot).some(x=>x.id===s.subjectId)||!str(e.name)||!readDate(s.date)||s.topics!==undefined&&(!Array.isArray(s.topics)||s.topics.some(t=>typeof t!=='string'))||s.topicsUnknown!==undefined&&typeof s.topicsUnknown!=='boolean')return [];
   const topicIds=Array.isArray(s.topics)?s.topics as string[]:[];

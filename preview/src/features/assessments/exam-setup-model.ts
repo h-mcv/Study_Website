@@ -45,7 +45,7 @@ export function examName(kind:unknown,name:unknown){return kind==='other'?str(na
 export function readEditableExamSchedules(snapshot:LegacyStudySnapshot): (ExamSetupCommand&{existingId:string;label:string})[]{
  const exams=rows(snapshot.exams),events=rows(snapshot.events),subjects=examSubjects(snapshot);
  return exams.flatMap(exam=>{
-  if(!isRecord(exam)||exam.officialSource||!str(exam.id)||unique(exams,str(exam.id))!==exam||exam.assessmentType==='test'||exam.kind==='test'||!readDate(exam.start)||!readDate(exam.end)||str(exam.end)<str(exam.start)||!Array.isArray(exam.sittings)||!exam.sittings.length)return [];
+  if(!isRecord(exam)||exam.historical===true||exam.officialSource||!str(exam.id)||unique(exams,str(exam.id))!==exam||exam.assessmentType==='test'||exam.kind==='test'||!readDate(exam.start)||!readDate(exam.end)||str(exam.end)<str(exam.start)||!Array.isArray(exam.sittings)||!exam.sittings.length)return [];
   const kind=examKinds.find(k=>k.id===exam.kind)?.id??'other',name=kind==='other'?str(exam.name):'';
   if(kind==='other'&&!label(name))return [];
   const sittings:ExamSittingDraft[]=[];
@@ -132,7 +132,7 @@ export function applyExamSetup(snapshot:LegacyStudySnapshot,command:ExamSetupCom
  // Check other saved examinations and explicit exam-linked study, not the
  // ordinary weekly class timetable that may be replaced during exam periods.
  for(const e of exams){
-  if(e===prior)continue;
+  if(e===prior||isRecord(e)&&e.historical===true)continue;
   if(!isRecord(e)||!Array.isArray(e.sittings))return {error:'An existing exam needs review before adding another.'};
   for(const s of e.sittings){
    if(!isRecord(s))return {error:'An existing exam sitting needs review.'};

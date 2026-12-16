@@ -71,7 +71,7 @@ export function readLegacyInsights(snapshot:LegacyStudySnapshot){
    if(!isRecord(sitting)||!text(sitting.subjectId)||!isRecord(sitting.result)){complete=false;continue;}
    const subjectId=text(sitting.subjectId),subject=name(subjectId,sitting.subjectName);
    const p=resultPercent(sitting.result);
-   if(p)observations.push({id:'exam:'+index+':'+i,subjectId,subject,date,dateEstimated:false,label:examLabel(exam,subject),...p,source:'exam',loggedMinutes:loggedMinutes(snapshot.studyPlans,subjectId,date)});
+   if(p)observations.push({id:'exam:'+index+':'+i,subjectId,subject,date,dateEstimated:exam.historical===true,label:examLabel(exam,subject),...p,source:'exam',loggedMinutes:exam.historical===true?null:loggedMinutes(snapshot.studyPlans,subjectId,date)});
    else{ignored++;complete=false;}
    if(subjectIds.has(subjectId)||duplicates.has(subjectId))complete=false;
    subjectIds.add(subjectId);

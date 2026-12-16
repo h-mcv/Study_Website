@@ -13,11 +13,13 @@ import {LegacyAssessmentResult} from './LegacyAssessmentResult';
 import {LegacyAssessmentTest} from './LegacyAssessmentTest';
 import {LegacyAssessmentWizard} from './LegacyAssessmentWizard';
 import {LegacyCoursework} from './LegacyCoursework';
+import {completedExam,ExamPeriodReview} from './ExamPeriodReview';
+import {schoolYearLabel} from './historical-results';
 import type {AssessmentProps} from './AssessmentsView';
 
-type Screen={kind:'info'|'new'}|{kind:'test'|'editTest'|'editExam'|'study'|'exam';key:string}|{kind:'result';key:string;subjectId:string};
+type Screen={kind:'info'|'new'}|{kind:'test'|'editTest'|'editExam'|'study'|'exam'|'review'|'schedule';key:string}|{kind:'result';key:string;subjectId:string};
 const modalIdentity=(a:Assessment)=>a.deletable?'id:'+a.id:'row:'+a.key;
-const empty={'Upcoming tests':'No upcoming tests.','Waiting for results':'No tests are waiting for results.','Completed tests':'No completed tests yet.','Exams':"Add the real exams you're building up to — Christmas/Summer exams, Mocks, JC/LC."};
+const empty={'Completed exams':'No completed exam periods yet.','Past results':'No historical results yet.','Upcoming tests':'No upcoming tests.','Waiting for results':'No tests are waiting for results.','Completed tests':'No completed tests yet.','Exams':"Add the real exams you're building up to — Christmas/Summer exams, Mocks, JC/LC."};
 export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,saveResult,saveCoursework,removeAssessment,photoRequest,saveMarkedExam,markedExamDemo,saveHistoricalResults,onGradePendingChange,savePrepProject,onPrepProjectPendingChange,searchTarget}:AssessmentProps&{searchTarget?:{kind:'test'|'exam';id:string;close:()=>void}}){
  const {assessments}=readAssessments(snapshot);
  const [screen,setScreen]=useState<Screen|null>(()=>searchTarget?{kind:searchTarget.kind,key:'id:'+searchTarget.id}:null);
@@ -32,7 +34,7 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
  const close=()=>{setScreen(null);searchTarget?.close();};
  function openResult(a:Assessment,s:Sitting){setScreen({kind:'result',key:modalIdentity(a),subjectId:s.subjectId});}
  function open(a:Assessment){
-  if(a.group==='Exams'){setScreen({kind:'exam',key:modalIdentity(a)});return;}
+  if(a.group==='Exams'){setScreen({kind:completedExam(a)?'review':'exam',key:modalIdentity(a)});return;}
   const sitting=a.sittings[0];
   if(!sitting)return;
   if((sitting.result||sittingPassed(sitting))&&sitting.editable&&saveResult)openResult(a,sitting);
@@ -45,17 +47,17 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
   catch{setMessage('Assessment could not be deleted.');}finally{setRemoving(false);}
  }
  function group(title:keyof typeof empty){
-  const found=assessments.filter(a=>a.group===title),items=title==='Completed tests'?[...found].reverse():found;
+  const found=assessments.filter(a=>title==='Completed exams'?completedExam(a):title==='Exams'?a.group==='Exams'&&!completedExam(a):a.group===title),items=title==='Completed tests'||title==='Completed exams'||title==='Past results'?[...found].reverse():found;
   return <section className="card side-note parity-assessment-group" aria-label={title}>
    <div className="section-title"><h2>{title}</h2>{title==='Exams'?<NativeButton className="button icon assessment-info" type="button" aria-label="How exam study time works" onClick={()=>setScreen({kind:'info'})}>ⓘ</NativeButton>:<span className="count">{items.length}</span>}</div>
    <div className="holiday-list">{items.length?items.map(a=>{
-    const points=variant==='lc'?examPoints(snapshot,a.id):null;
-    const dates=a.start&&a.end?assessmentDate(a.start)+(a.end!==a.start?' – '+assessmentDate(a.end):''):'No date set';
+    const points=variant==='lc'?examPoints(snapshot,a.id,completedExam(a)):null;
+    const dates=a.historical&&a.schoolYear!==null?schoolYearLabel(a.schoolYear)+(a.yearGroup?' · '+a.yearGroup:''):a.start&&a.end?assessmentDate(a.start)+(a.end!==a.start?' – '+assessmentDate(a.end):''):'No date set';
     const noteCount=a.sittings.filter(s=>s.notes).length;
     return <div key={a.key} className="holiday-row" onClick={()=>open(a)}>
      <NativeButton type="button" className="assessment-row-open" onClick={event=>{event.stopPropagation();open(a);}} disabled={removing||a.group!=='Exams'&&!a.sittings.length}>
       <strong>{a.name}</strong><span>{dates} · {a.sittings.length} subject{a.sittings.length===1?'':'s'}{title==='Exams'&&noteCount?' · '+noteCount+' with notes':''}</span>
-      {title==='Exams'&&a.sittings.length>0&&<div className="small">{a.sittings.map(s=><div key={s.key}>{s.officialSessions.length?s.officialSessions.map(p=><div key={p.id}>{p.title} · {assessmentDate(p.date)} · {p.start}–{p.end}</div>):<>{s.subject} · {assessmentDate(s.date)} · {s.time||'—'}{s.end?'–'+s.end:''}</>}</div>)}</div>}
+      {title==='Completed exams'&&<div className="small">All results submitted · Open exam review</div>}{title==='Past results'&&<div className="small">{a.sittings[0]?.subject} · {a.sittings[0]?.result?.percent??'—'}%</div>}{title==='Exams'&&a.sittings.length>0&&<div className="small">{a.sittings.map(s=><div key={s.key}>{s.officialSessions.length?s.officialSessions.map(p=><div key={p.id}>{p.title} · {assessmentDate(p.date)} · {p.start}–{p.end}</div>):<>{s.subject} · {assessmentDate(s.date)} · {s.time||'—'}{s.end?'–'+s.end:''}</>}</div>)}</div>}
      </NativeButton>
      {a.group!=='Exams'&&editTests.some(t=>t.id===a.id)&&<NativeButton type="button" className="button ghost" disabled={removing} aria-label={'Edit test '+a.name} onClick={event=>{event.stopPropagation();setScreen({kind:'editTest',key:modalIdentity(a)});}}>Edit</NativeButton>}
      {points&&<span className={'pill'+(points.status==='ready'?' good':'')}>{examPointsLabel(points)}</span>}
@@ -68,10 +70,11 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
  const dialogs=<>
   {screen?.kind==='info'&&<AssessmentDialog title="How exam study time works" close={close} actions={<NativeButton type="button" className="button" onClick={close}>Close</NativeButton>}><p>Add an exam and its subjects get extra weight in your study blocks as it gets closer, tapering off to light review in exam week.</p></AssessmentDialog>}
   {current&&screen?.kind==='test'&&current.sittings[0]&&<LegacyAssessmentTest snapshot={snapshot} sitting={current.sittings[0]} close={close} {...(editTests.some(t=>t.id===current.id)?{edit:()=>setScreen({kind:'editTest',key:modalIdentity(current)})}:{})} {...(saveResult&&current.sittings[0].editable?{enterResult:()=>openResult(current,current.sittings[0]!)}:{})}/>}
-  {current&&screen?.kind==='exam'&&<LegacyAssessmentSchedule snapshot={snapshot} assessment={current} close={close} {...(current.deletable&&saveEvent?{saveEvent}:{})} {...(editExams.some(e=>e.existingId===current.id)?{edit:()=>setScreen({kind:'editExam',key:modalIdentity(current)}),addStudy:()=>setScreen({kind:'study',key:modalIdentity(current)})}:{})} {...(saveResult?{openResult:s=>openResult(current,s)}:{})}/>}
-  {current&&currentSitting&&screen?.kind==='result'&&saveResult&&<LegacyAssessmentResult key={current.id+':'+currentSitting.subjectId} examId={current.id} sitting={currentSitting} snapshot={snapshot} examName={current.name} save={saveResult} {...(saveMarkedExam?{saveMarkedExam}:{})} {...(photoRequest?{photoRequest}:{})} markedExamDemo={markedExamDemo===true} close={close} onSaved={()=>setScreen({kind:current.group==='Exams'?'exam':'test',key:modalIdentity(current)})}/>}
+  {current&&(screen?.kind==='exam'||screen?.kind==='schedule')&&<LegacyAssessmentSchedule snapshot={snapshot} assessment={current} close={close} {...(current.deletable&&saveEvent?{saveEvent}:{})} {...(editExams.some(e=>e.existingId===current.id)?{edit:()=>setScreen({kind:'editExam',key:modalIdentity(current)}),addStudy:()=>setScreen({kind:'study',key:modalIdentity(current)})}:{})} {...(saveResult?{openResult:s=>openResult(current,s)}:{})}/>}
+  {current&&currentSitting&&screen?.kind==='result'&&saveResult&&<LegacyAssessmentResult key={current.id+':'+currentSitting.subjectId} examId={current.id} sitting={currentSitting} snapshot={snapshot} examName={current.name} save={saveResult} {...(saveMarkedExam?{saveMarkedExam}:{})} {...(photoRequest?{photoRequest}:{})} markedExamDemo={markedExamDemo===true} close={close} onSaved={()=>{if(current.historical)close();else setScreen({kind:current.group==='Exams'?'review':'test',key:modalIdentity(current)});}}/>}
   {(screen?.kind==='new'||test||exam)&&<LegacyAssessmentWizard snapshot={snapshot} close={close} {...(saveTest?{saveTest}:{})} {...(saveExamSetup?{saveExam:saveExamSetup}:{})} {...(saveHistoricalResults?{saveHistoricalResults}:{})} {...(photoRequest?{photoRequest}:{})} {...(test?{test}:{})} {...(exam?{exam}:{})} studyOnly={screen?.kind==='study'}/>}
  </>;
+ if(current&&screen?.kind==='review'){if(!completedExam(current))return <LegacyAssessmentSchedule snapshot={snapshot} assessment={current} close={close} {...(editExams.some(e=>e.existingId===current.id)?{edit:()=>setScreen({kind:'editExam',key:modalIdentity(current)})}:{})} {...(saveResult?{openResult:s=>openResult(current,s)}:{})} {...(saveEvent?{saveEvent}:{})}/>;return <ExamPeriodReview snapshot={snapshot} assessment={current} close={close} openSchedule={()=>setScreen({kind:'schedule',key:modalIdentity(current)})} {...(editExams.some(e=>e.existingId===current.id)?{edit:()=>setScreen({kind:'editExam',key:modalIdentity(current)})}:{})} {...(saveResult?{openResult:s=>openResult(current,s)}:{})}/>;}
  if(searchTarget)return current?dialogs:<AssessmentDialog title="Assessment unavailable" close={close}><p>This assessment could not be opened.</p></AssessmentDialog>;
  const section=new URLSearchParams(location.search).get('section');
  if(section==='coursework')return <section className="parity-landing legacy-assessments">
@@ -80,8 +83,8 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
   <PrepProjects snapshot={snapshot} onPendingChange={onPrepProjectPendingChange} {...(savePrepProject?{save:savePrepProject}:{})}/>
  </section>;
  return <section className="parity-landing parity-assessments legacy-assessments" aria-label="Saved assessments">
-  <div className="page-header"><div><h1>Tests and Exams</h1><p className="muted">Everything you're being assessed on, from class tests to state exams.</p></div>{(saveTest||saveExamSetup)&&<NativeButton type="button" className="button primary" disabled={pending} onClick={()=>setScreen({kind:'new'})}>＋ Add a test or exam</NativeButton>}</div>
-  <div className="tests-exams-columns"><div className="tests-exams-column">{group('Upcoming tests')}{group('Waiting for results')}{group('Completed tests')}</div><div className="tests-exams-column">{group('Exams')}</div></div>
+  <div className="page-header"><div><h1>Tests and Exams</h1><p className="muted">Everything you're being assessed on, from class tests to state exams.</p></div>{(saveTest||saveExamSetup||saveHistoricalResults)&&<NativeButton type="button" className="button primary" disabled={pending} onClick={()=>setScreen({kind:'new'})}>＋ Add a test or exam</NativeButton>}</div>
+  <div className="tests-exams-columns"><div className="tests-exams-column">{group('Upcoming tests')}{group('Waiting for results')}{group('Completed tests')}</div><div className="tests-exams-column">{group('Exams')}{group('Completed exams')}{group('Past results')}</div></div>
   {message&&<p role="status">{message}</p>}
   <LegacyCoursework snapshot={snapshot} onPendingChange={setCourseworkPending} {...(saveCoursework?{save:saveCoursework}:{})}/>
   {dialogs}

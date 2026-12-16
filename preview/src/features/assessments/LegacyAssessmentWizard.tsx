@@ -11,20 +11,23 @@ import {readEditableTests,testTime,type TestCommand} from './test-model';
 import {assessmentSubjectColor} from './legacy-assessment-display';
 import {ExamPhotoImport} from './ExamPhotoImport';
 import {examPhotoDraft,type PhotoRow} from './exam-photo-model';
+import {HistoricalResultsWizard} from './HistoricalResultsWizard';
+import type {HistoricalResultsInput} from './historical-results';
 import {todayInIreland} from './assessment-model';
 
 function WizardBack({go,disabled=false}:{go:()=>void;disabled?:boolean}){return <NativeButton type="button" className="button ghost" onClick={go} disabled={disabled}>← Back</NativeButton>;}
 type EditableTest=ReturnType<typeof readEditableTests>[number];
 type EditableExam=ReturnType<typeof readEditableExamSchedules>[number];
-export function LegacyAssessmentWizard({snapshot,close,saveTest,saveExam,photoRequest,test,exam,studyOnly}:{snapshot:LegacyStudySnapshot;close:()=>void;saveTest?:(command:TestCommand)=>Promise<boolean>;saveExam?:(command:ExamSetupCommand)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;test?:EditableTest;exam?:EditableExam;studyOnly:boolean}){
- const [mode,setMode]=useState<'choose'|'photo'|'test'|'exam'>(test?'test':exam?'exam':'choose');
+export function LegacyAssessmentWizard({snapshot,close,saveTest,saveExam,photoRequest,test,exam,studyOnly,saveHistoricalResults}:{snapshot:LegacyStudySnapshot;close:()=>void;saveTest?:(command:TestCommand)=>Promise<boolean>;saveExam?:(command:ExamSetupCommand)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;test?:EditableTest;exam?:EditableExam;studyOnly:boolean;saveHistoricalResults?:(input:HistoricalResultsInput)=>Promise<boolean>}){
+ const [mode,setMode]=useState<'choose'|'photo'|'test'|'exam'|'past'>(test?'test':exam?'exam':'choose');
  const [photo,setPhoto]=useState<PhotoRow[]|null>(null);
+ if(mode==='past'&&saveHistoricalResults)return <HistoricalResultsWizard snapshot={snapshot} save={saveHistoricalResults} close={close} back={()=>setMode('choose')}/>;
  if(mode==='exam'&&saveExam)return <LegacyExamWizard snapshot={snapshot} close={close} back={()=>{setPhoto(null);setMode('choose');}} save={saveExam} {...(exam?{exam}:{})} studyOnly={studyOnly} imported={photo?examPhotoDraft(photo,examSubjects(snapshot),todayInIreland()):null}/>;
  if(mode==='test'&&saveTest)return <LegacyTestWizard snapshot={snapshot} close={close} back={()=>setMode('choose')} save={saveTest} {...(test?{test}:{})}/>;
  if(mode==='photo'&&photoRequest)return <AssessmentDialog title="Add a test or exam" close={close} actions={<WizardBack go={()=>setMode('choose')}/>}><ExamPhotoImport request={photoRequest} onUse={rows=>{setPhoto(rows);setMode('exam');}}/></AssessmentDialog>;
  return <AssessmentDialog title="Add a test or exam" close={close} actions={photoRequest&&saveExam?<NativeButton type="button" className="button ghost" onClick={()=>setMode('photo')}>📷 Set up with a photo instead</NativeButton>:null}>
   <WizardStep symbol="📝" title="Is this a test or an exam?"><p>Exams cover a period with several subjects sitting at different times. A test is one subject, one day.</p>
-   <div className="type-picker">{saveTest&&<NativeButton type="button" className="type-option" onClick={()=>setMode('test')}>Test</NativeButton>}{saveExam&&<NativeButton type="button" className="type-option" onClick={()=>setMode('exam')}>Exam</NativeButton>}</div>
+   <div className="type-picker">{saveTest&&<NativeButton type="button" className="type-option" onClick={()=>setMode('test')}>Test</NativeButton>}{saveExam&&<NativeButton type="button" className="type-option" onClick={()=>setMode('exam')}>Exam</NativeButton>}{saveHistoricalResults&&<NativeButton type="button" className="type-option" onClick={()=>setMode('past')}>Past test / exam</NativeButton>}</div>
   </WizardStep>
  </AssessmentDialog>;
 }

@@ -25,7 +25,7 @@ export function LegacyAssessmentResult({examId,sitting,save,close,onSaved,snapsh
   if(busy||attachmentOpen)return;
   if(!clear&&!kind){setError('Choose how this is graded.');return;}
   const p=unknown?null:percent.trim()?Number(percent):null;
-  const input:ResultInput=kind==='lc'?{markingType:'lc',level,band:Number(band),percent:p,notes}:kind==='jc'?{markingType:'jc',jcGrade:jc,percent:p,notes}:{markingType:'letter',letter,percent:p,notes};
+  const input:ResultInput=kind==='lc'?{markingType:'lc',level,band:Number(band),percent:p,notes}:kind==='jc'?{markingType:'jc',jcGrade:jc,percent:p,notes}:kind==='percent'?{markingType:'percent',percent:p,notes}:{markingType:'letter',letter,percent:p,notes};
   const problem=clear?null:validateResult(input);
   if(problem){setError(problem);return;}
   const topicOutcomes=Object.entries(outcomes).map(([topicId,outcome])=>({topicId,outcome}));
@@ -41,7 +41,7 @@ export function LegacyAssessmentResult({examId,sitting,save,close,onSaved,snapsh
   <NativeButton type="submit" className="button primary" form={prefix+'form'} disabled={busy||clearing||attachmentOpen}>Save result</NativeButton>
  </>}><form id={prefix+'form'} className="form-grid" onSubmit={e=>{e.preventDefault();void submit();}}>
   <div className="field span-2"><label htmlFor={prefix+'kind'}>How is this graded?</label><NativeSelect id={prefix+'kind'} value={kind} onChange={e=>setKind(e.target.value)} disabled={busy}>
-   <option value="">Choose one...</option><option value="letter">Letter grade</option><option value="lc">Leaving Cert (H/O)</option><option value="jc">Junior Cycle</option>
+   <option value="">Choose one...</option><option value="percent">Percentage only</option><option value="letter">Letter grade</option><option value="lc">Leaving Cert (H/O)</option><option value="jc">Junior Cycle</option>
   </NativeSelect></div>
   {kind==='letter'&&<div className="field span-2"><label htmlFor={prefix+'letter'}>Grade</label><NativeSelect id={prefix+'letter'} value={letter} onChange={e=>setLetter(e.target.value)} disabled={busy}>{['A','B','C','D','E','F'].map(grade=><option key={grade}>{grade}</option>)}</NativeSelect></div>}
   {kind==='lc'&&<><div className="field"><label htmlFor={prefix+'level'}>Level</label><NativeSelect id={prefix+'level'} value={level} onChange={e=>setLevel(e.target.value==='O'?'O':'H')} disabled={busy}><option value="H">Higher</option><option value="O">Ordinary</option></NativeSelect></div>

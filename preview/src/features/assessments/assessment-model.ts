@@ -4,7 +4,7 @@ import {officialSessions} from './official-exam-import.ts';
 import {invalidatePlans} from '../classes/class-topic-commands.ts';
 
 export const jcGrades=[['distinction','Distinction',85,100],['higherMerit','Higher Merit',70,84],['merit','Merit',55,69],['achieved','Achieved',40,54],['partiallyAchieved','Partially Achieved',20,39],['notGraded','Not Graded',0,19]] as const;
-export type Grade={markingType:'letter';letter:string}|{markingType:'lc';level:'H'|'O';band:number}|{markingType:'jc';jcGrade:string};
+export type Grade={markingType:'percent'}|{markingType:'letter';letter:string}|{markingType:'lc';level:'H'|'O';band:number}|{markingType:'jc';jcGrade:string};
 export type ResultInput=Grade&{percent:number|null;notes:string};
 export type ResultCommand={examId:string;subjectId:string;result:ResultInput|null;topicOutcomes?:readonly {topicId:string;outcome:TopicOutcome}[]};
 export type TopicOutcome='right'|'mixed'|'wrong';
@@ -31,8 +31,9 @@ export function readAssessments(snapshot:LegacyStudySnapshot,today=todayInIrelan
   const id=text(e.id),sittings=rows(e.sittings),test=e.assessmentType==='test';
   const date=readDate(e.start)??readDate(e.end);
   const completed=test&&isRecord(sittings[0])&&isRecord(sittings[0].result);
-  const group=test?(completed?'Completed tests':date&&date<today?'Waiting for results':'Upcoming tests'):'Exams';
-  return [{key:String(index),id,deletable:!!id&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&Array.isArray(e.sittings),official:typeof e.officialSource==='string',name:text(e.name)||({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[text(e.kind)]||(test?'Test':'Exam'),start:readDate(e.start),end:readDate(e.end),group,sittings:sittings.flatMap((s,i)=>{
+  const historical=e.historical===true;
+  const group=historical?'Past results':test?(completed?'Completed tests':date&&date<today?'Waiting for results':'Upcoming tests'):'Exams';
+  return [{key:String(index),id,historical,schoolYear:typeof e.schoolYear==='number'?e.schoolYear:null,yearGroup:text(e.yearGroup),deletable:!!id&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&Array.isArray(e.sittings),official:typeof e.officialSource==='string',name:text(e.name)||({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[text(e.kind)]||(test?'Test':'Exam'),start:readDate(e.start),end:readDate(e.end),group,sittings:sittings.flatMap((s,i)=>{
    if(!isRecord(s))return [];
    const subjectId=text(s.subjectId),result=isRecord(s.result)?s.result:null;
    const papers=typeof e.officialYear==='number'?officialSessions(s.officialSessions,e.officialYear)??[]:[];
@@ -45,6 +46,7 @@ export function readAssessments(snapshot:LegacyStudySnapshot,today=todayInIrelan
 export function validateResult(input:ResultInput):string|null{
  if(typeof input.notes!=='string'||input.notes.length>5000)return 'Use notes of up to 5,000 characters.';
  const p=input.percent;if(p!==null&&(typeof p!=='number'||!Number.isFinite(p)||p<0||p>100))return 'Percentage must be from 0 to 100.';
+ if(input.markingType==='percent')return p===null?'Enter a percentage.':null;
  if(input.markingType==='letter')return ['A','B','C','D','E','F'].includes(input.letter)?null:'Choose a letter grade.';
  if(input.markingType==='lc'){
   if(!['H','O'].includes(input.level)||!Number.isInteger(input.band)||input.band<1||input.band>8)return 'Choose a valid Leaving Certificate grade.';

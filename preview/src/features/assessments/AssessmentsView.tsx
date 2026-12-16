@@ -23,8 +23,10 @@ import {PrepProjects} from '../exam-prep/PrepProjects';
 import type {PrepProjectSave} from '../exam-prep/prep-projects';
 import {type createStudyAiJson} from '../../data/study-ai-json';
 import {MarkedExamUpload} from './MarkedExamUpload';
+import {HistoricalResultsWizard} from './HistoricalResultsWizard';
+import type {HistoricalResultsInput} from './historical-results';
 import type {MarkedExamInput} from './marked-exam-model';
-export type AssessmentProps={saveMarkedExam?:(input:MarkedExamInput)=>Promise<boolean>;markedExamDemo?:boolean;snapshot:LegacyStudySnapshot;saveEvent?:SavePlanner;saveCalendar?:(command:CalendarCommand)=>Promise<boolean>;onCalendarPendingChange?:((pending:boolean)=>void)|undefined;savePrepProject?:PrepProjectSave;onPrepProjectPendingChange?:((pending:boolean)=>void)|undefined;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>;saveTopicOutcome?:(command:TopicOutcomeCommand)=>Promise<boolean>;saveExamSetup?:(command:ExamSetupCommand)=>Promise<boolean>;removeAssessment?:(id:string)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onGradePendingChange?:((pending:boolean)=>void)|undefined};
+export type AssessmentProps={saveHistoricalResults?:(input:HistoricalResultsInput)=>Promise<boolean>;saveMarkedExam?:(input:MarkedExamInput)=>Promise<boolean>;markedExamDemo?:boolean;snapshot:LegacyStudySnapshot;saveEvent?:SavePlanner;saveCalendar?:(command:CalendarCommand)=>Promise<boolean>;onCalendarPendingChange?:((pending:boolean)=>void)|undefined;savePrepProject?:PrepProjectSave;onPrepProjectPendingChange?:((pending:boolean)=>void)|undefined;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>;saveTopicOutcome?:(command:TopicOutcomeCommand)=>Promise<boolean>;saveExamSetup?:(command:ExamSetupCommand)=>Promise<boolean>;removeAssessment?:(id:string)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onGradePendingChange?:((pending:boolean)=>void)|undefined};
 type Assessment=ReturnType<typeof readAssessments>['assessments'][number];
 type Sitting=Assessment['sittings'][number];
 function TopicOutcomes({exam,sitting,save}:{exam:Assessment;sitting:Sitting;save?: (command:TopicOutcomeCommand)=>Promise<boolean>}){
@@ -44,11 +46,12 @@ export function AssessmentsView(props:AssessmentProps){
  useOfficialExamImport(props.snapshot,props.saveExamSetup);
  return useContext(ParityContext)?<LegacyAssessments {...props}/>:<WorkspaceAssessments {...props}/>;
 }
-function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange,saveMarkedExam,markedExamDemo}:AssessmentProps){
+function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange,saveMarkedExam,markedExamDemo,saveHistoricalResults}:AssessmentProps){
  const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);const [removing,setRemoving]=useState(false),[removeMessage,setRemoveMessage]=useState('');
  const [testPending,setTestPending]=useState(false),[examPending,setExamPending]=useState(false),[courseworkPending,setCourseworkPending]=useState(false);
  const [attachmentOpen,setAttachmentOpen]=useState(false);
- const pending=attachmentOpen||editing!==null||removing||testPending||examPending||courseworkPending;
+ const [pastOpen,setPastOpen]=useState(false);
+ const pending=pastOpen||attachmentOpen||editing!==null||removing||testPending||examPending||courseworkPending;
  const [scheduleId,setScheduleId]=useState<string|null>(null),[requestedExam,setRequestedExam]=useState<{id:string;step:0|2;sequence:number}|null>(null);
  const editableSchedules=saveExamSetup?readEditableExamSchedules(snapshot):[];
  const scheduleEditable=!!scheduleId&&editableSchedules.some(item=>item.existingId===scheduleId);
@@ -69,9 +72,10 @@ function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveT
  }
  return <section className="sl-stack" aria-label="Saved assessments">
  <p>Review your existing tests, examinations and coursework. {saveResult?'Result edits save to your verified account.':'This backup is read-only.'}</p>
+ {saveHistoricalResults&&<Button disabled={pending} onClick={()=>setPastOpen(true)}>Add past test / exam</Button>}{pastOpen&&saveHistoricalResults&&<HistoricalResultsWizard snapshot={snapshot} save={saveHistoricalResults} close={()=>setPastOpen(false)} back={()=>setPastOpen(false)}/>}
  {saveTest&&<TestEditor snapshot={snapshot} save={saveTest} onPendingChange={setTestPending}/>}
  {saveExamSetup&&<ExamSetup key={requestedExam?.sequence??0} initialExamId={requestedExam?.id} initialStep={requestedExam?.step} snapshot={snapshot} save={saveExamSetup} onPendingChange={setExamPending} {...(photoRequest?{photoRequest}:{})}/>}
- <div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams'].map(groupSection)}</div>
+ <div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams','Past results'].map(groupSection)}</div>
  {scheduleId&&<ExamSchedule key={scheduleId} snapshot={snapshot} examId={scheduleId} close={()=>setScheduleId(null)} {...(scheduleEditable&&!pending?{onEdit:()=>editSchedule(scheduleId,0),onAddStudy:()=>editSchedule(scheduleId,2)}:{})}/>}
  {removeMessage&&<p role="status">{removeMessage}</p>}
  <Coursework snapshot={snapshot} onPendingChange={setCourseworkPending} {...(saveCoursework?{save:saveCoursework}:{})}/><PrepProjects snapshot={snapshot} {...(savePrepProject?{save:savePrepProject}:{})} onPendingChange={onPrepProjectPendingChange}/></section>;

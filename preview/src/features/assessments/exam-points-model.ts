@@ -3,10 +3,10 @@ import {caoPoints,gradePoints} from '../cao/points.ts';
 type ExamPointsRow={id:string;name:string;grade:string;points:number|null;bonus:boolean;counted:boolean};
 export type ExamPoints={status:'ready'|'pending'|'review';rows:ExamPointsRow[];done:number;total:number|null;countedCount:number};
 const rows=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
-export function examPoints(snapshot:LegacyStudySnapshot,examId:string):ExamPoints|null{
+export function examPoints(snapshot:LegacyStudySnapshot,examId:string,includeSchoolPeriods=false):ExamPoints|null{
  const exams=rows(snapshot.exams).filter(e=>isRecord(e)&&e.id===examId);
  const exam=exams.length===1&&isRecord(exams[0])?exams[0]:null;
- if(!exam||exam.assessmentType==='test'||!['lc','mock'].includes(String(exam.kind))||!Array.isArray(exam.sittings)||!exam.sittings.length)return null;
+ if(!exam||exam.assessmentType==='test'||exam.historical===true||(!includeSchoolPeriods&&!['lc','mock'].includes(String(exam.kind)))||!Array.isArray(exam.sittings)||!exam.sittings.length)return null;
  const subjects=rows(snapshot.subjects),result:ExamPointsRow[]=[],seen=new Set<string>();
  let done=0,invalid=false,mathsCount=0;
  for(const [index,sitting] of exam.sittings.entries()){
