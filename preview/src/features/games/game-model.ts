@@ -63,17 +63,31 @@ function addTile(tiles:readonly number[],random:Random){
  return next;
 }
 export function start2048(random:Random=Math.random):GridState{return {tiles:addTile(addTile(Array<number>(16).fill(0),random),random),score:0};}
-export function move2048(state:GridState,direction:Direction,random:Random=Math.random):GridState{
- if(state.tiles.length!==16)throw Error('Invalid grid.');
- const tiles=[...state.tiles];let points=0;
+export type TileMotion={from:number;to:number;value:number};
+/** One deterministic plan drives both rules and animation. Every original tile
+ * has exactly one destination, and a merged tile cannot merge again this turn. */
+export function plan2048(tiles:readonly number[],direction:Direction){
+ if(tiles.length!==16)throw Error('Invalid grid.');
+ const result=Array<number>(16).fill(0),motions:TileMotion[]=[],merged:number[]=[];
+ let points=0;
  for(let n=0;n<4;n++){
   let indices=Array.from({length:4},(_,i)=>direction==='left'||direction==='right'?4*n+i:4*i+n);
   if(direction==='right'||direction==='down')indices=indices.reverse();
-  const result=slideRow(indices.map(i=>state.tiles[i]!));points+=result.points;
-  indices.forEach((index,i)=>{tiles[index]=result.row[i]!;});
+  const sources=indices.filter(i=>tiles[i]!==0);
+  let dest=0;
+  for(let i=0;i<sources.length;i++){
+   const from=sources[i]!,to=indices[dest++]!,value=tiles[from]!;
+   motions.push({from,to,value});
+   if(i+1<sources.length&&tiles[sources[i+1]!]===value){
+    motions.push({from:sources[++i]!,to,value});result[to]=value*2;points+=value*2;merged.push(to);
+   }else result[to]=value;
+  }
  }
- if(tiles.every((value,i)=>value===state.tiles[i]))return state;
- return {tiles:addTile(tiles,random),score:state.score+points};
+ return {tiles:result,motions,merged,points,changed:result.some((v,i)=>v!==tiles[i])};
+}
+export function move2048(state:GridState,direction:Direction,random:Random=Math.random):GridState{
+ const plan=plan2048(state.tiles,direction);
+ return plan.changed?{tiles:addTile(plan.tiles,random),score:state.score+plan.points}:state;
 }
 export function canMove2048(tiles:readonly number[]){
  return tiles.some((value,i)=>value===0||(i%4!==3&&tiles[i+1]===value)||(i<12&&tiles[i+4]===value));
