@@ -179,23 +179,30 @@ try{
  await page.getByRole('button',{name:'▶ Start Study Mode'}).click();
  const setup=page.getByRole('dialog',{name:'Start Study Mode'});
  await setup.getByRole('button',{name:'30 min',exact:true}).click();
+ await setup.getByLabel('Subjects for this session',{exact:true}).selectOption('spanish');
  assert.equal(await setup.getByText('Experimental recall scheduling',{exact:true}).count(),0,'Advanced settings must be hidden initially');
  await setup.getByRole('button',{name:'Start timed study',exact:true}).click();
  const session=page.getByRole('dialog',{name:'Study Mode',exact:true});
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
  assert.ok(await session.evaluate(dialog=>dialog.classList.contains('parity-dialog-fullscreen')),'Guest study must open full screen');
  const taskClock=session.getByRole('button',{name:'Show current task elapsed',exact:true});assert.equal(await taskClock.getAttribute('aria-pressed'),'false');await taskClock.click();assert.equal(await taskClock.getAttribute('aria-pressed'),'true');
- await session.getByRole('button',{name:'Study music',exact:true}).click();await session.getByRole('region',{name:'Study music controls'}).getByRole('link',{name:/Open Spotify/}).waitFor();await session.getByRole('button',{name:'Close music panel',exact:true}).click();
+ await session.getByRole('button',{name:'Study music',exact:true}).click();const music=session.getByRole('region',{name:'Study music controls'});await music.getByRole('link',{name:/Open Spotify/}).waitFor();
+ await page.route('https://open.spotify.com/embed/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<p>Spotify embed fixture</p>'}));
+ await music.getByLabel('Spotify link',{exact:true}).fill('https://open.spotify.com/playlist/37i9dQZF1DZ06evO3eIivx?si=fixture');await music.getByRole('button',{name:'Load Spotify player'}).click();assert.equal(await music.locator('iframe').getAttribute('src'),'https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO3eIivx');await music.getByRole('button',{name:'Remove player'}).click();await session.getByRole('button',{name:'Close music panel',exact:true}).click();
  await session.getByRole('button',{name:'Minimise guided study'}).click();
  await page.getByRole('button',{name:'Return to guided study'}).click();
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
- await session.getByRole('button',{name:'Skip activity',exact:true}).click();
- await session.getByRole('button',{name:'Choose next activity',exact:true}).click();
- await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
+ const smartTest=session.getByRole('region',{name:'Smart Test within Study Mode',exact:true});
+ for(let i=0;i<3&&await smartTest.count()===0;i++){await session.getByRole('button',{name:'Skip activity',exact:true}).click();await session.getByRole('button',{name:'Choose next activity',exact:true}).click();}
+ await smartTest.getByLabel('Your answer',{exact:true}).waitFor();
+ assert.equal(await smartTest.getByRole('button',{name:/Start Smart Test/}).count(),0,'The selected guided Smart Test should open automatically');
+ const question=await smartTest.locator('.study-question-prompt').innerText();const known=[['Desayunar','To have breakfast'],['Me levanto','I get up'],['La asignatura','The subject']];const answer=known.find(([front])=>question.includes(front));assert.ok(answer,'Expected a seeded Spanish question, got '+question);
+ await smartTest.getByLabel('Your answer',{exact:true}).fill(answer[1]);await smartTest.getByRole('button',{name:'Check and save',exact:true}).click();await smartTest.getByText('Saved result · 100%',{exact:true}).waitFor();
  // The browser-only sample snapshot and its changes survive a reload.
  const demo=await page.evaluate(()=>new Promise((resolve,reject)=>{const open=indexedDB.open('studylc-react-preview-planner',1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction('planners','readonly').objectStore('planners').get('lc:pages-demo-v1');read.onerror=()=>{db.close();reject(read.error);};read.onsuccess=()=>{const result=read.result;db.close();resolve(result?.snapshot);};};}));
  const imported=demo.settings.studyMaterialsV1;assert.ok(imported.materials.some(m=>m.kind==='school-exam'&&m.edition==='assessment:demo-completed-exam'));assert.ok(imported.questions.some(q=>q.teacherMarks===4&&q.losses.some(l=>l.category==='incorrect')&&q.sectionIds.length>0));
  assert.equal(demo.exams.filter(e=>e.historical===true).length,2);
+ assert.ok(demo.flashcardLearning.reviewHistory.length>0,'Guided test should save a real response');
  assert.equal(demo.subjects.length,7);assert.equal(demo.flashcardDecks.length,7);assert.ok(demo.flashcardDecks.every(d=>d.aiQuiz.questions.length>0));
  assert.deepEqual(failures,[]);
  // The exact approved Pages origin opens the actual production account form.
