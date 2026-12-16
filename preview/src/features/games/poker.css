@@ -65,3 +65,23 @@
 .poker-own-info{min-width:0;overflow-wrap:anywhere}
 .poker-own-cards{flex-shrink:0}
 @media(max-width:500px){.poker-top-actions{gap:4px}.poker-top-actions .sl-button{white-space:nowrap}}
+
+/* Showdown: stable gold winner outline and a one-shot, local celebration. */
+.poker-seat,.poker-own{position:relative}
+.poker-felt[data-showdown=true] .poker-seat:not([data-winner=true]){opacity:.82}
+.poker-seat[data-winner=true],.poker-own[data-winner=true]{border-color:#f6cb68;box-shadow:0 0 0 2px #f6cb6838,0 0 22px #f6cb6855;opacity:1;z-index:1}
+.poker-card[data-winning=true]{outline:2px solid #ffdc80;outline-offset:1px;box-shadow:0 0 9px #f6cb6877}
+.poker-win-tag{margin-top:5px;font-weight:800;font-size:.8rem;color:#ffe4a0;overflow-wrap:anywhere}
+.poker-result{max-width:480px;margin:16px auto 0;padding:13px 10px;border:1px solid #f6cb6880;border-radius:14px;background:#102e24;text-align:center}
+.poker-result h3{margin:0 0 8px;font-size:clamp(1.2rem,4vw,1.8rem);color:#ffe4a0;overflow-wrap:anywhere}
+.poker-result-winner{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0}
+.poker-result-winner+.poker-result-winner{border-top:1px solid #ffffff25}
+.poker-result-winner strong{font-size:1.04rem;overflow-wrap:anywhere}
+.poker-result-winner small{display:block;color:#d9e8dc;margin-top:3px}
+.poker-result-cards{display:flex;justify-content:center;gap:6px;max-width:100%}
+.poker-result-cards .poker-card{width:clamp(29px,7vw,43px);height:clamp(40px,10vw,59px);font-size:clamp(13px,3vw,19px)}
+.poker-winner-confetti{position:absolute;inset:0;pointer-events:none;overflow:clip;z-index:2}
+.poker-winner-confetti i{position:absolute;top:50%;left:50%;width:5px;height:9px;border-radius:1px;background:var(--confetti-color);opacity:0;animation:poker-confetti-burst 1.1s var(--confetti-delay) ease-out both}
+@keyframes poker-confetti-burst{0%{opacity:0;transform:rotate(var(--confetti-angle)) translateX(0) scale(.5)}15%{opacity:1}70%{opacity:.85}100%{opacity:0;transform:rotate(var(--confetti-angle)) translateX(var(--confetti-distance)) rotate(220deg) scale(.7)}}
+@media(prefers-reduced-motion:reduce){.poker-winner-confetti{display:none}}
+@media(max-width:500px){.poker-result{padding:10px 6px}.poker-result-cards{gap:5px}}

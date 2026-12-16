@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newHand,play,legal,publicHand,scoreFive,bestHand,handLabel,expire,shuffledDeck,observeBot,estimateBot,chooseBotAction,botAction,botThinkDelay} from '../supabase/functions/poker/engine.ts';
 import {pokerHandGuide} from '../preview/src/features/games/poker-hand-guide.ts';
+import {bestFiveCards,showdownResults} from '../preview/src/features/games/poker-showdown.ts';
 const players=(stacks)=>stacks.map((stack,i)=>({id:String.fromCharCode(97+i),name:'Player '+(i+1),stack}));
 const c=(rank,suit)=>13*suit+rank-2;
 function arranged(draws){assert.equal(new Set(draws).size,draws.length);return [...Array.from({length:52},(_,i)=>i).filter(i=>!draws.includes(i)),...draws.toReversed()];}
@@ -154,4 +155,42 @@ test('casual AI sees more affordable flops but still folds weak hands to large b
  }
  assert.ok(stats.fold<24,JSON.stringify(stats));
  t.diagnostic('Unraised six-player first decisions (120): '+JSON.stringify(stats));
+});
+
+test('all dealt cards are revealed only after settlement, even if a player folded',()=>{
+ let h=newHand(players([1000,1000,1000]),-1,0);
+ h=play(h,'a','fold',0,1);
+ assert.equal(publicHand(h,'b').seats.find(s=>s.id==='a').hole.length,0);
+ h=play(h,'b','fold',0,2);
+ assert.equal(h.street,'showdown');
+ assert.deepEqual(h.winners,['c']);
+ const view=publicHand(h,'a');
+ assert.ok(view.seats.every(s=>s.hole.length===2));
+ assert.equal('deck' in view,false);
+ const results=showdownResults(view,'a',false);
+ assert.equal(results.length,1);assert.equal(results[0].id,'c');assert.deepEqual(results[0].cards,[]);
+ assert.equal(results[0].label,undefined);
+});
+test('winning five-card selection matches evaluator and reports all side-pot winners',()=>{
+ const deck=arranged([c(13,0),c(12,0),c(14,0),c(13,1),c(12,1),c(14,1),c(4,0),c(2,0),c(3,1),c(7,2),c(5,0),c(9,3),c(6,0),c(11,1)]);
+ let h=newHand(players([100,200,300]),-1,0,deck);
+ h=play(h,'a','all-in',0,1);h=play(h,'b','all-in',0,2);h=play(h,'c','call',0,3);
+ const view=publicHand(h,'a'),results=showdownResults(view,'a',false);
+ assert.deepEqual(results.map(r=>[r.id,r.amount]),[['a',300],['b',200]]);
+ for(const result of results){
+  const cards=[...h.seats.find(s=>s.id===result.id).hole,...h.board];
+  assert.equal(result.cards.length,5);assert.equal(scoreFive(result.cards),bestHand(cards));
+  assert.ok(result.cards.every(c=>cards.includes(c)));
+ }
+ const hidden=showdownResults(view,'a',true);
+ assert.deepEqual(hidden[0].cards,[]);assert.equal(hidden[0].label,undefined);assert.equal(hidden[0].amount,300);
+ assert.deepEqual(hidden[1],results[1]);
+ assert.equal(bestFiveCards([1,2]).length,0);
+});
+test('shared royal flush reports both winners without inventing a single winner',()=>{
+ let h=newHand(players([1000,1000]),-1,0,arranged([c(3,0),c(4,0),c(5,1),c(6,1),c(2,0),c(10,3),c(11,3),c(12,3),c(7,0),c(13,3),c(8,0),c(14,3)]));
+ h=play(h,'a','all-in',0,1);h=play(h,'b','call',0,2);
+ const results=showdownResults(publicHand(h,'a'),'a',false);
+ assert.equal(results.length,2);
+ assert.ok(results.every(r=>r.amount===1000&&r.label==='Royal flush'&&r.cards.every(card=>h.board.includes(card))));
 });
