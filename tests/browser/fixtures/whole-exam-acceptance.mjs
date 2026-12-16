@@ -1,4 +1,6 @@
 import {generateSemanticWholeExam} from '../../../preview/src/features/papers/semantic-exam-generator.ts';
+import {generateOneShotExam} from '../../../preview/src/features/papers/one-shot-exam.ts';
+import {saveOneShotDraft,readOneShotDraft} from '../../../preview/src/features/papers/one-shot-draft-store.ts';
 import {composeInBrowser,readSemanticExam} from '../../../preview/src/features/papers/semantic-exam.ts';
 import {browserLayoutIssues,readWholeExam} from '../../../preview/src/features/papers/whole-exam-layout.ts';
 import {renderWholeExamPair} from '../../../preview/src/features/papers/whole-exam-pdf.ts';
@@ -38,4 +40,19 @@ export async function runLive(subjectId,scope){
  const result=await generateSemanticWholeExam({paper:source,docs:documents,scope,signal,loadCurriculum:async id=>Uint8Array.from(await window.examLoadCurriculum(id)),call:body=>window.examProviderCall(body),progress:message=>window.examProgress(message)});
  const pair=await renderAndStore(result.exam,source,scope,result);result.complete();
  return {...pair,source:{subjectId:source.subjectId,year:source.year,label:source.label},elapsedMs:Date.now()-started};
+}
+
+export async function seedOneShot(raw,source,scope){
+ if(!await saveOneShotDraft(scope,source.id,raw))throw Error('Real IndexedDB draft persistence failed.');
+}
+export async function resumeOneShot(source,scope){
+ if(!await readOneShotDraft(scope,source.id))throw Error('Raw response did not survive reload.');
+ if(await readOneShotDraft(scope+'-other',source.id))throw Error('Raw response escaped account scope.');
+ const result=await generateOneShotExam({paper:source,docs:[],scope,signal,loadCurriculum:async()=>{throw Error('Unexpected reference fetch on resume');},call:async()=>{throw Error('Unexpected AI submission on resume');},progress:()=>{}});
+ const row=await saveAiPdfPair(scope,source,result.paperPdf,result.schemePdf,signal);
+ const restored=(await listAiPapers(scope)).find(item=>item.id===row.id);
+ if(!restored)throw Error('Saved one-shot PDFs not found.');
+ await result.complete();
+ if(await readOneShotDraft(scope,source.id))throw Error('Successfully published draft was not cleared.');
+ return {paper:await encode(restored.paperPdf),scheme:await encode(restored.schemePdf),paperPages:result.paperPages,schemePages:result.schemePages};
 }
