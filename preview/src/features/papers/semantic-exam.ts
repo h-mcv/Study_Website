@@ -2,8 +2,8 @@ import {isRecord} from '../../data/legacy-snapshot.ts';
 import {layoutFont,layoutTextRows,type LayoutPage,type LayoutText,type WholeExam} from './whole-exam-layout.ts';
 
 type Criterion={marks:number;description:string;bands?:{marks:number;description:string}[]};
-export type SemanticPart={id:string;marks:number;prompt:string;answer:string;criteria:Criterion[];notes:string;space:number;choice?:string;figure?:SemanticFigure};
-export type SemanticFigure={kind:'table';rows:string[][]}|{kind:'graph';xLabel:string;yLabel:string;series:{label:string;points:{x:number;y:number}[]}[]};
+export type SemanticPart={id:string;marks:number;prompt:string;answer:string;criteria:Criterion[];notes:string;space:number;choice?:string;figure?:SemanticFigure;solutionFigure?:SemanticFigure};
+export type SemanticFigure={kind:'table';rows:string[][]}|{kind:'graph';xLabel:string;yLabel:string;xTicks?:{at:number;label:string}[];yTicks?:{at:number;label:string}[];series:{label:string;points:{x:number;y:number}[]}[]};
 export type SemanticQuestion={id:string;heading:string;stimulus:string;parts:SemanticPart[];figure?:SemanticFigure};
 export type SemanticSection={heading:string;instructions:string;choose:number;questions:SemanticQuestion[];adjustment?:{maximum:number;rule:string;evidence:string}};
 export type SemanticExam={minutes:number;total:number;title:string;instructions:string;markingInstructions:string;style:{font:'sans'|'serif';size:number;margin:number;answerStyle:'lines'|'blank';sectionBreak:boolean};sections:SemanticSection[]};
@@ -26,13 +26,15 @@ function readFigure(v:unknown):SemanticFigure|undefined{
  }
  if(v.kind==='graph'&&str(v.xLabel,60)&&str(v.yLabel,60)&&Array.isArray(v.series)&&v.series.length>=1&&v.series.length<=4){
   const series:Extract<SemanticFigure,{kind:'graph'}>['series']=[];
+  function ticks(raw:unknown){if(raw==null)return [];if(!Array.isArray(raw)||raw.length>8)return null;const out:{at:number;label:string}[]=[];let last=-1;for(const tick of raw){if(!isRecord(tick)||!number(tick.at,0,100)||tick.at<=last||!str(tick.label,16))return null;out.push({at:tick.at,label:tick.label});last=tick.at;}return out;}
+  const xTicks=ticks(v.xTicks),yTicks=ticks(v.yTicks);if(!xTicks||!yTicks)return;
   for(const s of v.series){
    if(!isRecord(s)||!str(s.label,60)||!Array.isArray(s.points)||s.points.length<2||s.points.length>30)return;
    const points:{x:number;y:number}[]=[];
    for(const p of s.points){if(!isRecord(p)||!number(p.x,0,100)||!number(p.y,0,100))return;points.push({x:p.x,y:p.y});}
    series.push({label:s.label,points});
   }
-  return {kind:'graph',xLabel:v.xLabel,yLabel:v.yLabel,series};
+  return {kind:'graph',xLabel:v.xLabel,yLabel:v.yLabel,series,...(xTicks.length?{xTicks}:{}),...(yTicks.length?{yTicks}:{})};
  }
 }
 export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string[]}{
@@ -62,7 +64,7 @@ export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string
     if(!isRecord(p)||!str(p.id,50)||partIds.has(p.id)||!number(p.marks,.25,400)||!str(p.prompt,12000)||!str(p.answer,12000)||typeof p.notes!=='string'||p.notes.length>4000||!integer(p.space,0,35)||!Array.isArray(p.criteria)||!p.criteria.length||p.criteria.length>24){fail(pp,'invalid prompt, answer, marks, answer space or criteria');continue;}
     partIds.add(p.id);const criteria:Criterion[]=[];let criterionMarks=0;
     if(p.choice!=null&&!str(p.choice,50))fail(pp+'.choice','invalid alternative group ID');
-    const partFigure=readFigure(p.figure);if(p.figure!=null&&!partFigure)fail(pp+'.figure','invalid table or graph');
+    const partFigure=readFigure(p.figure),solutionFigure=readFigure(p.solutionFigure);if(p.figure!=null&&!partFigure)fail(pp+'.figure','invalid table or graph');if(p.solutionFigure!=null&&!solutionFigure)fail(pp+'.solutionFigure','invalid worked diagram or table');
     for(const [ci,c] of p.criteria.entries()){
      const cp=pp+'.criteria.'+ci;
      if(!isRecord(c)||!number(c.marks,.25,p.marks)||!str(c.description,3000)){fail(cp,'invalid marking criterion');continue;}
@@ -80,7 +82,7 @@ export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string
      criteria.push({marks:c.marks,description:c.description,...(bands?{bands}:{})});criterionMarks+=c.marks;
     }
     if(!equal(criterionMarks,p.marks))fail(pp,'criterion maxima '+criterionMarks+' do not match part marks '+p.marks);
-    parts.push({id:p.id,marks:p.marks,prompt:p.prompt,answer:p.answer,criteria,notes:p.notes,space:p.space,...(typeof p.choice==='string'?{choice:p.choice}:{}),...(partFigure?{figure:partFigure}:{})});
+    parts.push({id:p.id,marks:p.marks,prompt:p.prompt,answer:p.answer,criteria,notes:p.notes,space:p.space,...(typeof p.choice==='string'?{choice:p.choice}:{}),...(partFigure?{figure:partFigure}:{}),...(solutionFigure?{solutionFigure}:{})});
    }
    const questionMarks=assessedMaximum(parts);if(questionMarks===undefined||questionMarks>400||questionMarks<=0)fail(path,'invalid internal choice group maxima');
    questions.push({id:q.id,heading:q.heading,stimulus:q.stimulus,parts,...(figure?{figure}:{})});marks.push(questionMarks??0);
@@ -127,20 +129,22 @@ export function composeSemanticExam(exam:SemanticExam,measure:(block:LayoutText,
     }
     y+=12;return;
    }
-   const graphHeight=190;ensure(graphHeight+65+fig.series.length*14);
+   const graphHeight=190;ensure(graphHeight+95+fig.series.length*21);
    const left=m+48,right=width-m-16,top=y+18,base=top+graphHeight;
    page.blocks.push({type:'line',x:left,y:top,x2:left,y2:base,weight:.8},{type:'line',x:left,y:base,x2:right,y2:base,weight:.8});
-   const label=(text:string,x:number,py:number,w:number):LayoutText=>({type:'text',x,y:py,width:w,height:17,size:9,font:'sans',text});
-   page.blocks.push(label(fig.yLabel,m, y,bodyWidth),label(fig.xLabel,left,base+12,right-left));
+   const label=(text:string,x:number,py:number,w:number,align:'left'|'center'|'right'='left'):LayoutText=>({type:'text',x,y:py,width:w,height:22,size:9,font:'sans',text,align});
+   page.blocks.push(label(fig.yLabel,m,y,bodyWidth),label(fig.xLabel,left,base+30,right-left,'center'));
+   for(const tick of fig.xTicks??[]){const tx=left+(right-left)*tick.at/100;page.blocks.push({type:'line',x:tx,y:base,x2:tx,y2:base+4,weight:.5},label(tick.label,Math.min(right-40,Math.max(left-18,tx-24)),base+6,48,'center'));}
+   for(const tick of fig.yTicks??[]){const ty=base-graphHeight*tick.at/100;page.blocks.push({type:'line',x:left-4,y:ty,x2:left,y2:ty,weight:.5},label(tick.label,m,ty-5,left-m-7,'right'));}
    for(const [si,s] of fig.series.entries()){
     const points=s.points.map(p=>({x:left+(right-left)*p.x/100,y:base-graphHeight*p.y/100}));
     for(let i=1;i<points.length;i++){const a=points[i-1]!,b=points[i]!;page.blocks.push({type:'line',x:a.x,y:a.y,x2:b.x,y2:b.y,weight:1.2,gray:si*.17});}
     // Label each curve in the legend, rather than letting an arbitrary label
     // collide with another curve or escape the chart.
-    const py=base+34+si*14;
+    const py=base+55+si*21;
     page.blocks.push({type:'line',x:left,y:py+6,x2:left+22,y2:py+6,weight:1.2,gray:si*.17},label(s.label,left+29,py,right-left-29));
    }
-   y=base+42+fig.series.length*14;
+   y=base+65+fig.series.length*21;
   }
   paragraph(exam.title,{bold:true,size:21,align:'center'});
   paragraph(scheme?'Marking scheme':exam.minutes+' minutes • '+exam.total+' marks',{bold:true,align:'center'});
@@ -148,16 +152,16 @@ export function composeSemanticExam(exam:SemanticExam,measure:(block:LayoutText,
   addPage();
   for(const [si,s] of exam.sections.entries()){
    if(si&&exam.style.sectionBreak)addPage();
-   ensure(80);paragraph(s.heading,{bold:true,size:16});paragraph(s.instructions);if(scheme&&s.adjustment)paragraph('Section adjustment: '+s.adjustment.rule,{indent:8});
+   ensure(80);paragraph(s.heading,{bold:true,size:16});paragraph('Answer '+s.choose+' of '+s.questions.length+' questions in this section.',{bold:true});paragraph(s.instructions);if(scheme&&s.adjustment)paragraph('Section adjustment: '+s.adjustment.rule,{indent:8});
    for(const q of s.questions){
     const max=assessedMaximum(q.parts)!;
     ensure(65);paragraph(q.heading+' ['+max+' marks]',{bold:true,size:13});
     if(!scheme){paragraph(q.stimulus);if(q.figure)drawFigure(q.figure);}
     const shown=new Set<string>();
     for(const p of q.parts){
-     if(p.choice){if(!shown.has(p.choice)){shown.add(p.choice);paragraph('Answer one of the alternatives in this group.',{bold:true,indent:8});}else paragraph('OR',{bold:true,indent:8});}
+     if(p.choice){if(!shown.has(p.choice)){shown.add(p.choice);paragraph('Answer either '+q.parts.filter(part=>part.choice===p.choice).map(part=>part.id).join(' or ')+'.',{bold:true,indent:8});}else paragraph('OR',{bold:true,indent:8});}
      ensure(45);
-     paragraph(p.id+'  '+(scheme?p.answer:p.prompt)+' ['+p.marks+' marks]',{indent:8});if(!scheme&&p.figure)drawFigure(p.figure);
+     paragraph(p.id+'  '+(scheme?p.answer:p.prompt)+' ['+p.marks+' marks]',{indent:8});if(!scheme&&p.figure)drawFigure(p.figure);if(scheme&&p.solutionFigure)drawFigure(p.solutionFigure);
      if(scheme){
       for(const c of p.criteria){paragraph(c.description+' ['+c.marks+' marks]',{indent:20});for(const band of c.bands??[])paragraph(band.marks+' — '+band.description,{indent:30});}
       paragraph(p.notes,{indent:20});
