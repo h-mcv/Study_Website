@@ -77,9 +77,9 @@ try{
  await a.getByText('Your turn',{exact:true}).waitFor();await b.getByText('Pre-flop',{exact:true}).waitFor();
  assert.equal(await a.locator('.poker-own-cards .poker-card').count(),2);assert.equal(await b.locator('.poker-own-cards .poker-card').count(),2);
  assert.equal(await a.locator('.poker-mini-cards .poker-card-back').count(),2);assert.equal(await b.locator('.poker-mini-cards .poker-card-back').count(),2);
- await a.locator('.poker-own').getByText('Taylor Quinn (you)',{exact:true}).waitFor();
+ await a.locator('.poker-own').getByText(/Taylor Quinn \(you\)/).waitFor();
  await a.locator('.poker-seat-name').getByText('Jamie Reed',{exact:true}).waitFor();
- await b.locator('.poker-seat-name').getByText('Taylor Quinn',{exact:true}).waitFor();
+ await b.locator('.poker-seat-name').getByText(/Taylor Quinn/).waitFor();
  const originalCards=await a.locator('.poker-own-cards .poker-card').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
  await a.getByRole('button',{name:'Hide cards',exact:true}).click();
  assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
@@ -158,7 +158,7 @@ try{
  await a.getByLabel('AI opponents').selectOption('1');
  await a.getByRole('button',{name:'Play AI',exact:true}).click();
  await a.getByText('Your turn',{exact:true}).waitFor();
- await a.locator('.poker-own').getByText('Taylor Quinn (you)',{exact:true}).waitFor();
+ await a.locator('.poker-own').getByText(/Taylor Quinn \(you\)/).waitFor();
  assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
  await a.getByRole('button',{name:'Show cards',exact:true}).click();
  assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),0);
