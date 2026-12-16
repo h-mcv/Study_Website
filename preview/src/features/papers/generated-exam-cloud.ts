@@ -2,6 +2,8 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {StudySessionState} from '../../data/study-session.ts';
 import {cacheAiPaper,validAiPaper,type SavedAiPaper} from './generated-exam-store.ts';
 
+import type {WholeExamRequest} from './whole-exam-generator.ts';
+
 const table='generated_exam_papers';
 const maxEncoded=12_000_000;
 async function encode(blob:Blob){
@@ -60,6 +62,25 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   if(error||!(data instanceof Blob)||data.size>12*1024*1024)throw Error('The official syllabus for this exam could not be loaded automatically.');
   return new Uint8Array(await data.arrayBuffer());
  }
- return {save,sync,loadCurriculum};
+ async function generateWhole(body:WholeExamRequest,signal:AbortSignal):Promise<unknown>{
+  current(signal);
+  const abort=()=>new Promise<never>((_,reject)=>{signal.addEventListener('abort',()=>reject(Error('Generation cancelled.')),{once:true});});
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  try{
+   const {data,error}=await Promise.race([client.functions.invoke<{result:unknown;error?:string}>('whole-exam-generate',{body}),abort(),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('Exam AI request timed out. No incomplete paper was saved.')),148_000);})]);
+   current(signal);
+   if(error){
+    const context=(error as {context?:unknown}).context;
+    if(context instanceof Response){
+     const payload:unknown=await context.json().catch(()=>null);
+     if(payload&&typeof payload==='object'&&'error' in payload&&typeof payload.error==='string')throw Error(payload.error);
+    }
+    throw Error('The PDF-capable AI service could not be reached.');
+   }
+   if(!data||data.error||!('result' in data))throw Error(data?.error??'Invalid exam AI response.');
+   return data.result;
+  }finally{if(timer!==undefined)clearTimeout(timer);}
+ }
+ return {save,sync,loadCurriculum,generateWhole};
 }
 export type AiPaperCloud=ReturnType<typeof createAiPaperCloud>;
