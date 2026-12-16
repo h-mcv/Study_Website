@@ -196,9 +196,9 @@ try{
  for(let i=0;i<3&&await smartTest.count()===0;i++){await session.getByRole('button',{name:'Skip activity',exact:true}).click();await session.getByRole('button',{name:'Choose next activity',exact:true}).click();}
  await smartTest.getByLabel('Your answer',{exact:true}).waitFor();
  assert.equal(await smartTest.getByRole('button',{name:/Start Smart Test/}).count(),0,'The selected guided Smart Test should open automatically');
- const originalViewport=page.viewportSize();
+ const studyViewport=page.viewportSize();
  for(const width of [1280,768,390]){await page.setViewportSize({width,height:800});assert.ok(await session.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Study dialog must not overflow horizontally at '+width);const prompt=await smartTest.locator('.study-question-prompt').boundingBox();assert.ok(prompt&&prompt.width>Math.min(width*.65,650),'Question should occupy the main workspace at '+width);}
- if(originalViewport)await page.setViewportSize(originalViewport);
+ if(studyViewport)await page.setViewportSize(studyViewport);
  const question=await smartTest.locator('.study-question-prompt').innerText();const known=[['Desayunar','To have breakfast'],['Me levanto','I get up'],['La asignatura','The subject']];const answer=known.find(([front])=>question.includes(front));assert.ok(answer,'Expected a seeded Spanish question, got '+question);
  await smartTest.getByLabel('Your answer',{exact:true}).fill(answer[1]);
  page.once('dialog',dialog=>dialog.dismiss());await session.getByRole('button',{name:'Minimise guided study'}).click();assert.equal(await smartTest.getByLabel('Your answer',{exact:true}).inputValue(),answer[1],'Cancelling minimise keeps unsaved answer');
