@@ -44,6 +44,7 @@ export function sanitizedExamSvg(source:Element){
  }
  const safe=copy(source,0);
  if(!safe)throw Error('Invalid examination diagram.');
+ if(!safe.querySelector('path,line,polyline,polygon,rect,circle,ellipse,text'))return null;
  safe.setAttribute('xmlns',ns);safe.setAttribute('viewBox',view.join(' '));
  safe.setAttribute('width',String(width));safe.setAttribute('height',String(height));
  safe.setAttribute('font-family','Arial, sans-serif');
@@ -90,7 +91,9 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
  }
  function rule(gray=.25){ensure(10);push({type:'line',x:margin,y:y+2,x2:width-margin,y2:y+2,weight:.7,gray});y+=9;}
  function answerLines(n:number){
-  for(let i=0;i<Math.min(60,Math.max(1,n));i++){
+  const lines=Math.min(60,Math.max(1,n));
+  if(lines*17+10<=bottom-margin)ensure(lines*17+10);
+  for(let i=0;i<lines;i++){
    ensure(19);y+=17;push({type:'line',x:margin+16,y,x2:width-margin,y2:y,weight:.35,gray:.45});
   }y+=8;
  }
@@ -101,7 +104,9 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
   y+=h+9;
  }
  function diagram(el:Element){
-  const d=sanitizedExamSvg(el),w=Math.min(bodyWidth,400,320*d.ratio),h=w/d.ratio;
+  const d=sanitizedExamSvg(el);
+  if(!d){paragraph('[Diagram unavailable in this draft.]',{italic:true,size:10.5});return;}
+  const w=Math.min(bodyWidth,400,320*d.ratio),h=w/d.ratio;
   ensure(h+14);push({type:'figure',x:(width-w)/2,y,width:w,height:h,svg:d.svg});y+=h+9;
  }
  function table(el:Element){
@@ -192,6 +197,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
     ensure(32);textBlock(markText,margin+bodyWidth-markWidth,y,markWidth,16,{size:11,bold:true,align:'right'});
     for(const row of rows){ensure(18);textBlock(row,margin,y,bodyWidth-markWidth-6,16,{size,bold:classes.contains('question')});y+=16;}
     y+=7;
+    for(const child of Array.from(el.children))if(child!==marks&&['SVG','FIGURE','TABLE'].includes(upper(child)))visit(child,depth+1);
    }else if(!Array.from(el.children).some(c=>['TABLE','SVG','DIV','P','UL','OL','FIGURE'].includes(upper(c)))){
     if(classes.contains('stimulus'))rule(.6);
     paragraph(cleanText(el),{size:tag==='FIGCAPTION'?10.5:classes.contains('marking-note')?11:12,bold:classes.contains('question')||classes.contains('prompt')||el.children.length===1&&['B','STRONG'].includes(upper(el.children[0]!)),italic:tag==='FIGCAPTION'||tag==='BLOCKQUOTE',align:classes.contains('center')?'center':'left',indent:tag==='BLOCKQUOTE'?15:0});
