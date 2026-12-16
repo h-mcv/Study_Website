@@ -1,6 +1,6 @@
 {
   "code": "DC205",
-  "checked": "2026-12-15",
+  "checked": "2026-12-16",
   "facts": [
     {
       "label": "Award",
@@ -81,6 +81,48 @@
       "text": "DC206 substitutes mathematics for biology; CK125 pairs PE with an arts subject. DC205 is appropriate for the biology/science teaching combination, not simply general sport science.",
       "source_url": "https://www.dcu.ie/sites/default/files/shhp_editor/2026-10/dcu_shhp_undergraduate_information_pack.pdf",
       "kind": "analysis"
+    },
+    {
+      "title": "Professional accreditation",
+      "text": "Teaching Council's live list identifies this degree as accredited initial post-primary teacher education for Biology and Physical Education. DCU also advertises Junior Cycle general science teaching; registration and induction requirements still apply.",
+      "source_url": "https://www.teachingcouncil.ie/professional-learning/accredited-programmes/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement duration discrepancy",
+      "text": "The October 2026 course pack specifies eight weeks in year three; current EDS1075 descriptor instead describes six weeks and 312 professional-practice hours within 377 total hours. EDS1076 confirms 16 weeks, 515 professional-practice hours and 625 total hours. Ask the programme coordinator for the actual school calendar.",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1075&yr=2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Biology assessment rule",
+      "text": "BIO1001 How Life Works 2 is 5 ECTS, 125 hours, and normally 20% online coursework plus 80% exam. The programme applies the better of this combined mark and exam-only mark. The current regulation confirms the code but the exact year registration is not independently established.",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=BIO1001&yr=2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment and progression",
+      "text": "BIO1002 and both professional placement modules have category 2 resits, meaning no August coursework resit. BIO1000 and BIO1001 are category 3: coursework cannot be repeated at the August diet. Practical and placement requirements cannot simply be compensated.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Alternative entry",
+      "text": "The CAO FET table names CASLT/5M3807. At least five distinctions are required including three from C20011/5N2747, C20048/5N1460, C20033/5N2751, C20139/5N1833 (or a pass in 5N0556), plus distinction in C20006/5N2746. Follow the live CAO wording and verify the mathematics alternative with admissions.",
+      "source_url": "https://www.cao.ie/index.php?hei=dc&page=fetac_search2",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Mature and A-level entry",
+      "text": "Mature applicants demonstrate maths and science competency equivalent to O4/H6 and submit a statement of interest. For A-level/GCSE entry, each of maths and the qualifying science needs A-level D, AS C or GCSE 6/B. The page lists no advanced-entry or non-EU school-exam application path.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fees and facilities",
+      "text": "Course page displays student contribution €2,393, full EU fee €7,295 and non-EU fee €23,850; the displayed non-EU fee does not establish an admission route. Fees can change. Multi-campus teaching may require travel between Glasnevin and St Patrick's. Sports facilities include a swimming pool and fitness facilities.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology",
+      "kind": "verified_summary"
     }
   ],
   "details": [
@@ -95,20 +137,19 @@
     {
       "title": "Progression",
       "value": "No carrying modules; practical attendance and compensation rules are important."
+    },
+    {
+      "title": "Assessment and credit audit",
+      "value": "12 modules have exact credits and broad assessment splits; 9 have detailed assessment components. This is not a complete 240-credit module-level audit."
     }
   ],
   "caveats": [
     "Full individual module credits and exam/coursework percentages not retrieved.",
     "Independent student reviews not verified.",
-    "Teaching registration and placement schedules may change."
+    "Teaching registration and placement schedules may change.",
+    "12 individual descriptors matched to indicative stages; complete registration search was inaccessible. Three descriptors have no detailed component table; SPO1011 section and component exam labels conflict. Placement duration differs between sources. Remaining named modules, student experiences and outcome evidence unresolved."
   ],
   "modules": [
-    {
-      "year": 1,
-      "title": "Applied Studies in Athletics, Games, and Aesthetic Activities",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
-    },
     {
       "year": 1,
       "title": "Biochemistry",
@@ -123,21 +164,53 @@
     },
     {
       "year": 1,
-      "title": "Teaching HRA in PE",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "title": "Introduction to Teaching HRA in PE",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1000&yr=2027",
+      "code": "SPO1000",
+      "ects": 5,
+      "term": "Semester 2",
+      "exam_coursework": {
+        "exam": 25,
+        "coursework": 75
+      },
+      "assessment": "Group lesson plans 25%; video analysis 40%; reflection 10%; examination 25%.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "84 total effort hours"
     },
     {
       "year": 1,
-      "title": "Motor Learning and Development",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "title": "Motor Control & Learning Development",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1015&yr=2027",
+      "code": "SPO1015",
+      "ects": 5,
+      "term": "Semester 2",
+      "exam_coursework": {
+        "exam": 40,
+        "coursework": 60
+      },
+      "assessment": "60% coursework and 40% examination; component table blank.",
+      "assessment_components_verified": false,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved"
     },
     {
       "year": 1,
-      "title": "Microteaching and Teaching Preparation",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "title": "Microteaching & Teaching Preparation",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1071&yr=2027",
+      "code": "EDS1071",
+      "ects": 5,
+      "term": "Semester 2",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "Teaching practical 50%; collaborative video reflection 30%; essay 20%.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "125 total effort hours"
     },
     {
       "year": 1,
@@ -148,8 +221,19 @@
     {
       "year": 1,
       "title": "Practical Biology",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=BIO1002&yr=2027",
+      "code": "BIO1002",
+      "ects": 5,
+      "term": "Full year",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "Lab reports and associated online work 50%; two short-answer practical-understanding assessments 25% each; no August resit.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "125 total effort hours"
     },
     {
       "year": 2,
@@ -159,9 +243,20 @@
     },
     {
       "year": 2,
-      "title": "Microteaching and School Placement",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "title": "Microteaching & Teaching Preparation 2",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1077&yr=2027",
+      "code": "EDS1077",
+      "ects": 5,
+      "term": "Full year",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "Teaching performance and design documents 60%; group lesson design 20%; self-evaluation and action plan 20%.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "125 total effort hours"
     },
     {
       "year": 2,
@@ -244,8 +339,19 @@
     {
       "year": 3,
       "title": "Plant Science",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=BIO1005&yr=2027",
+      "code": "BIO1005",
+      "ects": 5,
+      "term": "Semester 2",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "MCQ writing 20%; online test 10%; Leaving Cert lab demonstration report 30%; experiment design 10%; in-class test 30%.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "125 total effort hours"
     },
     {
       "year": 3,
@@ -262,8 +368,19 @@
     {
       "year": 3,
       "title": "Professional Placement",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1075&yr=2027",
+      "code": "EDS1075",
+      "ects": 15,
+      "term": "Full year",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% school-based assessment by placement tutors; pass/fail; no August resit.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "377 total effort hours"
     },
     {
       "year": 4,
@@ -279,9 +396,19 @@
     },
     {
       "year": 4,
-      "title": "Teaching and Assessing Senior Cycle Biology",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "title": "Teaching & Assessing Senior Cycle Biology",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1070&yr=2027",
+      "code": "EDS1070",
+      "ects": 5,
+      "term": "Semester 1",
+      "exam_coursework": {
+        "exam": 50,
+        "coursework": 50
+      },
+      "assessment": "50% coursework and 50% exam; detailed component table blank.",
+      "assessment_components_verified": false,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved"
     },
     {
       "year": 4,
@@ -304,19 +431,95 @@
     {
       "year": 4,
       "title": "Professional Placement",
-      "status": "indicative",
-      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1076&yr=2027",
+      "code": "EDS1076",
+      "ects": 25,
+      "term": "Full year or Semester 2",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% assessed school practice, planning, teaching and reflective Taisce portfolio; no August resit.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "625 total effort hours"
     },
     {
       "year": 4,
       "title": "School Research",
       "status": "indicative",
       "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 1,
+      "code": "SPO1016",
+      "title": "Applied Studies in Athletics and HRA",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1016&yr=2027",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "100% coursework; component table and workload details blank.",
+      "assessment_components_verified": false,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved"
+    },
+    {
+      "year": 1,
+      "code": "SPO1011",
+      "title": "Applied Studies in Games I",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1011&yr=2027",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "Lesson delivery 20%; lesson plan 20%; reflective essay 30%; final exam 30%. Official section classifies all as coursework; component table differs.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "125 total effort hours"
+    },
+    {
+      "year": 1,
+      "code": "SPO1012",
+      "title": "Aesthetic Activities 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1012&yr=2027",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      },
+      "assessment": "Individual gymnastics teaching 20%; gymnastics plan 20%; group teaching 20%; individual plan 20%; online MCQ 10%; participation 10%.",
+      "assessment_components_verified": true,
+      "cohort": "2026/27 individual descriptor, matched to course overview and current regulations; full stage registration table not retrieved",
+      "workload": "125 total effort hours"
     }
   ],
   "sources": [
     "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology",
     "https://www.dcu.ie/sites/default/files/shhp_editor/2026-10/dcu_shhp_undergraduate_information_pack.pdf",
-    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1015&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1016&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1011&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1012&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=SPO1000&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=BIO1002&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1071&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1077&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=BIO1005&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1075&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1070&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=EDS1076&yr=2027",
+    "https://www.teachingcouncil.ie/professional-learning/accredited-programmes/",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=BIO1001&yr=2027",
+    "https://www.cao.ie/index.php?hei=dc&page=fetac_search2"
   ]
 }
