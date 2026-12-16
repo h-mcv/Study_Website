@@ -53,6 +53,13 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   }
   for(const row of local){if(!ids.has(row.id))await save(row,signal);}
  }
- return {save,sync};
+ async function loadCurriculum(id:string,signal:AbortSignal){
+  current(signal);
+  const {data,error}=await client.functions.invoke<Blob>('exam-curriculum-pdf',{body:{id}});
+  current(signal);
+  if(error||!(data instanceof Blob)||data.size>12*1024*1024)throw Error('The official syllabus for this exam could not be loaded automatically.');
+  return new Uint8Array(await data.arrayBuffer());
+ }
+ return {save,sync,loadCurriculum};
 }
 export type AiPaperCloud=ReturnType<typeof createAiPaperCloud>;
