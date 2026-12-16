@@ -121,6 +121,7 @@ try{
  assert.equal(await b.locator('.poker-mini-cards .poker-card-back').count(),0);
  assert.equal(await b.locator('.poker-mini-cards .poker-card').count(),2);
  assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
+ await a.locator('.poker-seat[data-winner=true]').waitFor();
  assert.equal(await a.locator('.poker-seat[data-winner=true]').count(),1);
  assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile showdown must not overflow');
  await b.emulateMedia({reducedMotion:'reduce'});
@@ -137,6 +138,19 @@ try{
  assert.equal(await a.locator('.poker-winner-confetti').count(),0);
  assert.equal(await a.locator('.poker-result').count(),0);
  assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
+ // A contested hand shows the five-card combinations of every paid winner.
+ await b.getByText('Your turn',{exact:true}).waitFor();
+ await b.getByRole('button',{name:'All-in',exact:true}).click();
+ await a.getByText('Your turn',{exact:true}).waitFor();
+ await a.getByRole('button',{name:/^Call \d+$/}).click();
+ await b.getByText('Hand complete',{exact:true}).waitFor();
+ const paid=await b.locator('.poker-result-winner').count();
+ assert.ok(paid>=1);
+ assert.equal(await b.locator('.poker-result-cards .poker-card[data-winning=true]').count(),5*paid);
+ assert.equal(await b.locator('.poker-community .poker-card').count(),5);
+ await a.getByText('Hand complete',{exact:true}).waitFor();
+ assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
+ console.log('Showdown: revealed dealt cards, winning five-card result, split-aware payouts, reduced motion and local privacy passed.');
  await leave(a);await leave(b);assert.equal(rooms.size,0);
  // Permanent table: both players leave, then restore their exact balances.
  await a.getByLabel('Table type').selectOption('permanent');
