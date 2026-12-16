@@ -25,16 +25,16 @@ test('one-shot composition preserves diagram whitespace and answer lines, wraps 
  assert.ok(long.length>1);
  assert.ok(long.every(p=>p.blocks.every(b=>b.type!=='text'||b.y+b.height<=p.height)));
 });
-test('one-shot generation attaches three complete PDFs, calls the provider once and saves two PDF blobs',async t=>{
+test('one-shot generation attaches three matching paper and scheme pairs plus the specification and calls the provider once',async t=>{
  const doc=(year,kind)=>({id:'jc/science/'+year+'/'+kind+'.pdf',cycle:'jc',subjectId:'science',subjectName:'Science',year,label:'Common Level Written'+(kind==='scheme'?' Marking Scheme':''),language:'English',kind,level:'common',bytes:100});
- const paper=doc(2026,'paper'),docs=[paper,doc(2026,'scheme')],pdf=new TextEncoder().encode('%PDF-1.4\nreference fixture');
+ const paper=doc(2026,'paper'),docs=[paper,doc(2026,'scheme'),doc(2025,'paper'),doc(2025,'scheme'),doc(2024,'paper'),doc(2024,'scheme')],pdf=new TextEncoder().encode('%PDF-1.4\nreference fixture');
  t.mock.method(globalThis,'fetch',async()=>new Response(pdf));
  const previous=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({measureText:t=>({width:t.length*6})})})};
  const calls=[];
  try{
   const result=await generateOneShotExam({paper,docs,signal:new AbortController().signal,loadCurriculum:async()=>pdf,progress:()=>{},call:async body=>{calls.push(body);return response;}});
-  assert.equal(calls.length,1);assert.equal(calls[0].format,'one-shot-v1');assert.equal(calls[0].stage,'generate');
-  assert.deepEqual(calls[0].sources.map(s=>s.label),['Primary question paper','Primary marking scheme','Official course specification']);
+  assert.equal(calls.length,1);assert.equal(calls[0].format,'one-shot-html-v2');assert.equal(calls[0].stage,'generate');
+  assert.deepEqual(calls[0].sources.map(s=>s.label),['Primary question paper','Primary marking scheme','Second question paper','Second marking scheme','Third question paper','Third marking scheme','Official course specification']);
   assert.ok(calls[0].sources.every(s=>s.data.startsWith('JVBERi0')));
   assert.ok(Buffer.from(await result.paperPdf.arrayBuffer()).toString('ascii').startsWith('%PDF-1.4'));
   assert.ok(Buffer.from(await result.schemePdf.arrayBuffer()).toString('ascii').startsWith('%PDF-1.4'));
