@@ -49,7 +49,10 @@ try{
  await explorer.getByRole('checkbox',{name:'Mathematics',exact:true}).check();
  await explorer.getByText('Listed requirement affected',{exact:true}).waitFor();
  await explorer.getByText('Mathematics: H4',{exact:true}).waitFor();
- await explorer.getByRole('switch',{name:'Hide courses I cannot take',exact:true}).click();
+ const moreFilters=explorer.locator('details').filter({has:explorer.getByText('More filters',{exact:true})});
+ assert.equal(await moreFilters.getByRole('switch',{name:'Hide courses I cannot take',exact:true}).isVisible(),false);
+ await explorer.getByText('More filters',{exact:true}).click();
+ await moreFilters.getByRole('switch',{name:'Hide courses I cannot take',exact:true}).click();
  await explorer.getByText('No matching courses. Change your search or filters.',{exact:true}).waitFor();
  await explorer.getByRole('switch',{name:'Hide courses I cannot take',exact:true}).click();
  await explorer.getByText('Mathematics: H4',{exact:true}).waitFor();
