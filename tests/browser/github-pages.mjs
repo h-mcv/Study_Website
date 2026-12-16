@@ -150,7 +150,7 @@ try{
  await pastForm.getByRole('button',{name:'Save 2 results',exact:true}).click();
  await page.getByRole('region',{name:'Past results',exact:true}).getByText(/71.5%/).waitFor();
  const completed=page.getByRole('region',{name:'Completed exams',exact:true});
- await completed.getByRole('button',{name:/Demo completed exam period/}).click();
+ await completed.getByRole('button',{name:/^Demo completed exam period\b/}).click();
  const review=page.getByRole('region',{name:'Completed exam review',exact:true});
  await review.getByRole('heading',{name:'Subject results'}).waitFor();
  await review.getByText('190',{exact:true}).waitFor();
