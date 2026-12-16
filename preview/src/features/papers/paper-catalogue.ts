@@ -80,6 +80,6 @@ export function suggestedScheme(document:PaperDocument,catalogue:readonly PaperD
  // Only suggest a unique best metadata match; duplicate archives and
  // ambiguous SEC codes must remain an explicit student choice.
  if(matches.filter(m=>m.part===first.part).length!==1)return null;
- if(first.part==='unnumbered'&&catalogue.filter(item=>item.kind==='paper'&&item.cycle===document.cycle&&item.subjectId===document.subjectId&&item.year===document.year&&item.level===document.level&&item.language===document.language).length!==1)return null;
+ if(first.part==='unnumbered'&&catalogue.filter(item=>!item.generated&&item.kind==='paper'&&item.cycle===document.cycle&&item.subjectId===document.subjectId&&item.year===document.year&&item.level===document.level&&item.language===document.language).length!==1)return null;
  return first.document;
 }
