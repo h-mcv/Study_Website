@@ -84,7 +84,10 @@ export function examReferencePairs(paper:PaperDocument,docs:readonly PaperDocume
   return chosen?{paper:p,scheme:chosen.document}:null;
  };
  const first=pair(paper);if(!first)throw Error('No unambiguous marking scheme is available for this exam format.');
- const candidates=docs.filter(d=>!d.generated&&d.kind==='paper'&&d.id!==paper.id&&d.cycle===paper.cycle&&d.subjectId===paper.subjectId&&d.level===paper.level&&d.language===paper.language&&compatibleLabel(d.label)===compatibleLabel(paper.label)).sort((a,b)=>Math.abs(a.year-paper.year)-Math.abs(b.year-paper.year)||b.year-a.year);
+ const curriculum=findCurriculumSubject(paper.cycle,paper.subjectName);
+ const transition=curriculum?resolveCurriculum(paper.cycle,curriculum.id,paper.year).transition:null;
+ const compatibleYear=(year:number)=>!transition||(year>=transition.firstRevisedExamYear)===(paper.year>=transition.firstRevisedExamYear);
+ const candidates=docs.filter(d=>compatibleYear(d.year)&&!d.generated&&d.kind==='paper'&&d.id!==paper.id&&d.cycle===paper.cycle&&d.subjectId===paper.subjectId&&d.level===paper.level&&d.language===paper.language&&compatibleLabel(d.label)===compatibleLabel(paper.label)).sort((a,b)=>Math.abs(a.year-paper.year)-Math.abs(b.year-paper.year)||b.year-a.year);
  const result=[first],years=new Set([paper.year]);
  for(const d of candidates){if(years.has(d.year))continue;const match=pair(d);if(match){result.push(match);years.add(d.year);}if(result.length===4)break;}
  if(result.length<2)throw Error('At least two matching exam years with marking schemes are required for an original exam.');
@@ -137,7 +140,13 @@ export function archivedSpec(paper:PaperDocument){
  if(cohort.transition&&paper.year<cohort.transition.firstRevisedExamYear)return null;
  return spec;
 }
-export async function generateExam(input:{paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;specFile?:File|null;specText?:string;request:Request;signal:AbortSignal;progress:(message:string)=>void}):Promise<GeneratedExam>{
+export function officialExamCurriculumId(paper:PaperDocument){
+ const subject=findCurriculumSubject(paper.cycle,paper.subjectName);
+ if(!subject)return null;
+ if(paper.cycle==='jc'&&['jc-french','jc-spanish','jc-german','jc-italian'].includes(subject.id))return 'jc-modern-foreign-languages';
+ return subject.id;
+}
+export async function generateExam(input:{loadCurriculum?:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;specFile?:File|null;specText?:string;request:Request;signal:AbortSignal;progress:(message:string)=>void}):Promise<GeneratedExam>{
  const {paper,docs,request,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires media or specialist materials that this written exam generator cannot reliably reproduce.');
  if(paper.level==='unknown')throw Error('The paper level could not be verified.');
@@ -155,7 +164,11 @@ export async function generateExam(input:{paper:PaperDocument;docs:readonly Pape
  if(input.specFile){if(input.specFile.size>32*1024*1024)throw Error('Specification PDF is too large.');specText=await extract(await openPdfData(new Uint8Array(await input.specFile.arrayBuffer()),signal),signal);specSource='User supplied: '+input.specFile.name;}
  else if(input.specText?.trim()){specText=input.specText.trim();specSource='User supplied course specification text';}
  else if(spec){specText=await extract(await openPdfData(await fetchArchivePdf(courseSpecUrl(spec),signal),signal),signal);specSource=spec.file;}
- else throw Error('Supply the official course specification for this exam year and cycle.');
+ else if(input.loadCurriculum){
+  const id=officialExamCurriculumId(paper);
+  if(!id)throw Error('No verified official syllabus is available for this exam format yet.');
+  specText=await extract(await openPdfData(await input.loadCurriculum(id,signal),signal),signal);specSource='Curriculum Online: '+id;
+ }else throw Error('No verified official syllabus is available for this exam format yet.');
  if(specText.length<150||specText.length>350000)throw Error('The course specification is missing or too large.');
  const primary=refs[0]!;
  const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label});
