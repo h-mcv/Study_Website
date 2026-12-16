@@ -6,7 +6,7 @@ export type LayoutBox={type:'rect';x:number;y:number;width:number;height:number;
 export type LayoutEllipse={type:'ellipse';x:number;y:number;width:number;height:number;weight:number;gray?:number;fill?:number};
 export type LayoutBlock=LayoutText|LayoutLine|LayoutBox|LayoutEllipse;
 export type LayoutPage={width:number;height:number;blocks:LayoutBlock[]};
-export type WholeExam={paper:LayoutPage[];scheme:LayoutPage[];minutes:number;total:number;questions:{id:string;marks:number;parts:{id:string;marks:number}[]}[];sections:{choose:number;ids:string[]}[]};
+export type WholeExam={paper:LayoutPage[];scheme:LayoutPage[];minutes:number;total:number;questions:{id:string;marks:number;parts:{id:string;marks:number;choice?:string}[]}[];sections:{choose:number;ids:string[];adjustment?:{maximum:number;rule:string;evidence:string}}[]};
 const num=(v:unknown,lo:number,hi:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi;
 const int=(v:unknown,lo:number,hi:number):v is number=>num(v,lo,hi)&&Number.isInteger(v);
 const str=(v:unknown,n:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
@@ -66,14 +66,18 @@ export function readWholeExam(v:unknown):ExamRead{
   if(!id||ids.has(id)){fail(path+'.id','missing or duplicate question identifier (include section prefix if needed)');continue;}
   if(!num(q.marks,1,400)){fail(path+'.marks','invalid maximum marks');continue;}
   if(!Array.isArray(q.parts)||!q.parts.length||q.parts.length>40){fail(path+'.parts','expected explicit assessed parts (one whole part if undivided)');continue;}
-  const parts:WholeExam['questions'][number]['parts']=[],partIds=new Set<string>();let sum=0;
+  const parts:WholeExam['questions'][number]['parts']=[],partIds=new Set<string>(),alternatives=new Map<string,number[]>();let sum=0;
   for(const [pi,p] of q.parts.entries()){
    const at=path+'.parts.'+pi;
    if(!isRecord(p)){fail(at,'expected part object');continue;}
    const pid=idText(p.id);
    if(!pid||partIds.has(pid)||!num(p.marks,0,q.marks)){fail(at,'missing/duplicate part id or invalid part marks');continue;}
-   partIds.add(pid);sum+=p.marks;parts.push({id:pid,marks:p.marks});
+   if(p.choice!=null&&!str(p.choice,50)){fail(at+'.choice','invalid alternative group');continue;}
+   const choice=typeof p.choice==='string'?p.choice:undefined;
+   if(choice){const group=alternatives.get(choice)??[];group.push(p.marks);alternatives.set(choice,group);}else sum+=p.marks;
+   partIds.add(pid);parts.push({id:pid,marks:p.marks,...(choice?{choice}:{})});
   }
+  for(const [choice,group] of alternatives){if(group.length<2||group.some(m=>!same(m,group[0]!)))fail(path+'.parts','invalid internal choice group '+choice);else sum+=group[0]!;}
   if(!same(sum,q.marks))fail(path,'part maxima add to '+sum+' but question maximum is '+q.marks+'; check the printed paper and scheme');
   ids.add(id);questions.push({id,marks:q.marks,parts});
  }
@@ -89,8 +93,11 @@ export function readWholeExam(v:unknown):ExamRead{
    assigned.add(id);group.push(id);marks.push(questions.find(q=>q.id===id)!.marks);
   }
   if(s.choose!==group.length&&marks.some(m=>!same(m,marks[0]!)))fail(path,'optional question maxima differ; check actual choice rules');
-  computed+=s.choose===group.length?marks.reduce((a,b)=>a+b,0):s.choose*(marks[0]??0);
-  sections.push({choose:s.choose,ids:group});
+  const rawMaximum=s.choose===group.length?marks.reduce((a,b)=>a+b,0):s.choose*(marks[0]??0);
+  let adjustment:WholeExam['sections'][number]['adjustment'];
+  if(s.adjustment!=null){const a=s.adjustment;if(!isRecord(a)||!num(a.maximum,1,1000)||!str(a.rule,800)||!str(a.evidence,600)||Math.abs(a.maximum-rawMaximum)>Math.max(10,rawMaximum*.25))fail(path+'.adjustment','invalid sourced section adjustment');else adjustment={maximum:a.maximum,rule:a.rule,evidence:a.evidence};}
+  computed+=adjustment?.maximum??rawMaximum;
+  sections.push({choose:s.choose,ids:group,...(adjustment?{adjustment}:{})});
  }
  if(assigned.size!==ids.size)fail('sections','unassigned question IDs: '+[...ids].filter(id=>!assigned.has(id)).join(', '));
  if(typeof total==='number'&&!same(computed,total))fail('total','choice-group maxima add to '+computed+' but declared total is '+total+'; check printed exam rules');
