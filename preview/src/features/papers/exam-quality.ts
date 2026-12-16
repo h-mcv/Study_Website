@@ -50,7 +50,7 @@ export async function auditExamQuality(paperHtml:string,schemeHtml:string,source
    for(let n=1;n<=pdf.numPages;n++){
     if(signal.aborted)throw Error('Cancelled.');
     const page=await pdf.getPage(n);
-    try{const content=await page.getTextContent();text+=' '+content.items.map(item=>'str' in item?item.str:'').join(' ');}
+    try{const content=await page.getTextContent();text+=' '+content.items.map(item=>item&&typeof item==='object'&&'str' in item&&typeof item.str==='string'?item.str:'').join(' ');}
     finally{page.cleanup();}
     if(text.length>500_000)throw Error('Specification text exceeds limit.');
    }
