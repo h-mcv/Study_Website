@@ -101,7 +101,7 @@ export function subjectExamTemplates(docs:readonly PaperDocument[],subject:strin
  for(const paper of candidates){
   const key=paper.level+'|'+paper.language+'|'+compatibleLabel(paper.label);
   if(groups.has(key))continue;
-  try{examReferencePairs(paper,docs,undefined,1);groups.set(key,paper);}catch{/* Find an earlier valid pair rather than requiring users to pick a past paper. */}
+  try{examReferencePairs(paper,docs,undefined,2);groups.set(key,paper);}catch{/* Find an earlier valid pair rather than requiring users to pick a past paper. */}
  }
  const priority=(p:PaperDocument)=>p.level==='higher'||p.level==='common'?0:p.level==='ordinary'?1:2;
  return [...groups.values()].sort((a,b)=>priority(a)-priority(b)||Number(!/english/i.test(a.language))-Number(!/english/i.test(b.language))||compatibleLabel(a.label).localeCompare(compatibleLabel(b.label))||b.year-a.year);
