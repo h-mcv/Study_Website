@@ -1,6 +1,7 @@
 import {layoutFont,layoutTextRows,type LayoutPage,type LayoutText} from './whole-exam-layout.ts';
 import {renderWholeExamPdf} from './whole-exam-pdf.ts';
 import {loadWholeExamSources,type WholeExamInputs} from './whole-exam-generator.ts';
+import {readOneShotDraft,saveOneShotDraft,discardOneShotDraft} from './one-shot-draft-store.ts';
 
 const marker=(line:string)=>line.trim().replace(/^#+\s*/,'').replace(/^\*+|\*+$/g,'').replace(/^=+\s*|\s*=+$/g,'').trim().toLowerCase();
 /** A plain document response, not an assessment schema. No model content is
@@ -8,8 +9,11 @@ const marker=(line:string)=>line.trim().replace(/^#+\s*/,'').replace(/^\*+|\*+$/
 export function splitOneShotExam(response:unknown){
  if(typeof response!=='string'||response.length>600_000)throw Error('The one-prompt response did not contain readable document text.');
  const lines=response.replace(/\r\n?/g,'\n').split('\n');
- const paperStart=lines.findIndex(l=>marker(l)==='question paper');
- const schemeStart=lines.findIndex((l,i)=>i>paperStart&&marker(l)==='marking scheme');
+ const explicit=(line:string,label:string)=>line.trim().toLowerCase()==='=== '+label+' ===';
+ const markedPaper=lines.findIndex(l=>explicit(l,'question paper'));
+ const paperStart=markedPaper>=0?markedPaper:lines.findIndex(l=>marker(l)==='question paper');
+ const markedScheme=lines.findIndex((l,i)=>i>paperStart&&explicit(l,'marking scheme'));
+ const schemeStart=markedScheme>=0?markedScheme:lines.findIndex((l,i)=>i>paperStart&&marker(l)==='marking scheme');
  if(schemeStart<0)throw Error('The AI did not return a separate marking scheme in its one response.');
  const end=lines.findIndex((l,i)=>i>schemeStart&&marker(l)==='end');
  const paper=lines.slice(paperStart+1,schemeStart).join('\n').trim(),scheme=lines.slice(schemeStart+1,end<0?undefined:end).join('\n').trim();
@@ -64,14 +68,38 @@ export async function renderOneShotResponse(response:unknown,signal:AbortSignal)
  const paper=composeOneShotText(notice+split.paper,measure),scheme=composeOneShotText(notice+split.scheme,measure);
  canvas.width=1;canvas.height=1;
  const paperPdf=await renderWholeExamPdf(paper,false,signal),schemePdf=await renderWholeExamPdf(scheme,true,signal);
- return {paperPdf,schemePdf,ended:split.ended};
+ return {paperPdf,schemePdf,ended:split.ended,paperPages:paper.length,schemePages:scheme.length};
 }
-export async function generateOneShotExam(input:WholeExamInputs){
- const {signal,progress}=input,{identity,sources}=await loadWholeExamSources(input,1);
- progress('Sending the original PDFs to Gemini with one prompt…');
+export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;onDraft?:(raw:string)=>void}){
+ const {signal,progress,scope}=input;
+ const saved=scope?await readOneShotDraft(scope,input.paper.id):null;
  if(signal.aborted)throw Error('Generation cancelled.');
- const response=await input.call({stage:'generate',identity,sources,format:'one-shot-v1'},signal);
+ let raw:unknown=saved?.raw;
+ let captured=false;
+ async function capture(response:unknown){
+  if(typeof response!=='string'||!response.trim()||response.length>600_000)throw Error('The one-prompt response did not contain readable document text.');
+  raw=response;
+  if(scope)await saveOneShotDraft(scope,input.paper.id,response);
+  captured=true;input.onDraft?.(response);
+ }
+ if(saved){
+  progress('Recovering the existing AI response; no new generation request…');
+  input.onDraft?.(saved.raw);
+ }else{
+  const {identity,sources}=await loadWholeExamSources(input,1);
+  progress('Sending the original PDFs to Gemini with one prompt…');
+  if(signal.aborted)throw Error('Generation cancelled.');
+  const response=await input.call({stage:'generate',identity,sources,format:'one-shot-v1'},signal,capture);
+  // Mocks and alternative clients may not implement the early capture callback.
+  if(!captured)await capture(response);
+ }
  if(signal.aborted)throw Error('Generation cancelled.');
- progress('Converting the single response into two PDF files…');
- return renderOneShotResponse(response,signal);
+ progress('Converting the saved AI response into two PDF files…');
+ try{
+  const pair=await renderOneShotResponse(raw,signal);
+  return {...pair,complete:async()=>{if(scope)await discardOneShotDraft(scope,input.paper.id);}};
+ }catch(error){
+  if(signal.aborted)throw error;
+  throw Error((error instanceof Error?error.message:'PDF conversion failed.')+(scope?' The original AI response has been retained. Retry PDF conversion or download the response.':''));
+ }
 }
