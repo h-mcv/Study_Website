@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {decodeExamPlan,decodeExamQuestion,resemblesSource,examReferencePairs} from '../preview/src/features/papers/exam-generator.ts';
+import {decodeExamPlan,decodeExamQuestion,resemblesSource,examReferencePairs,subjectExamTemplates,officialExamCurriculumId} from '../preview/src/features/papers/exam-generator.ts';
 
 const slot={id:'1',marks:10,style:'Short answer'};
 const plan={minutes:120,total:20,instructions:'Answer two.',sections:[{title:'A',instructions:'Choose two.',choose:2,questions:[slot,{...slot,id:'2'},{...slot,id:'3'}]}]};
@@ -27,4 +27,14 @@ test('references require matching years, level, language and component',()=>{
  const selected=p(2026),older=p(2025),scheme=p(2026,'scheme','Higher Level Paper 1 Marking Scheme'),olderScheme=p(2025,'scheme','Higher Level Paper 1 Marking Scheme');
  assert.equal(examReferencePairs(selected,[selected,older,scheme,olderScheme]).length,2);
  assert.throws(()=>examReferencePairs(selected,[selected,scheme]));
+});
+
+test('subject list chooses latest supported paper for each format, never an AI paper or aural exam',()=>{
+ const make=(year,level='higher',component='Paper 1',kind='paper')=>({id:'lc/maths/'+year+'/'+level+'-'+component.replaceAll(' ','-')+'-'+kind+'.pdf',cycle:'lc',subjectId:'maths',subjectName:'Mathematics',year,label:component+' '+level+' level'+(kind==='scheme'?' marking scheme':''),language:'English',kind,level,bytes:100});
+ const docs=[2025,2026].flatMap(year=>['higher','ordinary'].flatMap(level=>['Paper 1','Paper 2','Aural'].flatMap(component=>[make(year,level,component),make(year,level,component,'scheme')])));
+ docs.push({...make(2027),generated:true});
+ const templates=subjectExamTemplates(docs,'maths');
+ assert.equal(templates.length,4);assert.ok(templates.every(p=>p.year===2026&&!p.generated));assert.equal(templates[0].level,'higher');
+ assert.deepEqual(subjectExamTemplates(docs,'other'),[]);
+ assert.equal(officialExamCurriculumId({...make(2026),cycle:'jc',subjectName:'Spanish'}),'jc-modern-foreign-languages');
 });
