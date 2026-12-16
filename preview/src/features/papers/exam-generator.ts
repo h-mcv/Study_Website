@@ -198,10 +198,10 @@ export async function generateExam(input:{loadCurriculum?:(id:string,signal:Abor
  const general=rankEvidence(markingEvidence.filter(e=>/general|all questions|principle|convention|instructions|deduction|penalty|carried forward|rounding|alternative/i.test(e.quote)),paper.label+' general instructions marking conventions');
  const rulesAllowed=general.length?general:markingEvidence;
  const ruleContext=evidenceContext(rulesAllowed,14000);
- const generalRules=await call(request,base+' Identify the subject-wide marking conventions actually supported by these scheme excerpts, prioritising the selected year if schemes differ. Write concise examiner instructions for the new scheme: marks are maxima, mutually exclusive bands and alternative methods are not additive. Include only source-backed rules (never invent a penalty or assume a generic grading system). Return {"rules":[{"id":"evidence id","instruction":"applicable general marking instruction"}]}.',identity+'\n'+ruleContext,v=>{
-  if(!isRecord(v)||!Array.isArray(v.rules)||v.rules.length>30)return;
+ const generalRules=await call(request,base+' Identify the subject-wide marking conventions actually supported by these scheme excerpts, prioritising the selected year if schemes differ. Write at most 12 concise examiner instructions (each at most 250 characters) for the new scheme: marks are maxima, mutually exclusive bands and alternative methods are not additive. Include only source-backed rules (never invent a penalty or assume a generic grading system). Return {"rules":[{"id":"evidence id","instruction":"applicable general marking instruction"}]}.',identity+'\n'+ruleContext,v=>{
+  if(!isRecord(v)||!Array.isArray(v.rules)||v.rules.length>12)return;
   const rules:{id:string;instruction:string}[]=[];
-  for(const r of v.rules){if(!isRecord(r)||typeof r.id!=='string'||!rulesAllowed.some(e=>e.id===r.id&&ruleContext.includes(JSON.stringify(e)))||!str(r.instruction,800))return;rules.push({id:r.id,instruction:r.instruction});}
+  for(const r of v.rules){if(!isRecord(r)||typeof r.id!=='string'||!rulesAllowed.some(e=>e.id===r.id&&ruleContext.includes(JSON.stringify(e)))||!str(r.instruction,250))return;rules.push({id:r.id,instruction:r.instruction});}
   return rules;
  },signal);
  const rawSource=refs.map(r=>r.paper).join('\n');
@@ -212,14 +212,14 @@ export async function generateExam(input:{loadCurriculum?:(id:string,signal:Abor
   const section=plan.sections.find(s=>s.questions.includes(slot))!;
   const query=section.title+' '+slot.style;
   const patterns=rankEvidence(questionEvidence.filter(e=>e.questionType.toLowerCase()!=='format'),query,usedPatterns);
-  const patternText=evidenceContext(patterns,3800);
+  const patternText=evidenceContext(patterns,3300);
   const allowedPatterns=patterns.filter(e=>patternText.includes(JSON.stringify(e)));
   const eligible=outcomes.filter(e=>!/^(oral only|coursework only|practical only|performance only)$/i.test(e.questionType));
   const rankedOutcomes=rankEvidence(eligible,query+' '+allowedPatterns.map(e=>e.topic+' '+e.questionType).join(' '),usedOutcomes);
-  const outcomeText=evidenceContext(rankedOutcomes,5000);
+  const outcomeText=evidenceContext(rankedOutcomes,4600);
   const allowedOutcomes=rankedOutcomes.filter(e=>outcomeText.includes(JSON.stringify(e)));
   const rankedMarking=rankEvidence(markingEvidence,query+' '+allowedPatterns.map(e=>e.topic+' '+e.questionType).join(' '));
-  const markingText=evidenceContext(rankedMarking,5000);
+  const markingText=evidenceContext(rankedMarking,4600);
   const allowedMarking=rankedMarking.filter(e=>markingText.includes(JSON.stringify(e)));
   const conventions=JSON.stringify(generalRules.map(r=>r.instruction));
   const context=identity+'\nSLOT '+JSON.stringify(slot)+'\nSECTION '+section.title+'\nPREVIOUS GENERATED TOPICS '+questions.map(q=>q.topic+' — '+q.outcome).join('; ').slice(0,1000)+'\nPAST QUESTION MODELS\n'+patternText+'\nCURRICULUM SOURCE EXCERPTS\n'+outcomeText+'\nMARKING SOURCE EXCERPTS\n'+markingText+'\nGENERAL MARKING CONVENTIONS\n'+conventions;
