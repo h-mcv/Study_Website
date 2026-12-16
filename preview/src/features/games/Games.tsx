@@ -1,4 +1,5 @@
 import {Poker} from './Poker';
+import {pokerDisplayName} from '../../../../supabase/functions/poker/identity.ts';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {NativeButton} from '../../ui/native-controls';
 import {GameLeaderboard,OnlineUltimate} from './OnlineGames';
@@ -335,7 +336,7 @@ export function Games({snapshot,save,online,leaderboards,onPendingChange,pokerCl
  const parity=!!useContext(ParityContext);
  const [selected,setSelected]=useState<GameId|null>(null);
  const Game=selected?migrated[selected]:null;
- const localGame=Game&&(selected==='poker'?<Poker client={pokerClient}/>:selected==='ultimatettt'?<UltimateTicTacToe onlineAvailable={!!online}/>:<Game/>);
+ const localGame=Game&&(selected==='poker'?<Poker client={pokerClient} accountName={pokerDisplayName(snapshot?.settings.firstName,snapshot?.settings.lastName)}/>:selected==='ultimatettt'?<UltimateTicTacToe onlineAvailable={!!online}/>:<Game/>);
  const originalKrillion=browserLegacyPreviewLink(site.origin+'/openkrillion/');
  if(parity)return <section className="parity-landing parity-games" aria-label="Games workspace">
   {!Game||!selected?<><div className="page-header"><div><h1>Games</h1><p className="muted">Quick, simple games for a study break — nothing study-related, just a few minutes of fun.</p></div></div><div className="class-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><NativeButton type="button" className="class-tile" key={id} aria-label={label} onClick={()=>{if(isMigrated(id))setSelected(id);}}><strong><span aria-hidden="true">{legacyGameInfo[id].icon} </span>{label}</strong><span className="small">{legacyGameInfo[id].description}</span></NativeButton>)}</div></>:<>

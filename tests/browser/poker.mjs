@@ -11,18 +11,19 @@ const assets=new Map(bundle.output.map(a=>[a.fileName,a])),entry=bundle.output.f
 assert.ok(entry);
 const origin='https://poker-fixture.example.test',rooms=new Map(),pages=[],errors=[],durations=[];
 let counter=0;
+const nameFor=uid=>uid==='a'?'Taylor Quinn':'Jamie Reed';
 function request(uid,body){
  if(body.op==='list')return {data:{publicRooms:[...rooms.values()].filter(r=>r.visibility==='public'&&!r.members.includes(uid)&&!(r.permanent&&Object.hasOwn(r.state.balances,uid))&&r.members.length<6&&(!r.state.hand||r.state.hand.street==='showdown')).map(r=>({code:r.code,players:r.members.length,status:r.state.hand?'between hands':'waiting',permanent:r.permanent})),myRooms:[...rooms.values()].filter(r=>r.members.includes(uid)||r.permanent&&Object.hasOwn(r.state.balances,uid)).map(r=>({code:r.code,players:r.members.length,status:r.state.hand?.street==='showdown'?'between hands':r.state.hand?'playing':'waiting',visibility:r.visibility,permanent:r.permanent,balance:r.state.balances?.[uid]??null,seated:r.members.includes(uid)}))}};
  if(body.op==='create'&&body.permanent){const existing=[...rooms.values()].find(r=>r.permanent&&r.created_by===uid&&r.visibility===body.visibility);if(existing)body={...body,op:'join',code:existing.code};}
  if(body.op==='create'){
   const code=(++counter).toString(16).padStart(12,'0').toUpperCase();
-  const r={id:'room-'+counter,code,visibility:body.visibility,permanent:body.permanent===true,created_by:uid,revision:1,members:[uid],state:{host:uid,players:[{id:uid,name:'Player 1',stack:1000}],hand:null,...(body.permanent?{balances:{[uid]:1000}}:{})},updated_at:new Date().toISOString()};
+  const r={id:'room-'+counter,code,visibility:body.visibility,permanent:body.permanent===true,created_by:uid,revision:1,members:[uid],state:{host:uid,players:[{id:uid,name:nameFor(uid),stack:1000}],hand:null,...(body.permanent?{balances:{[uid]:1000}}:{})},updated_at:new Date().toISOString()};
   rooms.set(code,r);return {data:{room:roomView(r,uid)},signal:r.id};
  }
  const r=rooms.get(body.code);
  if(!r)return {data:{error:'Room not found or expired'}};
  if(!r.members.includes(uid)&&body.op!=='join')return {data:{error:'Join this room first'}};
- const result=transitionRoom(r,uid,body,r.members,Date.now());
+ const result=transitionRoom(r,uid,body,r.members,Date.now(),nameFor(uid));
  if(result.remove){rooms.delete(r.code);return {data:{left:true},signal:r.id};}
  const next=result.changed?{...r,state:result.state,members:result.members,revision:r.revision+1}:r;
  if(result.changed)rooms.set(next.code,next);
@@ -76,6 +77,17 @@ try{
  await a.getByText('Your turn',{exact:true}).waitFor();await b.getByText('Pre-flop',{exact:true}).waitFor();
  assert.equal(await a.locator('.poker-own-cards .poker-card').count(),2);assert.equal(await b.locator('.poker-own-cards .poker-card').count(),2);
  assert.equal(await a.locator('.poker-mini-cards .poker-card-back').count(),2);assert.equal(await b.locator('.poker-mini-cards .poker-card-back').count(),2);
+ await a.locator('.poker-own').getByText(/Taylor Quinn \(you\)/).waitFor();
+ await a.locator('.poker-seat-name').getByText('Jamie Reed',{exact:true}).waitFor();
+ await b.locator('.poker-seat-name').getByText(/Taylor Quinn/).waitFor();
+ const originalCards=await a.locator('.poker-own-cards .poker-card').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
+ await a.getByRole('button',{name:'Hide cards',exact:true}).click();
+ assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
+ assert.deepEqual(await a.locator('.poker-own-cards .poker-card').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),['Hidden card','Hidden card']);
+ assert.equal(await b.locator('.poker-own-cards .poker-card-back').count(),0);
+ await a.getByRole('button',{name:'Show cards',exact:true}).click();
+ assert.deepEqual(await a.locator('.poker-own-cards .poker-card').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),originalCards);
+ await a.getByRole('button',{name:'Hide cards',exact:true}).click();
  assert.equal(await b.getByRole('button',{name:'Check / Call'}).isDisabled(),true);
  const reference=b.getByRole('region',{name:'Poker hand rankings'});
  const referenceButton=b.getByRole('button',{name:'Hand rankings',exact:true});
@@ -97,6 +109,8 @@ try{
  started=performance.now();await b.getByRole('button',{name:'Check',exact:true}).click();await a.getByText('Flop',{exact:true}).waitFor();durations.push(performance.now()-started);
  assert.equal(await a.locator('.poker-community .poker-card').count(),3);
  assert.equal(await b.locator('.poker-community .poker-card').count(),3);
+ await a.locator('.poker-own').getByText('Cards hidden',{exact:true}).waitFor();
+ assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
  assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile table must not overflow');
  await b.getByRole('button',{name:'Check',exact:true}).click();
  await a.getByText('Your turn',{exact:true}).waitFor();
@@ -109,6 +123,7 @@ try{
  await b.getByRole('button',{name:'Next hand',exact:true}).waitFor();
  await b.getByRole('button',{name:'Next hand',exact:true}).click();
  await a.getByText('Pre-flop',{exact:true}).waitFor();
+ assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
  await leave(a);await leave(b);assert.equal(rooms.size,0);
  // Permanent table: both players leave, then restore their exact balances.
  await a.getByLabel('Table type').selectOption('permanent');
@@ -143,6 +158,11 @@ try{
  await a.getByLabel('AI opponents').selectOption('1');
  await a.getByRole('button',{name:'Play AI',exact:true}).click();
  await a.getByText('Your turn',{exact:true}).waitFor();
+ await a.locator('.poker-own').getByText(/Taylor Quinn \(you\)/).waitFor();
+ assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),2);
+ await a.getByRole('button',{name:'Show cards',exact:true}).click();
+ assert.equal(await a.locator('.poker-own-cards .poker-card-back').count(),0);
+ console.log('Account names and tab-local card privacy across hands, reload and AI passed.');
  await a.getByRole('button',{name:'Fold',exact:true}).click();
  await a.getByText('Hand complete',{exact:true}).waitFor();
  await a.getByRole('button',{name:'Hand rankings',exact:true}).click();

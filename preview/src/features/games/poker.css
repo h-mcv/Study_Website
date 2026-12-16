@@ -60,3 +60,8 @@
 .poker-guide-cards{display:flex;gap:3px;flex-shrink:0}
 .poker-guide-cards .poker-card{width:24px;height:34px;font-size:12px;border-radius:4px;box-shadow:none}
 @media(max-width:360px){.poker-hand-guide{padding:9px}.poker-guide-cards{gap:2px}.poker-guide-cards .poker-card{width:21px;height:31px;font-size:11px}}
+
+.poker-top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.poker-own-info{min-width:0;overflow-wrap:anywhere}
+.poker-own-cards{flex-shrink:0}
+@media(max-width:500px){.poker-top-actions{gap:4px}.poker-top-actions .sl-button{white-space:nowrap}}
