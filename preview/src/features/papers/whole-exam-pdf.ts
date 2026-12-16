@@ -33,7 +33,7 @@ export async function renderWholeExamPdf(pages:LayoutPage[],scheme:boolean,signa
     if(b.type==='text'){
      ctx.font=layoutFont(b);
      const measure=(s:string)=>ctx.measureText(s).width;
-     const rows=layoutTextRows(b.text,b.width,measure),leading=b.size*1.16;
+     const rows=layoutTextRows(b.text,b.width,measure,b.font==='mono'),leading=b.size*1.16;
      if(rows.length*leading>b.height+1||rows.some(row=>measure(row)>b.width+.1))throw Error('Generated text does not fit its page area. No clipped examination was saved.');
      for(const [j,row] of rows.entries()){
       if(!row)continue;
