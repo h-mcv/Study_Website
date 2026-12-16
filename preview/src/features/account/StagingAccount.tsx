@@ -16,15 +16,13 @@ import {SettingsSection} from './SettingsSection';
 import {createAccountActivity,accountViewEvent,plannerViewEvent,plannerSaveEvent} from '../../data/account-activity';
 import {SocialNotifications,emptySocialBadges,type SocialBadgeState} from './SocialNotifications';
 import {StudyNotifications} from './StudyNotifications';
-import {tourChapters} from './workspace-tour';
-import {WorkspaceTour} from './WorkspaceTour';
 import {readAccountAppearance,type AccountAppearance} from './account-appearance';
 import {createAnnouncements,dismissAnnouncement,applyAnnouncementAction} from '../../data/announcements';
 import {Announcements} from './Announcements';
 import {AdminWorkspace} from './AdminWorkspace';
 import {spotifyReleaseEnabled,type SpotifyReturn} from '../../data/spotify-auth';
 import {SpotifyConnectionPanel} from './SpotifyConnectionPanel';
-import { NativeButton,NativeSelect } from '../../ui/native-controls';
+import { NativeButton } from '../../ui/native-controls';
 import { lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
 import { createRecoveryFetch, readAuthReturn, readLegacyAuthReturn, createRecoveryLock, recoveryOwner, runExclusiveRecovery } from './auth-lifecycle';
@@ -195,7 +193,6 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [setupTimetable,setSetupTimetable] = useState(false);
   const [setupPeriods,setSetupPeriods]=useState<string|null>(null);
   const [demo,setDemo]=useState<{owner:string;chapter:string;onboarding:boolean}|null>(null);
-  const [demoChapter,setDemoChapter]=useState('welcome');
   const [setupWelcomeRequest,setSetupWelcomeRequest]=useState(0),[setupPhotoRequest,setSetupPhotoRequest]=useState(0),[setupPrefsOpen,setSetupPrefsOpen]=useState(false);
 
   const [setupGuided,setSetupGuided]=useState(false),[guidedVisible,setGuidedVisible]=useState(false),[guidedActive,setGuidedActive]=useState(false);
@@ -603,15 +600,6 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
    {googleBackground.enabled?<details><summary>Advanced Google tools</summary>{googleAdvancedTools}</details>:googleAdvancedTools}
   </SettingsSection>;
   const helpSettings=<SettingsSection title="Help and feedback">
-   {cloud&&!mobile&&(settingsDialog?<section className="card section parity-settings-section" aria-label="Workspace walkthrough">
-    <div className="settings-row"><div className="settings-title"><strong>Replay Sparky's tour</strong></div>
-     <label className="field">Tour chapter<NativeSelect value={demoChapter} onChange={event=>setDemoChapter(event.currentTarget.value)}>
-      <option value="welcome">Full walkthrough</option>{tourChapters(variant==='lc',cloud.snapshot.settings.yearGroup).filter(chapter=>chapter.id!=='welcome'&&chapter.id!=='finish').map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
-     </NativeSelect></label><NativeButton type="button" className="button" disabled={busy||studyBusy||protectedPending} onClick={()=>{
-      if(!canLeaveAccountWork())return;presentation?.onCloseSettings?.();setDemo({owner:cloud.ownerId,chapter:demoChapter,onboarding:false});
-     }}>Start walkthrough</NativeButton>
-    </div>
-   </section>:<WorkspaceTour key={'workspacetour:'+cloud.ownerId} yearGroup={cloud.snapshot.settings.yearGroup} slow={cloud.snapshot.settings.dyslexiaMode===true} disabled={busy||studyBusy||protectedPending}/>)}
    {presentation&&cloud&&!mobile&&<section className="card section parity-settings-section"><div className="settings-title"><h3>Feature requests</h3></div><a className="button ghost" href="/feature-requests">View feature requests</a></section>}
   </SettingsSection>;
   const recoveryPanels=<>{account&&<LocalCopyReviewPanel key={'localcopyreviewpanel:' + (account.accountId)} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>;
@@ -632,8 +620,10 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
    <SettingsSection title="Data and privacy">
    {presentation&&cloud&&!mobile&&<WorkspaceMaintenancePanel key={'workspace-maintenance:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setMaintenancePending} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
    {presentation&&cloud&&!mobile&&<section className="card section parity-settings-section" aria-label="Privacy settings"><div className="settings-row"><div className="settings-title"><strong>Privacy</strong></div><NativeButton type="button" aria-expanded={privacyOpen} onClick={()=>setPrivacyOpen(value=>!value)}>{privacyOpen?'Close privacy notice':'View privacy notice'}</NativeButton></div>{privacyOpen&&<LegacyPrivacy embedded onBack={()=>setPrivacyOpen(false)}/>}</section>}
+   {(cloud||account&&!busy)&&!mobile&&<details className="card section settings-disclosure"><summary>Backups</summary><div className="settings-disclosure-body">
    {cloud&&!mobile&&<div className="settings-row"><div className="settings-title"><strong>Account backup</strong><SettingsHelp label="Account backup">Download a JSON copy of the saved study workspace. Separate service records such as chat messages or PDF answers are not included.</SettingsHelp></div><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton></div>}
    {account&&!busy&&!mobile&&<FileBackupPanel key={'filebackuppanel:' + (account.accountId)} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}
+   </div></details>}
    {production&&account&&!busy&&!mobile&&<details className="card section"><summary>Advanced recovery</summary>{recoveryPanels}</details>}
    </SettingsSection>
    {settingsDialog&&<SettingsSection title="Session"><div className="settings-row card section"><div className="settings-title"><strong>Sign out</strong></div><NativeButton type="button" className="button" disabled={busy||studyBusy||protectedPending} onClick={()=>void signOut()}>{production?'Sign out':'Sign out of staging'}</NativeButton></div></SettingsSection>}

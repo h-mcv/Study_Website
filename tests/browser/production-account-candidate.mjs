@@ -202,15 +202,11 @@ try{
    await advanced.getByText('Advanced recovery',{exact:true}).click();
    await advanced.getByRole('heading',{name:'Saved device backup',exact:true}).waitFor();
    await advanced.getByText('Advanced recovery',{exact:true}).click();
-   const walkthrough=account.getByRole('region',{name:'Workspace walkthrough'});
-   await walkthrough.getByLabel('Tour chapter',{exact:true}).selectOption('topic-review');
-   await walkthrough.getByRole('button',{name:'Start walkthrough'}).click();
-   const demonstration=page.getByRole('dialog',{name:'Workspace demonstration'});
-   await demonstration.getByRole('button',{name:'Reveal example answer'}).click();
-   await demonstration.getByText('Four. Try recalling before revealing an answer.',{exact:true}).waitFor();
-   await demonstration.getByRole('button',{name:'Finish walkthrough'}).click();
-   assert.equal(await demonstration.count(),0);assert.equal(writes.length,0);
-   // Actual core route + account writer. The intercepted RPC is the only
+   assert.equal(await account.getByRole('region',{name:'Workspace walkthrough'}).count(),0);
+    assert.equal(writes.length,0);
+    const settings=page.getByRole('dialog',{name:'Settings',exact:true});
+    if(await settings.isVisible())await settings.getByRole('button',{name:'Close settings',exact:true}).click();
+    // Actual core route + account writer. The intercepted RPC is the only
    // expected write; private legacy cache and unrelated records stay unchanged.
    const nav=page.getByRole('navigation',{name:'Preview'});
    await nav.getByRole('link',{name:'Fun',exact:true}).click();

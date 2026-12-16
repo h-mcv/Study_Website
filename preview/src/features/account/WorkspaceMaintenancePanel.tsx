@@ -30,7 +30,7 @@ export function WorkspaceMaintenancePanel({snapshot,revision,writer,disabled=fal
  }
  return <section className="card section parity-settings-section sl-stack" aria-label="Sample data and planner reset">
  <div className="settings-row"><div className="settings-title"><strong>Sample data</strong><SettingsHelp label="Sample data">Adds fictional classes, tasks, activities and topics to an empty planner. Existing subjects and other records are retained.</SettingsHelp></div><NativeButton type="button" disabled={disabled||busy||!!edit} onClick={()=>open('sample')}>Add sample week</NativeButton></div>
- <div className="settings-row"><div className="settings-title"><strong>Start over</strong><SettingsHelp label="Start over">Reset removes timetable events, tasks, holidays and reminders, but retains flashcards, grades, notes and subjects. You must review and confirm the reset first.</SettingsHelp></div><NativeButton type="button" className="button danger" disabled={disabled||busy||!!edit||review.status!=='ready'} onClick={()=>open('reset')}>Reset planner</NativeButton></div>
+ <div className="settings-row"><div className="settings-title"><strong>Start over</strong></div><NativeButton type="button" className="button danger" disabled={disabled||busy||!!edit||review.status!=='ready'} onClick={()=>open('reset')}>Reset planner</NativeButton></div>
  {review.status==='blocked'&&<p className="small">{review.reason}</p>}
  {edit&&<div className="card section sl-stack" role="region" aria-label={edit.kind==='sample'?'Review sample week':'Review planner reset'}>
  <h4>{edit.kind==='sample'?'Add example study data?':'Review the planner reset'}</h4>
