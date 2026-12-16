@@ -31,10 +31,10 @@ function providerFailure(result:any){
  const code=/^[A-Z0-9_]{1,60}$/.test(rawCode)?rawCode:'UNKNOWN';
  const raw=typeof error?.message==='string'?error.message:'';
  const modality=/modality|document input|pdf input|unsupported.*(pdf|document)|does not support background/i.test(raw);
- const transient=/DEADLINE_EXCEEDED|INTERNAL|UNAVAILABLE|ABORTED|UNKNOWN|13|14|4/.test(code)&&!['RESOURCE_EXHAUSTED','PERMISSION_DENIED','UNAUTHENTICATED'].includes(code);
- const category=modality?'unsupported document/background mode':/RESOURCE_EXHAUSTED|429/.test(code)?'provider quota exhausted':/DEADLINE_EXCEEDED|4$/.test(code)?'provider deadline exceeded':/PERMISSION_DENIED|UNAUTHENTICATED/.test(code)?'provider authentication or access failure':code==='INVALID_ARGUMENT'?'provider rejected the request':code==='UNKNOWN'?'provider did not supply an error code':'provider execution failure';
+ const transient=['DEADLINE_EXCEEDED','INTERNAL','UNAVAILABLE','ABORTED','UNKNOWN','INVALID_ARGUMENT','3','4','10','13','14'].includes(code);
+ const category=modality?'unsupported document/background mode':['RESOURCE_EXHAUSTED','429','8'].includes(code)?'provider quota exhausted':['DEADLINE_EXCEEDED','4'].includes(code)?'provider deadline exceeded':['PERMISSION_DENIED','UNAUTHENTICATED','7','16'].includes(code)?'provider authentication or access failure':['INVALID_ARGUMENT','3'].includes(code)?'provider rejected the request':code==='UNKNOWN'?'provider did not supply an error code':'provider execution failure';
  console.warn('Whole exam provider terminal failure',JSON.stringify({code,category,model:typeof result?.model==='string'&&/^gemini-[a-z0-9.-]+$/.test(result.model)?result.model:'unknown'}));
- return {code,category,retryable:modality||transient};
+ return {code,category,retryable:(modality||transient)&&!['RESOURCE_EXHAUSTED','429','8','PERMISSION_DENIED','UNAUTHENTICATED','7','16'].includes(code)};
 }
 function outputReply(result:any){
  if(result.status==='in_progress'||result.status==='pending'||result.status==='queued')return reply({status:'pending'});
@@ -90,7 +90,7 @@ Deno.serve(async req=>{
   if(body.stage!=='generate')input.push({type:'text',text:'Generated draft (data): '+body.draft});
   if(body.stage==='repair')input.push({type:'text',text:'Review issues (data): '+body.issues});
   input.push({type:'text',text:task+' Return a single valid JSON object, without markdown fences.'});
-  const res=await fetch(interactionRoot,{method:'POST',headers,body:JSON.stringify({model,input,background:true,store:true,generation_config:{max_output_tokens:body.stage==='review'?4096:32768,thinking_level:body.stage==='review'?'medium':'low'}}),signal:AbortSignal.timeout(85_000)});
+  const res=await fetch(interactionRoot,{method:'POST',headers,body:JSON.stringify({model,input,background:true,store:true,generation_config:{max_output_tokens:body.stage==='review'?4096:32768,thinking_level:body.stage==='review'||model===primaryModel?'medium':'low'}}),signal:AbortSignal.timeout(85_000)});
   if(!res.ok){const detail=await res.json().catch(()=>({}));const failure=providerFailure(detail);return reply({status:'failed',error:res.status===429?'The Gemini API quota is exhausted. Try again later.':'Gemini submission failed: '+failure.category+' ('+failure.code+', HTTP '+res.status+').',retryable:res.status!==429&&(failure.retryable||res.status>=500)});}
   const result=await res.json();
   if(result.status==='completed'||result.status==='failed')return outputReply(result);
