@@ -61,10 +61,8 @@ export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string
   if(!['parts','questions','section-only'].includes(String(style.paperMarks)))fail('style.paperMarks','expected parts, questions or section-only');
  }
  if(!Array.isArray(raw.sections)||!raw.sections.length||raw.sections.length>12)fail('sections','expected 1–12 sections; received '+describe(raw.sections));
- // A missing root field is repaired independently of every other root field.
- // Retain narrow types without trusting a provider response merely because it was schema-constrained.
- if(issues.length)return {issues};
- if(!integer(minutes,15,360)||!number(total,1,1000)||!str(title,300)||typeof instructions!=='string'||typeof markingInstructions!=='string'||!isRecord(style)||(style.font!=='sans'&&style.font!=='serif')||typeof style.size!=='number'||typeof style.margin!=='number'||(style.answerStyle!=='lines'&&style.answerStyle!=='blank')||typeof style.sectionBreak!=='boolean'||typeof style.questionBreak!=='boolean'||typeof style.instructionsPage!=='boolean'||!Array.isArray(raw.sections))return {issues:['document: invalid root types']};
+ // Continue checking nested content when the section array is usable, even if metadata is wrong.
+ if(!Array.isArray(raw.sections)||!raw.sections.length||raw.sections.length>12)return {issues};
  const sections:SemanticSection[]=[],seen=new Set<string>();let computed=0,count=0;
  for(const [si,s] of raw.sections.entries()){
   const at='sections.'+si;
@@ -112,8 +110,9 @@ export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string
   computed+=adjustment?.maximum??rawMaximum;
   sections.push({heading:s.heading,instructions:s.instructions,choose:s.choose,questions,...(adjustment?{adjustment}:{})});
  }
- if(!equal(total,computed))fail('total','declared '+total+' but required choices total '+computed);
+ if(typeof total==='number'&&!equal(total,computed))fail('total','declared '+total+' but required choices total '+computed);
  if(issues.length)return {issues};
+ if(!integer(minutes,15,360)||!number(total,1,1000)||!str(title,300)||typeof instructions!=='string'||typeof markingInstructions!=='string'||!isRecord(style)||(style.font!=='sans'&&style.font!=='serif')||typeof style.size!=='number'||typeof style.margin!=='number'||(style.answerStyle!=='lines'&&style.answerStyle!=='blank')||typeof style.sectionBreak!=='boolean'||typeof style.questionBreak!=='boolean'||typeof style.instructionsPage!=='boolean'||!Array.isArray(raw.sections))return {issues:['document: invalid root types']};
  return {value:{minutes,total,title,instructions,markingInstructions,style:{font:style.font,size:style.size,margin:style.margin,answerStyle:style.answerStyle,sectionBreak:style.sectionBreak,questionBreak:style.questionBreak,instructionsPage:style.instructionsPage,paperMarks:style.paperMarks as SemanticExam['style']['paperMarks']},sections},issues};
 }
 /** Both documents are rendered from the same ledger. No AI positioning or
