@@ -5,7 +5,7 @@ import type {MistakeCategory} from '../learning/saved-practice.ts';
 
 export const markedExamCategories:{id:MistakeCategory;label:string}[]=[{id:'unknown',label:'Not sure'},{id:'not-attempted',label:'Not attempted'},{id:'incorrect',label:'Incorrect / did not know'},{id:'forgotten',label:'Forgotten knowledge'},{id:'slip',label:'Slip-up'}];
 export type MarkedExamQuestion={reference:string;prompt:string;workings:string;solution:string;topic:string;maxMarks:number|null;teacherMarks:number|null;category:MistakeCategory;notes:string;uncertain:boolean;sectionIds:string[];covered:boolean};
-export type MarkedExamInput={subjectId:string;title:string;authorised:boolean;reviewed:boolean;questions:MarkedExamQuestion[]};
+export type MarkedExamInput={subjectId:string;title:string;examId?:string;authorised:boolean;reviewed:boolean;questions:MarkedExamQuestion[]};
 const text=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max;
 const mark=(v:unknown,min:number):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=1000;
 const category=(v:unknown):v is MistakeCategory=>markedExamCategories.some(c=>c.id===v);
@@ -23,9 +23,10 @@ const key=(s:string)=>s.trim().replace(/\s+/g,' ').toLowerCase();
  * Never equate exam coverage with mastery or invent teacher marks. */
 export function applyMarkedExamImport(snapshot:LegacyStudySnapshot,input:MarkedExamInput):{snapshot:LegacyStudySnapshot}|{error:string}{
  if(!input.authorised||!input.reviewed||!text(input.title,200)||!input.title.trim()||!Array.isArray(input.questions)||!input.questions.length||input.questions.length>200)return {error:'Review and confirm one to 200 questions.'};
+ if(input.examId!==undefined){const matches=Array.isArray(snapshot.exams)?snapshot.exams.filter(e=>isRecord(e)&&e.id===input.examId):[];const exam=matches[0];if(typeof input.examId!=='string'||input.examId.length>89||matches.length!==1||!isRecord(exam)||!Array.isArray(exam.sittings)||exam.sittings.filter(s=>isRecord(s)&&s.subjectId===input.subjectId).length!==1)return {error:'The assessment or subject is no longer available.'};}
  const prior=readStudyMaterials(snapshot),coverage=readClassCoverage(snapshot);
  if(!prior||!coverage)return {error:'Study materials or class coverage need recovery first.'};
- if(prior.materials.some(m=>m.subjectId===input.subjectId&&m.kind==='school-exam'&&key(m.title)===key(input.title)))return {error:'An exam with this title already exists. Use a distinct title or review the saved exam in study materials.'};
+ if(prior.materials.some(m=>m.subjectId===input.subjectId&&m.kind==='school-exam'&&(input.examId?m.edition==='assessment:'+input.examId:key(m.title)===key(input.title))))return {error:'An exam with this title already exists. Use a distinct title or review the saved exam in study materials.'};
  let staged=snapshot;
  const known=coverage.chapters.filter(c=>c.subjectId===input.subjectId).flatMap(c=>c.sections);
  const newTopics=new Map<string,string>();
@@ -46,7 +47,7 @@ export function applyMarkedExamImport(snapshot:LegacyStudySnapshot,input:MarkedE
   if(!chapter)return {error:'Could not create covered topics.'};
   for(const s of chapter.sections){const done=applyClassCoverage(staged,{kind:'set-learning-section',chapterId:chapter.id,sectionId:s.id,status:'covered'});if('error' in done)return done;staged=done.snapshot;}
  }
- const added=applyMaterialCommand(staged,{kind:'add-study-material',subjectId:input.subjectId,title:input.title,materialKind:'school-exam',edition:'',authorised:true});
+ const added=applyMaterialCommand(staged,{kind:'add-study-material',subjectId:input.subjectId,title:input.title,materialKind:'school-exam',edition:input.examId?'assessment:'+input.examId:'',authorised:true});
  if('error' in added)return added;
  staged=added.snapshot;
  const material=readStudyMaterials(staged)?.materials.at(-1);

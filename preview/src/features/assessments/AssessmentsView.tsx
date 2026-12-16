@@ -1,4 +1,4 @@
-import {useCallback,useContext,useEffect,useState} from 'react';
+import {useContext,useEffect,useState} from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyAssessments} from './LegacyAssessments';
 import {Button,SelectField} from '../../ui/controls';
@@ -42,17 +42,13 @@ function TopicOutcomes({exam,sitting,save}:{exam:Assessment;sitting:Sitting;save
 }
 export function AssessmentsView(props:AssessmentProps){
  useOfficialExamImport(props.snapshot,props.saveExamSetup);
- const parity=useContext(ParityContext);
- const [assessmentPending,setAssessmentPending]=useState(false),[uploadPending,setUploadPending]=useState(false);
- const reportAssessment=useCallback((pending:boolean)=>setAssessmentPending(pending),[]);
- useEffect(()=>{props.onGradePendingChange?.(assessmentPending||uploadPending);return()=>props.onGradePendingChange?.(false);},[assessmentPending,uploadPending,props.onGradePendingChange]);
- const childProps={...props,onGradePendingChange:reportAssessment};
- return <>{props.saveMarkedExam&&<MarkedExamUpload snapshot={props.snapshot} save={props.saveMarkedExam} request={props.photoRequest} demo={props.markedExamDemo===true} disabled={assessmentPending} onPendingChange={setUploadPending}/>} <fieldset disabled={uploadPending} style={{display:'contents'}}>{parity?<LegacyAssessments {...childProps}/>:<WorkspaceAssessments {...childProps}/>}</fieldset></>;
+ return useContext(ParityContext)?<LegacyAssessments {...props}/>:<WorkspaceAssessments {...props}/>;
 }
-function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange}:AssessmentProps){
+function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange,saveMarkedExam,markedExamDemo}:AssessmentProps){
  const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);const [removing,setRemoving]=useState(false),[removeMessage,setRemoveMessage]=useState('');
  const [testPending,setTestPending]=useState(false),[examPending,setExamPending]=useState(false),[courseworkPending,setCourseworkPending]=useState(false);
- const pending=editing!==null||removing||testPending||examPending||courseworkPending;
+ const [attachmentOpen,setAttachmentOpen]=useState(false);
+ const pending=attachmentOpen||editing!==null||removing||testPending||examPending||courseworkPending;
  const [scheduleId,setScheduleId]=useState<string|null>(null),[requestedExam,setRequestedExam]=useState<{id:string;step:0|2;sequence:number}|null>(null);
  const editableSchedules=saveExamSetup?readEditableExamSchedules(snapshot):[];
  const scheduleEditable=!!scheduleId&&editableSchedules.some(item=>item.existingId===scheduleId);
@@ -66,7 +62,7 @@ function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveT
     {!items.length?<p className="sl-help">None recorded.</p>:items.map(a=>{
       const points=variant==='lc'?examPoints(snapshot,a.id):null;
       const dates=(a.start?dayLabel(a.start):'No date set')+(a.end&&a.end!==a.start?' – '+dayLabel(a.end):'');
-      const body=<>{points&&<ExamPointsSummary result={points}/>}{group==='Exams'&&a.deletable&&a.start&&a.end&&a.start<=a.end&&<Button variant="outline" disabled={pending} onClick={()=>setScheduleId(a.id)}>View exam timetable {a.name}</Button>}{removeAssessment&&a.deletable&&!a.official&&<Button size="sm" variant="danger" disabled={removing||!!editing} aria-label={'Delete assessment '+a.name} onClick={()=>void remove(a.id,a.name)}>Delete assessment</Button>}{a.sittings.map(s=><div key={s.key} className="sl-card sl-stack"><strong>{s.subject}</strong>{s.officialSessions.length?s.officialSessions.map(p=><span key={p.id}>{p.title} · {dayLabel(p.date)} · {p.start}–{p.end}</span>):<span>{[s.date?dayLabel(s.date):'',s.time,s.end].filter(Boolean).join(' · ')}</span>}<span>{gradeLabel(s.result)}</span>{s.notes&&<p>{s.notes}</p>}{s.result&&typeof s.result.notes==='string'&&s.result.notes&&<p>{s.result.notes}</p>}<TopicOutcomes exam={a} sitting={s} {...(saveTopicOutcome?{save:saveTopicOutcome}:{})}/>{saveResult&&s.editable&&(editing?.exam===a.key&&editing.sitting===s.key?<GradeResultEditor title={'Edit '+s.subject+' result'} result={s.result} save={result=>saveResult({examId:a.id,subjectId:s.subjectId,result})} close={()=>setEditing(null)}/>:<Button variant="outline" disabled={editing!==null} onClick={()=>setEditing({exam:a.key,sitting:s.key})}>Edit {s.subject} result</Button>)}</div>)}</>;
+      const body=<>{points&&<ExamPointsSummary result={points}/>}{group==='Exams'&&a.deletable&&a.start&&a.end&&a.start<=a.end&&<Button variant="outline" disabled={pending} onClick={()=>setScheduleId(a.id)}>View exam timetable {a.name}</Button>}{removeAssessment&&a.deletable&&!a.official&&<Button size="sm" variant="danger" disabled={removing||!!editing} aria-label={'Delete assessment '+a.name} onClick={()=>void remove(a.id,a.name)}>Delete assessment</Button>}{a.sittings.map(s=><div key={s.key} className="sl-card sl-stack"><strong>{s.subject}</strong>{s.officialSessions.length?s.officialSessions.map(p=><span key={p.id}>{p.title} · {dayLabel(p.date)} · {p.start}–{p.end}</span>):<span>{[s.date?dayLabel(s.date):'',s.time,s.end].filter(Boolean).join(' · ')}</span>}<span>{gradeLabel(s.result)}</span>{s.notes&&<p>{s.notes}</p>}{s.result&&typeof s.result.notes==='string'&&s.result.notes&&<p>{s.result.notes}</p>}<TopicOutcomes exam={a} sitting={s} {...(saveTopicOutcome?{save:saveTopicOutcome}:{})}/>{saveResult&&s.editable&&(editing?.exam===a.key&&editing.sitting===s.key?<><GradeResultEditor title={'Edit '+s.subject+' result'} result={s.result} save={result=>attachmentOpen?Promise.resolve(false):saveResult({examId:a.id,subjectId:s.subjectId,result})} close={()=>{if(!attachmentOpen)setEditing(null);}}/>{saveMarkedExam&&<MarkedExamUpload snapshot={snapshot} save={saveMarkedExam} request={photoRequest} demo={markedExamDemo===true} disabled={false} onPendingChange={setAttachmentOpen} context={{examId:a.id,subjectId:s.subjectId,title:(a.name+' · '+s.subject).slice(0,200)}}/>}</>:<Button variant="outline" disabled={editing!==null} onClick={()=>setEditing({exam:a.key,sitting:s.key})}>Edit {s.subject} result</Button>)}</div>)}</>;
       return <div key={a.key} className="sl-stack"><strong>{a.name}</strong><span className="sl-help">{dates}</span>{body}</div>;
     })}
   </section>;
