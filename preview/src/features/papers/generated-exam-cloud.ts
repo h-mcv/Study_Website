@@ -123,7 +123,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
    for(;;){
     if(response.status==='failed'){
      forget();ticket=undefined;
-     if(!retryModel&&response.retryable===true){
+     if(body.format!=='one-shot-v1'&&!retryModel&&response.retryable===true){
       retryModel=true;
       onStatus?.('Gemini could not complete the first job. Trying one alternative PDF-capable model…');
       response=await submit();failures=0;continue;
