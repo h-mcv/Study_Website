@@ -62,7 +62,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   if(error||!(data instanceof Blob)||data.size>12*1024*1024)throw Error('The official syllabus for this exam could not be loaded automatically.');
   return new Uint8Array(await data.arrayBuffer());
  }
- async function generateWhole(body:WholeExamRequest,signal:AbortSignal):Promise<unknown>{
+ async function generateWhole(body:WholeExamRequest,signal:AbortSignal,onSubmitted?:()=>void,onStatus?:(message:string)=>void):Promise<unknown>{
   current(signal);
   type Reply={status?:string;ticket?:string;result?:unknown;error?:string};
   async function invoke(payload:WholeExamRequest|{stage:'poll'|'cancel';ticket:string},cancellable=true):Promise<Reply>{
@@ -105,17 +105,18 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
    let response:Reply;
    if(ticket)response={status:'pending'};
    else{
-    response=await invoke(body);
+    onSubmitted?.();response=await invoke(body);
     if(response.status==='pending'){
      if(typeof response.ticket!=='string')throw Error('Exam job receipt was missing.');
      ticket=response.ticket;remember(ticket);
     }
    }
-   const deadline=Date.now()+20*60_000;
+   const started=Date.now(),deadline=started+20*60_000;
    let failures=0;
    while(response.status==='pending'){
     if(!ticket)throw Error('Exam job receipt was missing.');
     if(Date.now()>deadline)throw Error('Gemini is still generating the exam. Click Create exam to reconnect to this job.');
+    onStatus?.((body.stage==='generate'?'Gemini is generating both documents':body.stage==='review'?'Gemini is checking the complete examination':'Gemini is repairing the examination')+' · '+Math.floor((Date.now()-started)/1000)+'s elapsed…');
     await pause(failures?15000:8000);
     try{response=await invoke({stage:'poll',ticket});failures=0;}
     catch(error){
