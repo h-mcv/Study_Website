@@ -37,7 +37,8 @@ export function examGraph(raw:unknown){
    if(!record(m)||!label(m.label))throw Error('Invalid graph marker.');
    const name=label(m.label)!;
    if(Array.isArray(m.intersection)&&m.intersection.length===2){
-    const a=series.find(s=>s.id===m.intersection![0]),b=series.find(s=>s.id===m.intersection![1]);
+    const [first,second]=m.intersection;
+    const a=series.find(s=>s.id===first),b=series.find(s=>s.id===second);
     if(!a||!b||a===b)throw Error('Intersection must identify two different curves.');
     const xs=[...new Set([...a.points,...b.points].map(p=>p.x))].sort((a,b)=>a-b);
     const roots:Point[]=[];
