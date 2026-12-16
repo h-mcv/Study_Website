@@ -44,7 +44,7 @@ function nextDealer(state:RoomState,players:Player[]){
 }
 /** Pure authoritative room transition. Persistence uses compare-and-swap on
  * revision, so racing joins, moves, host transfers and leaves cannot overwrite. */
-export function transitionRoom(room:Room,uid:string,req:RoomRequest,alive:string[],now:number):Transition{
+export function transitionRoom(room:Room,uid:string,req:RoomRequest,alive:string[],now:number,accountName?:string):Transition{
  const state=structuredClone(room.state),members=[...room.members];
  const permanent=room.permanent===true;
  if(permanent&&!state.balances)throw Error('Missing permanent table ledger');
@@ -84,7 +84,7 @@ export function transitionRoom(room:Room,uid:string,req:RoomRequest,alive:string
    if(!Object.hasOwn(ledger,uid))ledger[uid]=STARTING_CHIPS;
    stack=ledger[uid]!;
   }
-  state.players.push({id:uid,name:previous?.name&&!state.players.some(p=>p.name===previous.name)?previous.name:'Player '+n,stack});
+  state.players.push({id:uid,name:accountName??(previous?.name&&!state.players.some(p=>p.name===previous.name)?previous.name:'Player '+n),stack});
   members.push(uid);result.changed=true;
  }
  if(op==='leave'){
@@ -96,6 +96,14 @@ export function transitionRoom(room:Room,uid:string,req:RoomRequest,alive:string
   return {...result,left:true,remove:!permanent&&members.length===0};
  }
  transfer();
+ // The caller's verified profile name is supplied separately from the request.
+ // IDs, not names, distinguish seats (including people with identical names).
+ if((op==='get'||op==='join')&&accountName){
+  const player=state.players.find(p=>p.id===uid);
+  if(player&&player.name!==accountName){player.name=accountName;result.changed=true;}
+  const seat=state.hand?.street!=='showdown'?state.hand?.seats.find(s=>s.id===uid):undefined;
+  if(seat&&seat.name!==accountName){seat.name=accountName;result.changed=true;}
+ }
  if(op==='get'||op==='join')return result;
  if(!members.includes(uid))return fail('Your seat expired. Rejoin the table.');
  if(req.revision!==room.revision||result.changed)return fail('Table updated. Try again.');
