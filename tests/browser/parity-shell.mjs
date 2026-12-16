@@ -950,7 +950,7 @@ try{
   await profileAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
   await profileAccount.page.getByRole('button',{name:'Settings',exact:true}).click();
   assert.equal(await profileDialog.getByRole('button',{name:'Start walkthrough',exact:true}).count(),0);
-   const backups=profileDialog.locator('details.settings-disclosure').filter({has:profileDialog.getByText('Backups',{exact:true})});
+   const backups=profileDialog.locator('details.settings-disclosure').filter({has:profileAccount.page.getByText('Backups',{exact:true})});
    assert.equal(await backups.getByRole('button',{name:'Export account backup',exact:true}).isVisible(),false);
    await backups.locator('summary').click();
    await backups.getByRole('button',{name:'Export account backup',exact:true}).waitFor();

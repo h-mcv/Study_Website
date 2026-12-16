@@ -58,9 +58,10 @@ try{
     await recovery.getByRole('button',{name:'Restore into empty browser planner',exact:true}).click();
     await recovery.getByText('Original browser copy restored.',{exact:false}).waitFor();
     await page.locator('.parity-surface[data-theme="dark"]').waitFor();
-    const waiting=page.waitForEvent('download');
-    await settings.getByRole('button',{name:'Export browser planner',exact:true}).click();
-    const download=await waiting,copy=JSON.parse(await readFile(await download.path(),'utf8'));
+    const backups=settings.locator('details.settings-disclosure').filter({has:page.getByText('Backups',{exact:true})});
+    await backups.locator('summary').click();
+    const [download]=await Promise.all([page.waitForEvent('download'),backups.getByRole('button',{name:'Export browser planner',exact:true}).click()]);
+    const copy=JSON.parse(await readFile(await download.path(),'utf8'));
     assert.deepEqual(copy,snapshot);
     await page.reload();await page.locator('.parity-surface[data-theme="dark"]').waitFor();
     await recovery.getByRole('button',{name:'Review original browser copy',exact:true}).click();
