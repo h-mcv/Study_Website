@@ -105,6 +105,14 @@ export function revealMine(state:MineState,i:number,random:Random=Math.random):M
  return {...state,mines,revealed:[...revealed],status:revealed.size===71?'won':'playing'};
 }
 
+/** Open all adjacent unflagged cells when the number of flags matches the clue. */
+export function chordMine(state:MineState,i:number):MineState{
+ if(state.status!=='playing'||!state.revealed.includes(i))return state;
+ const neighbours=mineNeighbours(i),count=adjacentMines(state,i);
+ if(!count||neighbours.filter(n=>state.flagged.includes(n)).length!==count)return state;
+ return neighbours.reduce((current,n)=>revealMine(current,n),state);
+}
+
 /** Snake uses the original speed, board-size and wall options. A full board
  * ends in a win instead of repeatedly attempting to spawn an apple. */
 export type SnakeState={size:number;body:number[];direction:Direction;food:number|null;score:number;status:'playing'|'lost'|'won'};
@@ -127,8 +135,9 @@ export function tickSnake(state:SnakeState,requested:Direction,wrap:boolean,rand
  if(wrap){x=(x+size)%size;y=(y+size)%size;}
  else if(x<0||x>=size||y<0||y>=size)return {...state,direction,status:'lost'};
  const next=y*size+x;
- if(body.includes(next))return {...state,direction,status:'lost'};
- const eating=next===state.food,nextBody=[next,...(eating?body:body.slice(0,-1))];
+ const eating=next===state.food;
+ if((eating?body:body.slice(0,-1)).includes(next))return {...state,direction,status:'lost'};
+ const nextBody=[next,...(eating?body:body.slice(0,-1))];
  const food=eating?snakeFood(size,nextBody,random):state.food;
  return {...state,direction,body:nextBody,food,score:state.score+Number(eating),status:food===null?'won':'playing'};
 }
