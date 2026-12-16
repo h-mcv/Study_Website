@@ -72,11 +72,15 @@ function providerFailure(result:any){
 }
 function outputReply(result:any,oneShot=false){
  if(result.status==='in_progress'||result.status==='pending'||result.status==='queued')return reply({status:'pending'});
- if(result.status!=='completed'){const failure=providerFailure(result);return reply({status:'failed',error:'Gemini job failed: '+failure.category+' ('+failure.code+'). No incomplete paper was saved.',retryable:result.status==='failed'&&failure.retryable});}
+ if(result.status==='requires_action')return reply({status:'failed',error:'Gemini paused for input that this generator cannot supply. No further AI request was submitted.',retryable:false});
+ const incomplete=result.status==='incomplete';
+ if(incomplete&&!oneShot)return reply({status:'failed',error:'Gemini reached its generation limit before returning a complete document.',retryable:false});
+ if(result.status!=='completed'&&!incomplete){const failure=providerFailure(result);return reply({status:'failed',error:'Gemini job failed: '+failure.category+' ('+failure.code+'). No incomplete paper was saved.',retryable:result.status==='failed'&&failure.retryable});}
  const parts=Array.isArray(result.steps)?result.steps.filter((step:any)=>step.type==='model_output').flatMap((step:any)=>Array.isArray(step.content)?step.content:[]):Array.isArray(result.outputs)?result.outputs:[];
  const output=typeof result.output_text==='string'&&result.output_text.trim()?result.output_text:parts.filter((part:any)=>part.type==='text'&&typeof part.text==='string').map((part:any)=>part.text).join('');
- if(!output||output.length>600_000)return reply({status:'failed',error:'The AI returned an empty or oversized document.',retryable:true});
- console.info('Whole exam provider completed',JSON.stringify({model:typeof result.model==='string'?result.model:'unknown',outputChars:output.length,usage:result.usage?Object.fromEntries(Object.entries(result.usage).filter(([k,v])=>/token/i.test(k)&&typeof v==='number')):undefined}));
+ if(!output||output.length>600_000)return reply({status:'failed',error:incomplete?'Gemini reached its generation limit without recoverable document text.':'The AI returned an empty or oversized document.',retryable:!oneShot&&!incomplete});
+ console.info('Whole exam provider completed',JSON.stringify({status:result.status,model:typeof result.model==='string'?result.model:'unknown',outputChars:output.length,usage:result.usage?Object.fromEntries(Object.entries(result.usage).filter(([k,v])=>/token/i.test(k)&&typeof v==='number')):undefined}));
+ if(oneShot&&incomplete)return reply({status:'completed',result:'=== PROVIDER INCOMPLETE ===\n'+output});
  if(oneShot)return reply({status:'completed',result:output});
  try{const clean=output.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');const decoded=JSON.parse(clean);
   if(decoded&&typeof decoded==='object'&&!Array.isArray(decoded)){
@@ -145,11 +149,11 @@ Deno.serve(async req=>{
   if(semantic&&body.stage==='review'){input.push({type:'text',text:'ACTUAL generated question paper PDF'},{type:'document',mime_type:'application/pdf',data:body.rendered.paper},{type:'text',text:'ACTUAL generated marking scheme PDF'},{type:'document',mime_type:'application/pdf',data:body.rendered.scheme});}
   if(body.stage==='repair')input.push({type:'text',text:'Review issues (data): '+body.issues});
   input.push({type:'text',text:oneShot?task:task+' Return a single valid JSON object, without markdown fences.'});
-  const res=await fetch(interactionRoot,{method:'POST',headers,body:JSON.stringify({model,input,background:true,store:true,...(oneShot?{}:{response_format:{type:'text',mime_type:'application/json',schema:targeted?patchSchema:body.stage==='review'?reviewSchema:semantic?semanticSchema:examSchema}}),generation_config:{max_output_tokens:targeted?8192:body.stage==='review'?4096:32768,thinking_level:oneShot||semantic&&body.stage==='review'?'medium':'low'}}),signal:AbortSignal.timeout(85_000)});
+  const res=await fetch(interactionRoot,{method:'POST',headers,body:JSON.stringify({model,input,background:true,store:true,...(oneShot?{}:{response_format:{type:'text',mime_type:'application/json',schema:targeted?patchSchema:body.stage==='review'?reviewSchema:semantic?semanticSchema:examSchema}}),generation_config:{max_output_tokens:oneShot?65536:targeted?8192:body.stage==='review'?4096:32768,thinking_level:semantic&&body.stage==='review'?'medium':'low'}}),signal:AbortSignal.timeout(85_000)});
   if(!res.ok){const detail=await res.json().catch(()=>({}));const failure=providerFailure(detail);return reply({status:'failed',error:res.status===429?'The Gemini API quota is exhausted. Try again later.':'Gemini submission failed: '+failure.category+' ('+failure.code+', HTTP '+res.status+').',retryable:res.status!==429&&(failure.retryable||res.status>=500)});}
   const result=await res.json();
   console.info('Whole exam submitted',JSON.stringify({format:oneShot?'one-shot-v1':semantic?'semantic-v1':'coordinate-v1',stage:body.stage,model,inputPdfBytes:Math.floor(encodedSize*.75),status:result.status}));
-  if(result.status==='completed'||result.status==='failed')return outputReply(result,oneShot);
+  if(['completed','failed','incomplete','cancelled','requires_action'].includes(result.status))return outputReply(result,oneShot);
   if(!['in_progress','pending','queued'].includes(result.status)||typeof result.id!=='string'||!/^[-_A-Za-z0-9]{1,512}$/.test(result.id))return reply({error:'Gemini did not accept the examination job.'},502);
   return reply({status:'pending',ticket:await issueTicket(result.id,user.id,service,oneShot)});
  }catch(err){console.warn('Whole exam error',err instanceof Error?err.name:'unknown');return reply({error:err instanceof Error&&['TimeoutError','AbortError'].includes(err.name)?'The AI service did not respond to a short job request. No partial paper was saved.':'The exam generation request could not be completed.'},502);}
