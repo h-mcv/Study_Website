@@ -149,6 +149,23 @@ export function officialExamCurriculumId(paper:PaperDocument){
  if(paper.cycle==='jc'&&['jc-french','jc-spanish','jc-german','jc-italian'].includes(subject.id))return 'jc-modern-foreign-languages';
  return subject.id;
 }
+
+/** Pack every structural fact, preserving its source quote and interpretation.
+ * Only byte-for-byte identical records are deduplicated; nothing is sampled. */
+export function packFormatRows(rows:readonly string[],budget:number):string[]{
+ const groups:string[]=[];let current='';
+ for(const row of new Set(rows)){
+  if(row.length>budget)throw Error('An individual structural record exceeds the safe AI request size.');
+  if(current&&current.length+1+row.length>budget){groups.push(current);current='';}
+  current+=(current?'\n':'')+row;
+ }
+ if(current)groups.push(current);
+ return groups;
+}
+export function formatEvidenceRows(entries:readonly ExamEvidence[]):string[]{
+ return entries.map(e=>JSON.stringify([e.quote,e.guidance]));
+}
+
 export async function generateExam(input:{loadCurriculum?:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;specFile?:File|null;specText?:string;request:Request;signal:AbortSignal;progress:(message:string)=>void}):Promise<GeneratedExam>{
  const {paper,docs,request,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires media or specialist materials that this written exam generator cannot reliably reproduce.');
@@ -186,15 +203,38 @@ export async function generateExam(input:{loadCurriculum?:(id:string,signal:Abor
  const format=await analyseExamEvidence('format','selected-'+paper.year,primary.paper,identity,request,signal,progress);
  const selectedQuestions=questionEvidence.filter(e=>e.source===String(paper.year));
  const selectedMarks=markingEvidence.filter(e=>e.source===String(paper.year));
- const compact=(entries:readonly ExamEvidence[])=>entries.map(e=>({id:e.id,topic:e.topic,questionType:e.questionType,guidance:e.guidance,quote:e.quote})); 
- // For long papers, the blueprint uses extracted structural evidence, not sampled pages.
- const formatText=JSON.stringify(compact(format));
- if(formatText.length>14500)throw Error('The selected examination structure is too complex for reliable generation.');
- const structureContext=identity+'\nEXACT FORMAT EVIDENCE\n'+formatText+'\nQUESTION EVIDENCE\n'+evidenceContext(selectedQuestions,4500)+'\nMARKING EVIDENCE\n'+evidenceContext(selectedMarks,2500);
+ const formatRows=formatEvidenceRows(format);
+ // Long evidence is consolidated in bounded groups, then independently audited
+ // against EVERY original group. Never truncate or silently sample structural rules.
+ let ledger=packFormatRows(formatRows,12000);
  progress('Building and checking the exact exam blueprint…');
+ for(let round=0;ledger.length>1&&round<5;round++){
+  const summaries:string[]=[];
+  for(const [index,group] of ledger.entries()){
+   progress('Consolidating examination structure ('+(index+1)+'/'+ledger.length+')…');
+   const summary=await call(request,base+' Condense the structural evidence into concise factual lines, retaining EVERY distinct section, question number, subpart mark allocation, required choice, duration, total, instruction and resource restriction. Remove duplication, not facts. Do not invent missing information or resolve conflicting totals by guessing. Return {"facts":["..."]}, using compact facts with a combined length of at most 3500 characters.',identity+'\nSTRUCTURAL EVIDENCE\n'+group,v=>{
+    if(!isRecord(v)||!Array.isArray(v.facts)||!v.facts.length||v.facts.length>150||!v.facts.every(item=>str(item,600)))return;
+    const facts=(v.facts as string[]).join('\n');
+    return facts.length<=3500?facts:undefined;
+   },signal);
+   summaries.push(...summary.split('\n').filter(Boolean));
+  }
+  ledger=packFormatRows(summaries,12000);
+ }
+ if(ledger.length!==1)throw Error('The examination structure could not be consolidated without losing required evidence.');
+ const formatText=ledger[0]!;
+ const structureContext=identity+'\nSTRUCTURAL EVIDENCE\n'+formatText+'\nQUESTION EVIDENCE\n'+evidenceContext(selectedQuestions,4500)+'\nMARKING EVIDENCE\n'+evidenceContext(selectedMarks,2500);
  const plan=await call(request,base+' Extract the exact structural blueprint from the selected paper and its marking scheme; do NOT invent a new format yet. Preserve question numbers, section headings, all choice rules, marks, duration and written instructions. Split independent equal-mark choice groups into distinct sections. Never guess missing marks or duration. If unsupported choice rules or essential media cannot be represented return {"unsupported":true}. Schema: {"minutes":120,"total":300,"instructions":"...","sections":[{"title":"Section A","instructions":"...","choose":2,"questions":[{"id":"1","marks":50,"style":"question type, subpart pattern and mark allocations, not the original question text"}]}]}.',structureContext,decodeExamPlan,signal);
- const blueprintReview=await call(request,base+' Audit whether this blueprint preserves ALL official structural evidence: duration, every slot, mark allocation, section choice, instructions and total. Reject unsupported rules, omissions or guessed values. Return {"pass":true} or {"pass":false}.',identity+'\nFORMAT EVIDENCE\n'+formatText+'\nBLUEPRINT\n'+JSON.stringify(plan),v=>isRecord(v)&&typeof v.pass==='boolean'?{pass:v.pass}:undefined,signal);
- if(!blueprintReview.pass)throw Error('The extracted format did not pass the blueprint audit.');
+
+ const planText=JSON.stringify(plan);
+ const auditBudget=Math.min(12000,22000-identity.length-planText.length);
+ if(auditBudget<2500)throw Error('The generated blueprint exceeds the safe audit size.');
+ const auditGroups=packFormatRows(formatRows,auditBudget);
+ for(const [index,group] of auditGroups.entries()){
+  progress('Verifying examination structure ('+(index+1)+'/'+auditGroups.length+')…');
+  const blueprintReview=await call(request,base+' Audit whether this blueprint preserves ALL official structural evidence in THIS source group: duration, every slot, mark allocation, section choice, instructions and total. Other source groups may supply additional questions or rules; do not reject merely because they are absent from this group. Reject any conflicting or omitted requirement supported by this group. Return {"pass":true} or {"pass":false}.',identity+'\nFORMAT EVIDENCE\n'+group+'\nBLUEPRINT\n'+planText,v=>isRecord(v)&&typeof v.pass==='boolean'?{pass:v.pass}:undefined,signal);
+  if(!blueprintReview.pass)throw Error('The extracted format did not pass the blueprint audit (source group '+(index+1)+' of '+auditGroups.length+').');
+ }
  const general=rankEvidence(markingEvidence.filter(e=>/general|all questions|principle|convention|instructions|deduction|penalty|carried forward|rounding|alternative/i.test(e.quote)),paper.label+' general instructions marking conventions');
  const rulesAllowed=general.length?general:markingEvidence;
  const ruleContext=evidenceContext(rulesAllowed,14000);
