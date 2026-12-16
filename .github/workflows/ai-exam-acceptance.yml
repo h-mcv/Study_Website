@@ -1,0 +1,72 @@
+name: AI examination acceptance
+on:
+  pull_request:
+    paths:
+      - 'preview/src/features/papers/**'
+      - 'supabase/functions/whole-exam-background/**'
+      - 'tests/browser/whole-exam-acceptance.mjs'
+      - 'tests/browser/fixtures/whole-exam-acceptance.mjs'
+      - '.github/workflows/ai-exam-acceptance.yml'
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Run actual Gemini generation in the isolated staging project
+        type: boolean
+        default: false
+      subject:
+        description: LC archive subject ID for the live test
+        type: string
+        default: economics
+permissions:
+  contents: read
+jobs:
+  rendered-pdfs:
+    name: Actual Chromium canvas, PDF parser and local storage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/install-ci-chromium.sh
+      - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+      - run: node tests/browser/whole-exam-acceptance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-examination-pdfs
+          path: artifacts/exam-acceptance
+          if-no-files-found: warn
+  live-staging:
+    name: Live staging Gemini generation, review, render and account receipt
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/install-ci-chromium.sh
+      - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+      - run: node tests/browser/whole-exam-acceptance.mjs --live
+        env:
+          STUDY_STAGING_PUBLIC_KEY: sb_publishable_IV_R1L2ZZdl_1khZRkQw3A_rP33Ti9e
+          STUDY_STAGING_FIXTURE_EMAIL: ${{ secrets.STUDY_STAGING_FIXTURE_EMAIL }}
+          STUDY_STAGING_FIXTURE_PASSWORD: ${{ secrets.STUDY_STAGING_FIXTURE_PASSWORD }}
+          STUDY_EXAM_SUBJECT: ${{ inputs.subject }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-staging-examination-pdfs
+          path: artifacts/exam-acceptance
+          if-no-files-found: warn
