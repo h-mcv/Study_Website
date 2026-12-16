@@ -56,3 +56,12 @@ export async function resumeOneShot(source,scope){
  if(await readOneShotDraft(scope,source.id))throw Error('Successfully published draft was not cleared.');
  return {paper:await encode(restored.paperPdf),scheme:await encode(restored.schemePdf),paperPages:result.paperPages,schemePages:result.schemePages};
 }
+
+export async function inspectRichMarkup(html){
+ const {composeRichExamHtml}=await import('../../../preview/src/features/papers/rich-exam-html.ts');
+ const {layoutFont}=await import('../../../preview/src/features/papers/whole-exam-layout.ts');
+ const ctx=document.createElement('canvas').getContext('2d');
+ const pages=composeRichExamHtml(html,(b,t)=>{ctx.font=layoutFont(b);return ctx.measureText(t).width;},false);
+ const figures=pages.flatMap(p=>p.blocks.filter(b=>b.type==='figure'));
+ return {pages:pages.length,figures:figures.map(b=>b.svg),rules:pages.flatMap(p=>p.blocks).filter(b=>b.type==='line').length,boxes:pages.flatMap(p=>p.blocks).filter(b=>b.type==='rect').length,allWithinPages:pages.every(p=>p.blocks.every(b=>b.type==='line'?b.x>=0&&b.y>=0&&b.x2<=p.width&&b.y2<=p.height:b.x>=0&&b.y>=0&&b.x+b.width<=p.width+.01&&b.y+b.height<=p.height+.01))};
+}
