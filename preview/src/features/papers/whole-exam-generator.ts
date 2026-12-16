@@ -38,7 +38,7 @@ export function applyExamRepair(draft:unknown,patch:unknown):unknown{
   let value:unknown;try{value=JSON.parse(change.valueJson);}catch{throw Error('Invalid correction value JSON.');}
   const last=keys[keys.length-1]!;
   if(Array.isArray(parent)){const index=Number(last);if(!Number.isSafeInteger(index)||index<0||index>=parent.length)throw Error('Correction points outside existing document.');parent[index]=value;}
-  else if(isRecord(parent))parent[last]=value;
+  else if(isRecord(parent))(parent as Record<string,unknown>)[last]=value;
   else throw Error('Invalid correction target.');
  }
  return copy;
