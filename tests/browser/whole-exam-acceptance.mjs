@@ -56,14 +56,10 @@ try{
  }else{
   pair=await page.evaluate(async()=>{
    const module=await import('/fixture.js');
-   const block=(text,y,extra={})=>({type:'text',x:45,y,width:500,height:45,size:12,font:'sans',text,...extra});
-   const page=blocks=>({width:595.28,height:841.89,blocks});
-   const line=(y)=>({type:'line',x:45,y,x2:550,y2:y,weight:.5});
-   const exam={minutes:120,total:20,questions:[{id:'Q1',marks:20,parts:[{id:'a',marks:20}]}],sections:[{choose:1,ids:['Q1']}],
-    paper:[page([block('Synthetic examination fixture',60,{size:20,bold:true}),block('Question 1. Calculate the value of x. [20 marks]',140),block('Solve: 2x + 4 = 12',200),block('Mathematics: x² + √2; Gaeilge: áéíóú',260),line(340),line(370),{type:'rect',x:45,y:420,width:230,height:150,weight:.5},{type:'ellipse',x:315,y:420,width:130,height:100,weight:.5}]),page([block('Additional working space',60),line(150),line(190)])],
-    scheme:[page([block('Synthetic marking scheme fixture',60,{size:20,bold:true}),block('Question 1. Worked answer: x = 4.',140),block('Award 20 marks for a complete correct solution.',205)])]};
+   const part=(id,prompt,answer,marks,extra={})=>({id,prompt,answer,marks,criteria:[{marks,description:'Correct reasoning',bands:[{marks,description:'Complete'},{marks:0,description:'No valid response'}]}],notes:'',space:4,...extra});
+   const exam={minutes:120,total:20,title:'Synthetic examination fixture',instructions:'Complete the required questions.',markingInstructions:'Mark each chosen part once.',style:{font:'sans',size:12,margin:45,answerStyle:'lines',sectionBreak:true,questionBreak:true,paperMarks:'parts',instructionsPage:true},sections:[{heading:'Section A',instructions:'Use the supplied data.',choose:1,questions:[{id:'Q1',heading:'Question 1',stimulus:'Mathematics: x² + √2; Gaeilge: áéíóú',figure:{kind:'table',rows:[['Period','Demand'],['1','10'],['2','20']]},parts:[part('(a)','Calculate the value of x. Solve: 2x + 4 = 12','Worked answer: x = 4.',10),part('(b)','Describe the direction of the curve.','The curve slopes upward.',10,{choice:'optional',figure:{kind:'graph',xLabel:'Quantity',yLabel:'Price',xTicks:[{at:0,label:'0'},{at:100,label:'10'}],yTicks:[{at:0,label:'0'},{at:100,label:'20'}],series:[{label:'Supply',points:[{x:10,y:15},{x:90,y:85}]}]}}),part('(c)','Give an alternative interpretation.','Alternative worked response.',10,{choice:'optional'})]}]}]};
    const source={id:'lc/maths/2026/paper.pdf',cycle:'lc',subjectId:'maths',subjectName:'Mathematics',year:2026,label:'Higher Level Paper 1',language:'English',kind:'paper',level:'higher',bytes:100};
-   return module.renderAndStore(exam,source,'synthetic-exam-acceptance');
+   return module.renderSemanticAndStore(exam,source,'synthetic-exam-acceptance');
   });
  }
  assert.deepEqual(errors,[]);
@@ -76,7 +72,7 @@ try{
   assert.match(text,kind==='paper'?/AI PAPER - NOT AN OFFICIAL SEC DOCUMENT/:/AI MARKING SCHEME - NOT AN OFFICIAL SEC DOCUMENT/);
   if(!live){
    assert.match(text,kind==='paper'?/Calculate the value of x/:/Worked answer: x = 4/);
-   if(kind==='paper'){assert.match(text,/Additional working space/);assert.doesNotMatch(text,/Worked answer:/);}
+   if(kind==='paper'){assert.match(text,/Answer either/);assert.match(text,/Demand/);assert.doesNotMatch(text,/Worked answer:/);}
   }
   execFileSync('pdftoppm',['-r','96','-png',file,join(output,kind)],{stdio:'pipe'});
  }
