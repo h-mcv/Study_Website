@@ -201,8 +201,12 @@ try{
  if(studyViewport)await page.setViewportSize(studyViewport);
  const question=await smartTest.locator('.study-question-prompt').innerText();const known=[['Desayunar','To have breakfast'],['Me levanto','I get up'],['La asignatura','The subject']];const answer=known.find(([front])=>question.includes(front));assert.ok(answer,'Expected a seeded Spanish question, got '+question);
  await smartTest.getByLabel('Your answer',{exact:true}).fill(answer[1]);
- const cancelMinimise=page.waitForEvent('dialog',{timeout:5000}).then(async dialog=>{const message=dialog.message();await dialog.dismiss();assert.match(message,/current answer has not been saved/);});
- await Promise.all([cancelMinimise,session.getByRole('button',{name:'Minimise guided study'}).click()]);
+ await session.getByRole('button',{name:'Minimise guided study'}).click();
+ const minimisePrompt=session.getByRole('region',{name:'Confirm minimise study',exact:true});
+ await minimisePrompt.getByRole('alert').waitFor();
+ assert.match(await minimisePrompt.getByRole('alert').innerText(),/current answer has not been saved/);
+ await minimisePrompt.getByRole('button',{name:'Keep studying',exact:true}).click();
+ await minimisePrompt.waitFor({state:'detached'});
  assert.equal(await smartTest.getByLabel('Your answer',{exact:true}).inputValue(),answer[1],'Cancelling minimise keeps unsaved answer');
  await smartTest.getByRole('button',{name:'Check and save',exact:true}).click();await smartTest.getByText('Saved result · 100%',{exact:true}).waitFor();
  // The browser-only sample snapshot and its changes survive a reload.
