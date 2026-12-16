@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {splitExamSource,divideEvidenceBatch,decodeExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,analyseExamEvidence} from '../preview/src/features/papers/exam-source-analysis.ts';
+import {splitExamSource,divideEvidenceBatch,outcomeExcerptGroups,decodeOutcomeExcerpts,decodeExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,analyseExamEvidence} from '../preview/src/features/papers/exam-source-analysis.ts';
 import {decodeExamQuestion} from '../preview/src/features/papers/exam-generator.ts';
 
 test('every page and long-page fragment is covered without sampling',()=>{
@@ -58,7 +58,7 @@ test('invalid model response is retried and accepted only after quote verificati
   const result=decode({items:[{location:rows[0].id,quote:'calculate acceleration from velocity and time',topic:'Motion',guidance:'Calculate acceleration.',questionType:'calculation'}]});
   return result===undefined?{status:'invalid-response'}:{status:'ready',value:result};
  };
- const verified=await analyseExamEvidence('outcome','spec',source,'fixture',request,signal,()=>{});
+ const verified=await analyseExamEvidence('marking','spec',source,'fixture',request,signal,()=>{});
  assert.equal(calls,2);assert.equal(verified.length,1);assert.equal(verified[0].topic,'Motion');
 });
 test('persistent invalid response triggers smaller verified batches, not skipped content',async()=>{
@@ -72,7 +72,7 @@ test('persistent invalid response triggers smaller verified batches, not skipped
   const value=decode({items:[{location:row.id,quote,topic:quote,guidance:quote,questionType:'skill'}]});
   return value===undefined?{status:'invalid-response'}:{status:'ready',value};
  };
- const verified=await analyseExamEvidence('outcome','spec',source,'fixture',request,new AbortController().signal,()=>{});
+ const verified=await analyseExamEvidence('marking','spec',source,'fixture',request,new AbortController().signal,()=>{});
  assert.equal(calls,4);assert.equal(verified.length,2);
 });
 test('split fragments retain all source characters and overlapping boundary',()=>{
@@ -87,4 +87,29 @@ test('PDF typography differences are normalized without accepting invented learn
  const row={location:'1:0',quote:"Learners' understanding of coordinates",topic:'Coordinates',guidance:'Assess coordinates',questionType:'skill'};
  assert.ok(decodeExamEvidence({items:[row]},'outcome','spec',rows));
  assert.equal(decodeExamEvidence({items:[{...row,quote:"Learners' understanding of calculus"}]},'outcome','spec',rows),undefined);
+});
+
+test('syllabus recovery uses numbered excerpts and never relies on model-transcribed quotes',async()=>{
+ const source='[Page 3] Calculate acceleration.\n[Page 4] Explain energy conservation.';
+ let calls=0;
+ const request=async(input,decode)=>{
+  calls++;
+  if(calls===1)return {status:'invalid-response'};
+  const rows=JSON.parse(input.text.slice(input.text.indexOf('\n')+1));
+  assert.ok(rows.every(r=>r.id.includes('@')));
+  const value=decode({items:rows.map(r=>({location:r.id,relevant:true,topic:'Physics',questionType:'skill',quote:'invented quote'}))});
+  return value===undefined?{status:'invalid-response'}:{status:'ready',value};
+ };
+ const verified=await analyseExamEvidence('outcome','spec',source,'fixture',request,new AbortController().signal,()=>{});
+ assert.equal(calls,2);assert.equal(verified.length,2);
+ assert.ok(verified.some(e=>e.quote.includes('Calculate acceleration')));
+ assert.ok(verified.every(e=>!e.quote.includes('invented')));
+});
+test('excerpt recovery requires every supplied ID exactly once',()=>{
+ const rows=outcomeExcerptGroups([{id:'1:0',text:'Learning outcomes '+('calculate the rate of change. ').repeat(80)}]).flat();
+ assert.ok(rows.length>1);assert.ok(rows.every(r=>r.text.length<=720));
+ const items=rows.map(r=>({location:r.id,relevant:false}));
+ assert.deepEqual(decodeOutcomeExcerpts({items},'spec',rows),[]);
+ assert.equal(decodeOutcomeExcerpts({items:items.slice(1)},'spec',rows),undefined);
+ assert.equal(decodeOutcomeExcerpts({items:[items[0],...items.slice(0,-1)]},'spec',rows),undefined);
 });
