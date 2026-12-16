@@ -1,5 +1,8 @@
 import type {LayoutText} from './whole-exam-layout.ts';
 import {layoutTextRows} from './whole-exam-layout.ts';
+import {examGraph} from './exam-graph.ts';
+import {economicsTemplate} from './exam-quality.ts';
+import type {PaperDocument} from './paper-catalogue.ts';
 import type {PdfLayoutPage} from './whole-exam-pdf.ts';
 
 // Parse into a detached, inert template. Never insert AI markup into the DOM.
@@ -56,7 +59,7 @@ function inlineText(node:Node):string{
  if(node.nodeType===3)return node.textContent??'';
  if(node.nodeType!==1)return '';
  const el=node as Element,tag=upper(el);
- if(blocked.has(tag)||tag==='SVG')return '';
+ if(blocked.has(tag)||tag==='SVG'||el.classList.contains('exam-graph'))return '';
  if(tag==='BR')return '\n';
  const inner=Array.from(el.childNodes).map(inlineText).join('');
  if(tag==='SUP'||tag==='SUB'){
@@ -70,10 +73,12 @@ const cleanText=(node:Node)=>inlineText(node).replace(/[ \t\f]+/g,' ').replace(/
 const directChildren=(el:Element,tags:string[])=>Array.from(el.children).filter(c=>tags.includes(upper(c)));
 type Measure=(block:LayoutText,text:string)=>number;
 type Format={bold?:boolean;italic?:boolean;size?:number;align?:'left'|'center'|'right';indent?:number;font?:'sans'|'serif'|'mono';gap?:number};
-export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):PdfLayoutPage[]{
+export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,source?:PaperDocument):PdfLayoutPage[]{
  const template=document.createElement('template');template.innerHTML=html.replace(/^\s*\x60\x60\x60(?:html)?\s*|\s*\x60\x60\x60\s*$/gi,'');
  const width=595.28,height=841.89,margin=44,bodyWidth=width-2*margin,bottom=height-58;
  const pages:PdfLayoutPage[]=[];let page:PdfLayoutPage={width,height,blocks:[]},y=margin;
+ const blueprint=source?economicsTemplate(source):null;
+ let coverWritten=false;
  let blockCount=0,visited=0;
  const push=(b:PdfLayoutPage['blocks'][number])=>{if(++blockCount>30_000)throw Error('Examination layout is too large.');page.blocks.push(b);};
  function next(){if(page.blocks.length){pages.push(page);if(pages.length>=100)throw Error('Examination exceeds the 100-page limit.');}page={width,height,blocks:[]};y=margin;}
@@ -102,6 +107,10 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
   push({type:'rect',x:margin+16,y,width:bodyWidth-16,height:h,weight:.5,gray:.5});
   if(grid){for(let x=margin+16+14;x<width-margin;x+=14)push({type:'line',x,y,x2:x,y2:y+h,weight:.25,gray:.8});for(let yy=y+14;yy<y+h;yy+=14)push({type:'line',x:margin+16,y:yy,x2:width-margin,y2:yy,weight:.25,gray:.8});}
   y+=h+9;
+ }
+ function dataGraph(el:Element){
+  const d=examGraph(JSON.parse(el.textContent??''));const w=Math.min(bodyWidth,470),h=w/d.ratio;
+  ensure(h+14);push({type:'figure',x:(width-w)/2,y,width:w,height:h,svg:d.svg});y+=h+9;
  }
  function diagram(el:Element){
   const d=sanitizedExamSvg(el);
@@ -133,7 +142,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
     cells.push({x,w,lines,bold});col+=n;
    }
    if(col<count){const x=margin+widths.slice(0,col).reduce((a,b)=>a+b,0);cells.push({x,w:width-margin-x,lines:[''],bold:false});}
-   return {cells,header,lines:Math.max(1,...cells.map(c=>c.lines.length)),figures:row.flatMap(c=>Array.from(c.querySelectorAll('svg')))};
+   return {cells,header,lines:Math.max(1,...cells.map(c=>c.lines.length)),figures:row.flatMap(c=>Array.from(c.querySelectorAll('svg,.exam-graph')))};
   });
   const firstHeader=model[0]?.header?model[0]:undefined;
   function paint(row:(typeof model)[number],offset:number,n:number){
@@ -156,7 +165,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
     if(offset<row.lines){next();if(i>0&&firstHeader&&firstHeader.lines<=8)paint(firstHeader,0,firstHeader.lines);}
    }
    // Preserve diagrams supplied inside table cells rather than dropping them.
-   for(const figure of row.figures)diagram(figure);
+   for(const figure of row.figures)if(figure.classList.contains('exam-graph'))dataGraph(figure);else diagram(figure);
   }
   y+=12;
  }
@@ -167,17 +176,32 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
   const el=node as Element,tag=upper(el),classes=el.classList;
   if(blocked.has(tag))return;
   if(tag==='SVG'){diagram(el);return;}
+  if(classes.contains('exam-graph')){dataGraph(el);return;}
   if(classes.contains('page-break')){next();return;}
   if(classes.contains('answer-lines')){answerLines(Math.floor(Number(el.getAttribute('data-lines'))||5));return;}
   if(classes.contains('working-box')||classes.contains('graph-grid')){workingBox(Number(el.getAttribute('data-mm'))||45,classes.contains('graph-grid'));return;}
   if(classes.contains('cover')){
-   next();y=90;
-   for(const child of Array.from(el.childNodes))visit(child,depth+1);
+   if(blueprint&&coverWritten)return;
+   coverWritten=true;next();y=90;
+   if(blueprint&&source){
+    paragraph('Leaving Certificate Practice Examination',{size:22,bold:true,align:'center',gap:24});
+    paragraph('Economics',{size:29,bold:true,align:'center',gap:18});
+    paragraph(source.level==='higher'?'Higher Level':'Ordinary Level',{size:18,bold:true,align:'center',gap:28});
+    paragraph(scheme?'Marking Scheme':'2 hours 30 minutes',{size:16,bold:true,align:'center',gap:15});
+    paragraph('400 marks',{size:16,bold:true,align:'center',gap:35});
+    rule();
+    paragraph('Instructions',{size:14,bold:true,gap:12});
+    paragraph('Answer both sections. Section A: answer eight of ten questions (100 marks). Section B: answer four of six questions (300 marks).');
+    if(!scheme){paragraph('Write your answers in the spaces provided. Show your workings where calculations are required.');}
+    else{paragraph('Award marks according to the criteria and applicable descriptor bands. Accept other valid responses consistent with the question. Use the specified scoring arrangements.');}
+   }else for(const child of Array.from(el.childNodes))visit(child,depth+1);
    next();return;
   }
   if(tag==='TABLE'){table(el);return;}
   if(tag==='HR'){rule();return;}
   if(tag==='H1'||tag==='H2'||tag==='H3'||tag==='H4'){
+   if(blueprint&&!scheme&&tag==='H2'&&/\bsection\s+B\b/i.test(cleanText(el)))next();
+   if(blueprint&&!scheme&&tag==='H3'&&/^\s*(?:question\s+)?(?:1[2-6])\b/i.test(cleanText(el)))next();
    ensure(tag==='H1'?65:42);
    if(tag==='H2'&&classes.contains('section-heading')){rule();paragraph(cleanText(el),{size:16,bold:true,gap:10});rule();}
    else paragraph(cleanText(el),{size:tag==='H1'?24:tag==='H2'?16:tag==='H3'?14:12,bold:true,align:classes.contains('center')||tag==='H1'?'center':'left',gap:tag==='H1'?16:8});
@@ -197,8 +221,8 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
     ensure(32);textBlock(markText,margin+bodyWidth-markWidth,y,markWidth,16,{size:11,bold:true,align:'right'});
     for(const row of rows){ensure(18);textBlock(row,margin,y,bodyWidth-markWidth-6,16,{size,bold:classes.contains('question')});y+=16;}
     y+=7;
-    for(const child of Array.from(el.children))if(child!==marks&&['SVG','FIGURE','TABLE'].includes(upper(child)))visit(child,depth+1);
-   }else if(!Array.from(el.children).some(c=>['TABLE','SVG','DIV','P','UL','OL','FIGURE'].includes(upper(c)))){
+    for(const child of Array.from(el.children))if(child!==marks&&(['SVG','FIGURE','TABLE'].includes(upper(child))||child.classList.contains('exam-graph')))visit(child,depth+1);
+   }else if(!Array.from(el.children).some(c=>['TABLE','SVG','DIV','P','UL','OL','FIGURE','PRE'].includes(upper(c)))){
     if(classes.contains('stimulus'))rule(.6);
     paragraph(cleanText(el),{size:tag==='FIGCAPTION'?10.5:classes.contains('marking-note')?11:12,bold:classes.contains('question')||classes.contains('prompt')||el.children.length===1&&['B','STRONG'].includes(upper(el.children[0]!)),italic:tag==='FIGCAPTION'||tag==='BLOCKQUOTE',align:classes.contains('center')?'center':'left',indent:tag==='BLOCKQUOTE'?15:0});
     if(classes.contains('stimulus'))rule(.6);
@@ -208,6 +232,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
   if(['SPAN','B','STRONG','I','EM','U','SMALL','SUP','SUB'].includes(tag)){paragraph(cleanText(el),{bold:['B','STRONG'].includes(tag),italic:['I','EM'].includes(tag)});return;}
   for(const child of Array.from(el.childNodes))visit(child,depth+1);
  }
+ if(blueprint){const cover=document.createElement('section');cover.className='cover';visit(cover);}
  for(const node of Array.from(template.content.childNodes))visit(node);
  if(page.blocks.length)pages.push(page);
  if(!pages.length)throw Error('The examination markup has no printable content.');

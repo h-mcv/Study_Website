@@ -97,6 +97,20 @@ try{
    execFileSync('pdftoppm',['-r','96','-png',file,join(output,'rich-html-'+kind)],{stdio:'pipe'});
   }
   assert.equal(await page.evaluate(()=>globalThis.examInjected),undefined);
+  const graphData={xLabel:'Quantity',yLabel:'Price (€)',bounds:[0,10,0,20],series:[{id:'D',label:'Demand',points:[[0,20],[10,0]]},{id:'S',label:'Supply',points:[[0,0],[10,20]]}],markers:[{label:'E',intersection:['D','S']}]};
+  const graphPaper='<article><section class="cover"><h1>Incorrect model cover</h1><p>999 marks</p></section><h2 class="section-heading">Section A</h2><h3>Question 1</h3><p>Interpret the hypothetical market.</p><pre class="exam-graph">'+JSON.stringify(graphData)+'</pre><div class="answer-lines" data-lines="6"></div></article>';
+  const plotted=await page.evaluate(async html=>{const m=await import('/fixture.js');return m.inspectRichMarkup(html);},graphPaper);
+  assert.equal(plotted.figures.length,1);assert.match(plotted.figures[0],/<circle cx="285" cy="155"/);assert.ok(plotted.allWithinPages);
+  const qualityRaw='=== QUESTION PAPER ===\n'+graphPaper+'\n=== MARKING SCHEME ===\n<article><section class="cover"><h1>Scheme</h1></section><h2>Section A</h2><p>Equilibrium quantity is 5, and price is 10.</p></article>\n=== END ===',qualityScope='quality-graph-browser-recovery';
+  await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw:qualityRaw,source,scope:qualityScope});
+  const qualityPair=await page.evaluate(async ({source,scope})=>{const m=await import('/fixture.js');return m.resumeOneShot(source,scope);},{source,scope:qualityScope});
+  for(const kind of ['paper','scheme']){
+   const file=join(output,'quality-'+kind+'.pdf');await writeFile(file,Buffer.from(qualityPair[kind],'base64'));
+   const text=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});assert.match(text,/400 marks/);assert.doesNotMatch(text,/999 marks|Incorrect model cover|"series"/);
+   if(kind==='scheme')assert.match(text,/Equilibrium quantity is 5/);
+   execFileSync('pdftoppm',['-r','96','-png',file,join(output,'quality-'+kind)],{stdio:'pipe'});
+  }
+  console.log('QUALITY BROWSER acceptance: computed intersection rendered, fixed Economics cover applied and PDFs saved.');
   console.log('RICH HTML BROWSER acceptance: covers, real tables, repeated headings, answer areas, diagrams, pagination, inert markup, PDF parsing and saved drafts verified.');
   console.log('ONE-SHOT BROWSER acceptance: raw response survived reload, both PDFs parsed and rasterized, account isolation and no additional AI call verified.');
  }

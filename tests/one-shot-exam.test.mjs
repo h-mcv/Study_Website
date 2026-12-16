@@ -33,7 +33,7 @@ test('one-shot generation attaches three matching paper and scheme pairs plus th
  const calls=[];
  try{
   const result=await generateOneShotExam({paper,docs,signal:new AbortController().signal,loadCurriculum:async()=>pdf,progress:()=>{},call:async body=>{calls.push(body);return response;}});
-  assert.equal(calls.length,1);assert.equal(calls[0].format,'one-shot-html-v2');assert.equal(calls[0].stage,'generate');
+  assert.equal(calls.length,1);assert.equal(calls[0].format,'one-shot-quality-v3');assert.equal(calls[0].stage,'generate');
   assert.deepEqual(calls[0].sources.map(s=>s.label),['Primary question paper','Primary marking scheme','Second question paper','Second marking scheme','Third question paper','Third marking scheme','Official course specification']);
   assert.ok(calls[0].sources.every(s=>s.data.startsWith('JVBERi0')));
   assert.ok(Buffer.from(await result.paperPdf.arrayBuffer()).toString('ascii').startsWith('%PDF-1.4'));

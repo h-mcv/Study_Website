@@ -1,6 +1,7 @@
 /** Store the provider's raw response before rendering. It belongs to a single
  * account scope and reference paper, never the shared study-state JSON. */
-export type OneShotDraft={scope:string;paperId:string;raw:string;createdAt:number};
+import type {ExamQualityAudit} from './exam-quality.ts';
+export type OneShotDraft={scope:string;paperId:string;raw:string;createdAt:number;audit?:ExamQualityAudit};
 const memory=new Map<string,OneShotDraft|null>();
 const key=(scope:string,paperId:string)=>JSON.stringify([scope,paperId]);
 function valid(value:unknown,scope:string,paperId:string):value is OneShotDraft{
@@ -34,8 +35,8 @@ export async function readOneShotDraft(scope:string,paperId:string):Promise<OneS
  }catch{/* Memory is still available when browser storage is restricted. */}
  return null;
 }
-export async function saveOneShotDraft(scope:string,paperId:string,raw:unknown):Promise<boolean>{
- const row={scope,paperId,raw,createdAt:Date.now()};
+export async function saveOneShotDraft(scope:string,paperId:string,raw:unknown,audit?:ExamQualityAudit):Promise<boolean>{
+ const row={scope,paperId,raw,createdAt:Date.now(),...(audit?{audit}:{})};
  if(!valid(row,scope,paperId))throw Error('The AI did not return recoverable document text.');
  memory.set(key(scope,paperId),row);
  try{await transaction('readwrite',store=>store.put(row));return true;}catch{return false;}
