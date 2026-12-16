@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {splitOneShotExam,composeOneShotText,generateOneShotExam} from '../preview/src/features/papers/one-shot-exam.ts';
+import {splitOneShotExam,composeOneShotText,generateOneShotExam,renderOneShotResponse} from '../preview/src/features/papers/one-shot-exam.ts';
 import {createAiPaperCloud} from '../preview/src/features/papers/generated-exam-cloud.ts';
 import {readOneShotDraft,saveOneShotDraft,discardOneShotDraft} from '../preview/src/features/papers/one-shot-draft-store.ts';
 
@@ -27,7 +27,7 @@ test('one-shot composition preserves diagram whitespace and answer lines, wraps 
 });
 test('one-shot generation attaches three complete PDFs, calls the provider once and saves two PDF blobs',async t=>{
  const doc=(year,kind)=>({id:'jc/science/'+year+'/'+kind+'.pdf',cycle:'jc',subjectId:'science',subjectName:'Science',year,label:'Common Level Written'+(kind==='scheme'?' Marking Scheme':''),language:'English',kind,level:'common',bytes:100});
- const paper=doc(2026,'paper'),docs=[paper,doc(2026,'scheme'),doc(2025,'paper'),doc(2025,'scheme')],pdf=new TextEncoder().encode('%PDF-1.4\nreference fixture');
+ const paper=doc(2026,'paper'),docs=[paper,doc(2026,'scheme')],pdf=new TextEncoder().encode('%PDF-1.4\nreference fixture');
  t.mock.method(globalThis,'fetch',async()=>new Response(pdf));
  const previous=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({measureText:t=>({width:t.length*6})})})};
  const calls=[];
@@ -86,4 +86,14 @@ test('failed conversion retains the raw text and a later attempt does not call G
 test('explicit separators take priority over ordinary headings inside the paper',()=>{
  const split=splitOneShotExam('=== QUESTION PAPER ===\n# Question paper\n## Marking scheme\nRefer to the separate document.\n=== MARKING SCHEME ===\nAnswer 1.\n=== END ===');
  assert.match(split.paper,/Refer to the separate/);assert.equal(split.scheme,'Answer 1.');
+});
+
+test('only an explicit final completion marker ends the scheme; ordinary End headings preserve all content',()=>{
+ const split=splitOneShotExam('=== QUESTION PAPER ===\nQuestion\n=== MARKING SCHEME ===\nAnswer 1\n# End\nAdditional accepted responses\n=== END ===');
+ assert.match(split.scheme,/Additional accepted responses/);assert.equal(split.ended,true);
+ const noMarker=splitOneShotExam('=== QUESTION PAPER ===\nQuestion\n=== MARKING SCHEME ===\nAnswer\nEnd\nMore guidance');
+ assert.match(noMarker.scheme,/More guidance/);assert.equal(noMarker.ended,false);
+});
+test('partial provider output is recoverable text, not a publishable exam',async()=>{
+ await assert.rejects(renderOneShotResponse('=== PROVIDER INCOMPLETE ===\n'+response,new AbortController().signal),/generation limit/);
 });
