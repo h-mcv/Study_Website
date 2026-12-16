@@ -146,7 +146,8 @@ function Snake(){
  const [walls,setWalls]=useState(()=>progress?.preferences.walls==='wrap'?'wrap':'solid');
  const [state,setState]=useState(()=>startSnake(snakeSizes[size]));
  const [started,setStarted]=useState(false),[best,setBest]=useState(0),[paused,setPaused]=useState(false);
- const pending=useRef<Direction>('right'),boardRef=useRef<HTMLDivElement>(null);
+ const pending=useRef<Direction>('right'),boardRef=useRef<HTMLDivElement>(null),previousBody=useRef(state.body);
+ useEffect(()=>{previousBody.current=state.body;},[state.body]);
  const touch=useRef<{x:number;y:number}|null>(null);
  const inPlay=started&&state.status==='playing';
  const running=inPlay&&!paused;
@@ -170,8 +171,8 @@ function Snake(){
    onTouchEnd={e=>{const from=touch.current,to=e.changedTouches[0];touch.current=null;if(!from||!to)return;const dx=to.clientX-from.x,dy=to.clientY-from.y;if(Math.max(Math.abs(dx),Math.abs(dy))>=20)turn(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up');}}>
     <svg viewBox={'0 0 '+state.size+' '+state.size} width="100%" role="img" aria-label={'Snake length '+state.body.length+', board '+state.size+' by '+state.size} style={{display:'block',background:'var(--sl-surface-2, #eee)',border:'1px solid currentColor',borderRadius:8}}>
      {Array.from({length:state.size-1},(_,i)=><g key={i} stroke="currentColor" strokeOpacity=".09" strokeWidth=".04"><path d={'M '+(i+1)+' 0 V '+state.size}/><path d={'M 0 '+(i+1)+' H '+state.size}/></g>)}
-     {state.food!==null&&<circle cx={state.food%state.size+.5} cy={Math.floor(state.food/state.size)+.5} r=".38" fill="#c43b45"/>}
-     {state.body.map((cell,i)=><rect key={cell} x={cell%state.size+.06} y={Math.floor(cell/state.size)+.06} width=".88" height=".88" rx=".15" fill={i===0?'#229b59':'#237d53'}/>)}
+     {state.food!==null&&<g key={state.food} transform={'translate('+(state.food%state.size+.5)+' '+(Math.floor(state.food/state.size)+.5)+')'}><circle className="arcade-snake-food" r=".34" fill="#db4651"/><path d="M0 -.3Q.1 -.59 .3 -.45" fill="none" stroke="#229b59" strokeWidth=".1"/></g>}
+     {state.body.map((cell,i)=>{const x=cell%state.size,y=Math.floor(cell/state.size),prev=previousBody.current[i],adjacent=prev!==undefined&&Math.abs(prev%state.size-x)+Math.abs(Math.floor(prev/state.size)-y)<=1;return <g key={i} className="arcade-snake-segment" style={{transform:'translate('+x+'px,'+y+'px)',transition:running&&adjacent?'transform '+Math.max(35,snakeSpeeds[speed]-8)+'ms linear':'none'}}><rect x=".06" y=".06" width=".88" height=".88" rx=".2" fill={i===0?'#35b86f':'#237d53'}/>{i===0&&<g transform={'rotate('+({right:0,down:90,left:180,up:270}[state.direction])+' .5 .5)'} fill="#f0fff2"><circle cx=".72" cy=".29" r=".085"/><circle cx=".72" cy=".71" r=".085"/></g>}</g>;})}
     </svg>
   </div>
   <p role="status">{!started?'Choose your settings and start.':state.status==='lost'?'Game over.':state.status==='won'?'You filled the board!':paused?'Paused. Resume when ready.':'Collect apples without hitting the snake or solid walls.'}</p>
@@ -227,31 +228,34 @@ function WhackAMole(){
 function BlockBlast(){
  const [state,setState]=useState(()=>startBlocks());
  const [selected,setSelected]=useState<number|null>(null),[best,setBest]=useState(0);
- const [message,setMessage]=useState('');
+ const [message,setMessage]=useState(''),[hover,setHover]=useState<number|null>(null),[cleared,setCleared]=useState<number[]>([]),[placement,setPlacement]=useState(0);
  useReportScore(Math.max(best,state.score));
- function place(i:number){
-  if(selected===null){setMessage('Select a piece first.');return;}
+ function place(i:number,index=selected){
+  if(index===null){setMessage('Select a piece first.');return;}
   if(state.over)return;
-  const next=placeBlock(state,selected,Math.floor(i/8),i%8);
+  const next=placeBlock(state,index,Math.floor(i/8),i%8);
   if(next===state){setMessage('That piece does not fit here.');return;}
+  const placed=state.pieces[index]!.shape.map(([r,col])=>(Math.floor(i/8)+r)*8+i%8+col);
+  setCleared(next.grid.flatMap((v,n)=>v===null&&(state.grid[n]!==null||placed.includes(n))?[n]:[]));setPlacement(v=>v+1);setHover(null);
   setState(next);setSelected(null);setMessage('');
  }
- function reset(){setBest(v=>Math.max(v,state.score));setState(startBlocks());setSelected(null);setMessage('');}
+ function reset(){setBest(v=>Math.max(v,state.score));setState(startBlocks());setSelected(null);setMessage('');setHover(null);setCleared([]);}
  const piece=selected===null?null:state.pieces[selected];
+ const preview=hover!==null&&piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(hover/8),hover%8)?piece.shape.map(([r,col])=>(Math.floor(hover/8)+r)*8+hover%8+col):[];
  return <div className="sl-stack">
   <p>Score: {state.score} · Best this visit: {Math.max(best,state.score)}</p>
-  <div className="react-game-grid" style={{gridTemplateColumns:'repeat(8,minmax(0,1fr))',maxWidth:480}} role="group" aria-label="Block Blast board">
-   {state.grid.map((cell,i)=><Button key={i} variant="outline" className="react-game-cell" disabled={state.over} style={{padding:0,aspectRatio:'1',minWidth:0,background:cell===null?undefined:blockColors[cell],outline:piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?'1px dashed var(--arcade-accent)':'none'}} aria-label={'Row '+(Math.floor(i/8)+1)+', column '+(i%8+1)+', '+(cell===null?'empty':'filled')+(piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?', fits selected piece':'')} onClick={()=>place(i)}>{cell===null?'·':<span className="arcade-block-pop">■</span>}</Button>)}
+  <div className="react-game-grid arcade-block-board" onPointerLeave={()=>setHover(null)} style={{gridTemplateColumns:'repeat(8,minmax(0,1fr))',maxWidth:480}} role="group" aria-label="Block Blast board">
+   {state.grid.map((cell,i)=><Button key={i} variant="outline" className="react-game-cell arcade-block-cell" data-preview={preview.includes(i)} data-filled={cell!==null} disabled={state.over} onPointerEnter={()=>setHover(i)} onFocus={()=>setHover(i)} onDragOver={e=>{e.preventDefault();setHover(i);}} onDrop={e=>{e.preventDefault();const n=Number(e.dataTransfer.getData('application/x-studylc-block'));if(Number.isInteger(n)&&n>=0&&n<state.pieces.length)place(i,n);}} style={{padding:0,aspectRatio:'1',minWidth:0,background:cell===null?(preview.includes(i)&&piece?blockColors[piece.color]+'70':undefined):blockColors[cell],outline:piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?'1px dashed var(--arcade-accent)':'none'}} aria-label={'Row '+(Math.floor(i/8)+1)+', column '+(i%8+1)+', '+(cell===null?'empty':'filled')+(piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?', fits selected piece':'')} onClick={()=>place(i)}>{cell===null?'·':<span className="arcade-block-pop">■</span>}{cleared.includes(i)&&<span key={placement} className="arcade-line-clear" aria-hidden="true"/>}</Button>)}
   </div>
   <div className="sl-row" role="group" aria-label="Available pieces">
    {state.pieces.map((p,i)=>{
     const rows=Math.max(...p.shape.map(([r])=>r))+1,cols=Math.max(...p.shape.map(([,c])=>c))+1;
-    return <Button key={i} variant={selected===i?'primary':'outline'} disabled={p.used||state.over} aria-pressed={selected===i} aria-label={'Piece '+(i+1)+', '+p.shape.length+' blocks'+(p.used?', used':'')} onClick={()=>{setSelected(selected===i?null:i);setMessage('');}}>
+    return <Button key={i} draggable={!p.used&&!state.over} onDragStart={e=>{e.dataTransfer.setData('application/x-studylc-block',String(i));e.dataTransfer.effectAllowed='move';setSelected(i);}} onDragEnd={()=>setHover(null)} variant={selected===i?'primary':'outline'} disabled={p.used||state.over} aria-pressed={selected===i} aria-label={'Piece '+(i+1)+', '+p.shape.length+' blocks'+(p.used?', used':'')} onClick={()=>{setSelected(selected===i?null:i);setMessage('');}}>
      <svg viewBox={'0 0 '+cols+' '+rows} width={cols*16} height={rows*16} aria-hidden="true">{p.shape.map(([r,c])=><rect key={r+':'+c} x={c+.05} y={r+.05} width=".9" height=".9" fill={blockColors[p.color]} stroke="currentColor" strokeWidth=".04"/>)}</svg>
     </Button>;
    })}
   </div>
-  <p role="status">{state.over?'No moves left — game over.':message||'Pick a piece and choose the top-left placement cell. Full rows and columns clear.'}</p>
+  <p role="status">{state.over?'No moves left — game over.':message||'Pick or drag a piece onto the board. Full rows and columns clear.'}</p>
   <Button variant="outline" onClick={reset}>Restart Block Blast</Button>
  </div>;
 }
