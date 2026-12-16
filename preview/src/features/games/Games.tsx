@@ -1,4 +1,5 @@
 import {Poker} from './Poker';
+import './arcade-refresh.css';
 import {pokerDisplayName} from '../../../../supabase/functions/poker/identity.ts';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {NativeButton} from '../../ui/native-controls';
@@ -54,11 +55,11 @@ function HigherLower(){
 }
 const arrows:Record<string,Direction>={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
 function TileGame(){
- const [state,setState]=useState(()=>start2048()),[best,setBest]=useState(0);
+ const [state,setState]=useState(()=>start2048()),[best,setBest]=useState(0),[previous,setPrevious]=useState<ReturnType<typeof start2048>|null>(null);
  const touch=useRef<{x:number;y:number}|null>(null);
  const over=!canMove2048(state.tiles);
  useReportScore(best);
- function move(direction:Direction){if(over)return;const next=move2048(state,direction);setState(next);setBest(v=>Math.max(v,next.score));}
+ function move(direction:Direction){if(over)return;const next=move2048(state,direction);if(next===state)return;setPrevious(state);setState(next);setBest(v=>Math.max(v,next.score));}
  return <div className="sl-stack"><p>Score: {state.score} · Best this visit: {best}</p>
   <div className="react-game-grid react-tile-grid" style={{gridTemplateColumns:'repeat(4,minmax(0,1fr))'}} role="group" aria-label="2048 board" tabIndex={0} onKeyDown={e=>{const direction=arrows[e.key];if(direction){e.preventDefault();move(direction);}}}
    onTouchStart={e=>{const point=e.touches[0];if(point)touch.current={x:point.clientX,y:point.clientY};}}
@@ -67,7 +68,7 @@ function TileGame(){
   </div>
   <p role="status">{over?'No more moves — game over.':state.tiles.some(v=>v>=2048)?'You reached 2048! Continue or restart.':'Merge equal tiles. Use the arrow keys while the board is focused, swipe, or use these controls.'}</p>
   <div className="sl-row">{(['left','up','down','right'] as const).map(direction=><Button key={direction} variant="outline" disabled={over} onClick={()=>move(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}</div>
-  <Button variant="outline" onClick={()=>setState(start2048())}>Restart 2048</Button>
+  <div className="sl-row"><Button variant="outline" disabled={!previous} onClick={()=>{if(previous){setState(previous);setPrevious(null);}}}>Undo move</Button><Button variant="outline" onClick={()=>{setState(start2048());setPrevious(null);}}>Restart 2048</Button></div>
  </div>;
 }
 function Minesweeper(){
@@ -119,10 +120,11 @@ function Snake(){
  const [size,setSize]=useState<keyof typeof snakeSizes>(()=>typeof progress?.preferences.boardSize==='string'&&Object.hasOwn(snakeSizes,progress.preferences.boardSize)?progress.preferences.boardSize as keyof typeof snakeSizes:'medium');
  const [walls,setWalls]=useState(()=>progress?.preferences.walls==='wrap'?'wrap':'solid');
  const [state,setState]=useState(()=>startSnake(snakeSizes[size]));
- const [started,setStarted]=useState(false),[best,setBest]=useState(0);
+ const [started,setStarted]=useState(false),[best,setBest]=useState(0),[paused,setPaused]=useState(false);
  const pending=useRef<Direction>('right'),boardRef=useRef<HTMLDivElement>(null);
  const touch=useRef<{x:number;y:number}|null>(null);
- const running=started&&state.status==='playing';
+ const inPlay=started&&state.status==='playing';
+ const running=inPlay&&!paused;
  useReportScore(Math.max(best,state.score));
  useEffect(()=>{
   if(!running)return;
@@ -133,7 +135,7 @@ function Snake(){
   return()=>window.clearInterval(timer);
  },[running,speed,walls]);
  function turn(direction:Direction){if(running)pending.current=snakeDirection(state.direction,direction);}
- function start(){setBest(v=>Math.max(v,state.score));pending.current='right';setState(startSnake(snakeSizes[size]));setStarted(true);boardRef.current?.focus();}
+ function start(){setBest(v=>Math.max(v,state.score));pending.current='right';setState(startSnake(snakeSizes[size]));setPaused(false);setStarted(true);boardRef.current?.focus();}
  return <div className="sl-stack">
   <p>Score: {state.score} · Best this visit: {Math.max(best,state.score)}</p>
   <div ref={boardRef} tabIndex={0} role="group" aria-label="Snake board" style={{width:'100%',maxWidth:480,touchAction:'none'}}
@@ -146,8 +148,8 @@ function Snake(){
      {state.body.map((cell,i)=><rect key={cell} x={cell%state.size+.06} y={Math.floor(cell/state.size)+.06} width=".88" height=".88" rx=".15" fill={i===0?'#229b59':'#237d53'}/>)}
     </svg>
   </div>
-  <p role="status">{!started?'Choose your settings and start.':state.status==='lost'?'Game over.':state.status==='won'?'You filled the board!':'Collect apples without hitting the snake or solid walls.'}</p>
-  {running?<div className="sl-row">{(['left','up','down','right'] as const).map(direction=><Button variant="outline" key={direction} onClick={()=>turn(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}</div>:<>
+  <p role="status">{!started?'Choose your settings and start.':state.status==='lost'?'Game over.':state.status==='won'?'You filled the board!':paused?'Paused. Resume when ready.':'Collect apples without hitting the snake or solid walls.'}</p>
+  {inPlay?<div className="sl-row arcade-control-row">{(['left','up','down','right'] as const).map(direction=><Button variant="outline" key={direction} disabled={paused} onClick={()=>turn(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}<Button onClick={()=>{setPaused(v=>!v);if(paused)boardRef.current?.focus();}}>{paused?'Resume':'Pause'}</Button></div>:<>
    <Segmented label="Speed" value={speed} options={[{id:'slow',label:'Slow'},{id:'normal',label:'Normal'},{id:'fast',label:'Fast'},{id:'extreme',label:'Extreme'}]} onChange={v=>{if(Object.hasOwn(snakeSpeeds,v)){setSpeed(v as keyof typeof snakeSpeeds);progress?.setPreference('speed',v);}}}/>
    <Segmented label="Board size" value={size} options={[{id:'small',label:'Small'},{id:'medium',label:'Medium'},{id:'large',label:'Large'}]} onChange={v=>{if(Object.hasOwn(snakeSizes,v)){setBest(b=>Math.max(b,state.score));const next=v as keyof typeof snakeSizes;setSize(next);progress?.setPreference('boardSize',next);setState(startSnake(snakeSizes[next]));setStarted(false);}}}/>
    <Segmented label="Walls" value={walls} options={[{id:'solid',label:'Solid'},{id:'wrap',label:'Wrap around'}]} onChange={v=>{setWalls(v);progress?.setPreference('walls',v);}}/>
@@ -200,7 +202,7 @@ function BlockBlast(){
  const [state,setState]=useState(()=>startBlocks());
  const [selected,setSelected]=useState<number|null>(null),[best,setBest]=useState(0);
  const [message,setMessage]=useState('');
- useReportScore(state.over?Math.max(best,state.score):best);
+ useReportScore(Math.max(best,state.score));
  function place(i:number){
   if(selected===null){setMessage('Select a piece first.');return;}
   if(state.over)return;
@@ -213,7 +215,7 @@ function BlockBlast(){
  return <div className="sl-stack">
   <p>Score: {state.score} · Best this visit: {Math.max(best,state.score)}</p>
   <div className="react-game-grid" style={{gridTemplateColumns:'repeat(8,minmax(0,1fr))',maxWidth:480}} role="group" aria-label="Block Blast board">
-   {state.grid.map((cell,i)=><Button key={i} variant="outline" className="react-game-cell" disabled={state.over} style={{padding:0,aspectRatio:'1',minWidth:0,background:cell===null?undefined:blockColors[cell]}} aria-label={'Row '+(Math.floor(i/8)+1)+', column '+(i%8+1)+', '+(cell===null?'empty':'filled')+(piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?', fits selected piece':'')} onClick={()=>place(i)}>{cell===null?'·':'■'}</Button>)}
+   {state.grid.map((cell,i)=><Button key={i} variant="outline" className="react-game-cell" disabled={state.over} style={{padding:0,aspectRatio:'1',minWidth:0,background:cell===null?undefined:blockColors[cell],outline:cell===null&&piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?'1px dashed var(--arcade-accent)':'none'}} aria-label={'Row '+(Math.floor(i/8)+1)+', column '+(i%8+1)+', '+(cell===null?'empty':'filled')+(piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?', fits selected piece':'')} onClick={()=>place(i)}>{cell===null?'·':'■'}</Button>)}
   </div>
   <div className="sl-row" role="group" aria-label="Available pieces">
    {state.pieces.map((p,i)=>{
@@ -325,7 +327,7 @@ export function BreakGamePicker({close}:{close:()=>void}){
  const Game=selected?migrated[selected]:null;
  return <section className="sl-card sl-stack" aria-label="Study break games">
   <div className="sl-row"><Button variant="ghost" onClick={()=>selected?setSelected(null):close()}>{selected?'← All break games':'← Back to break'}</Button>{selected&&<Button variant="outline" onClick={close}>Return to break</Button>}</div>
-  {Game&&selected?<><h4>{catalogue.find(([id])=>id===selected)?.[1]}</h4><Game key={selected}/></>:<>
+  {Game&&selected?<><h4>{catalogue.find(([id])=>id===selected)?.[1]}</h4><div className="arcade-refresh" data-game={selected}><Game key={selected}/></div></>:<>
    <h4>Pick a quick game</h4>
    <div className="app-tool-grid">{catalogue.filter(([id])=>id!=='openkrillion'&&id!=='poker'&&isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
   </>}
@@ -336,10 +338,11 @@ export function Games({snapshot,save,online,leaderboards,onPendingChange,pokerCl
  const parity=!!useContext(ParityContext);
  const [selected,setSelected]=useState<GameId|null>(null);
  const Game=selected?migrated[selected]:null;
- const localGame=Game&&(selected==='poker'?<Poker client={pokerClient} accountName={pokerDisplayName(snapshot?.settings.firstName,snapshot?.settings.lastName)}/>:selected==='ultimatettt'?<UltimateTicTacToe onlineAvailable={!!online}/>:<Game/>);
+ const gameContent=Game&&(selected==='poker'?<Poker client={pokerClient} accountName={pokerDisplayName(snapshot?.settings.firstName,snapshot?.settings.lastName)}/>:selected==='ultimatettt'?<UltimateTicTacToe onlineAvailable={!!online}/>:<Game/>);
+ const localGame=selected&&selected!=='openkrillion'?<div className="arcade-refresh" data-game={selected}>{gameContent}</div>:gameContent;
  const originalKrillion=browserLegacyPreviewLink(site.origin+'/openkrillion/');
  if(parity)return <section className="parity-landing parity-games" aria-label="Games workspace">
-  {!Game||!selected?<><div className="page-header"><div><h1>Games</h1><p className="muted">Quick, simple games for a study break — nothing study-related, just a few minutes of fun.</p></div></div><div className="class-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><NativeButton type="button" className="class-tile" key={id} aria-label={label} onClick={()=>{if(isMigrated(id))setSelected(id);}}><strong><span aria-hidden="true">{legacyGameInfo[id].icon} </span>{label}</strong><span className="small">{legacyGameInfo[id].description}</span></NativeButton>)}</div></>:<>
+  {!Game||!selected?<><div className="page-header"><div><h1>Games</h1><p className="muted">Quick, simple games for a study break — nothing study-related, just a few minutes of fun.</p></div></div><div className="class-grid arcade-catalogue">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><NativeButton type="button" className="class-tile" data-game={id} key={id} aria-label={label} onClick={()=>{if(isMigrated(id))setSelected(id);}}><strong><span aria-hidden="true">{legacyGameInfo[id].icon} </span>{label}</strong><span className="small">{legacyGameInfo[id].description}</span></NativeButton>)}</div></>:<>
    {selected==='openkrillion'||selected==='poker'?<>
     <NativeButton type="button" className="subject-page-back" onClick={()=>setSelected(null)}>← Back to Games</NativeButton>
     <div className="page-header"><div><h1>{legacyGameInfo[selected].icon} {catalogue.find(([id])=>id===selected)?.[1]}</h1><p className="muted">{legacyGameInfo[selected].description}</p></div></div>
