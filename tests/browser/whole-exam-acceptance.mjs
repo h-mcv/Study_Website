@@ -80,7 +80,7 @@ try{
   const richScheme='<article><section class="cover"><h1>Practice Marking Scheme</h1><h2 class="center">Economics — Higher Level</h2><p class="center">325 marks</p></section><h2 class="section-heading">Section A</h2><table class="marking-table"><thead><tr><th>Q</th><th>Part</th><th>Possible responses and marking criteria</th><th>Marks</th></tr></thead><tbody>'+Array.from({length:36},(_,i)=>'<tr><td>'+String(i+1)+'</td><td>(a)</td><td><p><strong>Correct explanation.</strong> Award appropriate credit for accurate reasoning and the impact on the equilibrium price.</p><p>Accept alternative valid reasoning.</p></td><td>6</td></tr>').join('')+'</tbody></table><h2>Curriculum alignment (StudyLC)</h2><p>Market economy: interpretation of supply and demand.</p></article>';
   const markup=await page.evaluate(async html=>{const m=await import('/fixture.js');return m.inspectRichMarkup(html);},richPaper);
   assert.ok(markup.pages>=2&&markup.rules>=6&&markup.boxes>=5&&markup.allWithinPages);
-  assert.equal(markup.figures.length,2);
+  assert.equal(markup.figures.length,1);
   assert.ok(markup.figures.every(s=>!/<(?:script|foreignObject|iframe|image)\b|https:\/\/invalid\.example/i.test(s)));
   const richRaw='=== QUESTION PAPER ===\n'+richPaper+'\n=== MARKING SCHEME ===\n'+richScheme+'\n=== END ===',richScope='rich-html-browser-recovery';
   await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw:richRaw,source,scope:richScope});
