@@ -73,7 +73,9 @@ test('persistent invalid response triggers smaller verified batches, not skipped
   return value===undefined?{status:'invalid-response'}:{status:'ready',value};
  };
  const verified=await analyseExamEvidence('outcome','spec',source,'fixture',request,new AbortController().signal,()=>{});
- assert.equal(calls,4);assert.equal(verified.length,2);
+ // One rejected full batch, then one successful request per half. Do not retry the full batch.
+ assert.equal(calls,3);assert.equal(verified.length,2);
+ assert.deepEqual(verified.map(entry=>entry.quote),['Calculate acceleration','Explain energy conservation']);
 });
 test('split fragments retain all source characters and overlapping boundary',()=>{
  const text=Array.from({length:300},(_,i)=>'word'+i).join(' ');
