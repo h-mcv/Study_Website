@@ -6,12 +6,11 @@ import { Button, SelectField, TextInput, Segmented } from '../../ui/controls';
 import { documentUrl, manifestUrl, readPaperCatalogue, schemeMatches, suggestedScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
 import {createGuestPaperService,type LegacyPaperReadPort,type LegacyPaperRecentsPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService } from '../../data/paper-answer-service';
-import {ArchiveTopicSearch} from './ArchiveTopicSearch';
 import { QuestionFinder } from './QuestionFinder';
 import {NativeSchemeViewer} from './NativeSchemeViewer';
 import { PaperAnswers } from './PaperAnswers';
 import {ExamGenerator} from './ExamGenerator';
-import {subjectExamTemplates,compatibleLabel} from './exam-generator';
+import {subjectExamTemplates} from './exam-generator';
 import type {AiPaperCloud} from './generated-exam-cloud.ts';
 import {listAiPapers,aiPaperFiles,type SavedAiPaper} from './generated-exam-store.ts';
 import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
@@ -80,8 +79,6 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const reportGrade=useCallback((pending:boolean)=>{setGradePending(pending);onGradePendingChange?.(pending);},[onGradePendingChange]);
  const [markingPending,setMarkingPending]=useState(false);
  const reportMarking=useCallback((pending:boolean)=>{setMarkingPending(pending);onMarkingPendingChange?.(pending);},[onMarkingPendingChange]);
- const [generatorPaper,setGeneratorPaper]=useState<string|null>(null);
- const [generatorOpen,setGeneratorOpen]=useState(false);
  const aiScope=(liveRelease?'live:':'preview:')+cycle+':'+recentScope;
  const [aiPapers,setAiPapers]=useState<SavedAiPaper[]>([]),[aiMessage,setAiMessage]=useState('');
  useEffect(()=>{
@@ -126,7 +123,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const allDocs=useMemo(()=>[...docs,...aiPapers.flatMap(row=>[row.paper,row.scheme])],[docs,aiPapers]);
  const browseDocs=docs;
  const examTemplates=useMemo(()=>subject?subjectExamTemplates(docs,subject):[],[docs,subject]);
- const generatorTemplate=examTemplates.find(d=>d.id===generatorPaper)??examTemplates[0];
+ const generatorTemplate=examTemplates.find(d=>!level||d.level===level)??examTemplates[0];
  const subjects=[...new Map(allDocs.map(doc=>[doc.subjectId,doc.subjectName]))].sort((a,b)=>a[1].localeCompare(b[1]));
  const years=[...new Set(browseDocs.filter(doc=>!subject||doc.subjectId===subject).map(doc=>doc.year))].sort((a,b)=>b-a);
  const languages=[...new Set(browseDocs.map(doc=>doc.language))].sort();
@@ -158,32 +155,25 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   const next=touchRecent(recents,doc,allDocs,Date.now());
   setRecents(next);
   try{localStorage.setItem(recentKey,JSON.stringify(next));}catch{/* In-memory recents still work. */}
-  setGeneratorOpen(false);setGeneratorPaper(null);setPaper(doc);setScheme(null);setPdfFailed(false);setDirty(false);
+  setPaper(doc);setScheme(null);setPdfFailed(false);setDirty(false);
  };
  const section=new URLSearchParams(location.search).get('section');
- function chooseSubject(next:string){setGeneratorOpen(false);setGeneratorPaper(null);setSubject(next);setYear('');setLevel('');setLanguage('');setKind('paper');setQuery('');clearPage();}
+ function chooseSubject(next:string){setSubject(next);setYear('');setLevel('');setLanguage('');setKind('paper');setQuery('');clearPage();}
  const archiveYears=[...new Set(results.map(doc=>doc.year))].sort((a,b)=>b-a);
  const heading=paper?paper.subjectName+' — '+paper.label:undefined;
  const browseName=subjects.find(([id])=>id===subject)?.[1];
  const levelName=cycle==='lc'?'Leaving Certificate':'Junior Cycle';
  const displayName=(subject&&browseName?browseName:levelName)+' — Past Papers';
- const closeViewer=()=>{if(canLeave()){setGeneratorOpen(false);setGeneratorPaper(null);setPaper(null);setScheme(null);setDirty(false);}};
+ const closeViewer=()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}};
  const subjectsShown=subjects.filter(([,label])=>label.toLocaleLowerCase().includes(subjectSearch.trim().toLocaleLowerCase()));
  const paperOptions=paper&&!paper.generated?<><SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...matches.map(match=>({id:match.document.id,label:match.document.label+' · '+match.document.language+' · '+(match.explicit?'archive-linked':match.part==='same-component'?'matching component':match.part==='unnumbered'?'unnumbered scheme':'component unconfirmed')+' · '+match.document.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?(matches[0]?.sameLanguage?'Matches prefer the same language and paper component.':'Only other language editions are available. ' )+' Check the printed paper number, component and SEC code before marking. An unnumbered scheme may cover multiple papers.':'No compatible scheme is identified. Browse marking schemes separately or open the SEC archive.'}</p>{parity&&paper&&<div className="row"><a href={documentUrl(paper)+(pdfPage?'#page='+pdfPage:'')} target="_blank" rel="noopener noreferrer">Open original PDF in a new tab</a><Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button></div>}</>:null;
  function savedAi(row:SavedAiPaper,synced:boolean){
   setAiPapers(previous=>[row,...previous.filter(p=>p.id!==row.id)]);
-  setGeneratorOpen(false);setGeneratorPaper(null);setAiMessage('New AI paper saved to '+row.paper.subjectName+(synced?' and synced to your account.':'. Browser copy retained; account sync will retry when you reopen Past Papers.'));
+  setAiMessage('New AI paper saved to '+row.paper.subjectName+(synced?' and synced to your account.':'. Browser copy retained; account sync will retry when you reopen Past Papers.'));
   if(!canLeave())return;
   setSubject(row.paper.subjectId);setPdfPage(undefined);setPaper(row.paper);setScheme(null);setPdfFailed(false);setDirty(false);
  }
- const generationPanel=subject&&<div className="sl-stack">
-  {!generatorOpen?<Button onClick={()=>{setGeneratorPaper(examTemplates.find(d=>!level||d.level===level)?.id??null);setGeneratorOpen(true);}}>Create exam</Button>:<>
-   {!generatorTemplate?<div className="sl-card sl-stack"><p>No supported written exam format with matching marking schemes is available for this subject yet.</p><Button variant="outline" onClick={()=>setGeneratorOpen(false)}>Close</Button></div>:<>
-    {examTemplates.length>1&&<SelectField label="Exam type" options={examTemplates.map(d=>({id:d.id,label:d.level[0]!.toUpperCase()+d.level.slice(1)+' · '+compatibleLabel(d.label)+' · '+d.language}))} value={generatorTemplate.id} onChange={setGeneratorPaper}/>}
-    <ExamGenerator key={generatorTemplate.id} paper={generatorTemplate} docs={docs} folder={folder} request={markingRequest} scope={aiScope} cloud={aiPaperCloud} onSaved={savedAi} onClose={()=>{setGeneratorOpen(false);setGeneratorPaper(null);}}/>
-   </>}
-  </>}
- </div>;
+ const generationPanel=subject&&(generatorTemplate?<ExamGenerator key={generatorTemplate.id} paper={generatorTemplate} docs={docs} folder={folder} request={markingRequest} scope={aiScope} cloud={aiPaperCloud} onSaved={savedAi}/>:<p className="sl-help">No supported written exam format with matching marking schemes is available for this subject yet.</p>);
  const aiList=(subjectId:string)=><section className="sl-stack" aria-label="AI papers"><h3>AI papers</h3>{aiMessage&&<p role="status">{aiMessage}</p>}{aiPapers.filter(row=>!subjectId||row.paper.subjectId===subjectId).map(row=><div key={row.id} className="exam-paper-row"><span>{row.paper.subjectName} · {row.paper.label}</span><div className="row"><Button variant="outline" onClick={()=>open(row.scheme)}>Marking scheme</Button><Button onClick={()=>open(row.paper)}>Open AI paper</Button></div></div>)}{!aiPapers.some(row=>!subjectId||row.paper.subjectId===subjectId)&&<p className="sl-help">No AI papers saved yet. Create a new practice paper above.</p>}</section>;
  const paperActions=paper?.kind==='paper'&&<div className="archive-viewer-actions row">{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{parity?(scheme?.id===suggestion.id?'Close Marking Scheme':'Marking Scheme'):(scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme')}</Button>}{paper.generated?<Button variant="outline" onClick={()=>{const file=fileFor(paper);if(!file)return;const url=URL.createObjectURL(file);const a=window.document.createElement('a');a.href=url;a.download='ai-paper.pdf';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),2000);}}>Download PDF</Button>:parity?<details><summary>Paper options</summary>{paperOptions}</details>:paperOptions}</div>;
  return <section className={parity?'parity-landing parity-papers sl-stack':'study-panel sl-stack'} aria-label="Past papers">
@@ -197,7 +187,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
    <div hidden={workspace!=='questions'||!!paper}><QuestionFinder documents={browseDocs} initialSection={section??'questions'} onOpen={open} onMark={(doc,pageNumber)=>markFrom(doc,pageNumber)} markingDisabled={gradePending||markingPending} onMockPendingChange={onMockPendingChange} {...(snapshot?{snapshot}:{})} {...(saveMock?{saveMock:(command:Parameters<MockSave>[0])=>saveMock(command,browseDocs)}:{})}/></div>
    {parity?<div hidden={workspace!=='papers'||!!paper} className="archive-directory">
     <NativeButton unstyled type="button" className="subject-page-back" onClick={()=>{if(subject)chooseSubject('');else setSubjectSearch('');}}>{subject?'← Back to subjects':'← Back to levels'}</NativeButton>
-    <header className="page-header"><div><h1>{displayName}</h1><p className="muted">{subject?'Pick a paper to open it and start filling it in, or search a topic across every paper below.':'Pick a subject.'}</p></div>
+    <header className="page-header"><div><h1>{displayName}</h1><p className="muted">{subject?'Pick a paper to open it and start filling it in.':'Pick a subject.'}</p></div>
     {!subject&&<NativeInput type="text" aria-label="Search subjects" value={subjectSearch} onChange={event=>setSubjectSearch(event.target.value)} placeholder="Search subjects…"/>}</header>
     {!subject&&legacyRecentsRead&&<details className="archive-history"><summary>Recent papers</summary>
      {visibleRecents.length>0&&<section aria-label="Recently opened documents"><div className="exam-year-list">{visibleRecents.slice(0,5).map(recent=>{const doc=allDocs.find(d=>d.id===recent.file)!;return <div className="exam-paper-row" key={doc.id}><span>{doc.subjectName} — {doc.label} ({doc.year})</span><NativeButton type="button" className="button" onClick={()=>open(doc)}>Continue</NativeButton></div>;})}</div></section>}
@@ -205,7 +195,6 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
     {!subject?<div className="class-grid exam-subject-grid">{subjectsShown.map(([id,label])=><NativeButton unstyled type="button" key={id} className="class-tile" onClick={()=>chooseSubject(id)}><strong>{label}</strong><span className="class-tile-count">{browseDocs.filter(d=>d.subjectId===id&&d.kind==='paper').length} papers</span></NativeButton>)}{!subjectsShown.length&&<p className="empty">No subjects match your search.</p>}</div>:<>
     {!paper&&generationPanel}
     {aiList(subject)}
-     <ArchiveTopicSearch key={subject} papers={results} request={markingRequest} onOpen={open}/>
     <div className="exam-year-list">{archiveYears.length?archiveYears.map(y=><section className="exam-year-group" key={y} aria-label={'Papers for '+y}><h3>{y}</h3>{results.filter(doc=>doc.year===y).map(doc=>{const paired=suggestedScheme(doc,docs);return <div className="exam-paper-row" key={doc.id}><span>{doc.label}</span><div className="row">{paired&&<NativeButton unstyled type="button" className="button primary paper-scheme-button" onClick={()=>open(paired)}>Open marking scheme</NativeButton>}<NativeButton unstyled type="button" className="button primary" aria-label={'Open '+doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language} onClick={()=>open(doc)}>Open</NativeButton></div></div>;})}</section>):<p className="empty">No matching papers.</p>}</div>
     </>}
    </div>:<div hidden={workspace!=='papers'} className="sl-stack">
