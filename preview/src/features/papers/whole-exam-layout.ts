@@ -10,59 +10,94 @@ export type WholeExam={paper:LayoutPage[];scheme:LayoutPage[];minutes:number;tot
 const num=(v:unknown,lo:number,hi:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi;
 const int=(v:unknown,lo:number,hi:number):v is number=>num(v,lo,hi)&&Number.isInteger(v);
 const str=(v:unknown,n:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
-function pages(value:unknown):LayoutPage[]|undefined{
- if(!Array.isArray(value)||!value.length||value.length>60)return;
- const out:LayoutPage[]=[];let count=0;
- for(const p of value){
-  if(!isRecord(p)||!num(p.width,400,900)||!num(p.height,500,1200)||!Array.isArray(p.blocks)||!p.blocks.length||p.blocks.length>600)return;
-  count+=p.blocks.length;if(count>10000)return;
-  const blocks:LayoutBlock[]=[];
-  for(const b of p.blocks){
-   if(!isRecord(b)||!num(b.x,0,p.width)||!num(b.y,0,p.height))return;
-   if(b.type==='line'){
-    if(!num(b.x2,0,p.width)||!num(b.y2,0,p.height)||!num(b.weight,0.2,5)||b.gray!==undefined&&!num(b.gray,0,1))return;
-    blocks.push({type:'line',x:b.x,y:b.y,x2:b.x2,y2:b.y2,weight:b.weight,...(typeof b.gray==='number'?{gray:b.gray}:{})});continue;
+type ExamRead={value?:WholeExam;issues:string[]};
+const present=(v:unknown)=>v!==undefined&&v!==null;
+const same=(a:number,b:number)=>Math.abs(a-b)<0.000001;
+const idText=(v:unknown)=>str(v,50)?v:typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?String(v):undefined;
+/** One validator provides both the canonical data and the exact repair paths.
+ * Missing optional styling is harmless. Never silently change marks or text. */
+export function readWholeExam(v:unknown):ExamRead{
+ const issues:string[]=[];
+ const fail=(path:string,reason:string)=>{if(issues.length<40)issues.push(path+': '+reason);};
+ function pages(value:unknown,kind:'paper'|'scheme'):LayoutPage[]{
+  if(!Array.isArray(value)||!value.length||value.length>60){fail(kind,'expected 1–60 complete pages');return [];}
+  const out:LayoutPage[]=[];let count=0;
+  for(const [pi,p] of value.entries()){
+   const path=kind+'.'+pi;
+   if(!isRecord(p)||!num(p.width,400,900)||!num(p.height,500,1200)||!Array.isArray(p.blocks)||p.blocks.length>600){fail(path,'invalid page dimensions or block array');continue;}
+   count+=p.blocks.length;if(count>10000){fail(kind,'too many drawing blocks');break;}
+   const blocks:LayoutBlock[]=[];
+   for(const [bi,b] of p.blocks.entries()){
+    const at=path+'.blocks.'+bi;
+    if(!isRecord(b)||!num(b.x,0,p.width)||!num(b.y,0,p.height)){fail(at,'invalid x/y position; page is '+p.width+' by '+p.height+' pt');continue;}
+    const weight=b.weight??.5;
+    if(b.type==='line'){
+     if(!num(b.x2,0,p.width)||!num(b.y2,0,p.height)||!num(weight,.2,5)||present(b.gray)&&!num(b.gray,0,1)){fail(at,'line endpoint, stroke weight or grayscale is invalid');continue;}
+     blocks.push({type:'line',x:b.x,y:b.y,x2:b.x2,y2:b.y2,weight,...(typeof b.gray==='number'?{gray:b.gray}:{})});continue;
+    }
+    if(!num(b.width,1,p.width-b.x+.05)||!num(b.height,1,p.height-b.y+.05)){fail(at,'width/height is missing or extends outside page ('+p.width+' by '+p.height+' pt)');continue;}
+    const box={x:b.x,y:b.y,width:Math.min(b.width,p.width-b.x),height:Math.min(b.height,p.height-b.y)};
+    if(b.type==='text'){
+     const font=b.font??'sans',size=b.size??12;
+     if(!str(b.text,12000)||!num(size,7,48)||!(font==='sans'||font==='serif'||font==='mono')||present(b.bold)&&typeof b.bold!=='boolean'||present(b.italic)&&typeof b.italic!=='boolean'||present(b.align)&&b.align!=='left'&&b.align!=='center'&&b.align!=='right'){fail(at,'invalid text, font, font size, or alignment');continue;}
+     blocks.push({type:'text',...box,text:b.text,size,font,...(typeof b.bold==='boolean'?{bold:b.bold}:{}),...(typeof b.italic==='boolean'?{italic:b.italic}:{}),...(b.align==='left'||b.align==='center'||b.align==='right'?{align:b.align}:{})});continue;
+    }
+    if((b.type==='rect'||b.type==='ellipse')&&num(weight,.2,5)&&(!present(b.gray)||num(b.gray,0,1))&&(!present(b.fill)||num(b.fill,0,1))){
+     blocks.push({type:b.type,...box,weight,...(typeof b.gray==='number'?{gray:b.gray}:{}),...(typeof b.fill==='number'?{fill:b.fill}:{})});continue;
+    }
+    fail(at,'unsupported block type or invalid shape styling');
    }
-   if(!num(b.width,1,p.width-b.x)||!num(b.height,1,p.height-b.y))return;
-   const box={x:b.x,y:b.y,width:b.width,height:b.height};
-   if(b.type==='text'){
-    if(!str(b.text,12000)||!num(b.size,7,48)||!(b.font==='sans'||b.font==='serif'||b.font==='mono')||b.bold!==undefined&&typeof b.bold!=='boolean'||b.italic!==undefined&&typeof b.italic!=='boolean'||b.align!==undefined&&b.align!=='left'&&b.align!=='center'&&b.align!=='right')return;
-    blocks.push({type:'text',...box,text:b.text,size:b.size,font:b.font,...(typeof b.bold==='boolean'?{bold:b.bold}:{}),...(typeof b.italic==='boolean'?{italic:b.italic}:{}),...(b.align==='left'||b.align==='center'||b.align==='right'?{align:b.align}:{})});continue;
-   }
-   if((b.type==='rect'||b.type==='ellipse')&&num(b.weight,0.2,5)&&(b.gray===undefined||num(b.gray,0,1))&&(b.fill===undefined||num(b.fill,0,1))){
-    blocks.push({type:b.type,...box,weight:b.weight,...(typeof b.gray==='number'?{gray:b.gray}:{}),...(typeof b.fill==='number'?{fill:b.fill}:{})});continue;
-   }
-   return;
+   out.push({width:p.width,height:p.height,blocks});
   }
-  out.push({width:p.width,height:p.height,blocks});
+  if(out.length&&!out.some(p=>p.blocks.some(b=>b.type==='text')))fail(kind,'document contains no printed text');
+  return out;
  }
- return out;
-}
-export function decodeWholeExam(v:unknown):WholeExam|undefined{
- if(!isRecord(v)||!int(v.minutes,15,360)||!int(v.total,1,1000)||!Array.isArray(v.questions)||!v.questions.length||v.questions.length>60||!Array.isArray(v.sections)||!v.sections.length||v.sections.length>12)return;
- const paper=pages(v.paper),scheme=pages(v.scheme);if(!paper||!scheme)return;
+ if(!isRecord(v))return {issues:['document: expected an object']};
+ const paper=pages(v.paper,'paper'),scheme=pages(v.scheme,'scheme');
+ const minutes=v.minutes,total=v.total;
+ if(!int(minutes,15,360))fail('minutes','expected exam duration between 15 and 360 minutes');
+ if(!num(total,1,1000))fail('total','expected valid exam maximum marks');
  const questions:WholeExam['questions']=[],ids=new Set<string>();
- for(const q of v.questions){
-  if(!isRecord(q)||!str(q.id,50)||ids.has(q.id)||!int(q.marks,1,400)||!Array.isArray(q.parts)||!q.parts.length||q.parts.length>40)return;
+ if(!Array.isArray(v.questions)||!v.questions.length||v.questions.length>60)fail('questions','expected 1–60 complete questions');
+ else for(const [qi,q] of v.questions.entries()){
+  const path='questions.'+qi;
+  if(!isRecord(q)){fail(path,'expected question object');continue;}
+  const id=idText(q.id);
+  if(!id||ids.has(id)){fail(path+'.id','missing or duplicate question identifier (include section prefix if needed)');continue;}
+  if(!num(q.marks,1,400)){fail(path+'.marks','invalid maximum marks');continue;}
+  if(!Array.isArray(q.parts)||!q.parts.length||q.parts.length>40){fail(path+'.parts','expected explicit assessed parts (one whole part if undivided)');continue;}
   const parts:WholeExam['questions'][number]['parts']=[],partIds=new Set<string>();let sum=0;
-  for(const p of q.parts){
-   if(!isRecord(p)||!str(p.id,50)||partIds.has(p.id)||!int(p.marks,1,q.marks))return;
-   partIds.add(p.id);sum+=p.marks;parts.push({id:p.id,marks:p.marks});
+  for(const [pi,p] of q.parts.entries()){
+   const at=path+'.parts.'+pi;
+   if(!isRecord(p)){fail(at,'expected part object');continue;}
+   const pid=idText(p.id);
+   if(!pid||partIds.has(pid)||!num(p.marks,0,q.marks)){fail(at,'missing/duplicate part id or invalid part marks');continue;}
+   partIds.add(pid);sum+=p.marks;parts.push({id:pid,marks:p.marks});
   }
-  if(sum!==q.marks)return;ids.add(q.id);questions.push({id:q.id,marks:q.marks,parts});
+  if(!same(sum,q.marks))fail(path,'part maxima add to '+sum+' but question maximum is '+q.marks+'; check the printed paper and scheme');
+  ids.add(id);questions.push({id,marks:q.marks,parts});
  }
- const sections:WholeExam['sections']=[],assigned=new Set<string>();let total=0;
- for(const s of v.sections){
-  if(!isRecord(s)||!Array.isArray(s.ids)||!s.ids.length||!int(s.choose,1,s.ids.length))return;
+ const sections:WholeExam['sections']=[],assigned=new Set<string>();let computed=0;
+ if(!Array.isArray(v.sections)||!v.sections.length||v.sections.length>12)fail('sections','expected 1–12 question choice groups');
+ else for(const [si,s] of v.sections.entries()){
+  const path='sections.'+si;
+  if(!isRecord(s)||!Array.isArray(s.ids)||!s.ids.length||!int(s.choose,1,s.ids.length)){fail(path,'invalid choice count or question ID list');continue;}
   const group:string[]=[];const marks:number[]=[];
-  for(const id of s.ids){if(typeof id!=='string'||assigned.has(id)||!ids.has(id))return;assigned.add(id);group.push(id);marks.push(questions.find(q=>q.id===id)!.marks);}
-  if(s.choose!==group.length&&marks.some(m=>m!==marks[0]))return;
-  total+=s.choose===group.length?marks.reduce((a,b)=>a+b,0):s.choose*marks[0]!;
+  for(const [i,raw] of s.ids.entries()){
+   const id=idText(raw);
+   if(!id||assigned.has(id)||!ids.has(id)){fail(path+'.ids.'+i,'unknown or already assigned question ID '+String(raw).slice(0,40));continue;}
+   assigned.add(id);group.push(id);marks.push(questions.find(q=>q.id===id)!.marks);
+  }
+  if(s.choose!==group.length&&marks.some(m=>!same(m,marks[0]!)))fail(path,'optional question maxima differ; check actual choice rules');
+  computed+=s.choose===group.length?marks.reduce((a,b)=>a+b,0):s.choose*(marks[0]??0);
   sections.push({choose:s.choose,ids:group});
  }
- if(total!==v.total||assigned.size!==ids.size)return;
- return {paper,scheme,minutes:v.minutes,total:v.total,questions,sections};
+ if(assigned.size!==ids.size)fail('sections','unassigned question IDs: '+[...ids].filter(id=>!assigned.has(id)).join(', '));
+ if(typeof total==='number'&&!same(computed,total))fail('total','choice-group maxima add to '+computed+' but declared total is '+total+'; check printed exam rules');
+ if(issues.length||typeof minutes!=='number'||typeof total!=='number')return {issues};
+ return {value:{paper,scheme,minutes,total,questions,sections},issues};
 }
+export function decodeWholeExam(v:unknown):WholeExam|undefined{return readWholeExam(v).value;}
 export function layoutTextRows(text:string,width:number,measure:(t:string)=>number){
  const result:string[]=[];
  for(const p of text.split(/\r?\n/)){
