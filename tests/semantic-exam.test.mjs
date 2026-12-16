@@ -83,3 +83,30 @@ test('semantic generator retains completed generation on review interruption, su
   if(previousStorage===undefined)delete globalThis.localStorage;else Object.defineProperty(globalThis,'localStorage',{configurable:true,value:previousStorage});
  }
 });
+
+test('missing root fields report precise repair paths and all other invalid data in one pass',()=>{
+ const draft=structuredClone(fixture);
+ delete draft.minutes;delete draft.title;delete draft.markingInstructions;
+ draft.total='not a number';draft.style.questionBreak=null;
+ draft.sections[0].questions[0].parts[0].criteria[0].marks=2;
+ const result=readSemanticExam(draft);
+ assert.equal(result.value,undefined);
+ for(const key of ['minutes:','title:','markingInstructions:','total:','style.questionBreak:','sections.0.questions.0.parts.0:'])assert.ok(result.issues.some(i=>i.startsWith(key)),key+' not diagnosed');
+ const fixed=applySemanticRepair(draft,{changes:[{path:'minutes',valueJson:'150'},{path:'title',valueJson:'"Economics – Higher Level"'},{path:'markingInstructions',valueJson:'""'},{path:'total',valueJson:'12'},{path:'style.questionBreak',valueJson:'true'},{path:'sections.0.questions.0.parts.0.criteria.0.marks',valueJson:'6'}]});
+ const decoded=readSemanticExam(fixed);
+ assert.deepEqual(decoded.issues,[]);
+ assert.equal(decoded.value.total,12);
+ assert.deepEqual(readWholeExam(composeSemanticExam(decoded.value,measure)).issues,[]);
+});
+test('numeric strings are normalized losslessly without inventing marks or duration',()=>{
+ const draft={...fixture,minutes:'150',total:'12',markingInstructions:''};
+ const decoded=readSemanticExam(draft);assert.deepEqual(decoded.issues,[]);
+ assert.equal(decoded.value.minutes,150);assert.equal(decoded.value.total,12);
+ assert.ok(readSemanticExam({...draft,total:'400 marks'}).issues.some(i=>i.startsWith('total:')));
+ assert.ok(readSemanticExam({...draft,minutes:'2.5'}).issues.some(i=>i.startsWith('minutes:')));
+});
+test('complete semantic root schema does not permit the previous optional-field contract',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const code=await readFile(new URL('../supabase/functions/whole-exam-background/index.ts',import.meta.url),'utf8');
+ assert.match(code,/const semanticSchema=obj\([^\n]+,\['minutes','total','title','instructions','markingInstructions','style','sections'\]\);/);
+});
