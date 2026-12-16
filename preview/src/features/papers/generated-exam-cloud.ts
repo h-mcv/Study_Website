@@ -2,6 +2,8 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {StudySessionState} from '../../data/study-session.ts';
 import {cacheAiPaper,validAiPaper,type SavedAiPaper} from './generated-exam-store.ts';
 
+import type {DocumentExamCall} from './whole-exam-generator.ts';
+
 const table='generated_exam_papers';
 const maxEncoded=12_000_000;
 async function encode(blob:Blob){
@@ -60,6 +62,30 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   if(error||!(data instanceof Blob)||data.size>12*1024*1024)throw Error('The official syllabus for this exam could not be loaded automatically.');
   return new Uint8Array(await data.arrayBuffer());
  }
- return {save,sync,loadCurriculum};
+ const generateDocument:DocumentExamCall=async(body,signal)=>{
+  current(signal);
+  const controller=new AbortController();
+  const cancel=()=>controller.abort();
+  signal.addEventListener('abort',cancel,{once:true});
+  if(signal.aborted)cancel();
+  let timedOut=false;
+  const timer=setTimeout(()=>{timedOut=true;controller.abort();},145_000);
+  try{
+   const {data,error}=await client.functions.invoke<{result:unknown;error?:string}>('exam-document-generate',{body,signal:controller.signal});
+   current(signal);
+   if(timedOut)throw Error('Document AI exceeded its time limit. No incomplete paper was saved.');
+   if(error){
+    let message='Document generation service is unavailable.';
+    const context=(error as {context?:unknown}).context;
+    if(context instanceof Response){
+     try{const detail=await context.clone().json() as {error?:unknown};if(typeof detail.error==='string'&&detail.error.length<=1000)message=detail.error;else if(context.status===429)message='AI request limit reached.';}catch{if(context.status===429)message='AI request limit reached.';}
+    }
+    throw Error(message);
+   }
+   if(!data||data.result===undefined)throw Error(data?.error??'Document AI returned no result.');
+   return data.result;
+  }finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
+ };
+ return {save,sync,loadCurriculum,generateDocument};
 }
 export type AiPaperCloud=ReturnType<typeof createAiPaperCloud>;
