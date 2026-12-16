@@ -61,8 +61,10 @@ export function readSemanticExam(raw:unknown):{value?:SemanticExam;issues:string
   if(!['parts','questions','section-only'].includes(String(style.paperMarks)))fail('style.paperMarks','expected parts, questions or section-only');
  }
  if(!Array.isArray(raw.sections)||!raw.sections.length||raw.sections.length>12)fail('sections','expected 1–12 sections; received '+describe(raw.sections));
- // Do not skip metadata diagnostics merely because the style or sections are missing.
- if(!integer(minutes,15,360)||!number(total,1,1000)||!str(title,300)||!str(instructions,12000)||typeof markingInstructions!=='string'||markingInstructions.length>16000||!isRecord(style)||(style.font!=='sans'&&style.font!=='serif')||!number(style.size,10,14)||!number(style.margin,35,65)||(style.answerStyle!=='lines'&&style.answerStyle!=='blank')||typeof style.sectionBreak!=='boolean'||typeof style.questionBreak!=='boolean'||typeof style.instructionsPage!=='boolean'||!['parts','questions','section-only'].includes(String(style.paperMarks))||!Array.isArray(raw.sections)||!raw.sections.length||raw.sections.length>12)return {issues};
+ // A missing root field is repaired independently of every other root field.
+ // Retain narrow types without trusting a provider response merely because it was schema-constrained.
+ if(issues.length)return {issues};
+ if(!integer(minutes,15,360)||!number(total,1,1000)||!str(title,300)||typeof instructions!=='string'||typeof markingInstructions!=='string'||!isRecord(style)||(style.font!=='sans'&&style.font!=='serif')||typeof style.size!=='number'||typeof style.margin!=='number'||(style.answerStyle!=='lines'&&style.answerStyle!=='blank')||typeof style.sectionBreak!=='boolean'||typeof style.questionBreak!=='boolean'||typeof style.instructionsPage!=='boolean'||!Array.isArray(raw.sections))return {issues:['document: invalid root types']};
  const sections:SemanticSection[]=[],seen=new Set<string>();let computed=0,count=0;
  for(const [si,s] of raw.sections.entries()){
   const at='sections.'+si;
