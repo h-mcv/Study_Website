@@ -125,7 +125,7 @@ export function inspectWholeExamLayout(exam:WholeExam,measure:(block:LayoutText,
    const bounds:TextBounds[]=[];
    for(const [bi,b] of page.blocks.entries()){
     if(issues.length>=20)return issues;
-    const label=kind+' page '+(pi+1)+', block '+(bi+1);
+    const label=(kind==='Paper'?'paper':'scheme')+'.'+pi+'.blocks.'+bi+' ('+kind+' page '+(pi+1)+', block '+(bi+1)+')';
     if(pi===0&&(b.y<22||b.type==='line'&&b.y2<22))issues.push(label+' crosses the reserved AI cover heading. Move it below 22 points.');
     if(b.type!=='text')continue;
     const rows=layoutTextRows(b.text,b.width,t=>measure(b,t)),leading=b.size*1.16;
