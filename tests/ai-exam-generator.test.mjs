@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {decodeExamPlan,decodeExamQuestion,resemblesSource,examReferencePairs,subjectExamTemplates,officialExamCurriculumId} from '../preview/src/features/papers/exam-generator.ts';
+import {packFormatRows,formatEvidenceRows,decodeExamPlan,decodeExamQuestion,resemblesSource,examReferencePairs,subjectExamTemplates,officialExamCurriculumId} from '../preview/src/features/papers/exam-generator.ts';
 
 const slot={id:'1',marks:10,style:'Short answer'};
 const plan={minutes:120,total:20,instructions:'Answer two.',sections:[{title:'A',instructions:'Choose two.',choose:2,questions:[slot,{...slot,id:'2'},{...slot,id:'3'}]}]};
@@ -37,4 +37,15 @@ test('subject list chooses latest supported paper for each format, never an AI p
  assert.equal(templates.length,4);assert.ok(templates.every(p=>p.year===2026&&!p.generated));assert.equal(templates[0].level,'higher');
  assert.deepEqual(subjectExamTemplates(docs,'other'),[]);
  assert.equal(officialExamCurriculumId({...make(2026),cycle:'jc',subjectName:'Spanish'}),'jc-modern-foreign-languages');
+});
+
+test('oversized exam structures are split into bounded groups without dropping facts',()=>{
+ const entries=Array.from({length:80},(_,i)=>({quote:'Question '+i+' '+('official instruction '.repeat(15)),guidance:'Preserve allocation '+i}));
+ const rows=formatEvidenceRows(entries);
+ assert.ok(rows.join('\n').length>14500);
+ const groups=packFormatRows(rows,12000);
+ assert.ok(groups.length>1);
+ assert.ok(groups.every(group=>group.length<=12000));
+ assert.deepEqual(groups.flatMap(group=>group.split('\n')),rows);
+ assert.deepEqual(packFormatRows([rows[0],rows[0]],12000),[rows[0]]);
 });
