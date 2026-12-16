@@ -4,7 +4,7 @@ export const WORDLE_ANSWERS = "ABACK ABASE ABATE ABBEY ABBOT ABHOR ABIDE ABLED A
 export const CROSSWORD_BANK = [
                 { word: 'GALAXY', clue: 'The Milky Way, for one' },
                 { word: 'VOLCANO', clue: 'Mountain that can erupt' },
-                { word: 'ECLIPSE', clue: 'When the moon blocks the sun, or vice versa' },
+                { word: 'ECLIPSE', clue: 'An event in which a celestial body passes into a shadow or is obscured' },
                 { word: 'GRAVITY', clue: 'Force that pulls objects toward Earth' },
                 { word: 'OXYGEN', clue: 'Element we breathe in to survive' },
                 { word: 'PLANET', clue: 'Earth or Mars, for example' },
@@ -277,7 +277,7 @@ export const CONNECTIONS_PUZZLES = [
                     { name: 'Rhymes with "GREEN"', color: 'purple', words: ['QUEEN','BEAN','SCENE','TEEN'] } ] },
                 { groups: [
                     { name: 'Building materials', color: 'yellow', words: ['BRICK','CONCRETE','TIMBER','GLASS'] },
-                    { name: 'Word for someone who lives somewhere', color: 'green', words: ['LANDLORD','RESIDENT','LODGER','OCCUPANT'] },
+                    { name: 'Word for someone who lives somewhere', color: 'green', words: ['INHABITANT','RESIDENT','LODGER','OCCUPANT'] },
                     { name: 'Music theory terms', color: 'blue', words: ['OCTAVE','CHORD','SCALE','TEMPO'] },
                     { name: 'Hidden numbers', color: 'purple', words: ['STONE','TENANT','SEVENTH','NINETY'] } ] },
                 { groups: [
@@ -314,7 +314,7 @@ export const CONNECTIONS_PUZZLES = [
   {"groups":[{"name":"Units of time","color":"yellow","words":["SECOND","MINUTE","HOUR","WEEK"]},{"name":"Knitting terms","color":"green","words":["PURL","STITCH","CAST","YARN"]},{"name":"Types of angle","color":"blue","words":["ACUTE","OBTUSE","RIGHT","REFLEX"]},{"name":"___WHEEL","color":"purple","words":["CART","FLY","PIN","WATER"]}]},
   {"groups":[{"name":"Types of precipitation","color":"yellow","words":["RAIN","SNOW","SLEET","HAIL"]},{"name":"Film genres","color":"green","words":["HORROR","COMEDY","WESTERN","DOCUMENTARY"]},{"name":"Synonyms for calm","color":"blue","words":["SERENE","TRANQUIL","PLACID","PEACEFUL"]},{"name":"___BELL","color":"purple","words":["DOOR","DUMB","COW","BLUE"]}]},
   {"groups":[{"name":"Geometric solids","color":"yellow","words":["CUBE","CONE","SPHERE","CYLINDER"]},{"name":"Tea varieties","color":"green","words":["ASSAM","CEYLON","OOLONG","MATCHA"]},{"name":"Orchestra string instruments","color":"blue","words":["VIOLIN","VIOLA","CELLO","BASS"]},{"name":"___STONE","color":"purple","words":["MILE","KEY","GEM","TOUCH"]}]},
-  {"groups":[{"name":"Arithmetic operations","color":"yellow","words":["ADD","SUBTRACT","MULTIPLY","DIVIDE"]},{"name":"Things with a wick","color":"green","words":["CANDLE","LANTERN","TORCH","LAMP"]},{"name":"Words meaning praise","color":"blue","words":["LAUD","HAIL","COMMEND","APPLAUD"]},{"name":"___ROOM","color":"purple","words":["CLASS","BED","BATH","SHOW"]}]},
+  {"groups":[{"name":"Arithmetic operations","color":"yellow","words":["ADD","SUBTRACT","MULTIPLY","DIVIDE"]},{"name":"Things with a wick","color":"green","words":["CANDLE","LANTERN","OILLAMP","TIKITORCH"]},{"name":"Words meaning praise","color":"blue","words":["LAUD","HAIL","COMMEND","APPLAUD"]},{"name":"___ROOM","color":"purple","words":["CLASS","BED","BATH","SHOW"]}]},
   {"groups":[{"name":"Types of fabric","color":"yellow","words":["DENIM","LINEN","VELVET","SATIN"]},{"name":"Parts of a book","color":"green","words":["SPINE","COVER","INDEX","PREFACE"]},{"name":"Ways to travel on water","color":"blue","words":["ROW","SAIL","PADDLE","CRUISE"]},{"name":"___FALL","color":"purple","words":["WATER","SNOW","NIGHT","FREE"]}]},
   {"groups":[{"name":"Chemical lab equipment","color":"yellow","words":["BURETTE","PIPETTE","BEAKER","FLASK"]},{"name":"Types of poetry","color":"green","words":["HAIKU","SONNET","LIMERICK","ODE"]},{"name":"Words meaning quick","color":"blue","words":["SWIFT","RAPID","BRISK","SPEEDY"]},{"name":"___MARK","color":"purple","words":["BOOK","LAND","WATER","TRADE"]}]},
   {"groups":[{"name":"Computer input devices","color":"yellow","words":["MOUSE","KEYBOARD","SCANNER","MICROPHONE"]},{"name":"Kinds of rope knots","color":"green","words":["BOWLINE","SHEEPSHANK","REEF","CLOVEHITCH"]},{"name":"Parts of a volcano","color":"blue","words":["CRATER","VENT","MAGMA","LAVA"]},{"name":"___BALL","color":"purple","words":["FOOT","BASKET","BASE","SNOW"]}]},
