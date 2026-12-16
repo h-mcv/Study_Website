@@ -3,24 +3,28 @@ import {Button} from '../../ui/controls';
 import type {createStudyAiJson} from '../../data/study-ai-json.ts';
 import {discardSemanticDraft,generateSemanticWholeExam} from './semantic-exam-generator.ts';
 import {generateOneShotExam} from './one-shot-exam.ts';
+import {readOneShotDraft,discardOneShotDraft} from './one-shot-draft-store.ts';
 import type {AiPaperCloud} from './generated-exam-cloud.ts';
 import {saveAiPdfPair,type SavedAiPaper} from './generated-exam-store.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
 
 export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,onSaved}:{paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string|undefined;folder?:ReadonlyMap<string,File>|null|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;scope:string;cloud?:AiPaperCloud|undefined;onSaved:(row:SavedAiPaper,synced:boolean)=>void}){
  const [busy,setBusy]=useState(false),[finalizing,setFinalizing]=useState(false),[message,setMessage]=useState(''),[aiCalls,setAiCalls]=useState(0);
+ const [rawDraft,setRawDraft]=useState<string|null>(null);
  const active=useRef<AbortController|null>(null);
+ useEffect(()=>{let mounted=true;setRawDraft(null);void readOneShotDraft(scope,paper.id).then(d=>{if(mounted)setRawDraft(d?.raw??null);});return()=>{mounted=false;};},[scope,paper.id]);
  useEffect(()=>()=>{active.current?.abort('scope-changed');active.current=null;},[scope,paper.id]);
  async function start(mode:'one-shot'|'reviewed'){
   if(!request||!cloud||active.current)return;
   const controller=new AbortController();active.current=controller;setBusy(true);setAiCalls(0);setMessage('Preparing sources…');
   try{
-   const inputs={paper,docs,scope,signal:controller.signal,loadCurriculum:cloud.loadCurriculum,call:(body:Parameters<AiPaperCloud['generateWhole']>[0],signal:AbortSignal)=>cloud.generateWhole(body,signal,()=>{if(active.current===controller)setAiCalls(n=>n+1);},m=>{if(active.current===controller)setMessage(m);}),progress:(m:string)=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{})};
-   const result=mode==='one-shot'?{...await generateOneShotExam(inputs),complete:()=>{}}:await generateSemanticWholeExam(inputs);
+   const inputs={paper,docs,scope,signal:controller.signal,loadCurriculum:cloud.loadCurriculum,call:(body:Parameters<AiPaperCloud['generateWhole']>[0],signal:AbortSignal,onResult?:(result:unknown)=>Promise<void>)=>cloud.generateWhole(body,signal,()=>{if(active.current===controller)setAiCalls(n=>n+1);},m=>{if(active.current===controller)setMessage(m);},onResult),progress:(m:string)=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{})};
+   const result=mode==='one-shot'?await generateOneShotExam({...inputs,onDraft:raw=>{if(active.current===controller)setRawDraft(raw);}}):await generateSemanticWholeExam(inputs);
    if(active.current!==controller||controller.signal.aborted)return;
    setFinalizing(true);setMessage(mode==='one-shot'?'Saving the experimental PDF pair…':'Saving the verified PDF pair…');
    const row=await saveAiPdfPair(scope,paper,result.paperPdf,result.schemePdf,controller.signal);
-   result.complete();
+   await result.complete();
+   if(mode==='one-shot'&&active.current===controller)setRawDraft(null);
    let synced=false;
    if(cloud&&!controller.signal.aborted){setMessage('Syncing PDF pair to your account…');try{await cloud.save(row,controller.signal);synced=true;}catch{/* The atomic browser copy is retained for retry. */}}
    if(active.current===controller&&!controller.signal.aborted)onSaved(row,synced);
@@ -29,10 +33,11 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
  }
  return <div className="sl-stack" aria-label="AI exam generation">
   <div className="sl-row">
-   <Button disabled={busy||!request||!cloud} onClick={()=>void start('one-shot')}>{busy?'Creating exam…':'Create exam (one prompt)'}</Button>
+   <Button disabled={busy||!request||!cloud} onClick={()=>void start('one-shot')}>{busy?'Creating exam…':rawDraft?'Resume PDF conversion':'Create exam (one prompt)'}</Button>
    <Button variant="outline" disabled={busy||!request||!cloud} onClick={()=>void start('reviewed')}>Reviewed generator</Button>
-   {!busy&&message&&message!=='Generation cancelled.'&&<Button variant="outline" onClick={()=>{void discardSemanticDraft(scope,paper.id).then(()=>setMessage('Unfinished draft discarded.'));}}>Discard unfinished exam</Button>}
-   {busy&&!finalizing&&<Button variant="outline" onClick={()=>{active.current?.abort('cancel-exam');active.current=null;void discardSemanticDraft(scope,paper.id);setBusy(false);setMessage('Generation cancelled.');}}>Cancel</Button>}
+   {!busy&&rawDraft&&<Button variant="outline" onClick={()=>{const url=URL.createObjectURL(new Blob([rawDraft],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ai-exam-response.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Download AI response</Button>}
+   {!busy&&(rawDraft||message&&message!=='Generation cancelled.')&&<Button variant="outline" onClick={()=>{void Promise.all([discardSemanticDraft(scope,paper.id),discardOneShotDraft(scope,paper.id)]).then(()=>{setRawDraft(null);setMessage('Unfinished draft discarded.');});}}>Discard unfinished exam</Button>}
+   {busy&&!finalizing&&<Button variant="outline" onClick={()=>{active.current?.abort('cancel-exam');active.current=null;setBusy(false);setMessage('Generation cancelled.');}}>Cancel</Button>}
   </div>
   {request&&cloud&&<p className="sl-help">One-prompt mode is experimental: no independent AI review or repair. Check the paper and marking scheme before using them.</p>}
   {!request||!cloud?<p className="sl-help">Sign in to create an exam.</p>:message&&<p role="status">{message}{busy&&aiCalls>0?' · '+aiCalls+' AI requests this attempt':''}</p>}

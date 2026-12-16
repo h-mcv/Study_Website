@@ -62,7 +62,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   if(error||!(data instanceof Blob)||data.size>12*1024*1024)throw Error('The official syllabus for this exam could not be loaded automatically.');
   return new Uint8Array(await data.arrayBuffer());
  }
- async function generateWhole(body:WholeExamRequest,signal:AbortSignal,onSubmitted?:()=>void,onStatus?:(message:string)=>void):Promise<unknown>{
+ async function generateWhole(body:WholeExamRequest,signal:AbortSignal,onSubmitted?:()=>void,onStatus?:(message:string)=>void,onResult?:(result:unknown)=>Promise<void>):Promise<unknown>{
   current(signal);
   type Reply={status?:string;ticket?:string;result?:unknown;error?:string;retryable?:boolean};
   async function invoke(payload:(WholeExamRequest&{retryModel?:boolean})|{stage:'poll'|'cancel';ticket:string},cancellable=true):Promise<Reply>{
@@ -130,7 +130,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
      }
      throw Error(response.error??'Gemini could not complete the examination.');
     }
-    if(response.status==='completed'&&'result' in response){forget();ticket=undefined;return response.result;}
+    if(response.status==='completed'&&'result' in response){if(onResult)await onResult(response.result);forget();ticket=undefined;return response.result;}
     if(response.status!=='pending'||!ticket){forget();throw Error('Invalid examination job response.');}
     if(Date.now()>deadline)throw Error('Gemini is still generating the exam. Click Create exam to reconnect to this job.');
     onStatus?.((body.stage==='generate'?'Gemini is generating both documents':body.stage==='review'?'Gemini is checking the complete examination':'Gemini is repairing the examination')+(retryModel?' (alternative model)':'')+' · '+Math.floor((Date.now()-started)/1000)+'s elapsed…');

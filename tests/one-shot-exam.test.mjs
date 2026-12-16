@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {splitOneShotExam,composeOneShotText,generateOneShotExam} from '../preview/src/features/papers/one-shot-exam.ts';
+import {splitOneShotExam,composeOneShotText,generateOneShotExam,renderOneShotResponse} from '../preview/src/features/papers/one-shot-exam.ts';
 import {createAiPaperCloud} from '../preview/src/features/papers/generated-exam-cloud.ts';
+import {readOneShotDraft,saveOneShotDraft,discardOneShotDraft} from '../preview/src/features/papers/one-shot-draft-store.ts';
 
 const response='=== QUESTION PAPER ===\n# Economics\n## Question 1\nExplain scarcity. [10 marks]\n[ANSWER LINES: 5]\n[PAGE BREAK]\n## Question 2\nExplain opportunity cost.\n=== MARKING SCHEME ===\n# Economics marking scheme\nAward ten marks for a correct explanation.\n=== END ===';
 test('one-shot documents split without a JSON or marks contract',()=>{
@@ -26,7 +27,7 @@ test('one-shot composition preserves diagram whitespace and answer lines, wraps 
 });
 test('one-shot generation attaches three complete PDFs, calls the provider once and saves two PDF blobs',async t=>{
  const doc=(year,kind)=>({id:'jc/science/'+year+'/'+kind+'.pdf',cycle:'jc',subjectId:'science',subjectName:'Science',year,label:'Common Level Written'+(kind==='scheme'?' Marking Scheme':''),language:'English',kind,level:'common',bytes:100});
- const paper=doc(2026,'paper'),docs=[paper,doc(2026,'scheme'),doc(2025,'paper'),doc(2025,'scheme')],pdf=new TextEncoder().encode('%PDF-1.4\nreference fixture');
+ const paper=doc(2026,'paper'),docs=[paper,doc(2026,'scheme')],pdf=new TextEncoder().encode('%PDF-1.4\nreference fixture');
  t.mock.method(globalThis,'fetch',async()=>new Response(pdf));
  const previous=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({measureText:t=>({width:t.length*6})})})};
  const calls=[];
@@ -52,4 +53,47 @@ test('one-shot provider uses text output and binds output mode to the signed pol
  assert.match(code,/outputReply\(await res\.json\(\),job\.oneShot\)/);
  assert.match(code,/issueTicket\(result\.id,user\.id,service,oneShot\)/);
  assert.match(code,/if\(oneShot\)return reply\(\{status:'completed',result:output\}\)/);
+});
+
+test('provider result is captured before its polling receipt is released',async t=>{
+ const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),storage=new Map();
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
+ const original=setTimeout;t.mock.method(globalThis,'setTimeout',(fn,ms,...args)=>original(fn,ms===8000?0:ms,...args));
+ const stages=[];
+ const cloud=createAiPaperCloud({functions:{invoke:async(_name,{body})=>{stages.push(body.stage);return {data:body.stage==='generate'?{status:'pending',ticket:'test-ticket'}:{status:'completed',result:response},error:null};}}},{getSnapshot:()=>({status:'account',accountId:'capture-test'})},'capture-test');
+ const body={format:'one-shot-v1',stage:'generate',identity:'test',sources:[]};
+ try{
+  await assert.rejects(cloud.generateWhole(body,new AbortController().signal,undefined,undefined,async raw=>{assert.equal(raw,response);assert.equal(storage.size,1);throw Error('Storage interrupted');}),/Storage interrupted/);
+  assert.equal(storage.size,1);
+  const completed=await cloud.generateWhole(body,new AbortController().signal,undefined,undefined,async raw=>{assert.equal(raw,response);assert.equal(storage.size,1);});
+  assert.equal(completed,response);assert.equal(storage.size,0);assert.deepEqual(stages,['generate','poll','poll']);
+ }finally{if(prior)Object.defineProperty(globalThis,'localStorage',prior);else delete globalThis.localStorage;}
+});
+test('failed conversion retains the raw text and a later attempt does not call Gemini again',async()=>{
+ const scope='draft-test',paper={id:'lc/economics/2026/paper.pdf'};
+ await saveOneShotDraft(scope,paper.id,'Question paper only: Explain scarcity.');
+ const input={paper,scope,docs:[],signal:new AbortController().signal,loadCurriculum:async()=>{throw Error('must not fetch references');},progress:()=>{},call:async()=>{throw Error('must not call provider');}};
+ try{
+  await assert.rejects(generateOneShotExam(input),/original AI response has been retained/);
+  assert.equal((await readOneShotDraft(scope,paper.id)).raw,'Question paper only: Explain scarcity.');
+  assert.equal(await readOneShotDraft('different-account',paper.id),null);
+  await saveOneShotDraft(scope,paper.id,response);
+  const previous=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({measureText:t=>({width:t.length*6})})})};
+  try{const pair=await generateOneShotExam(input);assert.ok(pair.paperPdf.size>0&&pair.schemePdf.size>0);await pair.complete();assert.equal(await readOneShotDraft(scope,paper.id),null);}
+  finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+ }finally{await discardOneShotDraft(scope,paper.id);}
+});
+test('explicit separators take priority over ordinary headings inside the paper',()=>{
+ const split=splitOneShotExam('=== QUESTION PAPER ===\n# Question paper\n## Marking scheme\nRefer to the separate document.\n=== MARKING SCHEME ===\nAnswer 1.\n=== END ===');
+ assert.match(split.paper,/Refer to the separate/);assert.equal(split.scheme,'Answer 1.');
+});
+
+test('only an explicit final completion marker ends the scheme; ordinary End headings preserve all content',()=>{
+ const split=splitOneShotExam('=== QUESTION PAPER ===\nQuestion\n=== MARKING SCHEME ===\nAnswer 1\n# End\nAdditional accepted responses\n=== END ===');
+ assert.match(split.scheme,/Additional accepted responses/);assert.equal(split.ended,true);
+ const noMarker=splitOneShotExam('=== QUESTION PAPER ===\nQuestion\n=== MARKING SCHEME ===\nAnswer\nEnd\nMore guidance');
+ assert.match(noMarker.scheme,/More guidance/);assert.equal(noMarker.ended,false);
+});
+test('partial provider output is recoverable text, not a publishable exam',async()=>{
+ await assert.rejects(renderOneShotResponse('=== PROVIDER INCOMPLETE ===\n'+response,new AbortController().signal),/generation limit/);
 });

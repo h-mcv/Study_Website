@@ -62,6 +62,22 @@ try{
    return module.renderSemanticAndStore(exam,source,'synthetic-exam-acceptance');
   });
  }
+ if(!live){
+  const source={id:'lc/economics/2026/paper.pdf',cycle:'lc',subjectId:'economics',subjectName:'Economics',year:2026,label:'Higher Level',language:'English',kind:'paper',level:'higher',bytes:100};
+  const scope='one-shot-browser-recovery',raw='=== QUESTION PAPER ===\n# Economics practice paper\n## Question 1\nExplain scarcity. [10 marks]\n[ANSWER LINES: 6]\n[PAGE BREAK]\n## Question 2\nInterpret this table.\n| Period | Demand |\n| --- | --- |\n| 1 | 10 |\n| 2 | 20 |\n=== MARKING SCHEME ===\n# Marking scheme\nScarcity is the limited availability of resources relative to wants.\n=== END ===';
+  await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw,source,scope});
+  await page.reload();
+  const recovered=await page.evaluate(async ({source,scope})=>{const m=await import('/fixture.js');return m.resumeOneShot(source,scope);},{source,scope});
+  for(const kind of ['paper','scheme']){
+   const file=join(output,'one-shot-'+kind+'.pdf');await writeFile(file,Buffer.from(recovered[kind],'base64'));
+   const info=execFileSync('pdfinfo',[file],{encoding:'utf8'});assert.equal(Number(/^Pages:\s+(\d+)/m.exec(info)?.[1]),recovered[kind+'Pages']);
+   const text=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});assert.match(text,/Experimental AI draft/);
+   assert.match(text,kind==='paper'?/Explain scarcity/:/limited availability of resources/);
+   if(kind==='paper')assert.doesNotMatch(text,/limited availability of resources/);
+   execFileSync('pdftoppm',['-r','96','-png',file,join(output,'one-shot-'+kind)],{stdio:'pipe'});
+  }
+  console.log('ONE-SHOT BROWSER acceptance: raw response survived reload, both PDFs parsed and rasterized, account isolation and no additional AI call verified.');
+ }
  assert.deepEqual(errors,[]);
  for(const kind of ['paper','scheme']){
   const file=join(output,kind+'.pdf');
