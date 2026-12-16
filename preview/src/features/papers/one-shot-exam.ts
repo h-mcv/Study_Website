@@ -25,7 +25,7 @@ export function composeOneShotText(text:string,measure:(block:LayoutText,text:st
   if(!value.trim())return;
   const b:LayoutText={type:'text',x:margin,y:0,width:bodyWidth,height:0,size:options.size??12,font:options.font??'sans',text:'',...(options.bold?{bold:true}:{}),...(options.align?{align:options.align}:{})};
   const leading=b.size*1.16;
-  const rows=layoutTextRows(value,b.width,t=>measure(b,t));
+  const rows=layoutTextRows(value,b.width,t=>measure(b,t),b.font==='mono');
   for(const row of rows){
    ensure(leading+3);
    if(row.trim())page.blocks.push({...b,y,height:leading+2,text:row});
@@ -36,7 +36,7 @@ export function composeOneShotText(text:string,measure:(block:LayoutText,text:st
  for(const line of text.split('\n')){
   const trimmed=line.trim();
   if(/^~~~|^\x60\x60\x60/.test(trimmed)){code=!code;continue;}
-  if(code){paragraph(line,{font:'mono',size:10});continue;}
+  if(code){if(!trimmed)y+=13.6;else paragraph(line,{font:'mono',size:10});continue;}
   if(/^\[PAGE BREAK\]$/i.test(trimmed)){next();continue;}
   const space=/^\[ANSWER LINES:\s*(\d{1,3})\s*\]$/i.exec(trimmed);
   if(space){for(let i=0;i<Math.min(60,Number(space[1]));i++){ensure(19);y+=17;page.blocks.push({type:'line',x:margin,y,x2:width-margin,y2:y,weight:.35,gray:.45});}y+=7;continue;}
@@ -60,7 +60,8 @@ export async function renderOneShotResponse(response:unknown,signal:AbortSignal)
  const split=splitOneShotExam(response),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)throw Error('Exam rendering unavailable.');
  const measure=(b:LayoutText,t:string)=>{ctx.font=layoutFont(b);return ctx.measureText(t).width;};
- const paper=composeOneShotText(split.paper,measure),scheme=composeOneShotText(split.scheme,measure);
+ const notice='Experimental AI draft - not independently reviewed.'+(split.ended?'':' The response did not include its final completion marker; check for missing material.')+'\n\n';
+ const paper=composeOneShotText(notice+split.paper,measure),scheme=composeOneShotText(notice+split.scheme,measure);
  canvas.width=1;canvas.height=1;
  const paperPdf=await renderWholeExamPdf(paper,false,signal),schemePdf=await renderWholeExamPdf(scheme,true,signal);
  return {paperPdf,schemePdf,ended:split.ended};
