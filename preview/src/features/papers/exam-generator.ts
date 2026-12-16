@@ -76,7 +76,7 @@ export function resemblesSource(text:string,source:string){
 }
 const questionText=(q:ExamQuestion)=>q.stimulus+' '+q.parts.map(p=>p.prompt).join(' ');
 export const compatibleLabel=(label:string)=>label.toLowerCase().replace(/\b(one|two|three)\b/g,m=>(({one:'1',two:'2',three:'3'} as Record<string,string>)[m]??m)).replace(/\bsec code\s+\d+\b/g,'').replace(/\b(english version|irish version|higher level|ordinary level|common level|foundation level|exam paper|question paper|written examination|written paper)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim()||'written';
-export function examReferencePairs(paper:PaperDocument,docs:readonly PaperDocument[],preferred?:string){
+export function examReferencePairs(paper:PaperDocument,docs:readonly PaperDocument[],preferred?:string,minimumYears:1|2=2){
  const pair=(p:PaperDocument)=>{
   const candidates=schemeMatches(p,docs).filter(m=>m.sameLanguage&&!m.specialCode&&m.part!=='unconfirmed-component');
   const suggested=suggestedScheme(p,docs);
@@ -90,7 +90,7 @@ export function examReferencePairs(paper:PaperDocument,docs:readonly PaperDocume
  const candidates=docs.filter(d=>compatibleYear(d.year)&&!d.generated&&d.kind==='paper'&&d.id!==paper.id&&d.cycle===paper.cycle&&d.subjectId===paper.subjectId&&d.level===paper.level&&d.language===paper.language&&compatibleLabel(d.label)===compatibleLabel(paper.label)).sort((a,b)=>Math.abs(a.year-paper.year)-Math.abs(b.year-paper.year)||b.year-a.year);
  const result=[first],years=new Set([paper.year]);
  for(const d of candidates){if(years.has(d.year))continue;const match=pair(d);if(match){result.push(match);years.add(d.year);}if(result.length===4)break;}
- if(result.length<2)throw Error('At least two matching exam years with marking schemes are required for an original exam.');
+ if(result.length<minimumYears)throw Error('At least two matching exam years with marking schemes are required for the reviewed generator.');
  return result;
 }
 
@@ -101,7 +101,7 @@ export function subjectExamTemplates(docs:readonly PaperDocument[],subject:strin
  for(const paper of candidates){
   const key=paper.level+'|'+paper.language+'|'+compatibleLabel(paper.label);
   if(groups.has(key))continue;
-  try{examReferencePairs(paper,docs);groups.set(key,paper);}catch{/* Find an earlier valid pair rather than requiring users to pick a past paper. */}
+  try{examReferencePairs(paper,docs,undefined,1);groups.set(key,paper);}catch{/* Find an earlier valid pair rather than requiring users to pick a past paper. */}
  }
  const priority=(p:PaperDocument)=>p.level==='higher'||p.level==='common'?0:p.level==='ordinary'?1:2;
  return [...groups.values()].sort((a,b)=>priority(a)-priority(b)||Number(!/english/i.test(a.language))-Number(!/english/i.test(b.language))||compatibleLabel(a.label).localeCompare(compatibleLabel(b.label))||b.year-a.year);
