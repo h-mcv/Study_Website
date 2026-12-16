@@ -1,11 +1,10 @@
-import {layoutTextRows,type LayoutPage,type LayoutText,type WholeExam} from './whole-exam-layout.ts';
+import {layoutFont,layoutTextRows,type LayoutPage,type LayoutText,type WholeExam} from './whole-exam-layout.ts';
 const ascii=(s:string)=>new TextEncoder().encode(s);
 const n=(v:number)=>v.toFixed(3);
 const hex=(s:string)=>Array.from(s,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
 const ansi=(s:string)=>Array.from(s).every(c=>{const code=c.codePointAt(0)!;return code>=32&&code<=126||code>=160&&code<=255;});
 const fonts=['Helvetica','Helvetica-Bold','Helvetica-Oblique','Helvetica-BoldOblique','Times-Roman','Times-Bold','Times-Italic','Times-BoldItalic','Courier','Courier-Bold','Courier-Oblique','Courier-BoldOblique'];
 function fontId(b:LayoutText){return (b.font==='serif'?4:b.font==='mono'?8:0)+(b.bold?1:0)+(b.italic?2:0)+1;}
-function canvasFont(b:LayoutText){return (b.italic?'italic ':'')+(b.bold?'bold ':'')+b.size+'px '+(b.font==='serif'?'Times New Roman, serif':b.font==='mono'?'Courier New, monospace':'Arial, sans-serif');}
 type PdfObject={head:string;data?:Uint8Array};
 function encodePdf(objects:PdfObject[]){
  const chunks:Uint8Array<ArrayBuffer>[]=[];const offsets=[0];let length=0;
@@ -32,17 +31,17 @@ export async function renderWholeExamPdf(pages:LayoutPage[],scheme:boolean,signa
    for(const b of blocks){
     if(signal.aborted)throw Error('Generation cancelled.');
     if(b.type==='text'){
-     ctx.font=canvasFont(b);
+     ctx.font=layoutFont(b);
      const measure=(s:string)=>ctx.measureText(s).width;
      const rows=layoutTextRows(b.text,b.width,measure),leading=b.size*1.16;
-     if(rows.length*leading>b.height+1)throw Error('Generated text does not fit its page area. No clipped examination was saved.');
+     if(rows.length*leading>b.height+1||rows.some(row=>measure(row)>b.width+.1))throw Error('Generated text does not fit its page area. No clipped examination was saved.');
      for(const [j,row] of rows.entries()){
       if(!row)continue;
-      ctx.font=canvasFont(b);const width=measure(row),x=b.x+(b.align==='center'?(b.width-width)/2:b.align==='right'?b.width-width:0),top=b.y+j*leading;
+      ctx.font=layoutFont(b);const width=measure(row),x=b.x+(b.align==='center'?(b.width-width)/2:b.align==='right'?b.width-width:0),top=b.y+j*leading;
       if(ansi(row)){commands.push('0 g BT /F'+fontId(b)+' '+n(b.size)+' Tf 1 0 0 1 '+n(x)+' '+y(top+b.size*.9)+' Tm <'+hex(row)+'> Tj ET');continue;}
       // Preserve unsupported Unicode visually, but ordinary text, rules and answer fields remain vector PDF content.
       const scale=3,w=Math.ceil(width+4),h=Math.ceil(b.size*1.4);
-      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#000';ctx.font=canvasFont(b);ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(row,1,0);
+      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#000';ctx.font=layoutFont(b);ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(row,1,0);
       const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('Unicode text rendering failed.')),'image/jpeg',.95));
       const data=new Uint8Array(await blob.arrayBuffer());rasterBytes+=data.length;if(rasterBytes>8_000_000)throw Error('Generated examination exceeds the account storage limit.');
       const name='Im'+(images.length+1),id=add('<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>',data);images.push('/'+name+' '+id+' 0 R');
