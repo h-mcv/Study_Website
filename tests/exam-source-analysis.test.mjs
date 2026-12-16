@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {splitExamSource,divideEvidenceBatch,decodeExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,analyseExamEvidence} from '../preview/src/features/papers/exam-source-analysis.ts';
+import {splitExamSource,indexExamEvidence,divideEvidenceBatch,decodeExamEvidence,rankEvidence,evidenceContext,decodeEvidenceSelection,analyseExamEvidence} from '../preview/src/features/papers/exam-source-analysis.ts';
 import {decodeExamQuestion} from '../preview/src/features/papers/exam-generator.ts';
 
 test('every page and long-page fragment is covered without sampling',()=>{
@@ -89,4 +89,17 @@ test('PDF typography differences are normalized without accepting invented learn
  const row={location:'1:0',quote:"Learners' understanding of coordinates",topic:'Coordinates',guidance:'Assess coordinates',questionType:'skill'};
  assert.ok(decodeExamEvidence({items:[row]},'outcome','spec',rows));
  assert.equal(decodeExamEvidence({items:[{...row,quote:"Learners' understanding of calculus"}]},'outcome','spec',rows),undefined);
+});
+
+test('local source indexing preserves page coverage and only uses actual source excerpts',()=>{
+ const text='[Page 1] '+Array.from({length:300},(_,i)=>'statement'+i).join(' ')+'\n[Page 2] Final curriculum requirement.';
+ for(const kind of ['outcome','question','marking']){
+  const rows=indexExamEvidence(kind,'fixture',text);
+  assert.ok(rows.some(row=>row.location.startsWith('2:')&&row.quote==='Final curriculum requirement.'));
+  assert.ok(rows.some(row=>row.quote.includes('statement0')));
+  assert.ok(rows.some(row=>row.quote.includes('statement299')));
+  assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
+  for(const row of rows)assert.ok(text.replace(/\s+/g,' ').includes(row.quote));
+  for(let i=0;i<300;i++)assert.ok(rows.some(row=>row.quote.includes('statement'+i)));
+ }
 });
