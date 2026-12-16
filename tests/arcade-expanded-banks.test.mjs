@@ -31,7 +31,7 @@ test('Crossword bank is unique and seeded boards have internally consistent cros
  for(let i=1;i<=30;i++){
   const puzzle=generateCrossword(seeded(i));assert.ok(puzzle,'seed '+i);
   assert.ok(puzzle.words.length>=9);assert.ok(puzzle.width<=16&&puzzle.height<=16);
-  for(const word of puzzle.words)crossCells(word).forEach((key,j)=>assert.equal(puzzle.solution.get(key),word.word[j]));
+  const occupied=new Set();for(const word of puzzle.words)crossCells(word).forEach((key,j)=>{assert.equal(puzzle.solution.get(key),word.word[j]);const id=word.dir+':'+key;assert.ok(!occupied.has(id),'Same-direction overlapping clue');occupied.add(id);});
  }
 });
 test('New association levels have stable IDs, distinct cards and are playable to completion',()=>{
