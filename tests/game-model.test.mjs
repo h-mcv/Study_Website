@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ticWinner,ticComputer,freshDeck,startHigherLower,guessCard,start2048,move2048,slideRow,canMove2048,startMines,revealMine,flagMine,mineNeighbours,startSnake,snakeDirection,tickSnake,startMole,showMole,hideMole,hitMole,finishMole,startBlocks,blockShapes,canPlaceBlock,canPlaceAnyBlock,placeBlock} from '../preview/src/features/games/game-model.ts';
+import {ticWinner,ticComputer,freshDeck,startHigherLower,guessCard,start2048,move2048,slideRow,canMove2048,startMines,revealMine,flagMine,chordMine,mineNeighbours,startSnake,snakeDirection,tickSnake,startMole,showMole,hideMole,hitMole,finishMole,startBlocks,blockShapes,canPlaceBlock,canPlaceAnyBlock,placeBlock} from '../preview/src/features/games/game-model.ts';
 const random=()=>.2;
 test('tic-tac-toe computer wins or blocks using the original priority',()=>{
  assert.equal(ticWinner(['X','X','X',null,null,null,null,null,null]),'X');
@@ -90,4 +90,16 @@ test('Block Blast stops when all remaining pieces are blocked',()=>{
  const next=placeBlock(state,0,0,1,()=>0);
  assert.equal(next.over,true);assert.equal(next.score,1);
  assert.equal(placeBlock(next,1,0,3),next);
+});
+
+test('Snake can enter its departing tail, but not another body segment',()=>{
+ const state={size:12,body:[13,14,26,25],direction:'left',food:80,score:1,status:'playing'};
+ const next=tickSnake(state,'down',false,()=>.2);assert.equal(next.status,'playing');assert.deepEqual(next.body,[25,13,14,26]);
+ assert.equal(tickSnake({...state,body:[13,14,26,25,24]},'down',false,()=>.2).status,'lost');
+});
+test('Minesweeper chording requires matching flag count',()=>{
+ const state={mines:[0,8,18,19,20,21,22,23,24,25],revealed:[10],flagged:[],status:'playing'};
+ assert.equal(chordMine(state,10),state);
+ const flagged={...state,flagged:[0,18,19,20]};
+ const next=chordMine(flagged,10);assert.ok(next.revealed.length>1);assert.equal(next.status,'playing');
 });
