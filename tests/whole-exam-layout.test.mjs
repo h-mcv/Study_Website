@@ -23,14 +23,17 @@ const context=()=>({save(){},restore(){},fillRect(){},fillText(){},measureText:t
 test('reject text overflow rather than clipping',()=>{
  assert.throws(()=>drawLayoutPage(context(),{...page,blocks:[{...text,height:3}]}),/does not fit/);
 });
-test('two independently composed PDF files have correct binary xref offsets',async()=>{
+test('two independently composed vector PDF files preserve text, answer lines and correct binary xref offsets',async()=>{
  const saved=globalThis.document;
  globalThis.document={createElement:()=>({width:0,height:0,getContext:context,toBlob:cb=>cb(new Blob([Uint8Array.from([255,216,255,217])],{type:'image/jpeg'}))})};
  try{
   const result=await renderWholeExamPair(decodeWholeExam(fixture),new AbortController().signal);
-  for(const blob of [result.paperPdf,result.schemePdf]){
+  for(const [index,blob] of [result.paperPdf,result.schemePdf].entries()){
    const pdf=Buffer.from(await blob.arrayBuffer()).toString('latin1');
    assert.ok(pdf.startsWith('%PDF-1.4'));
+   assert.ok(pdf.includes(Buffer.from(index===0?'Question 1: calculate x.':'Worked answer: x = 4.').toString('hex')));
+   assert.equal(pdf.includes('0.500 w'),index===0);
+   assert.ok(pdf.includes('/BaseFont /Times-Roman'));
    const xref=Number(/startxref\n(\d+)/.exec(pdf)[1]);
    assert.equal(pdf.slice(xref,xref+4),'xref');
    const entries=pdf.slice(xref).split('\n').slice(3).filter(line=>/^\d{10} 00000 n/.test(line));
