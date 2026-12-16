@@ -14,8 +14,8 @@ import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 import { decodeAdaptiveGrade } from './adaptive-grading.ts';
 import { diagramGradingInput } from './diagram-grading.ts';
 
-type Props={task:DiagramTask;entry:ReadySavedReview;save:(command:StoredStudyCommand)=>Promise<boolean>;close:()=>void;advance:()=>Promise<void>;busy:boolean;message:string;cancel:()=>void;request?:ReturnType<typeof createStudyAiJson>|undefined};
-export function GuidedDiagramReview({task,entry,save,close,advance,busy,message,cancel,request}:Props){
+type Props={embedded?:boolean;onExitWarning?:((warning:string|undefined)=>void)|undefined;task:DiagramTask;entry:ReadySavedReview;save:(command:StoredStudyCommand)=>Promise<boolean>;close:()=>void;advance:()=>Promise<void>;busy:boolean;message:string;cancel:()=>void;request?:ReturnType<typeof createStudyAiJson>|undefined};
+export function GuidedDiagramReview({task,entry,save,close,advance,busy,message,cancel,request,embedded=false,onExitWarning}:Props){
  const saved=readLegacyReviewResponse(entry.current,entry.raw,entry.pendingAnswer);
  const drawing=task.kind==='draw'||task.kind==='complete';
  const [base]=useState(()=>drawing&&saved.kind==='drawing'&&validStudentBoard(task,saved.board)?saved.board:task.preview);
@@ -29,6 +29,8 @@ export function GuidedDiagramReview({task,entry,save,close,advance,busy,message,
  useEffect(()=>()=>pending.current?.abort(),[]);
  const result=isRecord(entry.raw.currentResult)?entry.raw.currentResult:null;
  const feed=entry.raw.nativeBankFeed===true;
+ const dirty=!result&&(additions.length>0||text!==(saved.kind==='drawing'?saved.description:saved.kind==='text'?saved.answer:entry.pendingAnswer)||labels.some((label,i)=>label!==(saved.kind==='labels'?saved.values[i]??'':'')));
+ useEffect(()=>{onExitWarning?.(marking||busy?'Diagram marking or question preparation is in progress. Leaving may cancel it. Continue?':dirty?'Your diagram or answer is not saved. Use Save answer and pause to keep it, or leave and discard it. Continue?':undefined);return()=>onExitWarning?.(undefined);},[dirty,marking,busy,onExitWarning]);
  const board={...base,shapes:[...base.shapes,...additions]};
  const cursor={sessionId:entry.id,questionId:entry.current.id};
  const ready=drawing?!unsafe&&board.shapes.length>task.preview.shapes.length&&(!task.requireDescription||!!text.trim()):!!text.trim();
@@ -57,11 +59,10 @@ export function GuidedDiagramReview({task,entry,save,close,advance,busy,message,
   {drawing&&<section className="sl-stack"><h4>Your diagram</h4><LegacyBoardPreview board={board}/></section>}
   <section className="sl-stack"><h4>Model diagram</h4><LegacyBoardPreview board={task.model}/><p className="card-text">{task.answer}</p></section>
  </div>;
- return <section aria-label="Saved diagram question">
-  <NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton>
-  <h3>{entry.label}</h3>
-  <p>{feed?String(entry.raw.totalAnswered??0)+' answered · Adaptive review':'Question '+(entry.index+1)+' of '+entry.queue.length}</p>
-  <h4>{entry.current.question}</h4>
+ return <section aria-label="Saved diagram question" className={embedded?'study-question-player':undefined}>
+  {!embedded&&<><NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton><h3>{entry.label}</h3></>}
+  <p className={embedded?'study-question-progress':undefined}>{feed?String(entry.raw.totalAnswered??0)+' answered · Adaptive review':'Question '+(entry.index+1)+' of '+entry.queue.length}</p>
+  <h4 className={embedded?'study-question-prompt':undefined}>{entry.current.question}</h4>
   {unsafe?<p role="status">The original answer contains geometry that this editor cannot safely change. It has not been overwritten.</p>:result?<div className="sl-stack">
    <h4>Saved result{typeof result.score==='number'?' · '+Math.round(result.score*100)+'%':''}</h4>
    {typeof result.feedback==='string'&&<p>{result.feedback}</p>}

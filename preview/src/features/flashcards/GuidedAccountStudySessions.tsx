@@ -33,7 +33,7 @@ import { type CourseSpecReader } from '../classes/course-spec-reader.ts';
 type AiRequest=ReturnType<typeof createStudyAiJson>;
 type SaveStudy = (command: StoredStudyCommand) => Promise<boolean>;
 
-function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, saveExactRefill, readRecording, courseReader, embedded=false }: { embedded?:boolean;entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill;saveExactRefill:()=>Promise<boolean>;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined }) {
+function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, saveExactRefill, readRecording, courseReader, embedded=false,onExitWarning }: { onExitWarning?:((warning:string|undefined)=>void)|undefined;embedded?:boolean;entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill;saveExactRefill:()=>Promise<boolean>;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined }) {
   const model = studyQuestion(entry.current,snapshot);
   const diagram=useMemo(()=>readDiagramTask(snapshot,entry.current),[snapshot,entry.current]);
   const recording=useMemo(()=>{const library=readStudyDecks(snapshot);return library.status==='ready'?reviewRecording(entry.current,library.decks):{kind:'unavailable' as const};},[snapshot,entry.current]);
@@ -52,6 +52,9 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
   });
   const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
   const savedWorkingResults=result&&Array.isArray(result.workingResults)?result.workingResults:null;
+  const savedOrder=readLegacyReviewResponse(entry.current,entry.raw,entry.pendingAnswer);
+  const dirty=!result&&!diagram&&(answer!==entry.pendingAnswer||model?.kind==='timeline'&&savedOrder.kind==='timeline'&&JSON.stringify(order.map(i=>items[i]))!==JSON.stringify(savedOrder.items));
+  useEffect(()=>{if(diagram)return;onExitWarning?.(marking?'Answer preparation or marking is still in progress. Leaving may cancel it. Continue?':dirty?'Your current answer has not been saved. Use Save answer and pause to keep it, or leave and discard it. Continue?':undefined);return()=>onExitWarning?.(undefined);},[dirty,marking,diagram,onExitWarning]);
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=isAdaptiveReview(entry.raw,entry.queue);
   const duration=useResponseDuration(feed&&!result&&!diagram&&recording.kind==='none'&&!entry.pendingAnswer&&!entry.raw.timelineQuestionId);
@@ -105,7 +108,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
     finally{if(pending.current===control){pending.current=null;setMarking(false);}}
   }
   if(recording.kind==='unavailable'||recording.kind==='ready'&&!readRecording)return <section><NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton><h3>{entry.label}</h3><p role="status">The original source or music extract is unavailable. The saved question has not been overwritten.</p></section>;
-  if(diagram)return <DiagramReview task={diagram} entry={entry} request={request} save={save} close={close} advance={advance} busy={marking} message={markMessage} cancel={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}/>;
+  if(diagram)return <DiagramReview task={diagram} embedded={embedded} onExitWarning={onExitWarning} entry={entry} request={request} save={save} close={close} advance={advance} busy={marking} message={markMessage} cancel={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}/>;
   return (
     <section className={embedded?'study-question-player':undefined}>
       {!embedded&&<><NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton><h3>{entry.label}</h3></>}
@@ -176,9 +179,9 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
   );
 }
 
-export function GuidedAccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader, embedded=false,onStudyActiveChange,onPause }: {
+export function GuidedAccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader, embedded=false,onStudyActiveChange,onPause,onExitWarning }: {
   snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
-  select: (id: string | null) => void; save: SaveAccountChange;embedded?:boolean;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;onPause?:()=>void;
+  select: (id: string | null) => void; save: SaveAccountChange;embedded?:boolean;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;onPause?:()=>void;onExitWarning?:((warning:string|undefined)=>void)|undefined;
 }) {
   const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
@@ -191,7 +194,7 @@ export function GuidedAccountStudySessions({ snapshot, revision, selected, selec
   const completed = sessions.filter(row => isRecord(row) && row.status === 'completed').slice(-10).reverse();
   if (current) return (
     <SessionQuestion key={JSON.stringify([current.id, current.raw.round, current.index, current.current.id])}
-      embedded={embedded} entry={current} snapshot={snapshot} request={request} readRecording={readRecording} courseReader={courseReader} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
+      embedded={embedded} onExitWarning={onExitWarning} entry={current} snapshot={snapshot} request={request} readRecording={readRecording} courseReader={courseReader} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
       saveExactRefill={()=>save(revision,state=>advanceGuidedExact(state,{sessionId:current.id,questionId:current.current.id}))}
       saveRefill={(plan,questions,signal)=>save(revision,state=>{
         if(signal.aborted)return {error:'Generation cancelled.'};

@@ -1,9 +1,11 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Button,RadioGroup,TextArea,Checkbox} from '../../ui/controls';
 import {practicePresentation,type SavedPracticeItem} from './saved-practice';
 
-export function SavedPracticeActivity({item}:{item:SavedPracticeItem|undefined}){
+export function SavedPracticeActivity({item,onExitWarning}:{item:SavedPracticeItem|undefined;onExitWarning?:((warning:string|undefined)=>void)|undefined}){
  const [mode,setMode]=useState('paper'),[response,setResponse]=useState(''),[paperReady,setPaperReady]=useState(false),[submitted,setSubmitted]=useState(false);
+ const dirty=!!response.trim()&&!submitted;
+ useEffect(()=>{onExitWarning?.(dirty?'Your unsaved practice answer will be lost if you leave. Continue?':undefined);return()=>onExitWarning?.(undefined);},[dirty,onExitWarning]);
  if(!item)return <p role="status">This saved question is no longer available. Skip it to continue.</p>;
  const presentation=practicePresentation(item,submitted);
  return <section className="sl-card sl-stack" aria-label="Saved question practice">

@@ -137,7 +137,7 @@
 .study-session-icon:focus-visible,.study-clock-control:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .study-session-finish{color:var(--primary);font-weight:700}
 .study-clock-control output{font-size:15px;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums;transition:filter .15s}
-.study-clock-hidden{filter:blur(5px);user-select:none}.study-clock-control:focus-visible .study-clock-hidden{filter:none}
+.study-clock-hidden{filter:blur(5px);user-select:none}
 .study-session-content{width:min(100%,1120px);box-sizing:border-box;margin:0 auto;padding:clamp(24px,4vw,54px) clamp(18px,4vw,48px) 28px;flex:1;display:flex;flex-direction:column;gap:20px;min-width:0}
 .study-activity-heading{display:flex;flex-direction:column;gap:7px}.study-activity-heading h4{font-size:clamp(24px,3vw,34px);line-height:1.2;margin:0;color:var(--text);font-weight:800}.study-activity-subject{font-size:13px;font-weight:700;color:var(--primary);margin:0}.study-activity-subject span{font-weight:500;color:var(--muted)}
 .study-activity-workspace{width:100%;min-width:0;gap:20px}
@@ -161,6 +161,9 @@
 .parity-surface .sl-study-start .sl-guided-fieldset>.sl-card{border:0;box-shadow:none;background:var(--surface-2);padding:12px}
 @media(max-width:640px){.study-session-bar{gap:8px;padding:10px 12px;flex-wrap:wrap}.study-session-brand{flex-direction:row;align-items:baseline;gap:8px}.study-session-brand strong{font-size:16px}.study-session-tools{gap:3px;justify-content:flex-start}.study-session-icon{padding:6px 7px}.study-session-icon span{display:none}.study-session-icon.study-session-finish span{display:inline}.study-clock-label{font-size:11px}.study-session-content{padding:24px 16px}.study-music-panel{top:110px;max-height:calc(100dvh - 130px)}}
 
-.study-clock-control{position:relative}.study-clock-hit{position:absolute;inset:0;border:0;background:transparent;border-radius:inherit;cursor:pointer}.study-clock-hit:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.study-clock-control:focus-within .study-clock-hidden{filter:none}
+.study-clock-control{position:relative}.study-clock-hit{position:absolute;inset:0;border:0;background:transparent;border-radius:inherit;cursor:pointer}.study-clock-hit:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 
 .study-spotify-embed p{font-size:13px;color:var(--muted);margin:0}.study-spotify-embed iframe{border:0;border-radius:12px;max-width:100%}.study-spotify-embed form,.study-spotify-embed label{display:grid;gap:8px}.study-spotify-embed .row{flex-wrap:wrap}
+
+.study-session-content,.study-activity-workspace,.study-question-player{overflow-wrap:anywhere}.study-session-tools{min-width:0;max-width:100%}.study-session-footer{flex-wrap:wrap}.study-activity-workspace fieldset{min-width:0}.study-activity-workspace img,.study-activity-workspace canvas,.study-activity-workspace svg{max-width:100%}.study-activity-workspace .app-tool-grid{min-width:0}.study-music-panel .study-spotify-embed{padding-top:12px}.study-music-panel [aria-label='Spotify study music']+.study-spotify-embed{border-top:1px solid var(--line)}
+@media(max-width:640px){.study-session-tools{width:100%;justify-content:space-between}.study-clock-control,.study-session-icon{min-height:44px}.study-session-content .sl-study-actions{flex-wrap:wrap}.study-question-player .study-actions>button{flex:1 1 140px}}

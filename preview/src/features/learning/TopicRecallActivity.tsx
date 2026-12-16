@@ -4,7 +4,7 @@ import {NativeButton,NativeTextArea} from '../../ui/native-controls';
  * bank. It does not assert correctness or save inferred mastery. */
 export function TopicRecallActivity({topic,onExitWarning}:{topic:string;onExitWarning:(warning:string|undefined)=>void}){
  const [response,setResponse]=useState(''),[checked,setChecked]=useState(false);
- const dirty=!!response.trim()&&!checked;
+ const dirty=!!response.trim();
  useEffect(()=>{onExitWarning(dirty?'Your unsaved recall notes will be lost if you leave this activity. Continue?':undefined);return()=>onExitWarning(undefined);},[dirty,onExitWarning]);
  return <section className="sl-stack study-topic-recall" aria-label="Topic recall">
   <h4>Recall what you know</h4><p>Without your notes, explain {topic} in your own words. Include key facts, examples and any formulas you remember.</p>
