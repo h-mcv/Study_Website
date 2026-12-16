@@ -99,13 +99,13 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   const cacheKey='studylc:whole-exam-job:'+owner+':'+Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
   let ticket:string|undefined,retryModel=false;
   try{
-   const stored=sessionStorage.getItem(cacheKey);
+   const stored=localStorage.getItem(cacheKey)??sessionStorage.getItem(cacheKey);
    if(stored){
     try{const parsed=JSON.parse(stored);if(typeof parsed.ticket==='string'){ticket=parsed.ticket;retryModel=parsed.retryModel===true;}}catch{ticket=stored;}
    }
   }catch{/* Storage is optional. */}
-  const forget=()=>{try{sessionStorage.removeItem(cacheKey);}catch{/* Storage is optional. */}};
-  const remember=(value:string)=>{try{sessionStorage.setItem(cacheKey,JSON.stringify({ticket:value,retryModel}));}catch{/* Storage is optional. */}};
+  const forget=()=>{try{localStorage.removeItem(cacheKey);sessionStorage.removeItem(cacheKey);}catch{/* Storage is optional. */}};
+  const remember=(value:string)=>{try{localStorage.setItem(cacheKey,JSON.stringify({ticket:value,retryModel}));}catch{/* Storage is optional. */}};
   async function submit():Promise<Reply>{
    current(signal);
    onSubmitted?.();
@@ -144,7 +144,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
     }
    }
   }finally{
-   if(signal.aborted&&ticket){forget();void invoke({stage:'cancel',ticket},false).catch(()=>{});}
+   if(signal.aborted&&ticket&&signal.reason==='cancel-exam'){forget();void invoke({stage:'cancel',ticket},false).catch(()=>{});}
   }
  }
  return {save,sync,loadCurriculum,generateWhole};
