@@ -1,6 +1,8 @@
 import {layoutFont,layoutTextRows,type LayoutPage,type LayoutText} from './whole-exam-layout.ts';
 import {renderWholeExamPdf,type PdfLayoutPage} from './whole-exam-pdf.ts';
 import {composeRichExamHtml} from './rich-exam-html.ts';
+import {auditExamQuality,economicsTemplate,type ExamQualityAudit} from './exam-quality.ts';
+import type {PaperDocument} from './paper-catalogue.ts';
 import {loadWholeExamSources,type WholeExamInputs} from './whole-exam-generator.ts';
 import {readOneShotDraft,saveOneShotDraft,discardOneShotDraft} from './one-shot-draft-store.ts';
 
@@ -64,7 +66,7 @@ export function composeOneShotText(text:string,measure:(block:LayoutText,text:st
  pages.forEach((p,i)=>p.blocks.push({type:'text',x:margin,y:height-margin-5,width:bodyWidth,height:16,size:9,font:'sans',align:'center',text:String(i+1)}));
  return pages;
 }
-export async function renderOneShotResponse(response:unknown,signal:AbortSignal){
+export async function renderOneShotResponse(response:unknown,signal:AbortSignal,options?:{source:PaperDocument;audit?:ExamQualityAudit}){
  if(typeof response==='string'&&response.startsWith('=== PROVIDER INCOMPLETE ===\n'))throw Error('Gemini reached its generation limit before completing the exam. Its partial response is available for inspection.');
  const split=splitOneShotExam(response),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)throw Error('Exam rendering unavailable.');
@@ -72,7 +74,10 @@ export async function renderOneShotResponse(response:unknown,signal:AbortSignal)
  const notice='Experimental AI draft - not independently reviewed.'+(split.ended?'':' The response did not include its final completion marker; check for missing material.')+'\n\n';
   const compose=(text:string,isScheme:boolean):PdfLayoutPage[]=>{
   if(!/<(?:article|section|div|h[1-4]|p|table|svg)\b/i.test(text))return composeOneShotText(notice+text,measure);
-  const pages=composeRichExamHtml(text,measure,isScheme);
+  const safe=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const audit=options?.audit;
+  const appendix=isScheme&&audit?'<div class="page-break"></div><h2>StudyLC quality checks</h2><p>Specification quotations matched: '+audit.matched+' of '+audit.checked+'. Matching a quotation does not establish that the question is appropriate.</p>'+(audit.warnings.length?'<h3>Items requiring review</h3><ul>'+audit.warnings.map(w=>'<li>'+safe(w)+'</li>').join('')+'</ul>':'<p>No structural or quotation-matching warning was detected. Educational accuracy has not been independently reviewed.</p>'):'';
+  const pages=composeRichExamHtml(text+appendix,measure,isScheme,options?.source);
   const first=pages[0]!;
   first.blocks.push({type:'text',x:44,y:24,width:first.width-88,height:21,size:9,font:'sans',align:'center',text:split.ended?'Experimental AI draft - not independently reviewed.':'Incomplete response marker - check for missing material before using this draft.'});
   return pages;
@@ -82,11 +87,12 @@ export async function renderOneShotResponse(response:unknown,signal:AbortSignal)
  const paperPdf=await renderWholeExamPdf(paper,false,signal),schemePdf=await renderWholeExamPdf(scheme,true,signal);
  return {paperPdf,schemePdf,ended:split.ended,paperPages:paper.length,schemePages:scheme.length};
 }
-export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;onDraft?:(raw:string)=>void}){
+export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;quality?:boolean;onDraft?:(raw:string)=>void}){
  const {signal,progress,scope}=input;
  const saved=scope?await readOneShotDraft(scope,input.paper.id):null;
  if(signal.aborted)throw Error('Generation cancelled.');
  let raw:unknown=saved?.raw;
+ let audit=saved?.audit;
  let captured=false;
  async function capture(response:unknown){
   if(typeof response!=='string'||!response.trim()||response.length>600_000)throw Error('The one-prompt response did not contain readable document text.');
@@ -99,16 +105,28 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;o
   input.onDraft?.(saved.raw);
  }else{
   const {identity,sources}=await loadWholeExamSources(input,3);
+  const quality=input.quality!==false,blueprint=quality?economicsTemplate(input.paper):null;
+  const requestIdentity=blueprint?JSON.stringify({...JSON.parse(identity),verifiedFormat:blueprint}):identity;
   progress('Sending multiple original papers, matching schemes and syllabus to Gemini…');
   if(signal.aborted)throw Error('Generation cancelled.');
-  const response=await input.call({stage:'generate',identity,sources,format:'one-shot-html-v2'},signal,capture);
+  const response=await input.call({stage:'generate',identity:requestIdentity,sources,format:quality?'one-shot-quality-v3':'one-shot-html-v2'},signal,capture);
   // Mocks and alternative clients may not implement the early capture callback.
   if(!captured)await capture(response);
+  if(quality&&typeof raw==='string'&&!raw.startsWith('=== PROVIDER INCOMPLETE ===')&&typeof document!=='undefined'){
+   progress('Checking examination structure and the specification evidence…');
+   try{
+    const split=splitOneShotExam(raw);
+    if(/<article\b/i.test(split.scheme)&&typeof document.createElement('template').content!=='undefined'){
+     audit=await auditExamQuality(split.paper,split.scheme,input.paper,sources[sources.length-1]!.data,signal);
+     if(scope)await saveOneShotDraft(scope,input.paper.id,raw,audit);
+    }
+   }catch(error){if(signal.aborted)throw error;audit={warnings:['The curriculum check could not complete.'],checked:0,matched:0,template:blueprint?.name??null};if(scope)await saveOneShotDraft(scope,input.paper.id,raw,audit);}
+  }
  }
  if(signal.aborted)throw Error('Generation cancelled.');
  progress('Converting the saved AI response into two PDF files…');
  try{
-  const pair=await renderOneShotResponse(raw,signal);
+  const pair=await renderOneShotResponse(raw,signal,{source:input.paper,...(audit?{audit}:{})});
   return {...pair,complete:async()=>{if(scope)await discardOneShotDraft(scope,input.paper.id);}};
  }catch(error){
   if(signal.aborted)throw error;
