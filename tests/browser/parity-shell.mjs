@@ -665,14 +665,7 @@ try{
   await markingScheme.getByRole('img',{name:'Rendered PDF page 1',exact:true}).waitFor();
   await paperEditor.getByRole('group',{name:'Paper tool',exact:true}).waitFor();
   await viewer.getByRole('button',{name:'← Back to Past Papers',exact:true}).click();
-  await papers.getByText('AI topic search',{exact:true}).click();
-  await papers.getByRole('textbox',{name:'Search a topic across the papers',exact:true}).fill('finding x');
-  await papers.getByRole('button',{name:/Search/,exact:false}).filter({hasText:'🔎 Search'}).click();
-  const question=papers.getByRole('button',{name:/Question 2.*Solve the fixture equation/}).first();
-  await question.waitFor();
-  await question.click();
-  await viewer.locator('#paper-slot-pdf-2').getByRole('img',{name:'Rendered PDF page 2',exact:true}).waitFor();
-  await viewer.getByRole('button',{name:'← Back to Past Papers',exact:true}).click();
+  assert.equal(await papers.getByText('AI topic search',{exact:true}).count(),0,'Removed AI topic search must stay removed');
   await papers.getByRole('button',{name:'← Back to subjects',exact:true}).click();
   await papers.getByRole('button',{name:'← Back to levels',exact:true}).click();
   await papers.getByLabel('Search subjects').fill('mathe');
