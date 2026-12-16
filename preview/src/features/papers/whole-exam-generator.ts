@@ -3,11 +3,11 @@ import {courseSpecUrl} from '../classes/course-catalogue.ts';
 import {documentUrl,type PaperDocument} from './paper-catalogue.ts';
 import {fetchArchivePdf} from './pdf-renderer.ts';
 import {readLocalArchivePdf} from './local-paper-archive.ts';
-import {browserLayoutIssues,decodeWholeExam,type WholeExam} from './whole-exam-layout.ts';
+import {browserLayoutIssues,readWholeExam,type WholeExam} from './whole-exam-layout.ts';
 import {isRecord} from '../../data/legacy-snapshot.ts';
 
 export type WholeExamSource={label:string;data:string};
-export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string};
+export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string;repairMode?:'patch'};
 export type WholeExamCall=(body:WholeExamRequest,signal:AbortSignal)=>Promise<unknown>;
 function base64(data:Uint8Array){
  let binary='';for(let i=0;i<data.length;i+=32768)binary+=String.fromCharCode(...data.subarray(i,i+32768));return btoa(binary);
@@ -17,6 +17,33 @@ export function decodeWholeReview(value:unknown){
  if(value.pass&&value.issues.length||!value.pass&&!value.issues.length)return;
  return {pass:value.pass,issues:value.issues as string[]};
 }
+/** Replace only specified existing subtrees, never execute a provider-supplied path.
+ * A missing top-level field can be supplied; document pages cannot be deleted. */
+export function applyExamRepair(draft:unknown,patch:unknown):unknown{
+ if(!isRecord(draft)||!isRecord(patch)||!Array.isArray(patch.changes)||!patch.changes.length||patch.changes.length>60)throw Error('The AI did not return valid targeted examination corrections.');
+ const copy:Record<string,unknown>=structuredClone(draft);
+ const paths=new Set<string>();
+ for(const change of patch.changes){
+  if(!isRecord(change)||typeof change.path!=='string'||typeof change.valueJson!=='string'||change.valueJson.length>600_000)throw Error('Invalid examination correction.');
+  const path=change.path;
+  if(!/^(?:minutes|total|questions(?:\.\d+(?:\.(?:id|marks|parts)(?:\.\d+(?:\.(?:id|marks))?)?)?)?|sections(?:\.\d+(?:\.(?:choose|ids)(?:\.\d+)?)?)?|(?:paper|scheme)(?:\.\d+(?:\.(?:width|height|blocks)(?:\.\d+(?:\.(?:x|y|x2|y2|width|height|size|font|bold|italic|align|weight|gray|fill|text|type))?)?)?)?)$/.test(path))throw Error('Unsupported examination correction path.');
+  if([...paths].some(p=>p===path||p.startsWith(path+'.')||path.startsWith(p+'.')))throw Error('Conflicting examination corrections.');
+  paths.add(path);
+  const keys=path.split('.');let parent:unknown=copy;
+  for(const key of keys.slice(0,-1)){
+   if(Array.isArray(parent)){const n=Number(key);if(!Number.isSafeInteger(n)||n<0||n>=parent.length)throw Error('Correction points outside existing document.');parent=parent[n];}
+   else if(isRecord(parent)&&Object.hasOwn(parent,key))parent=parent[key];
+   else throw Error('Correction parent does not exist.');
+  }
+  let value:unknown;try{value=JSON.parse(change.valueJson);}catch{throw Error('Invalid correction value JSON.');}
+  const last=keys[keys.length-1]!;
+  if(Array.isArray(parent)){const index=Number(last);if(!Number.isSafeInteger(index)||index<0||index>=parent.length)throw Error('Correction points outside existing document.');parent[index]=value;}
+  else if(isRecord(parent))parent[last]=value;
+  else throw Error('Invalid correction target.');
+ }
+ return copy;
+}
+
 export async function generateWholeExam(input:{paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;loadCurriculum:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;call:WholeExamCall;signal:AbortSignal;progress:(message:string)=>void}):Promise<WholeExam>{
  const {paper,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires specialist resources that cannot reliably be generated.');
@@ -42,15 +69,15 @@ export async function generateWholeExam(input:{paper:PaperDocument;docs:readonly
  const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label});
  const request=async(stage:WholeExamRequest['stage'],draft?:unknown,issues?:string)=>{
   if(signal.aborted)throw Error('Generation cancelled.');
-  return input.call({stage,identity,sources,...(draft!==undefined?{draft:JSON.stringify(draft)}:{}),...(issues?{issues}:{})},signal);
+  return input.call({stage,identity,sources,...(draft!==undefined?{draft:JSON.stringify(draft)}:{}),...(issues?{issues,repairMode:'patch' as const}:{})},signal);
  };
  progress('Creating the complete exam and marking scheme from the five original PDFs…');
  let draft:unknown=await request('generate');
  for(let attempt=0;attempt<2;attempt++){
   if(isRecord(draft)&&typeof draft.unsupported==='string'&&draft.unsupported.trim())throw Error('This exam format is unsupported: '+draft.unsupported.slice(0,500));
-  const result=decodeWholeExam(draft);
+  const decoded=readWholeExam(draft),result=decoded.value;
   let issues:string[];
-  if(!result)issues=['The returned JSON fails the document contract: supply both complete page arrays, valid page and block coordinates, supported block types, all question and part identifiers, and exactly matching question, section and exam totals. Do not delete questions or solutions.'];
+  if(!result)issues=decoded.issues;
   else{
    progress('Checking both document layouts against actual browser font measurements…');
    issues=browserLayoutIssues(result);
@@ -64,8 +91,10 @@ export async function generateWholeExam(input:{paper:PaperDocument;docs:readonly
   }
   if(attempt===1)throw Error('The revised examination did not pass review: '+issues.join('; ').slice(0,400));
   if(!isRecord(draft)||JSON.stringify(draft).length>600_000)throw Error('The AI returned an unusable examination draft.');
-  progress('Correcting the issues found in the complete examination…');
-  draft=await request('repair',result??draft,issues.join('\n').slice(0,4000));
+  progress('Correcting '+issues.length+' specific examination issue'+(issues.length===1?'':'s')+' without regenerating the entire paper…');
+  const base=result??draft;
+  const correction=await request('repair',base,issues.join('\n').slice(0,4000));
+  draft=applyExamRepair(base,correction);
  }
 
  throw Error('The examination did not pass verification.');
