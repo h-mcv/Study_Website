@@ -1,6 +1,8 @@
 import type {LayoutText} from './whole-exam-layout.ts';
 import {layoutTextRows} from './whole-exam-layout.ts';
 import {examGraph} from './exam-graph.ts';
+import {economicsTemplate} from './exam-quality.ts';
+import type {PaperDocument} from './paper-catalogue.ts';
 import type {PdfLayoutPage} from './whole-exam-pdf.ts';
 
 // Parse into a detached, inert template. Never insert AI markup into the DOM.
@@ -71,10 +73,12 @@ const cleanText=(node:Node)=>inlineText(node).replace(/[ \t\f]+/g,' ').replace(/
 const directChildren=(el:Element,tags:string[])=>Array.from(el.children).filter(c=>tags.includes(upper(c)));
 type Measure=(block:LayoutText,text:string)=>number;
 type Format={bold?:boolean;italic?:boolean;size?:number;align?:'left'|'center'|'right';indent?:number;font?:'sans'|'serif'|'mono';gap?:number};
-export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):PdfLayoutPage[]{
+export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,source?:PaperDocument):PdfLayoutPage[]{
  const template=document.createElement('template');template.innerHTML=html.replace(/^\s*\x60\x60\x60(?:html)?\s*|\s*\x60\x60\x60\s*$/gi,'');
  const width=595.28,height=841.89,margin=44,bodyWidth=width-2*margin,bottom=height-58;
  const pages:PdfLayoutPage[]=[];let page:PdfLayoutPage={width,height,blocks:[]},y=margin;
+ const blueprint=source?economicsTemplate(source):null;
+ let coverWritten=false;
  let blockCount=0,visited=0;
  const push=(b:PdfLayoutPage['blocks'][number])=>{if(++blockCount>30_000)throw Error('Examination layout is too large.');page.blocks.push(b);};
  function next(){if(page.blocks.length){pages.push(page);if(pages.length>=100)throw Error('Examination exceeds the 100-page limit.');}page={width,height,blocks:[]};y=margin;}
@@ -177,13 +181,26 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):
   if(classes.contains('answer-lines')){answerLines(Math.floor(Number(el.getAttribute('data-lines'))||5));return;}
   if(classes.contains('working-box')||classes.contains('graph-grid')){workingBox(Number(el.getAttribute('data-mm'))||45,classes.contains('graph-grid'));return;}
   if(classes.contains('cover')){
-   next();y=90;
-   for(const child of Array.from(el.childNodes))visit(child,depth+1);
+   if(blueprint&&coverWritten)return;
+   coverWritten=true;next();y=90;
+   if(blueprint&&source){
+    paragraph('Leaving Certificate Practice Examination',{size:22,bold:true,align:'center',gap:24});
+    paragraph('Economics',{size:29,bold:true,align:'center',gap:18});
+    paragraph(source.level==='higher'?'Higher Level':'Ordinary Level',{size:18,bold:true,align:'center',gap:28});
+    paragraph(scheme?'Marking Scheme':'2 hours 30 minutes',{size:16,bold:true,align:'center',gap:15});
+    paragraph('400 marks',{size:16,bold:true,align:'center',gap:35});
+    rule();
+    paragraph('Instructions',{size:14,bold:true,gap:12});
+    paragraph('Answer both sections. Section A: answer eight of ten questions (100 marks). Section B: answer four of six questions (300 marks).');
+    if(!scheme){paragraph('Write your answers in the spaces provided. Show your workings where calculations are required.');}
+    else{paragraph('Award marks according to the criteria and applicable descriptor bands. Accept other valid responses consistent with the question. Use the specified scoring arrangements.');}
+   }else for(const child of Array.from(el.childNodes))visit(child,depth+1);
    next();return;
   }
   if(tag==='TABLE'){table(el);return;}
   if(tag==='HR'){rule();return;}
   if(tag==='H1'||tag==='H2'||tag==='H3'||tag==='H4'){
+   if(blueprint&&!scheme&&tag==='H3'&&/^\s*(?:question\s+)?(?:1[1-6])\b/i.test(cleanText(el)))next();
    ensure(tag==='H1'?65:42);
    if(tag==='H2'&&classes.contains('section-heading')){rule();paragraph(cleanText(el),{size:16,bold:true,gap:10});rule();}
    else paragraph(cleanText(el),{size:tag==='H1'?24:tag==='H2'?16:tag==='H3'?14:12,bold:true,align:classes.contains('center')||tag==='H1'?'center':'left',gap:tag==='H1'?16:8});
