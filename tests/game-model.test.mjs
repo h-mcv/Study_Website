@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ticWinner,ticComputer,freshDeck,startHigherLower,guessCard,start2048,move2048,slideRow,canMove2048,startMines,revealMine,flagMine,mineNeighbours,startSnake,snakeDirection,tickSnake,startMole,showMole,hideMole,hitMole,finishMole,startBlocks,blockShapes,canPlaceBlock,canPlaceAnyBlock,placeBlock} from '../preview/src/features/games/game-model.ts';
+import {ticWinner,ticComputer,freshDeck,startHigherLower,guessCard,start2048,move2048,plan2048,slideRow,canMove2048,startMines,revealMine,flagMine,chordMine,mineNeighbours,startSnake,snakeDirection,tickSnake,startMole,showMole,hideMole,hitMole,finishMole,startBlocks,blockShapes,canPlaceBlock,canPlaceAnyBlock,placeBlock} from '../preview/src/features/games/game-model.ts';
 const random=()=>.2;
 test('tic-tac-toe computer wins or blocks using the original priority',()=>{
  assert.equal(ticWinner(['X','X','X',null,null,null,null,null,null]),'X');
@@ -43,7 +43,7 @@ test('Snake preserves original settings, blocks reversal and distinguishes solid
  const edge={...initial,body:[11,10,9],food:40};
  assert.equal(tickSnake(edge,'right',false,random).status,'lost');
  assert.equal(tickSnake(edge,'right',true,random).body[0],0);
- assert.equal(tickSnake({...initial,body:[13,12,24,25],direction:'right'},'down',false,random).status,'lost');
+ assert.equal(tickSnake({...initial,body:[13,12,24,25,26],direction:'right'},'down',false,random).status,'lost');
  assert.throws(()=>startSnake(10),/Invalid/);
 });
 test('Snake grows on food, keeps its old state intact and wins on a full board',()=>{
@@ -90,4 +90,33 @@ test('Block Blast stops when all remaining pieces are blocked',()=>{
  const next=placeBlock(state,0,0,1,()=>0);
  assert.equal(next.over,true);assert.equal(next.score,1);
  assert.equal(placeBlock(next,1,0,3),next);
+});
+
+test('Snake can enter its departing tail, but not another body segment',()=>{
+ const state={size:12,body:[13,14,26,25],direction:'left',food:80,score:1,status:'playing'};
+ const next=tickSnake(state,'down',false,()=>.2);assert.equal(next.status,'playing');assert.deepEqual(next.body,[25,13,14,26]);
+ assert.equal(tickSnake({...state,body:[13,14,26,25,24]},'down',false,()=>.2).status,'lost');
+});
+test('Minesweeper chording requires matching flag count',()=>{
+ const state={mines:[0,8,18,19,20,21,22,23,24,25],revealed:[10],flagged:[],status:'playing'};
+ assert.equal(chordMine(state,10),state);
+ const flagged={...state,flagged:[0,18,19,20]};
+ const next=chordMine(flagged,10);assert.ok(next.revealed.length>1);assert.equal(next.status,'playing');
+});
+
+test('2048 motion plans conserve source tiles and match moves in every direction',()=>{
+ const tiles=[2,2,2,2,0,4,0,4,8,0,8,0,16,16,32,32];
+ const left=plan2048(tiles,'left');
+ assert.deepEqual(left.tiles.slice(0,4),[4,4,0,0]);
+ assert.deepEqual(left.motions.slice(0,4),[{from:0,to:0,value:2},{from:1,to:0,value:2},{from:2,to:1,value:2},{from:3,to:1,value:2}]);
+ for(const direction of ['left','right','up','down']){
+  const plan=plan2048(tiles,direction),sources=plan.motions.map(m=>m.from);
+  assert.deepEqual(sources.slice().sort((a,b)=>a-b),tiles.flatMap((v,i)=>v?[i]:[]));
+  const reconstructed=Array(16).fill(0);for(const m of plan.motions)reconstructed[m.to]+=m.value;
+  assert.deepEqual(reconstructed,plan.tiles);
+  assert.equal(plan.points,plan.merged.reduce((sum,i)=>sum+plan.tiles[i],0));
+  const next=move2048({tiles,score:10},direction,()=>.2);
+  assert.equal(next.score,10+plan.points);assert.equal(next.tiles.reduce((a,b)=>a+b,0),tiles.reduce((a,b)=>a+b,0)+2);
+ }
+ assert.equal(plan2048([2,...Array(15).fill(0)],'left').changed,false);
 });

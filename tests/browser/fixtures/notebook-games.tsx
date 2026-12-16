@@ -4,6 +4,8 @@ import type {NotebookMathsDraft} from '../../../preview/src/features/classes/Not
 import {Notes} from '../../../preview/src/features/classes/Notes';
 import {readClassRecords} from '../../../preview/src/features/classes/class-records';
 import {applyNoteCommand,type NoteCommand} from '../../../preview/src/features/classes/note-commands';
+import {Games} from '../../../preview/src/features/games/Games';
+import {ParityContext} from '../../../preview/src/parity/presentation';
 import {GameLeaderboard,OnlineUltimate} from '../../../preview/src/features/games/OnlineGames';
 import {ultimateMove,startUltimate} from '../../../preview/src/features/games/association-model';
 import type {GameOnlinePort,UltimateMoveRequest} from '../../../preview/src/features/games/game-online';
@@ -43,6 +45,6 @@ export function read(){return {snapshot,requests,visible,score,game,notebookPend
 function Fixture(){
  const [current,setCurrent]=useState(snapshot);
  async function save(command:NoteCommand){const result=applyNoteCommand(snapshot,command);if('error' in result)return false;snapshot=result.snapshot;setCurrent(snapshot);return true;}
- return <main className="sl-ui"><section aria-label="Notebook fixture"><Notes subject={readClassRecords(current)[0]!} snapshot={current} save={save} mathsHandoff={mathsHandoff} onPendingChange={pendingChanged}/></section><GameLeaderboard port={port} gameId="snake"/><OnlineUltimate port={port}/></main>;
+ return <main className="sl-ui"><section aria-label="Notebook fixture"><Notes subject={readClassRecords(current)[0]!} snapshot={current} save={save} mathsHandoff={mathsHandoff} onPendingChange={pendingChanged}/></section><GameLeaderboard port={port} gameId="snake"/><OnlineUltimate port={port}/><ParityContext.Provider value={{identity:{status:'guest',yearGroup:'',firstName:''},reportIdentity:()=>{},authMode:null,authVisible:false}}><Games/></ParityContext.Provider></main>;
 }
 createRoot(document.getElementById('app')!).render(<Fixture/>);

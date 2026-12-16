@@ -142,6 +142,53 @@ try{
  assert.deepEqual(Object.keys(request).sort(),['big','expectedRevision','matchId','small']);
  assert.equal(request.big,0);assert.equal(request.small,4);
  assert.equal((await read()).game.cells[4],'X');
+
+ // Exercise every native game from the real parity catalogue, excluding OpenKrillion.
+ const games=page.getByRole('region',{name:'Games workspace'});
+ const open=async(name)=>{await games.getByRole('button',{name,exact:true}).click();await games.locator('.arcade-refresh').waitFor();return games.locator('.arcade-refresh');};
+ const back=async()=>{await games.getByRole('button',{name:'← Back to Games',exact:true}).click();await games.getByRole('button',{name:'Snake',exact:true}).waitFor();};
+ const accent=await games.getByRole('button',{name:'Snake',exact:true}).evaluate(el=>{const s=getComputedStyle(el,'::after');return {width:s.width,left:s.left,top:s.top,bottom:s.bottom};});
+ assert.deepEqual(accent,{width:'4px',left:'0px',top:'0px',bottom:'0px'});
+ let play=await open('Tic-Tac-Toe');
+ await play.getByRole('button',{name:'Row 1, column 1, empty'}).click();await play.getByRole('button',{name:'Row 1, column 1, X'}).waitFor();await play.getByRole('button',{name:'Play again'}).click();await play.getByRole('button',{name:'Row 1, column 1, empty'}).waitFor();await back();
+ play=await open('Higher or Lower');await play.getByRole('button',{name:'Higher',exact:true}).click();await play.getByRole('button',{name:'Play again'}).click();await back();
+ play=await open('2048');const tileBoard=play.getByRole('group',{name:'2048 board'});
+ await page.emulateMedia({reducedMotion:'no-preference'});await tileBoard.focus();
+ const direction=await tileBoard.locator('[data-filled=true]').evaluateAll(nodes=>nodes.some(n=>Array.from(n.parentElement.children).indexOf(n)%4>=2)?'ArrowLeft':'ArrowRight');
+ await page.keyboard.press(direction);
+ const slide=await tileBoard.evaluate(async el=>{
+  for(let i=0;i<5&&!el.querySelector('.arcade-tile-moving');i++)await new Promise(requestAnimationFrame);
+  const piece=Array.from(el.querySelectorAll('.arcade-tile-moving')).find(n=>Number(n.style.getPropertyValue('--tile-dx'))!==0||Number(n.style.getPropertyValue('--tile-dy'))!==0);
+  if(!piece)return false;
+  const animation=piece.getAnimations().find(a=>a.animationName==='arcade-slide');if(!animation)return false;
+  animation.pause();animation.currentTime=0;const start=piece.getBoundingClientRect();animation.currentTime=120;const end=piece.getBoundingClientRect();animation.play();
+  return Math.abs(start.x-end.x)+Math.abs(start.y-end.y)>5;
+ });
+ assert.equal(slide,true,'2048 tiles must visibly travel between cells');
+ await tileBoard.locator('.arcade-tile-motion-layer').waitFor({state:'detached'});
+ await play.getByRole('button',{name:'Restart 2048'}).click();assert.equal(await play.locator('[data-filled=true]').count(),2);
+ await page.emulateMedia({reducedMotion:'reduce'});await tileBoard.focus();const reducedDirection=await tileBoard.locator('[data-filled=true]').evaluateAll(nodes=>nodes.some(n=>Array.from(n.parentElement.children).indexOf(n)%4>=2)?'ArrowLeft':'ArrowRight');await page.keyboard.press(reducedDirection);
+ assert.equal(await tileBoard.locator('.arcade-tile-motion-layer').count(),0);
+ await page.emulateMedia({reducedMotion:'no-preference'});await back();
+ play=await open('Minesweeper');await play.getByRole('button',{name:'Row 5, column 5, hidden'}).click();assert.ok(await play.locator('button[aria-label*="revealed"]').count()>0);await play.getByRole('button',{name:'Restart Minesweeper'}).click();assert.equal(await play.locator('button[aria-label$="hidden"]').count(),81);await back();
+ play=await open('Snake');await play.getByRole('button',{name:'Start Snake'}).click();await play.getByRole('button',{name:'Pause',exact:true}).click();await play.getByText('Paused. Resume when ready.').waitFor();const beforeSnake=await play.locator('svg').innerHTML();await page.waitForTimeout(300);assert.equal(await play.locator('svg').innerHTML(),beforeSnake);await play.getByRole('button',{name:'Resume',exact:true}).click();await back();
+ play=await open('Simon Says');await play.getByRole('button',{name:'Start',exact:true}).click();const lit=await play.getByRole('status').textContent();await play.getByText('Your turn — repeat the pattern.').waitFor();assert.ok(lit?.includes('Watch')||lit?.includes('Your turn'));await play.getByRole('button',{name:'Restart Simon'}).click();await back();
+ play=await open('Whack-a-Mole');await play.getByRole('button',{name:'Start Whack-a-Mole'}).click();await play.getByRole('button',{name:/Hole \d+, mole/}).click();assert.equal(await play.locator('.arcade-score b').first().textContent(),'1');await back();
+ play=await open('Block Blast');await play.getByRole('button',{name:/Piece 1,/}).click();await play.getByRole('button',{name:/fits selected piece/}).first().click();assert.ok(await play.getByRole('button',{name:/Piece 1,.*used/}).isDisabled());await play.getByRole('button',{name:'Restart Block Blast'}).click();await back();
+ play=await open('Flappy Bird');await play.getByRole('button',{name:'Start Flappy Bird'}).click();await play.getByRole('button',{name:'Pause',exact:true}).click();await play.getByText('Paused.',{exact:true}).waitFor();await play.getByRole('button',{name:'Resume',exact:true}).click();await back();
+ play=await open('Breakout');await play.getByRole('button',{name:'Start Breakout'}).click();await play.getByRole('button',{name:'Left',exact:true}).click();await play.getByRole('button',{name:'Pause',exact:true}).click();await play.getByText('Paused.',{exact:true}).waitFor();await back();
+ play=await open('Crossy Road');await play.getByRole('button',{name:'Start Crossy Road'}).click();await play.getByRole('button',{name:'Up',exact:true}).click();await play.getByText(/Score: 1 ·/).waitFor();await play.getByRole('button',{name:'Pause',exact:true}).click();await back();
+ play=await open('Jelly Busters');await play.getByRole('button',{name:'Start or resume'}).click();await play.getByRole('button',{name:/Launch column 1,/}).click();await play.getByRole('button',{name:'Pause',exact:true}).click();await play.getByRole('button',{name:'Restart level'}).click();await back();
+ play=await open('Blackjack');if(await play.getByRole('button',{name:'Stand',exact:true}).isEnabled())await play.getByRole('button',{name:'Stand',exact:true}).click();await play.getByRole('button',{name:'New hand',exact:true}).click();await back();
+ play=await open('Solitaire');await play.getByRole('button',{name:/Draw \(24\)/}).click();await play.getByRole('button',{name:/Draw \(23\)/}).waitFor();await play.getByRole('button',{name:'New deal'}).click();await play.getByRole('button',{name:/Draw \(24\)/}).waitFor();await back();
+ play=await open('Texas Hold’em');await play.getByRole('button',{name:'Play AI'}).click();await play.getByRole('button',{name:'Hide cards',exact:true}).click();await play.getByRole('button',{name:'Show cards',exact:true}).click();await play.getByRole('button',{name:'← Poker menu'}).click();await back();
+ play=await open('Wordle');await play.getByRole('textbox',{name:'Five-letter guess'}).fill('CRANE');await play.getByRole('button',{name:'Submit guess'}).click();await play.getByRole('group',{name:'Wordle board'}).getByLabel(/Guess 1, letter 1: C,/).waitFor();await play.getByRole('button',{name:'New word'}).click();await back();
+ play=await open('Connections');const tiles=play.getByRole('group',{name:'Connections words'}).getByRole('button');assert.equal(await tiles.count(),16);await play.getByRole('button',{name:'Shuffle'}).click();for(let i=0;i<4;i++)await tiles.nth(i).click();await play.getByRole('button',{name:'Submit group'}).click();await play.getByRole('button',{name:'New puzzle'}).click();assert.equal(await tiles.count(),16);await back();
+ play=await open('Crossword');const inputs=play.getByRole('group',{name:'Crossword board'}).getByRole('textbox');await inputs.first().fill('A');await play.getByRole('button',{name:'Check crossword'}).click();await play.getByRole('button',{name:'Reveal solution'}).click();await play.getByText('Solution revealed.',{exact:true}).waitFor();await back();
+ play=await open('Word Solitaire');await play.getByRole('button',{name:'Around the world',exact:true}).click();await play.getByRole('group',{name:'Word piles'}).getByRole('button').first().click();await play.getByRole('group',{name:'Word categories'}).getByRole('button').first().click();await play.getByRole('button',{name:'Restart level'}).click();await back();
+ play=await open('Ultimate Tic-Tac-Toe');await play.getByRole('button',{name:'Board 1, cell 5, empty'}).click();await play.getByRole('button',{name:'Board 1, cell 5, X'}).waitFor();assert.ok(await play.getByRole('button',{name:'Board 2, cell 1, empty'}).isDisabled());await play.getByRole('button',{name:'New local match'}).click();await back();
+ await page.setViewportSize({width:390,height:844});play=await open('Block Blast');assert.equal(await play.getByRole('group',{name:'Block Blast board'}).getByRole('button').count(),64);await back();
+ console.log('Opened and interacted with all 20 non-OpenKrillion games in Chromium, verified catalogue left accent and mobile game mounting.');
  assert.deepEqual(errors,[]);
  console.log('Verified notebook creation, autosave, printing, pointer editing and undo/redo, question crop handoff, leaderboard privacy and revision-checked online moves in synthetic Chromium.');
 }finally{await browser.close();}

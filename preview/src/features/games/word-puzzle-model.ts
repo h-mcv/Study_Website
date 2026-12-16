@@ -100,7 +100,7 @@ export function crossCells(word:CrossWord){return Array.from({length:word.word.l
 export function generateCrossword(random:Random=Math.random):Crossword|null{
  for(let attempt=0;attempt<40;attempt++){
   const pool=shuffle(CROSSWORD_BANK,random).slice(0,34).sort((a,b)=>b.word.length-a.word.length);
-  const cells=new Map<string,string>(),placed:CrossWord[]=[];
+  const cells=new Map<string,string>(),occupied={across:new Set<string>(),down:new Set<string>()},placed:CrossWord[]=[];
   let minR=0,maxR=0,minC=0,maxC=0;
   function canPlace(word:string,row:number,col:number,dir:CrossDirection){
    const dr=Number(dir==='down'),dc=Number(dir==='across');
@@ -108,13 +108,13 @@ export function generateCrossword(random:Random=Math.random):Crossword|null{
    let crossed=false;
    for(let i=0;i<word.length;i++){
     const r=row+dr*i,c=col+dc*i,existing=cells.get(cellKey(r,c));
-    if(existing!==undefined){if(existing!==word[i])return false;crossed=true;}
+    if(existing!==undefined){if(existing!==word[i]||occupied[dir].has(cellKey(r,c)))return false;crossed=true;}
     else if(cells.has(cellKey(r-dc,c-dr))||cells.has(cellKey(r+dc,c+dr)))return false;
    }
    return crossed;
   }
   function span(row:number,col:number,dir:CrossDirection,length:number){const endR=row+Number(dir==='down')*(length-1),endC=col+Number(dir==='across')*(length-1);return {minR:Math.min(minR,row,endR),maxR:Math.max(maxR,row,endR),minC:Math.min(minC,col,endC),maxC:Math.max(maxC,col,endC)};}
-  function place(entry:Clue,row:number,col:number,dir:CrossDirection){const word={...entry,row,col,dir,number:0};crossCells(word).forEach((key,i)=>cells.set(key,entry.word[i]!));const next=span(row,col,dir,entry.word.length);({minR,maxR,minC,maxC}=next);placed.push(word);}
+  function place(entry:Clue,row:number,col:number,dir:CrossDirection){const word={...entry,row,col,dir,number:0};crossCells(word).forEach((key,i)=>{cells.set(key,entry.word[i]!);occupied[dir].add(key);});const next=span(row,col,dir,entry.word.length);({minR,maxR,minC,maxC}=next);placed.push(word);}
   place(pool[0]!,0,0,'across');let remaining=pool.slice(1),progress=true;
   while(progress&&placed.length<14){progress=false;
    for(let wi=0;wi<remaining.length&&placed.length<14;wi++){
