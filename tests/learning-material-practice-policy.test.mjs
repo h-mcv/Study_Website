@@ -91,3 +91,16 @@ test('a later unassisted retry after coached or disputed first practice cannot i
  assert.equal(policy([old,clean,retry],'2026-12-09').intervalDays,1);
  assert.equal(policy([old,clean],'2026-12-09').intervalDays,14);
 });
+
+test('unattempted reviewed objective and rubric tasks compete with strong written repeats without displacing weak urgent practice',()=>{
+ const written={...q,teacherMarks:null},source={kind:'worksheet'};
+ const strong=materialPracticePolicy(written,source,[row('2026-12-01',9)],'2026-12-08');
+ const weak=materialPracticePolicy(written,source,[row('2026-12-07',2)],'2026-12-08');
+ for(const format of [{objectiveTask:{kind:'cloze'}},{rubric:{modality:'speaking'}}]){
+  const first=materialPracticePolicy({...written,...format},source,[],'2026-12-08');
+  assert.equal(first.eligible,true);
+  assert.ok(first.priority>strong.priority);
+  assert.ok(first.priority<weak.priority);
+  assert.equal(first.intervalDays,null);
+ }
+});

@@ -15,7 +15,11 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
   // Rubric work is separate from written AI evidence. A self-check can
   // request a short revisit but never contributes independent ability.
   // Teacher-reported awards are explicitly labelled, not authenticated.
-  if(!last||!lastDay)return {eligible:true,priority:62,intervalDays:null,reason:q.objectiveTask?'reviewed-objective':'reviewed-rubric'};
+  // Give an unattempted reviewed assessment format a bounded first-exposure
+  // preference. Otherwise a large written bank and its repeat backlog can
+  // indefinitely crowd out listening, speaking and objective practice.
+  // This is selection only: urgent work and weak evidence can still win.
+  if(!last||!lastDay)return {eligible:true,priority:70,intervalDays:null,reason:q.objectiveTask?'reviewed-objective':'reviewed-rubric'};
   const valid=(a:MaterialAttempt)=>!a.disputed&&materialAttemptMatchesScope(a,q)&&a.assistance==='none'&&a.firstInSession&&(q.objectiveTask?a.marking==='objective-key'&&!!a.objectiveOutcomes:!!a.rubricScores)&&a.feedback.max>0;
   const accepted=spacedFirstExposures(rows.map(a=>({at:a.at,id:a.id,session:a.sessionId,eligible:valid(a)})));
   const fresh=accepted.at(-1)?.id===last.id,acceptedIds=new Set(accepted.map(a=>a.id));
