@@ -1,0 +1,214 @@
+import type {LayoutText} from './whole-exam-layout.ts';
+import {layoutTextRows} from './whole-exam-layout.ts';
+import type {PdfLayoutPage} from './whole-exam-pdf.ts';
+
+// Parse into a detached, inert template. Never insert AI markup into the DOM.
+// Only known formatting tags and a separately reconstructed SVG subset are used.
+const blocked=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','IMG','LINK','META','BASE','FORM','INPUT','BUTTON','VIDEO','AUDIO','SOURCE','CANVAS','NOSCRIPT']);
+const upper=(e:Element)=>e.localName.toUpperCase();
+const allowedSvg=new Set(['svg','g','path','line','polyline','polygon','rect','circle','ellipse','text','tspan','title','desc']);
+const attributes=new Set(['x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','width','height','stroke-width','font-size','dx','dy','opacity','fill-opacity','stroke-opacity']);
+const numeric=/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+const safeNumber=(v:string)=>numeric.test(v)&&Number.isFinite(Number(v))&&Math.abs(Number(v))<=10000;
+const safeList=(v:string,max=1000)=>v.length<=max&&v.trim().split(/[\s,]+/).every(safeNumber);
+const color=/^(?:none|black|white|gray|grey|red|blue|green|navy|orange|purple|silver|#[0-9a-f]{3}|#[0-9a-f]{6})$/i;
+export function sanitizedExamSvg(source:Element){
+ const ns='http://www.w3.org/2000/svg';
+ const view=(source.getAttribute('viewBox')??'').trim().split(/[\s,]+/).map(Number);
+ if(view.length!==4||!view.every(Number.isFinite)||view.some(n=>Math.abs(n)>10000)||view[2]!<=0||view[3]!<=0)throw Error('An examination diagram needs a valid viewBox.');
+ const width=view[2]!,height=view[3]!,ratio=width/height;
+ if(ratio<.25||ratio>5)throw Error('An examination diagram has an unreadable aspect ratio.');
+ let count=0;
+ function copy(el:Element,depth:number):Element|null{
+  const tag=el.localName;
+  if(depth>16||++count>1800||!allowedSvg.has(tag))return null;
+  const out=document.createElementNS(ns,tag);
+  for(const a of Array.from(el.attributes)){
+   const k=a.localName,v=a.value.trim();
+   if(attributes.has(k)&&safeNumber(v))out.setAttribute(k,v);
+   else if(['fill','stroke'].includes(k)&&color.test(v))out.setAttribute(k,v);
+   else if(k==='d'&&v.length<=18000&&/^[MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]+$/.test(v))out.setAttribute(k,v);
+   else if(['points','stroke-dasharray'].includes(k)&&safeList(v,18000))out.setAttribute(k,v);
+   else if(k==='transform'&&v.length<=200&&/^(?:(?:translate|scale|rotate|matrix|skewX|skewY)\(\s*[-+0-9.eE,\s]+\)\s*)+$/.test(v))out.setAttribute(k,v);
+   else if(k==='text-anchor'&&['start','middle','end'].includes(v))out.setAttribute(k,v);
+   else if(k==='dominant-baseline'&&['middle','central','hanging','alphabetic'].includes(v))out.setAttribute(k,v);
+   else if(k==='font-weight'&&['normal','bold','400','600','700'].includes(v))out.setAttribute(k,v);
+   else if(k==='stroke-linecap'&&['round','butt','square'].includes(v))out.setAttribute(k,v);
+   else if(k==='stroke-linejoin'&&['round','miter','bevel'].includes(v))out.setAttribute(k,v);
+  }
+  for(const child of Array.from(el.childNodes)){
+   if(child.nodeType===1){const next=copy(child as Element,depth+1);if(next)out.append(next);}
+   else if(child.nodeType===3&&['text','tspan','title','desc'].includes(tag))out.append(document.createTextNode((child.textContent??'').slice(0,2000)));
+  }
+  return out;
+ }
+ const safe=copy(source,0);
+ if(!safe)throw Error('Invalid examination diagram.');
+ safe.setAttribute('xmlns',ns);safe.setAttribute('viewBox',view.join(' '));
+ safe.setAttribute('width',String(width));safe.setAttribute('height',String(height));
+ safe.setAttribute('font-family','Arial, sans-serif');
+ const svg=new XMLSerializer().serializeToString(safe);
+ if(svg.length>100_000)throw Error('An examination diagram is too complex.');
+ return {svg,ratio};
+}
+function inlineText(node:Node):string{
+ if(node.nodeType===3)return node.textContent??'';
+ if(node.nodeType!==1)return '';
+ const el=node as Element,tag=upper(el);
+ if(blocked.has(tag)||tag==='SVG')return '';
+ if(tag==='BR')return '\n';
+ const inner=Array.from(el.childNodes).map(inlineText).join('');
+ if(tag==='SUP'||tag==='SUB'){
+  const from='0123456789+-=()n',to=tag==='SUP'?'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ':'₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₙ';
+  if(Array.from(inner).every(c=>from.includes(c)))return Array.from(inner,c=>to[from.indexOf(c)]!).join('');
+  return (tag==='SUP'?'^':'_')+'('+inner+')';
+ }
+ return inner+(['P','DIV','LI','TR'].includes(tag)?'\n':'');
+}
+const cleanText=(node:Node)=>inlineText(node).replace(/[ \t\f]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+const directChildren=(el:Element,tags:string[])=>Array.from(el.children).filter(c=>tags.includes(upper(c)));
+type Measure=(block:LayoutText,text:string)=>number;
+type Format={bold?:boolean;italic?:boolean;size?:number;align?:'left'|'center'|'right';indent?:number;font?:'sans'|'serif'|'mono';gap?:number};
+export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean):PdfLayoutPage[]{
+ const template=document.createElement('template');template.innerHTML=html.replace(/^\s*\x60\x60\x60(?:html)?\s*|\s*\x60\x60\x60\s*$/gi,'');
+ const width=595.28,height=841.89,margin=44,bodyWidth=width-2*margin,bottom=height-58;
+ const pages:PdfLayoutPage[]=[];let page:PdfLayoutPage={width,height,blocks:[]},y=margin;
+ let blockCount=0,visited=0;
+ const push=(b:PdfLayoutPage['blocks'][number])=>{if(++blockCount>30_000)throw Error('Examination layout is too large.');page.blocks.push(b);};
+ function next(){if(page.blocks.length){pages.push(page);if(pages.length>=100)throw Error('Examination exceeds the 100-page limit.');}page={width,height,blocks:[]};y=margin;}
+ function ensure(n:number){if(y+n>bottom&&page.blocks.length)next();}
+ function textBlock(text:string,x:number,top:number,w:number,h:number,format:Format={}){
+  if(text.trim())push({type:'text',x,y:top,width:w,height:h,text,size:format.size??12,font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{}),...(format.align?{align:format.align}:{})});
+ }
+ function paragraph(text:string,format:Format={}){
+  if(!text.trim())return;
+  const size=format.size??12,indent=format.indent??0,w=bodyWidth-indent;
+  const proto:LayoutText={type:'text',x:0,y:0,width:w,height:0,size,text:'',font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{})};
+  const rows=layoutTextRows(text,w-2,t=>measure(proto,t),proto.font==='mono'),leading=size*1.16;
+  for(const row of rows){ensure(leading+3);textBlock(row,margin+indent,y,w,leading+2,format);y+=leading+2;}
+  y+=format.gap??5;
+ }
+ function rule(gray=.25){ensure(10);push({type:'line',x:margin,y:y+2,x2:width-margin,y2:y+2,weight:.7,gray});y+=9;}
+ function answerLines(n:number){
+  for(let i=0;i<Math.min(60,Math.max(1,n));i++){
+   ensure(19);y+=17;push({type:'line',x:margin+16,y,x2:width-margin,y2:y,weight:.35,gray:.45});
+  }y+=8;
+ }
+ function workingBox(mm:number,grid:boolean){
+  const h=Math.min(440,Math.max(28,mm*2.8346));ensure(h+8);
+  push({type:'rect',x:margin+16,y,width:bodyWidth-16,height:h,weight:.5,gray:.5});
+  if(grid){for(let x=margin+16+14;x<width-margin;x+=14)push({type:'line',x,y,x2:x,y2:y+h,weight:.25,gray:.8});for(let yy=y+14;yy<y+h;yy+=14)push({type:'line',x:margin+16,y:yy,x2:width-margin,y2:yy,weight:.25,gray:.8});}
+  y+=h+9;
+ }
+ function diagram(el:Element){
+  const d=sanitizedExamSvg(el),w=Math.min(bodyWidth,400,320*d.ratio),h=w/d.ratio;
+  ensure(h+14);push({type:'figure',x:(width-w)/2,y,width:w,height:h,svg:d.svg});y+=h+9;
+ }
+ function table(el:Element){
+  const rowEls=Array.from(el.querySelectorAll('tr')).filter(row=>row.closest('table')===el);
+  if(!rowEls.length)return;
+  const cellEls=rowEls.map(row=>directChildren(row,['TH','TD']));
+  const span=(c:Element)=>Math.min(8,Math.max(1,Math.floor(Number(c.getAttribute('colspan'))||1)));
+  const count=Math.max(...cellEls.map(row=>row.reduce((n,c)=>n+span(c),0)));
+  if(count<1||count>10)throw Error('An examination table has too many columns.');
+  const marking=el.classList.contains('marking-table');
+  const fractions=marking&&count===4?[.09,.09,.69,.13]:marking&&count===3?[.12,.73,.15]:Array.from({length:count},()=>1/count);
+  const widths=fractions.map(f=>f*bodyWidth),fontSize=marking?10.5:11;
+  const lineHeight=fontSize*1.16+1;
+  type Cell={x:number;w:number;lines:string[];bold:boolean};
+  const model=cellEls.map((row,i)=>{
+   let col=0;
+   const header=Array.from(rowEls[i]!.parentElement?.children??[]).includes(rowEls[i]!)&&upper(rowEls[i]!.parentElement!)==='THEAD'||row.length>0&&row.every(c=>upper(c)==='TH');
+   const cells:Cell[]=[];
+   for(const cell of row){
+    const n=Math.min(span(cell),count-col);if(n<=0)break;
+    const x=margin+widths.slice(0,col).reduce((a,b)=>a+b,0),w=widths.slice(col,col+n).reduce((a,b)=>a+b,0);
+    const bold=header||upper(cell)==='TH',proto:LayoutText={type:'text',x:0,y:0,width:w,height:0,size:fontSize,font:'sans',text:'',...(bold?{bold:true}:{})};
+    const lines=layoutTextRows(cleanText(cell),Math.max(4,w-12),t=>measure(proto,t));
+    cells.push({x,w,lines,bold});col+=n;
+   }
+   if(col<count){const x=margin+widths.slice(0,col).reduce((a,b)=>a+b,0);cells.push({x,w:width-margin-x,lines:[''],bold:false});}
+   return {cells,header,lines:Math.max(1,...cells.map(c=>c.lines.length)),figures:row.flatMap(c=>Array.from(c.querySelectorAll('svg')))};
+  });
+  const firstHeader=model[0]?.header?model[0]:undefined;
+  function paint(row:(typeof model)[number],offset:number,n:number){
+   const h=n*lineHeight+10;
+   for(const cell of row.cells){
+    push({type:'rect',x:cell.x,y,width:cell.w,height:h,weight:.45,gray:.3,...(row.header?{fill:.92}:{})});
+    for(let j=0;j<n;j++)textBlock(cell.lines[offset+j]??'',cell.x+5,y+5+j*lineHeight,cell.w-10,lineHeight+1,{size:fontSize,bold:cell.bold});
+   }
+   y+=h;
+  }
+  for(const [i,row] of model.entries()){
+   let offset=0;
+   while(offset<row.lines){
+    const available=Math.floor((bottom-y-10)/lineHeight);
+    if(available<1||(offset===0&&row.lines<=25&&row.lines>available&&page.blocks.length)){
+     next();if(i>0&&firstHeader&&firstHeader.lines<=8)paint(firstHeader,0,firstHeader.lines);
+    }
+    const n=Math.max(1,Math.min(row.lines-offset,Math.floor((bottom-y-10)/lineHeight)));
+    paint(row,offset,n);offset+=n;
+    if(offset<row.lines){next();if(i>0&&firstHeader&&firstHeader.lines<=8)paint(firstHeader,0,firstHeader.lines);}
+   }
+   // Preserve diagrams supplied inside table cells rather than dropping them.
+   for(const figure of row.figures)diagram(figure);
+  }
+  y+=12;
+ }
+ function visit(node:Node,depth=0){
+  if(depth>30||++visited>40_000)throw Error('Examination markup is too complex.');
+  if(node.nodeType===3){paragraph((node.textContent??'').trim());return;}
+  if(node.nodeType!==1)return;
+  const el=node as Element,tag=upper(el),classes=el.classList;
+  if(blocked.has(tag))return;
+  if(tag==='SVG'){diagram(el);return;}
+  if(classes.contains('page-break')){next();return;}
+  if(classes.contains('answer-lines')){answerLines(Math.floor(Number(el.getAttribute('data-lines'))||5));return;}
+  if(classes.contains('working-box')||classes.contains('graph-grid')){workingBox(Number(el.getAttribute('data-mm'))||45,classes.contains('graph-grid'));return;}
+  if(classes.contains('cover')){
+   next();y=90;
+   for(const child of Array.from(el.childNodes))visit(child,depth+1);
+   next();return;
+  }
+  if(tag==='TABLE'){table(el);return;}
+  if(tag==='HR'){rule();return;}
+  if(tag==='H1'||tag==='H2'||tag==='H3'||tag==='H4'){
+   ensure(tag==='H1'?65:42);
+   if(tag==='H2'&&classes.contains('section-heading')){rule();paragraph(cleanText(el),{size:16,bold:true,gap:10});rule();}
+   else paragraph(cleanText(el),{size:tag==='H1'?24:tag==='H2'?16:tag==='H3'?14:12,bold:true,align:classes.contains('center')||tag==='H1'?'center':'left',gap:tag==='H1'?16:8});
+   return;
+  }
+  if(tag==='PRE'){paragraph(el.textContent??'',{font:'mono',size:10});return;}
+  if(tag==='UL'||tag==='OL'){
+   for(const [i,li] of directChildren(el,['LI']).entries())paragraph((tag==='OL'?String(i+1)+'. ':'• ')+cleanText(li),{indent:14,size:11.5});
+   return;
+  }
+  if(tag==='P'||tag==='BLOCKQUOTE'||tag==='FIGCAPTION'||classes.contains('question')||classes.contains('prompt')||classes.contains('marking-note')||classes.contains('stimulus')){
+   const marks=Array.from(el.children).find(c=>c.classList.contains('marks'));
+   if(marks){
+    const markText=cleanText(marks),text=Array.from(el.childNodes).filter(n=>n!==marks).map(inlineText).join('').trim();
+    const size=12,markWidth=90,proto:LayoutText={type:'text',x:0,y:0,width:bodyWidth-markWidth,height:0,size,text:'',font:'sans',bold:classes.contains('question')};
+    const rows=layoutTextRows(text,bodyWidth-markWidth-8,t=>measure(proto,t));
+    ensure(32);textBlock(markText,margin+bodyWidth-markWidth,y,markWidth,16,{size:11,bold:true,align:'right'});
+    for(const row of rows){ensure(18);textBlock(row,margin,y,bodyWidth-markWidth-6,16,{size,bold:classes.contains('question')});y+=16;}
+    y+=7;
+   }else if(!Array.from(el.children).some(c=>['TABLE','SVG','DIV','P','UL','OL','FIGURE'].includes(upper(c)))){
+    if(classes.contains('stimulus'))rule(.6);
+    paragraph(cleanText(el),{size:tag==='FIGCAPTION'?10.5:classes.contains('marking-note')?11:12,bold:classes.contains('question')||classes.contains('prompt')||el.children.length===1&&['B','STRONG'].includes(upper(el.children[0]!)),italic:tag==='FIGCAPTION'||tag==='BLOCKQUOTE',align:classes.contains('center')?'center':'left',indent:tag==='BLOCKQUOTE'?15:0});
+    if(classes.contains('stimulus'))rule(.6);
+   }else for(const child of Array.from(el.childNodes))visit(child,depth+1);
+   return;
+  }
+  if(['SPAN','B','STRONG','I','EM','U','SMALL','SUP','SUB'].includes(tag)){paragraph(cleanText(el),{bold:['B','STRONG'].includes(tag),italic:['I','EM'].includes(tag)});return;}
+  for(const child of Array.from(el.childNodes))visit(child,depth+1);
+ }
+ for(const node of Array.from(template.content.childNodes))visit(node);
+ if(page.blocks.length)pages.push(page);
+ if(!pages.length)throw Error('The examination markup has no printable content.');
+ pages.forEach((p,i)=>{
+  p.blocks.push({type:'line',x:margin,y:height-44,x2:width-margin,y2:height-44,weight:.4,gray:.5});
+  p.blocks.push({type:'text',x:margin,y:height-36,width:bodyWidth-45,height:15,size:9,font:'sans',text:scheme?'StudyLC • Practice marking scheme':'StudyLC • Practice examination'});
+  p.blocks.push({type:'text',x:width-margin-45,y:height-36,width:45,height:15,size:9,font:'sans',align:'right',text:String(i+1)});
+ });
+ return pages;
+}
