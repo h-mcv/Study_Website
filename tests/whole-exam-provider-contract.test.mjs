@@ -10,12 +10,14 @@ test('whole exam edge handler: authentication, request body, status, signed rece
  const original=globalThis.Deno;
  const fakeImport=source.replace(/^import \{createClient\} from 'npm:@supabase\/supabase-js@2';/,"const createClient=globalThis.__examContractClient;");
  assert.notEqual(fakeImport,source);
- let handler,owner='test-owner',quota=true,providerStatus='in_progress',providerOutput='',providerHttp=200;
+ let handler,owner='test-owner',quota=true,providerStatus='in_progress',providerOutput='',providerHttp=200,hydrogenRejected=false;
  const calls=[];
  globalThis.Deno={env:{get:k=>({SUPABASE_URL:'https://example.test',SUPABASE_ANON_KEY:'test-public',SUPABASE_SERVICE_ROLE_KEY:'test-signing-key',GEMINI_API_KEY:'test-provider-key'})[k]},serve:f=>{handler=f;}};
  globalThis.__examContractClient=()=>({auth:{getUser:async()=>({data:{user:owner?{id:owner}:null}})},rpc:async()=>({data:quota,error:null})});
  t.mock.method(globalThis,'fetch',async (url,options)=>{
   calls.push({url,method:options.method,body:options.body?JSON.parse(options.body):null});
+  if(url.includes('/v1beta/models/'))return new Response(JSON.stringify({name:'models/'+url.split('/').at(-1)}),{status:200});
+  if(hydrogenRejected&&options.body&&JSON.parse(options.body).model==='gemini-4-hydrogen')return new Response(JSON.stringify({error:{status:'UNAVAILABLE',message:'Model unavailable'}}),{status:503});
   if(providerHttp!==200)return new Response(JSON.stringify({error:{status:'RESOURCE_EXHAUSTED',code:429}}),{status:providerHttp});
   return new Response(JSON.stringify({status:providerStatus,id:'interaction-test',model:'gemini-3.6-flash',steps:providerOutput?[{type:'model_output',content:[{type:'text',text:providerOutput}]}]:[]}),{status:200});
  });
@@ -71,6 +73,23 @@ test('whole exam edge handler: authentication, request body, status, signed rece
   providerStatus='in_progress';
   const twoYears=await send({...rich,sources:rich.sources.filter(s=>!s.label.startsWith('Third'))});
   assert.equal(twoYears.data.status,'pending');assert.equal(calls.at(-1).body.input.filter(x=>x.type==='document').length,5);
+  const quality={...rich,format:'one-shot-quality-v3'};
+  const before=calls.length;
+  const qualityJob=await send(quality);
+  assert.equal(qualityJob.data.status,'pending');
+  assert.equal(calls.slice(before).filter(c=>c.url.includes('/v1beta/models/')).length,2);
+  assert.equal(calls.at(-1).body.model,'gemini-4-hydrogen');
+  assert.equal(calls.at(-1).body.generation_config.thinking_level,'high');
+  assert.equal(calls.at(-1).body.generation_config.max_output_tokens,98304);
+  assert.match(calls.at(-1).body.input.at(-1).text,/exam-graph/);
+  assert.match(calls.at(-1).body.input.at(-1).text,/curriculum-evidence/);
+  hydrogenRejected=true;const fallbackStart=calls.length;
+  const fallback=await send(quality);assert.equal(fallback.data.status,'pending');
+  assert.deepEqual(calls.slice(fallbackStart).filter(c=>c.method==='POST').map(c=>c.body.model),['gemini-4-hydrogen','gemini-3.8-flash']);
+  assert.equal(calls.at(-1).body.generation_config.thinking_level,'high');
+  hydrogenRejected=false;
+  providerStatus='completed';providerOutput='Quality response';
+  assert.equal((await send({stage:'poll',ticket:qualityJob.data.ticket})).data.result,'Quality response');
   providerHttp=429;const exhausted=await send(body);assert.equal(exhausted.data.retryable,false);assert.match(exhausted.data.error,/quota/);
  }finally{if(original===undefined)delete globalThis.Deno;else globalThis.Deno=original;delete globalThis.__examContractClient;}
 });
