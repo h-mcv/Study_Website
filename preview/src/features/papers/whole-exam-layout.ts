@@ -105,10 +105,11 @@ export function readWholeExam(v:unknown):ExamRead{
  return {value:{paper,scheme,minutes,total,questions,sections},issues};
 }
 export function decodeWholeExam(v:unknown):WholeExam|undefined{return readWholeExam(v).value;}
-export function layoutTextRows(text:string,width:number,measure:(t:string)=>number){
+export function layoutTextRows(text:string,width:number,measure:(t:string)=>number,preserveSpaces=false){
  const result:string[]=[];
  for(const p of text.split(/\r?\n/)){
   let line='';
+  if(preserveSpaces){for(const char of p.replace(/\t/g,'    ')){if(line&&measure(line+char)>width){result.push(line);line='';}line+=char;}result.push(line);continue;}
   for(const word of p.split(/\s+/).filter(Boolean)){
    if(measure(word)>width){if(line){result.push(line);line='';}for(const c of word){if(line&&measure(line+c)>width){result.push(line);line='';}line+=c;}}
    else if(line&&measure(line+' '+word)>width){result.push(line);line=word;}else line+=(line?' ':'')+word;
@@ -135,7 +136,7 @@ export function inspectWholeExamLayout(exam:WholeExam,measure:(block:LayoutText,
     const label=(kind==='Paper'?'paper':'scheme')+'.'+pi+'.blocks.'+bi+' ('+kind+' page '+(pi+1)+', block '+(bi+1)+')';
     if(pi===0&&(b.y<22||b.type==='line'&&b.y2<22))issues.push(label+' crosses the reserved AI cover heading. Move it below 22 points.');
     if(b.type!=='text')continue;
-    const rows=layoutTextRows(b.text,b.width,t=>measure(b,t)),leading=b.size*1.16;
+    const rows=layoutTextRows(b.text,b.width,t=>measure(b,t),b.font==='mono'),leading=b.size*1.16;
     if(rows.length*leading>b.height+1||rows.some(row=>measure(b,row)>b.width+.1)){
      issues.push(label+' text does not fit: '+rows.length+' lines require '+Math.ceil(rows.length*leading)+'pt height (provided '+Math.floor(b.height)+'pt). Reposition or enlarge the block, keeping type readable.');
      continue;
@@ -170,7 +171,7 @@ export function drawLayoutPage(ctx:CanvasRenderingContext2D,page:LayoutPage,cove
   if(b.type==='text'){
    ctx.font=layoutFont(b);
    ctx.textBaseline='top';ctx.textAlign=b.align??'left';ctx.fillStyle='#000';
-   const rows=layoutTextRows(b.text,b.width,t=>ctx.measureText(t).width),leading=b.size*1.16;
+   const rows=layoutTextRows(b.text,b.width,t=>ctx.measureText(t).width,b.font==='mono'),leading=b.size*1.16;
    if(rows.length*leading>b.height+1)throw Error('Generated text does not fit its page area. No clipped examination was saved.');
    const x=b.align==='center'?b.x+b.width/2:b.align==='right'?b.x+b.width:b.x;
    rows.forEach((t,i)=>ctx.fillText(t,x,b.y+i*leading));

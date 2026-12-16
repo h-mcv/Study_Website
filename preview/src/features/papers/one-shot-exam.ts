@@ -1,0 +1,77 @@
+import {layoutFont,layoutTextRows,type LayoutPage,type LayoutText} from './whole-exam-layout.ts';
+import {renderWholeExamPdf} from './whole-exam-pdf.ts';
+import {loadWholeExamSources,type WholeExamInputs} from './whole-exam-generator.ts';
+
+const marker=(line:string)=>line.trim().replace(/^#+\s*/,'').replace(/^\*+|\*+$/g,'').replace(/^=+\s*|\s*=+$/g,'').trim().toLowerCase();
+/** A plain document response, not an assessment schema. No model content is
+ * executed or inserted as HTML. Missing sections are the only content gate. */
+export function splitOneShotExam(response:unknown){
+ if(typeof response!=='string'||response.length>600_000)throw Error('The one-prompt response did not contain readable document text.');
+ const lines=response.replace(/\r\n?/g,'\n').split('\n');
+ const paperStart=lines.findIndex(l=>marker(l)==='question paper');
+ const schemeStart=lines.findIndex((l,i)=>i>paperStart&&marker(l)==='marking scheme');
+ if(schemeStart<0)throw Error('The AI did not return a separate marking scheme in its one response.');
+ const end=lines.findIndex((l,i)=>i>schemeStart&&marker(l)==='end');
+ const paper=lines.slice(paperStart+1,schemeStart).join('\n').trim(),scheme=lines.slice(schemeStart+1,end<0?undefined:end).join('\n').trim();
+ if(!paper||!scheme)throw Error('The AI returned an empty question paper or marking scheme.');
+ return {paper,scheme,ended:end>=0};
+}
+export function composeOneShotText(text:string,measure:(block:LayoutText,text:string)=>number):LayoutPage[]{
+ const width=595.28,height=841.89,margin=44,bottom=height-margin-24,bodyWidth=width-2*margin;
+ const pages:LayoutPage[]=[];let page:LayoutPage={width,height,blocks:[]},y=margin,code=false;
+ function next(){if(page.blocks.length)pages.push(page);page={width,height,blocks:[]};y=margin;}
+ function ensure(n:number){if(y+n>bottom&&page.blocks.length)next();}
+ function paragraph(value:string,options:{size?:number;bold?:boolean;font?:'sans'|'mono';align?:'left'|'center'}={}){
+  if(!value.trim())return;
+  const b:LayoutText={type:'text',x:margin,y:0,width:bodyWidth,height:0,size:options.size??12,font:options.font??'sans',text:'',...(options.bold?{bold:true}:{}),...(options.align?{align:options.align}:{})};
+  const leading=b.size*1.16;
+  const rows=layoutTextRows(value,b.width,t=>measure(b,t),b.font==='mono');
+  for(const row of rows){
+   ensure(leading+3);
+   if(row.trim())page.blocks.push({...b,y,height:leading+2,text:row});
+   y+=leading+2;
+  }
+  y+=options.font==='mono'?0:4;
+ }
+ for(const line of text.split('\n')){
+  const trimmed=line.trim();
+  if(/^~~~|^\x60\x60\x60/.test(trimmed)){code=!code;continue;}
+  if(code){if(!trimmed)y+=13.6;else paragraph(line,{font:'mono',size:10});continue;}
+  if(/^\[PAGE BREAK\]$/i.test(trimmed)){next();continue;}
+  const space=/^\[ANSWER LINES:\s*(\d{1,3})\s*\]$/i.exec(trimmed);
+  if(space){for(let i=0;i<Math.min(60,Number(space[1]));i++){ensure(19);y+=17;page.blocks.push({type:'line',x:margin,y,x2:width-margin,y2:y,weight:.35,gray:.45});}y+=7;continue;}
+  if(!trimmed){y+=6;continue;}
+  if(/^[-*_]{3,}$/.test(trimmed)){ensure(12);page.blocks.push({type:'line',x:margin,y:y+4,x2:width-margin,y2:y+4,weight:.5,gray:.4});y+=12;continue;}
+  if(/^\|?\s*:?-{2,}/.test(trimmed)&&trimmed.includes('|'))continue;
+  const heading=/^(#{1,6})\s+(.+)$/.exec(trimmed);
+  const clean=(s:string)=>s.replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1').replace(/\x60([^\x60]+)\x60/g,'$1');
+  if(heading){ensure(45);paragraph(clean(heading[2]!),{bold:true,size:heading[1]!.length===1?20:heading[1]!.length===2?16:13,...(heading[1]!.length===1?{align:'center' as const}:{})});}
+  else if(trimmed.startsWith('|')&&trimmed.endsWith('|'))paragraph(clean(trimmed),{font:'mono',size:10});
+  else if(/^(\*\*|__).+(\*\*|__)$/.test(trimmed))paragraph(clean(trimmed),{bold:true});
+  else if(/^_{5,}$/.test(trimmed)){ensure(19);y+=17;page.blocks.push({type:'line',x:margin,y,x2:width-margin,y2:y,weight:.35,gray:.45});}
+  else paragraph(clean(line));
+ }
+ if(page.blocks.length)pages.push(page);
+ if(!pages.length||pages.length>100)throw Error('The AI document has no printable content or exceeds the 100-page safety limit.');
+ pages.forEach((p,i)=>p.blocks.push({type:'text',x:margin,y:height-margin-5,width:bodyWidth,height:16,size:9,font:'sans',align:'center',text:String(i+1)}));
+ return pages;
+}
+export async function renderOneShotResponse(response:unknown,signal:AbortSignal){
+ const split=splitOneShotExam(response),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('Exam rendering unavailable.');
+ const measure=(b:LayoutText,t:string)=>{ctx.font=layoutFont(b);return ctx.measureText(t).width;};
+ const notice='Experimental AI draft - not independently reviewed.'+(split.ended?'':' The response did not include its final completion marker; check for missing material.')+'\n\n';
+ const paper=composeOneShotText(notice+split.paper,measure),scheme=composeOneShotText(notice+split.scheme,measure);
+ canvas.width=1;canvas.height=1;
+ const paperPdf=await renderWholeExamPdf(paper,false,signal),schemePdf=await renderWholeExamPdf(scheme,true,signal);
+ return {paperPdf,schemePdf,ended:split.ended};
+}
+export async function generateOneShotExam(input:WholeExamInputs){
+ const {signal,progress}=input,{identity,sources}=await loadWholeExamSources(input,1);
+ progress('Sending the original PDFs to Gemini with one prompt…');
+ if(signal.aborted)throw Error('Generation cancelled.');
+ const response=await input.call({stage:'generate',identity,sources,format:'one-shot-v1'},signal);
+ if(signal.aborted)throw Error('Generation cancelled.');
+ progress('Converting the single response into two PDF files…');
+ return renderOneShotResponse(response,signal);
+}

@@ -7,7 +7,7 @@ import {browserLayoutIssues,readWholeExam,type WholeExam} from './whole-exam-lay
 import {isRecord} from '../../data/legacy-snapshot.ts';
 
 export type WholeExamSource={label:string;data:string};
-export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string;repairMode?:'patch'|'semantic-patch';format?:'semantic-v1';template?:string;rendered?:{paper:string;scheme:string}};
+export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string;repairMode?:'patch'|'semantic-patch';format?:'semantic-v1'|'one-shot-v1';template?:string;rendered?:{paper:string;scheme:string}};
 export type WholeExamCall=(body:WholeExamRequest,signal:AbortSignal)=>Promise<unknown>;
 function base64(data:Uint8Array){
  let binary='';for(let i=0;i<data.length;i+=32768)binary+=String.fromCharCode(...data.subarray(i,i+32768));return btoa(binary);
@@ -45,14 +45,14 @@ export function applyExamRepair(draft:unknown,patch:unknown):unknown{
 }
 
 export type WholeExamInputs={paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;loadCurriculum:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;call:WholeExamCall;signal:AbortSignal;progress:(message:string)=>void};
-export async function loadWholeExamSources(input:WholeExamInputs){
+export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:1|2=2){
  const {paper,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires specialist resources that cannot reliably be generated.');
- const pairs=examReferencePairs(paper,input.docs,input.preferred).slice(0,2);
+ const pairs=examReferencePairs(paper,input.docs,input.preferred).slice(0,referenceCount);
  const sources:WholeExamSource[]=[];let totalBytes=0;
  function add(label:string,data:Uint8Array){
   if(signal.aborted)throw Error('Generation cancelled.');
-  totalBytes+=data.length;if(totalBytes>12_000_000)throw Error('The five reference PDFs exceed the 12 MB combined limit. No partial examination was generated.');
+  totalBytes+=data.length;if(totalBytes>12_000_000)throw Error('The reference PDFs exceed the 12 MB combined limit. No partial examination was generated.');
   sources.push({label,data:base64(data)});
  }
  async function load(p:PaperDocument){
