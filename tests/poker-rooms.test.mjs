@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {transitionRoom,roomView} from '../supabase/functions/poker/room-model.ts';
+import {pokerDisplayName} from '../supabase/functions/poker/identity.ts';
 import {legal,play,newHand} from '../supabase/functions/poker/engine.ts';
 const make=(members=['a'],visibility='public')=>({id:'room',code:'ABCD12345678',revision:1,visibility,members:[...members],state:{host:members[0],players:members.map((id,i)=>({id,name:'Player '+(i+1),stack:1000})),hand:null},updated_at:'2026-12-15T13:00:00Z'});
 const step=(r,uid,op,extra={},alive=r.members,now=1000)=>{
@@ -157,4 +158,31 @@ test('permanent zero balances stay zero on rejoin and cannot reset',()=>{
  r=success(r,'b','join');
  assert.match(step(r,'a','start').result.error,/two players with chips/);
  assert.equal(r.state.balances.a,0);assert.equal(r.state.balances.b,2000);
+});
+
+test('account display names are bounded, whitespace-cleaned and never fall back to email',()=>{
+ assert.equal(pokerDisplayName('  Taylor ',' Quinn  '),'Taylor Quinn');
+ assert.equal(pokerDisplayName(undefined,undefined,'Taylor Quinn'),'Taylor Quinn');
+ assert.equal(pokerDisplayName('taylor@example.test',undefined),undefined);
+ assert.equal(pokerDisplayName(undefined,undefined,'taylor@example.test'),undefined);
+ assert.equal(pokerDisplayName('A\nB','C'),'A B C');
+ assert.equal(Array.from(pokerDisplayName('x'.repeat(100),'')).length,80);
+});
+test('only server-resolved names update authenticated seats, including active hands',()=>{
+ let r=make(['a']);
+ const join=transitionRoom(r,'b',{op:'join',name:'Forged name'},['a'],1000,'Taylor Quinn');
+ assert.equal(join.state.players[1].name,'Taylor Quinn');
+ r={...r,state:join.state,members:join.members,revision:2};
+ const named=transitionRoom(r,'a',{op:'get'},r.members,1001,'Taylor Quinn');
+ r={...r,state:named.state,revision:3};
+ assert.equal(r.state.players[0].name,r.state.players[1].name);
+ r=success(r,'a','start');
+ const renamed=transitionRoom(r,'a',{op:'get'},r.members,1002,'Taylor Reed');
+ assert.equal(renamed.state.players[0].name,'Taylor Reed');
+ assert.equal(renamed.state.hand.seats[0].name,'Taylor Reed');
+ assert.deepEqual(renamed.state.hand.seats.map(s=>s.stack),r.state.hand.seats.map(s=>s.stack));
+ assert.deepEqual(renamed.state.hand.seats.map(s=>s.hole),r.state.hand.seats.map(s=>s.hole));
+ assert.equal(roomView({...r,state:renamed.state},'b').hand.seats[0].hole.length,0);
+ const forged=transitionRoom(r,'b',{op:'get',name:'Other person'},r.members,1002);
+ assert.equal(forged.state.players[1].name,'Taylor Quinn');
 });
