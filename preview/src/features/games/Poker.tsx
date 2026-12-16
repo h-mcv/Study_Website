@@ -1,9 +1,11 @@
 import {useCallback,useEffect,useId,useRef,useState} from 'react';
+import type {CSSProperties} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {Button,IconButton} from '../../ui/controls';
 import {NativeInput,NativeSelect} from '../../ui/native-controls';
 import {newHand,play,publicHand,botAction,botThinkDelay,rank,suit,bestHand,handLabel,type Action,type Hand,type PublicHand} from '../../../../supabase/functions/poker/engine.ts';
 import {pokerHandGuide} from './poker-hand-guide';
+import {showdownResults} from './poker-showdown';
 import './poker.css';
 
 type Visibility='public'|'private';
@@ -12,10 +14,10 @@ type LobbyRoom={code:string;players:number;status:'waiting'|'between hands'|'pla
 type Result={room?:Room;error?:string;left?:boolean;publicRooms?:LobbyRoom[];myRooms?:LobbyRoom[]};
 const suits=['♣','♦','♥','♠'],ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const suitNames=['clubs','diamonds','hearts','spades'];
-function PlayingCard({card}:{card?:number|undefined}){
+function PlayingCard({card,winning=false}:{card?:number|undefined;winning?:boolean}){
  if(card===undefined)return <span className="poker-card poker-card-back" aria-label="Hidden card">♠</span>;
  const s=suit(card),r=ranks[rank(card)-2];
- return <span className="poker-card" data-red={s===1||s===2} aria-label={r+' of '+suitNames[s]}><b>{r}</b><span>{suits[s]}</span></span>;
+ return <span className="poker-card" data-winning={winning} data-red={s===1||s===2} aria-label={r+' of '+suitNames[s]}><b>{r}</b><span>{suits[s]}</span></span>;
 }
 function HandReference(){
  const [open,setOpen]=useState(false),id=useId(),root=useRef<HTMLDivElement>(null);
@@ -38,6 +40,10 @@ function HandReference(){
   </div>
  </div>;
 }
+// The animation is decorative, finite and never affects table actions.
+function WinnerConfetti(){
+ return <span className="poker-winner-confetti" aria-hidden="true">{Array.from({length:14},(_,i)=><i key={i} style={{'--confetti-angle':(i*137.5)+'deg','--confetti-distance':(35+i%4*13)+'px','--confetti-delay':(i%5*35)+'ms','--confetti-color':['#f6cb68','#fff3bd','#74d8ae','#e8f4ff','#f2a4a4'][i%5]} as CSSProperties}/>)}</span>;
+}
 const botNames=['Alex','Sam','Robin','Casey','Morgan'];
 function localStart(count:number,accountName?:string){return newHand([{id:'you',name:accountName??'You',stack:1000},...botNames.slice(0,count).map((name,i)=>({id:'bot-'+i,name,stack:1000}))]);}
 const phaseNames={preflop:'Pre-flop',flop:'Flop',turn:'Turn',river:'River',showdown:'Hand complete'};
@@ -52,18 +58,23 @@ function PokerTable({hand,me,onAct,onNext,nextLabel,canNext,busy,live,cardsHidde
  const total=seats.reduce((sum,p)=>sum+p.total,0)-(done?Object.values(hand.returned??{}).reduce((sum,n)=>sum+n,0):0);
  const myCards=seat?.hole??[];
  const label=!cardsHidden&&myCards.length===2&&hand.board.length>=3?handLabel(bestHand([...myCards,...hand.board])):'';
- const resultMessage=cardsHidden?(hand.winners.map(id=>{const winner=seats.find(s=>s.id===id);return (winner?playerName(winner):'Player')+' wins '+hand.payouts[id];}).join(' | ')||'Hand finished'):hand.message;
+ const results=showdownResults(hand,me,cardsHidden);
+ const winningCards=new Set(results.flatMap(result=>result.cards));
+ const winnerOf=(id:string)=>results.find(result=>result.id===id);
+ const handResult=results.length===1?(results[0]!.id===me?'You win!':results[0]!.name+' wins!'):results.length>1?'Multiple winners':'Hand complete';
+ const visibleHandLabel=(p:PublicHand['seats'][number])=>done&&p.hole.length===2&&hand.board.length===5&&!(p.id===me&&cardsHidden)?handLabel(bestHand([...p.hole,...hand.board])):undefined;
  return <div className="poker-game">
   <div className="poker-top"><span>{phaseNames[hand.street]}</span><span>Blinds {hand.smallBlind}/{hand.bigBlind}</span>{live&&!done&&<span>{Math.max(0,Math.ceil((hand.deadline-now-clockOffset)/1000))}s</span>}<div className="poker-top-actions">{myCards.length===2&&<Button variant="outline" size="sm" aria-pressed={cardsHidden} onClick={onToggleCards}>{cardsHidden?'Show cards':'Hide cards'}</Button>}<HandReference/></div></div>
-  <div className="poker-felt">
-   <div className="poker-seats" aria-label="Players">{seats.filter(p=>p.id!==me).map(p=><div key={p.id} className="poker-seat" data-active={turn?.id===p.id} data-folded={p.folded}>
+  <div className="poker-felt" data-showdown={done}>
+   <div className="poker-seats" aria-label="Players">{seats.filter(p=>p.id!==me).map(p=><div key={p.id} className="poker-seat" data-active={turn?.id===p.id} data-folded={p.folded} data-winner={!!winnerOf(p.id)}>
+     {winnerOf(p.id)&&<WinnerConfetti/>}
      <div className="poker-seat-name">{playerName(p)} {seats[hand.dealer]?.id===p.id&&<small className="poker-dealer" title="Dealer">D</small>}</div>
      <strong>{p.stack.toLocaleString()} chips</strong>
-     <div className="poker-mini-cards">{p.hole.length===2?p.hole.map(c=><PlayingCard key={c} card={c}/>):!p.folded&&<><PlayingCard/><PlayingCard/></>}</div>
-     <small>{p.last||(!p.folded?'In hand':'Out')}{p.street>0&&!done?' · '+p.street:''}</small>
+     <div className="poker-mini-cards">{p.hole.length===2?p.hole.map(c=><PlayingCard key={c} card={c} winning={!!winnerOf(p.id)?.cards.includes(c)}/>):(!p.folded||done&&p.last!=='Out')&&<><PlayingCard/><PlayingCard/></>}</div>
+     <small>{done?(p.folded?'Folded':visibleHandLabel(p)||'Cards not shown'):p.last||(!p.folded?'In hand':'Out')}{p.street>0&&!done?' · '+p.street:''}</small>{winnerOf(p.id)&&<div className="poker-win-tag">+{winnerOf(p.id)!.amount.toLocaleString()} chips</div>}
     </div>)}</div>
-   <div className="poker-center"><div className="poker-pot">{done?'Final pot':'Pot'} <strong>{total.toLocaleString()}</strong></div><div className="poker-community" aria-label="Community cards">{Array.from({length:5},(_,i)=>hand.board[i]===undefined?<span key={i} className="poker-empty" aria-label="Undealt community card"/>:<PlayingCard key={i} card={hand.board[i]}/>)}</div><p role="status" className="poker-status">{done?resultMessage:turn?.id===me?'Your turn':turn?playerName(turn)+(live?'’s turn':' is thinking…'):'Dealing…'}</p></div>
-   {seat&&<div className="poker-own" data-active={turn?.id===me}><div className="poker-own-info"><strong>{playerName(seat)} {seats[hand.dealer]?.id===me&&<small className="poker-dealer" title="Dealer">D</small>}</strong><div>{seat.stack.toLocaleString()} chips {seat.street>0&&!done?' · '+seat.street+' in':' '}</div><small>{seat.folded?'Folded':cardsHidden?'Cards hidden':label||seat.last||' '}</small></div><div className="poker-own-cards" aria-label={cardsHidden?'Your cards are hidden':'Your cards'}>{cardsHidden?myCards.map((_,i)=><PlayingCard key={i}/>):myCards.map(c=><PlayingCard key={c} card={c}/>)}</div></div>}
+   <div className="poker-center"><div className="poker-pot">{done?'Final pot':'Pot'} <strong>{total.toLocaleString()}</strong></div><div className="poker-community" aria-label="Community cards">{Array.from({length:5},(_,i)=>hand.board[i]===undefined?<span key={i} className="poker-empty" aria-label="Undealt community card"/>:<PlayingCard key={i} card={hand.board[i]} winning={winningCards.has(hand.board[i]!)}/>)}</div>{done?<section className="poker-result" aria-label="Hand result" role="status"><h3>{handResult}</h3>{results.map(result=><div className="poker-result-winner" key={result.id}><div><strong>{results.length>1?result.name+(result.id===me?' (you)':'')+' · ':''}+{result.amount.toLocaleString()} chips</strong><small>{result.label??(hand.revealed.length===0?'Won without showdown':result.id===me&&cardsHidden?'Cards hidden':'Pot awarded')}</small></div>{result.cards.length>0&&<div className="poker-result-cards" aria-label={result.label+' winning five cards'}>{result.cards.map(card=><PlayingCard key={card} card={card} winning/>)}</div>}</div>)}</section>:<p role="status" className="poker-status">{turn?.id===me?'Your turn':turn?playerName(turn)+(live?'’s turn':' is thinking…'):'Dealing…'}</p>}</div>
+   {seat&&<div className="poker-own" data-active={turn?.id===me} data-winner={!!winnerOf(me)}>{winnerOf(me)&&<WinnerConfetti/>}<div className="poker-own-info"><strong>{playerName(seat)} {seats[hand.dealer]?.id===me&&<small className="poker-dealer" title="Dealer">D</small>}</strong><div>{seat.stack.toLocaleString()} chips {seat.street>0&&!done?' · '+seat.street+' in':' '}</div><small>{seat.folded?'Folded':cardsHidden?'Cards hidden':label||seat.last||' '}</small>{winnerOf(me)&&<div className="poker-win-tag">+{winnerOf(me)!.amount.toLocaleString()} chips</div>}</div><div className="poker-own-cards" aria-label={cardsHidden?'Your cards are hidden':'Your cards'}>{cardsHidden?myCards.map((_,i)=><PlayingCard key={i}/>):myCards.map(c=><PlayingCard key={c} card={c} winning={!!winnerOf(me)?.cards.includes(c)}/>)}</div></div>}
   </div>
   {done?<div className="poker-actions">{canNext?<Button onClick={onNext} disabled={busy}>{nextLabel}</Button>:<span>{nextMessage}</span>}</div>:<div className="poker-controls">
     <div className="poker-actions"><Button variant="outline" disabled={!options.fold||busy} onClick={()=>onAct('fold')}>Fold</Button>
@@ -173,7 +184,7 @@ export function Poker({client,accountName}:{client?:SupabaseClient|undefined;acc
  </div>;
  if(mode==='ai'&&hand){
   const remaining=hand.seats.filter(s=>s.stack>0).length,canContinue=remaining>=2&&hand.seats.some(s=>s.id==='you'&&s.stack>0);
-  return <div className="sl-stack"><div className="sl-row"><Button variant="ghost" onClick={menu}>← Poker menu</Button><span>AI table</span></div><PokerTable cardsHidden={cardsHidden} onToggleCards={toggleCards} hand={publicHand(hand,'you')} me="you" onAct={(action,amount)=>setHand(current=>current&&current.seats[current.turn]?.id==='you'?play(current,'you',action,amount):current)} onNext={()=>setHand(canContinue?newHand(hand.seats.map(s=>({id:s.id,name:s.name,stack:s.stack})),hand.dealer):localStart(bots,accountName))} nextLabel={canContinue?'Next hand':'New table'} canNext busy={false} live={false}/></div>;
+  return <div className="sl-stack"><div className="sl-row"><Button variant="ghost" onClick={menu}>← Poker menu</Button><span>AI table</span></div><PokerTable cardsHidden={cardsHidden} onToggleCards={toggleCards} hand={publicHand(hand.street==='showdown'?{...hand,revealed:hand.seats.filter(s=>s.hole.length===2).map(s=>s.id)}:hand,'you')} me="you" onAct={(action,amount)=>setHand(current=>current&&current.seats[current.turn]?.id==='you'?play(current,'you',action,amount):current)} onNext={()=>setHand(canContinue?newHand(hand.seats.map(s=>({id:s.id,name:s.name,stack:s.stack})),hand.dealer):localStart(bots,accountName))} nextLabel={canContinue?'Next hand':'New table'} canNext busy={false} live={false}/></div>;
  }
  const onlineHand=room?.hand,player=room?.players.find(p=>p.id===room.me),enough=(room?.players.filter(p=>p.stack>0).length??0)>=2;
  return <div className="sl-stack"><div className="sl-row"><Button variant="ghost" disabled={busy} onClick={()=>void leave()}>{room?'← Leave table':'← Poker menu'}</Button><span>{room?(connected&&!syncError?'Live connection':'Reconnecting / syncing'):'Live rooms'}</span></div>
