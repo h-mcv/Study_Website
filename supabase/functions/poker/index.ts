@@ -1,6 +1,8 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.120.0';
 import {transitionRoom,roomView,STARTING_CHIPS,type Room,type RoomState,type Visibility} from './room-model.ts';
 
+import {pokerDisplayName} from './identity.ts';
+
 const origins=new Set(['https://studylc.vercel.app','https://studyjc.vercel.app','https://h-mcv.github.io']);
 const permittedOrigin=(origin:string)=>origins.has(origin)||/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(origin);
 Deno.serve(async(req:Request)=>{
@@ -23,6 +25,19 @@ Deno.serve(async(req:Request)=>{
   if(authError||!auth.user||auth.user.is_anonymous)return reply({error:'Sign in to play online'},401);
   const uid=auth.user.id,body=await req.json();
   if(!body||typeof body!=='object'||typeof body.op!=='string')return reply({error:'Invalid request'},400);
+  // Match the name displayed in StudyLC account settings. Read only the
+  // authenticated user's two profile fields, not the rest of their workspace.
+  // Metadata is display-only fallback; a missing name never exposes email.
+  let loadedName=false,accountName:string|undefined;
+  const getName=async()=>{
+   if(loadedName)return accountName;
+   loadedName=true;
+   const {data:profile,error}=await db.from('study_state').select('first_name:state->settings->>firstName,last_name:state->settings->>lastName').eq('user_id',uid).maybeSingle();
+   if(error)throw error;
+   const meta=auth.user.user_metadata??{};
+   accountName=pokerDisplayName(profile?.first_name,profile?.last_name)??pokerDisplayName(meta.given_name,meta.family_name,meta.full_name??meta.name);
+   return accountName;
+  };
   const now=Date.now(),cutoff=new Date(now-86400000).toISOString();
   if(body.op==='list'){
    const {data,error}=await db.rpc('poker_list_rooms',{p_user:uid});
@@ -48,7 +63,7 @@ Deno.serve(async(req:Request)=>{
    }
    if(!resume){
     const code=crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
-    const state:RoomState={host:uid,players:[{id:uid,name:'Player 1',stack:STARTING_CHIPS}],hand:null,...(permanent?{balances:{[uid]:STARTING_CHIPS}}:{})};
+    const state:RoomState={host:uid,players:[{id:uid,name:(await getName())??'Player 1',stack:STARTING_CHIPS}],hand:null,...(permanent?{balances:{[uid]:STARTING_CHIPS}}:{})};
     const {data,error}=await db.from('poker_rooms').insert({code,state,members:[uid],visibility,permanent,created_by:uid}).select('*').single();
     if(!error)return reply({room:roomView(data as Room,uid)});
     if(!permanent||error.code!=='23505')throw error;
@@ -71,7 +86,11 @@ Deno.serve(async(req:Request)=>{
    // another player's otherwise valid move.
    const {data:active,error:heartbeatError}=await db.rpc('poker_heartbeat',{p_room:r.id,p_user:uid});
    if(heartbeatError)throw heartbeatError;
-   const result=transitionRoom(r,uid,body,Array.isArray(active)?active:[],Date.now());
+   // Rejoining refreshes account names. Existing unnamed seats are also
+   // upgraded on their next heartbeat, with no extra reads for normal moves.
+   const own=r.state.players.find(p=>p.id===uid);
+   const name=body.op==='join'||body.op==='get'&&(!own||/^Player \d+$/.test(own.name))?await getName():undefined;
+   const result=transitionRoom(r,uid,body,Array.isArray(active)?active:[],Date.now(),name);
    if(!result.changed){
     return reply({...(member?{room:roomView(r,uid)}:{}),error:result.error,left:result.left});
    }
