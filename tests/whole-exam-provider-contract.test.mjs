@@ -90,6 +90,22 @@ test('whole exam edge handler: authentication, request body, status, signed rece
   hydrogenRejected=false;
   providerStatus='completed';providerOutput='Quality response';
   assert.equal((await send({stage:'poll',ticket:qualityJob.data.ticket})).data.result,'Quality response');
+  providerStatus='in_progress';providerOutput='';
+  const balanced={...quality,format:'one-shot-balanced-v4',sources:rich.sources.filter(s=>!s.label.startsWith('Third'))};
+  assert.equal((await send({...balanced,sources:rich.sources})).http,400);
+  const balancedStart=calls.length;
+  const balancedJob=await send(balanced);
+  assert.equal(balancedJob.data.status,'pending');
+  assert.deepEqual(calls.slice(balancedStart).filter(c=>c.method==='POST').map(c=>c.body.model),['gemini-3.8-flash']);
+  assert.equal(calls.at(-1).body.generation_config.thinking_level,'medium');
+  assert.equal(calls.at(-1).body.generation_config.max_output_tokens,65536);
+  assert.equal(calls.at(-1).body.input.filter(x=>x.type==='document').length,5);
+  assert.match(calls.at(-1).body.input.at(-1).text,/exam-graph/);
+  providerHttp=429;
+  const quotaStart=calls.length;
+  const balancedQuota=await send(balanced);
+  assert.equal(balancedQuota.data.retryable,false);
+  assert.equal(calls.slice(quotaStart).filter(c=>c.method==='POST').length,1);
   providerHttp=429;const exhausted=await send(body);assert.equal(exhausted.data.retryable,false);assert.match(exhausted.data.error,/quota/);
  }finally{if(original===undefined)delete globalThis.Deno;else globalThis.Deno=original;delete globalThis.__examContractClient;}
 });
