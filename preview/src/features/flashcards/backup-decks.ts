@@ -20,6 +20,9 @@ type StructuredAnswer =
 
 export type StudyCard = {
   id: string; front: string; back: string; sectionId: string | null; subId: string | null;
+  /** Presentation-only metadata for virtual word bank cards, never persisted to decks. */
+  faceLabels?:readonly [string,string];
+  wordBankBack?:{kind:'synonyms';items:string[]}|{kind:'verb';infinitive:string;english:string;tenses:{id:string;label:string;irregular:boolean;forms:{pronoun:string;form:string}[]}[]};
   answer: StructuredAnswer | { kind: 'term' | 'fallback' }; exactRecallAnswers?:string[]; numericCriterion?:NumericCriterion; algebraCriterion?:AlgebraCriterion; workingCriterion?:WorkingCriterion; mathTemplate?:MathTemplate;
 };
 export type StudyDeck = {

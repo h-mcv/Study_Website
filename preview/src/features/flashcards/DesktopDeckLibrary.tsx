@@ -4,10 +4,11 @@ import {isRecord, type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {readClassRecords} from '../classes/class-records';
 import {mobileDeckLibrary} from '../mobile/mobile-library-model';
 import {FlashcardCourseInsights} from './FlashcardCourseInsights';
-import {DesktopFlashcardContext} from './DesktopFlashcards';
+import {DesktopFlashcardContext,FlashcardDialog} from './DesktopFlashcards';
 import {applyFolderCommand, folderSubjects} from './folder-commands';
 import {desktopDeckStatistics, flashcardSubjectColor} from './DesktopDeckDetail';
-import type {StudyCard, StudyDeck} from './backup-decks';
+import {shuffleStudyCards,type StudyCard,type StudyDeck} from './backup-decks';
+import type {ClassRecord} from '../classes/class-records';
 
 type Tab = 'mine' | 'insights' | 'community';
 export function DesktopDeckLibrary({snapshot, decks, subjectId, onSubjectChange, search, onSearch, onOpen, onStudy, onWordBank, insightContent, continuation, mobile=false}: {
@@ -17,6 +18,7 @@ export function DesktopDeckLibrary({snapshot, decks, subjectId, onSubjectChange,
 }) {
   const actions = useContext(DesktopFlashcardContext);
   const [tab, setTab] = useState<Tab>('mine');
+  const [flipOptions,setFlipOptions]=useState<{subject:ClassRecord;kind:'vocab'|'verb'|'synonyms';label:string}|null>(null);
   const subjects = folderSubjects(snapshot);
   const selection = subjects.find(subject => subject.id === subjectId);
   const creationSubject = selection?.id ?? subjects[0]?.id ?? '';
@@ -95,12 +97,35 @@ export function DesktopDeckLibrary({snapshot, decks, subjectId, onSubjectChange,
         return <div className="wb-subject" key={subject.id}><div className="wb-subject-head"><i style={{background:color}}/><strong>{subject.name}</strong></div><div className="wb-tiles">
           {kinds.map(([kind,label,entries])=><div className="wb-tile" key={kind} style={{'--subject':color} as CSSProperties}>
             <strong>{label}</strong><span className="small">{entries.length} {entries.length===1?'entry':'entries'}</span>
-            {!!entries.length&&<div className="row"><NativeButton type="button" className="button primary" onClick={()=>onWordBank(subject.name+' · '+label,entries,false)}>Flip through</NativeButton><NativeButton type="button" className="button" onClick={()=>onWordBank(subject.name+' · '+label,entries,true)}>Test me</NativeButton></div>}
+            {!!entries.length&&<div className="row"><NativeButton type="button" className="button primary" onClick={()=>setFlipOptions({subject,kind,label})}>Flip through</NativeButton><NativeButton type="button" className="button" onClick={()=>onWordBank(subject.name+' · '+label,entries,true)}>Test me</NativeButton></div>}
             <a className="button ghost" href={'/classes?subject='+encodeURIComponent(subject.id)+'&section=wordbank&kind='+kind}>{entries.length?'Manage':'+ Add some in Word Bank'}</a>
           </div>)}
         </div></div>;
       })}
     </section>}
+    {flipOptions&&<WordBankFlipOptions {...flipOptions} close={()=>setFlipOptions(null)} start={(title,cards)=>{setFlipOptions(null);onWordBank(title,cards,false);}}/>}
     {mobile&&actions?.utility}
   </div>;
+}
+
+function WordBankFlipOptions({subject,kind,label,close,start}:{subject:ClassRecord;kind:'vocab'|'verb'|'synonyms';label:string;close:()=>void;start:(title:string,cards:StudyCard[])=>void}){
+ const [side,setSide]=useState<'english'|'target'>(kind==='verb'?'english':'target');
+ const [keep,setKeep]=useState(false);
+ const available=subject.tenseOptions.filter(t=>subject.learnedTenses?.includes(t.id));
+ const [tenses,setTenses]=useState<string[]>(()=>available.map(t=>t.id));
+ function go(){
+  const cards:StudyCard[]=kind==='vocab'?subject.vocab.map(entry=>({id:entry.id,front:side==='english'?entry.english:entry.phrase,back:side==='english'?entry.phrase:entry.english,faceLabels:side==='english'?['English',subject.name]:[subject.name,'English'],answer:{kind:'term'},sectionId:null,subId:null})):
+   kind==='verb'?subject.verbs.map(entry=>({id:entry.id,front:side==='english'?entry.english:entry.infinitive,back:side==='english'?entry.infinitive:entry.english,faceLabels:side==='english'?['English','Infinitive & conjugations']:[subject.name+' infinitive','English & conjugations'],answer:{kind:'term'},sectionId:null,subId:null,wordBankBack:{kind:'verb',infinitive:entry.infinitive,english:entry.english,tenses:available.filter(t=>tenses.includes(t.id)).map(t=>{const data=entry.tenses.find(d=>d.id===t.id);return {id:t.id,label:t.label,irregular:data?.irregular??false,forms:data?.forms??[]};})}})):
+   subject.synonyms.filter(entry=>entry.synonyms.length).map(entry=>({id:entry.id,front:entry.word,back:entry.synonyms.join(', '),faceLabels:[subject.name+' word','Other ways of saying it'],answer:{kind:'list',items:entry.synonyms,ordered:false},sectionId:null,subId:null,wordBankBack:{kind:'synonyms',items:entry.synonyms}}));
+  if(cards.length)start(subject.name+' · '+label,keep?cards:shuffleStudyCards(cards));
+ }
+ return <FlashcardDialog title={subject.name+' — '+label+': flip through'} close={close}>
+  {kind!=='synonyms'?<div className="field fc-wb-options"><label>Show on the front</label><div className="row">
+   <NativeButton type="button" className={'button '+(side==='target'?'primary':'ghost')} aria-pressed={side==='target'} onClick={()=>setSide('target')}>{subject.name}{kind==='verb'?' infinitive':''}</NativeButton>
+   <NativeButton type="button" className={'button '+(side==='english'?'primary':'ghost')} aria-pressed={side==='english'} onClick={()=>setSide('english')}>English</NativeButton>
+  </div></div>:<p className="small">The front shows the word and the back lists its synonyms.</p>}
+  {kind==='verb'&&<><p className="small">The back shows a table of conjugations for the tenses you pick.</p>{available.length?<div className="field fc-wb-options"><label>Which tenses?</label>{available.map(t=><label key={t.id} className="fc-check"><NativeInput type="checkbox" checked={tenses.includes(t.id)} onChange={event=>{const checked=event.currentTarget.checked;setTenses(old=>checked?[...old,t.id]:old.filter(id=>id!==t.id));}}/>{t.label}</label>)}</div>:<p className="empty">You haven't ticked any tenses as learnt yet — do that on the Verbs page of this subject's Word Bank first.</p>}</>}
+  <label className="fc-check"><NativeInput type="checkbox" checked={keep} onChange={event=>setKeep(event.currentTarget.checked)}/> Keep in order (don't shuffle)</label>
+  <div className="fc-modal-foot"><NativeButton type="button" className="button ghost" onClick={close}>Cancel</NativeButton><NativeButton type="button" className="button primary" onClick={go}>Start flipping</NativeButton></div>
+ </FlashcardDialog>;
 }

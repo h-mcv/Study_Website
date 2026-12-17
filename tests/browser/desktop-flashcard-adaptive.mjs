@@ -118,7 +118,18 @@ try{
   const {context,page}=await configure(reference.origin,true);
   await page.goto(reference.origin+(mobile?'/mobile/':'/'),{waitUntil:'domcontentloaded'});
   if(!mobile)await page.locator('[data-action=view][data-view=flashcards]').first().click();
+  await shot(page,'original-library');
   await page.locator('[data-action=open-flashcard-deck][data-deck=fixture-deck]').first().click();
+  await shot(page,'original-deck');
+  if(!mobile){
+   await page.locator('[data-action=flashcard-start-clickthrough]').first().click();
+   await page.locator('#fc-card').waitFor();
+   await shot(page,'original-flip-front');
+   await page.locator('#fc-card').click();
+   await page.locator('#fc-card.flipped').waitFor();
+   await shot(page,'original-flip-back');
+   await page.locator('[data-action=flashcard-exit-session]').first().click();
+  }
   await page.locator('[data-action=open-flashcard-adaptive-choice]').first().click();
   const chooser=page.getByRole('dialog',{name:'AI practice — Fixture Arithmetic',exact:true});
   await assertModes(chooser);
@@ -139,6 +150,8 @@ try{
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto(origin+entry);
+ await page.locator('.fc-deck').getByText('Fixture Arithmetic',{exact:true}).waitFor();
+ await shot(page,'candidate-library');
  await page.getByRole('button',{name:/Study all subjects/}).click();
  const all=page.getByRole('dialog',{name:'AI practice — All subjects',exact:true});
  await assertModes(all);
@@ -151,6 +164,28 @@ try{
  await subject.press('Escape');
  await subject.waitFor({state:'detached'});
  await page.locator('.fc-deck').getByText('Fixture Arithmetic',{exact:true}).click();
+ await shot(page,'candidate-deck');
+ if(!mobile){
+  await page.getByRole('button',{name:/Flip through/}).click();
+  const face=page.getByRole('button',{name:'Flip card',exact:true});
+  await face.waitFor();
+  await shot(page,'candidate-flip-front');
+  await page.locator('body').evaluate(body=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();body.focus();});
+  await page.keyboard.press('Space');
+  await page.locator('.fc-legacy-card.flipped').waitFor();
+  await page.locator('.fc-legacy-face.back').getByText('Four',{exact:true}).waitFor();
+  await shot(page,'candidate-flip-back');
+  await page.keyboard.press('ArrowRight');
+  await page.locator('.fc-legacy-face.front').getByText('Three plus three',{exact:true}).waitFor();
+  assert.equal(await face.getAttribute('aria-pressed'),'false');
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.fc-legacy-face.front').getByText('Two plus two',{exact:true}).waitFor();
+  await face.click();
+  await page.locator('.fc-legacy-card.flipped').waitFor();
+  await page.getByRole('button',{name:'Exit',exact:true}).click();
+  await page.getByRole('button',{name:/Flip through/}).waitFor();
+  assert.equal(writes,0,'Flip-through is read only');
+ }
  await page.getByRole('button',{name:/Test yourself/}).click();
  const chooser=page.getByRole('dialog',{name:'AI practice — Fixture Arithmetic',exact:true});
  await assertModes(chooser);

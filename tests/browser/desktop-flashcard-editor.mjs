@@ -220,6 +220,76 @@ try{
  const imported=state.flashcardDecks.filter(deck=>deck.topic==='Imported deck');
  assert.equal(imported.length,1);
  assert.deepEqual(imported[0].cards.map(card=>card.front),['Good','Better','Appended']);
+ await create.click();
+ await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).fill('Quizlet legacy fixture');
+ await creation.getByRole('button',{name:/Import from Quizlet/}).click();
+ const quizlet=creation.getByRole('region',{name:'Quizlet import'});
+ await quizlet.getByRole('button',{name:/Upload a PDF/}).click();
+ await quizlet.getByText('Importing someone else\'s set?',{exact:true}).waitFor();
+ await quizlet.getByRole('button',{name:/Paste text/}).click();
+ await quizlet.getByRole('group',{name:'Between term and definition'}).getByRole('button',{name:'Custom',exact:true}).click();
+ await quizlet.getByRole('textbox',{name:'Custom term separator'}).fill('::');
+ await quizlet.getByRole('textbox',{name:'Quizlet export text'}).fill('Alpha::Beta\nGamma::Delta');
+ await quizlet.getByRole('button',{name:'Review 2 cards',exact:true}).click();
+ await quizlet.getByRole('textbox',{name:'Term 1',exact:true}).waitFor();
+ assert.equal(await quizlet.getByRole('textbox',{name:'Term 1',exact:true}).inputValue(),'Alpha');
+ await quizlet.getByRole('checkbox',{name:'Include pair 2',exact:true}).uncheck();
+ await quizlet.getByRole('button',{name:'Add ticked cards',exact:true}).click();
+ await deckByName('Quizlet legacy fixture').waitFor();
+ assert.equal(writes,8);
+ assert.deepEqual(state.flashcardDecks.find(deck=>deck.topic==='Quizlet legacy fixture').cards.map(card=>[card.front,card.back]),[['Alpha','Beta']]);
+ // Audit creation and individual editing of the structured text formats in the real desktop flow.
+ await create.click();
+ await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).fill('Card types fixture');
+ const fields=[
+  ['term','Plain prompt','Plain definition'],
+  ['list','List prompt','One\nTwo'],
+  ['timeline','Timeline prompt','1914 - First event\n1915 - Second event'],
+  ['info','Info prompt','# Heading\n- Main point\n  - Supporting point'],
+  ['music-set-work','Work title','# Tempo\n- Andante']
+ ];
+ for(let i=0;i<fields.length;i++){
+  const [type,prompt,answer]=fields[i];
+  if(i>=3)await creation.getByRole('button',{name:'+ Add card',exact:true}).click();
+  await creation.getByRole('combobox',{name:'Card '+(i+1)+' format',exact:true}).selectOption(type);
+  await creation.getByRole('textbox',{name:'Card '+(i+1)+' prompt',exact:true}).fill(prompt);
+  await creation.getByRole('textbox',{name:'Card '+(i+1)+' answer',exact:true}).fill(answer);
+ }
+ await creation.getByRole('button',{name:'Save flashcards',exact:true}).click();
+ await deckByName('Card types fixture').click();
+ const savedTypes=()=>state.flashcardDecks.find(deck=>deck.topic==='Card types fixture').cards;
+ assert.deepEqual(savedTypes().map(card=>card.type??'term'),fields.map(row=>row[0]));
+ const originals=savedTypes().map(card=>card.id);
+ for(let i=0;i<fields.length;i++){
+  const [type,prompt]=fields[i];
+  const row=page.locator('.fc-listcard').filter({hasText:prompt});
+  await row.getByRole('button',{name:'Edit card',exact:true}).click();
+  const individual=page.getByRole('dialog',{name:'Edit card',exact:true});
+  if(type==='music-set-work'){
+   await individual.getByLabel('Composer',{exact:true}).fill('Fixture composer');
+  }else{
+   await individual.getByLabel('Card prompt',{exact:true}).fill(prompt+' edited');
+  }
+  await individual.getByRole('button',{name:'Save card',exact:true}).click();
+  await individual.waitFor({state:'detached'});
+  assert.equal(savedTypes()[i].id,originals[i]);
+ }
+ assert.equal(savedTypes()[4].data.composer,'Fixture composer');
+ await page.getByRole('button',{name:/All decks/}).click();
+ await deckByName('Graph model deck').click();
+ await page.locator('.fc-listcard').getByRole('button',{name:'Edit card',exact:true}).click();
+ const singleGraph=page.getByRole('dialog',{name:'Edit card',exact:true});
+ await singleGraph.getByRole('button',{name:/Edit the model answer and explanation/}).click();
+ const fullGraph=page.getByRole('dialog',{name:'Draw the model answer',exact:true});
+ await fullGraph.getByRole('textbox',{name:'Model answer explanation',exact:true}).fill('Updated explanation');
+ await fullGraph.getByRole('button',{name:'Done',exact:true}).click();
+ await fullGraph.waitFor({state:'detached'});
+ await singleGraph.getByRole('button',{name:'Save card',exact:true}).click();
+ await singleGraph.waitFor({state:'detached'});
+ const editedGraph=state.flashcardDecks.find(deck=>deck.topic==='Graph model deck').cards[0];
+ assert.equal(editedGraph.id,graph.id);
+ assert.deepEqual(editedGraph.data.board.shapes,graph.data.board.shapes);
+ assert.equal(editedGraph.data.notes,'Updated explanation');
  assert.deepEqual(errors,[]);
  console.log('Desktop flashcards verified with synthetic transport. Draft resume, atomic reorder and subsection placement, paste validation, offline batch, reconnect sync, graph model save/reload, reviewed generation and private Community copy passed.');
 }finally{
