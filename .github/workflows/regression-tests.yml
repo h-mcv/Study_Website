@@ -219,6 +219,39 @@ jobs:
       - run: bash scripts/install-ci-chromium.sh
       - run: node tests/browser/${{ matrix.suite }}.mjs
 
+  flashcard-reference:
+    name: Flashcards original HTML visual reference
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 9e5a0911914dd12b4ba5a2cde9b5dfe524143a9e
+          path: legacy-flashcard-reference
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/install-ci-chromium.sh
+      - name: Compare original and React flashcard reference screens
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory legacy-flashcard-reference > /tmp/legacy-flashcard-reference.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
+          STUDY_REFERENCE_ORIGIN=http://127.0.0.1:8765 STUDY_CAPTURE=flashcard-reference-screens node tests/browser/desktop-flashcard-adaptive.mjs
+      - name: Attach original and React screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flashcard-original-vs-react
+          path: flashcard-reference-screens/
+          if-no-files-found: warn
+          retention-days: 7
+
   live-paper-archive:
     name: Real public PDF archive and renderer
     if: github.event_name == 'workflow_dispatch' || (github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[live-paper-smoke]'))

@@ -1,4 +1,4 @@
-import {Fragment} from 'react';
+import {Fragment,type ReactNode} from 'react';
 import { LegacyBoardPreview } from './LegacyBoardPreview.tsx';
 import { type StudyCard } from './backup-decks.ts';
 import { type InfoSection } from './structured-card-editor.ts';
@@ -14,7 +14,7 @@ function InfoSections({ sections }: { sections: InfoSection[] }) {
   ));
 }
 
-export function StudyCardAnswer({ card }: { card: StudyCard }) {
+export function StudyCardAnswer({ card,recording }: { card: StudyCard;recording?:ReactNode }) {
   const answer = card.answer;
   const wordBank=card.wordBankBack;
   if(wordBank?.kind==='synonyms')return <div className="fc-synonym-answer">{wordBank.items.map((item,index)=><span key={index}>{item}</span>)}</div>;
@@ -38,6 +38,8 @@ export function StudyCardAnswer({ card }: { card: StudyCard }) {
       <div className="music-card-back">
         {answer.title && <p className="music-piece-title">{answer.title}</p>}
         {!answer.extract && answer.composer && <p className="music-meta">Composer: {answer.composer}</p>}
+        {recording}
+        {answer.extract&&answer.composer&&<p className="music-meta">{answer.composer}</p>}
         <InfoSections sections={answer.sections} />
         {answer.accepted.length > 0 && <><h4>Possible correct answers</h4>
           <ul>{answer.accepted.map((item, index) => <li key={index}>{item}</li>)}</ul></>}

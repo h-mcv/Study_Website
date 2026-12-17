@@ -43,10 +43,10 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
   useEffect(()=>()=>{if(pendingMove.current!==null)clearTimeout(pendingMove.current);},[]);
   useLayoutEffect(()=>{if(keepFocus.current){face.current?.focus();keepFocus.current=false;}},[index]);
   const card = cards[index];
-  const labels=card&&(card.faceLabels??({
+  const labels=card&&(card.faceLabels??(card.answer.kind==='music'?(card.answer.extract?['Listening extract','Analysis and answers']:['Set work','Musical analysis']):({
    term:['Term','Definition'],list:['List','Items'],timeline:['Timeline','In order'],info:['Info card','Contents'],
    graph:['Graph','Model answer'],music:['Music','Answer'],fallback:['Term','Definition'],
-  } as const)[card.answer.kind]);
+  } as const)[card.answer.kind]));
   const [speechStatus,setSpeechStatus]=useState('');
   const spoke=useRef(false);
   const visibleSpeech=card?visibleCardSpeech(card,flipped):'';
@@ -100,11 +100,11 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
       <div className="fc-progressbar" role="progressbar" aria-label="Deck progress" aria-valuemin={0} aria-valuemax={cards.length} aria-valuenow={Math.min(index+1,cards.length)}><i style={{width:(Math.min(index+1,cards.length)/Math.max(1,cards.length)*100)+'%'}}/></div>
       {card?<><div key={card.id+':'+index} className={'fc-legacy-scene'+(leaving?' exit-'+leaving:slide?' '+slide:'')}><div className={'fc-legacy-card'+(flipped?' flipped':'')} ref={face} role="button" tabIndex={0} data-card-face="true" aria-label="Flip card" aria-pressed={flipped} style={mobile?{touchAction:'pan-y'}:undefined} {...swipe}
        onClick={event=>{if(pendingMove.current!==null||lastSwipe.current>0&&performance.now()-lastSwipe.current<400||event.target instanceof Element&&event.target.closest('button,a,input,select,textarea,audio,video,[data-no-card-swipe]'))return;setFlipped(value=>!value);}}>
-       <div className="fc-legacy-face front" aria-hidden={flipped} inert={flipped}><span className="fc-label">{labels?.[0]}</span><p className="card-text">{card.front}</p><span className="fc-hint">Click or press space to flip</span>
-        {card.answer.kind==='music'&&card.answer.extract&&!flipped&&<MusicRecording key={card.id} path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording?{read:readRecording}:{})}/>}
+       <div className="fc-legacy-face front" aria-hidden={flipped} inert={flipped}><span className="fc-label">{labels?.[0]}</span>
+        {card.answer.kind==='music'&&card.answer.extract&&!flipped&&<MusicRecording key={card.id} simple label="Play extract" path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording?{read:readRecording}:{})}/>}
+        <p className="card-text">{card.front}</p><span className="fc-hint">Click or press space to flip</span>
        </div>
-       <div className={'fc-legacy-face back'+(card.wordBankBack?.kind==='synonyms'?' rich synonym':card.wordBankBack?.kind==='verb'||card.answer.kind!=='term'?' rich':'')} aria-hidden={!flipped} inert={!flipped}><span className="fc-label">{labels?.[1]}</span><StudyCardAnswer card={card}/>
-        {card.answer.kind==='music'&&flipped&&<MusicRecording key={card.id} path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording?{read:readRecording}:{})}/>}
+       <div className={'fc-legacy-face back'+(card.wordBankBack?.kind==='synonyms'?' rich synonym':card.wordBankBack?.kind==='verb'||card.answer.kind!=='term'?' rich':'')} aria-hidden={!flipped} inert={!flipped}><span className="fc-label">{labels?.[1]}</span><StudyCardAnswer card={card} recording={card.answer.kind==='music'&&flipped&&card.answer.audioPath?<MusicRecording key={card.id} simple label={card.answer.extract?'Play extract':'Play recording'} path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording?{read:readRecording}:{})}/>:null}/>
        </div>
       </div></div><div className="fc-controls">
        {!mobile&&<NativeButton type="button" className="button round" aria-label="Previous card" disabled={index===0} onClick={()=>move(index-1)}>←</NativeButton>}
