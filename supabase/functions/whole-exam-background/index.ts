@@ -86,10 +86,15 @@ function providerFailure(result:any){
  const rawCode=String(error?.status??error?.code??'UNKNOWN').toUpperCase();
  const code=/^[A-Z0-9_]{1,60}$/.test(rawCode)?rawCode:'UNKNOWN';
  const raw=typeof errorMessage==='string'?errorMessage:'';
+ // Log only a bounded classification of quota evidence, never raw provider messages,
+ // project identifiers, API keys, or submitted document content.
+ const quotaDetails=Array.isArray(error?.details)?error.details:[];
+ const quotaEvidence=quotaDetails.flatMap((d:any)=>Array.isArray(d?.violations)?d.violations:[]).slice(0,20).map((v:any)=>String(v?.quotaId??'')+' '+String(v?.quotaMetric??'')).join(' ').slice(0,2000);
+ const quotaScope=/perday|daily|per_day|requestsperday/i.test(quotaEvidence)?'daily':/perminute|per_minute|tokensperminute|requestsperminute/i.test(quotaEvidence)?'per-minute':/spend|billing/i.test(quotaEvidence)?'spend':undefined;
  const modality=/modality|document input|pdf input|unsupported.*(pdf|document)|does not support background/i.test(raw);
  const transient=['DEADLINE_EXCEEDED','INTERNAL','UNAVAILABLE','ABORTED','UNKNOWN','INVALID_ARGUMENT','3','4','10','13','14'].includes(code);
  const category=modality?'unsupported document/background mode':['RESOURCE_EXHAUSTED','429','8'].includes(code)?'provider quota exhausted':['DEADLINE_EXCEEDED','4'].includes(code)?'provider deadline exceeded':['PERMISSION_DENIED','UNAUTHENTICATED','7','16'].includes(code)?'provider authentication or access failure':['INVALID_ARGUMENT','3'].includes(code)?'provider rejected the request':code==='UNKNOWN'?'provider did not supply an error code':'provider execution failure';
- console.warn('Whole exam provider terminal failure',JSON.stringify({code,category,model:typeof result?.model==='string'&&/^gemini-[a-z0-9.-]+$/.test(result.model)?result.model:'unknown'}));
+ console.warn('Whole exam provider terminal failure',JSON.stringify({code,category,...(quotaScope?{quotaScope}:{}),model:typeof result?.model==='string'&&/^gemini-[a-z0-9.-]+$/.test(result.model)?result.model:'unknown'}));
  return {code,category,retryable:(modality||transient)&&!['RESOURCE_EXHAUSTED','429','8','PERMISSION_DENIED','UNAUTHENTICATED','7','16'].includes(code)};
 }
 function outputReply(result:any,oneShot=false){
@@ -140,11 +145,12 @@ Deno.serve(async req=>{
    if(body.stage==='cancel')return reply({status:'cancelled'});
    return outputReply(await res.json(),job.oneShot);
   }
-  const quality=body.format==='one-shot-quality-v3';
+  const balanced=body.format==='one-shot-balanced-v4';
+  const quality=body.format==='one-shot-quality-v3'||balanced;
   const rich=body.format==='one-shot-html-v2'||quality;
   const oneShot=body.format==='one-shot-v1'||rich;
   if(oneShot&&(body.stage!=='generate'||body.retryModel===true))return reply({error:'One-shot mode accepts exactly one generation submission.'},400);
-  if(!['generate','review','repair'].includes(body.stage)||typeof body.identity!=='string'||body.identity.length>1000||!Array.isArray(body.sources)||(rich?![5,7].includes(body.sources.length):body.sources.length!==(oneShot?3:5)))return reply({error:'Invalid examination request.'},400);
+  if(!['generate','review','repair'].includes(body.stage)||typeof body.identity!=='string'||body.identity.length>1000||!Array.isArray(body.sources)||(balanced?body.sources.length!==5:rich?![5,7].includes(body.sources.length):body.sources.length!==(oneShot?3:5)))return reply({error:'Invalid examination request.'},400);
   const expected=rich?['Primary question paper','Primary marking scheme','Second question paper','Second marking scheme',...(body.sources.length===7?['Third question paper','Third marking scheme']:[]),'Official course specification']:oneShot?['Primary question paper','Primary marking scheme','Official course specification']:['Primary question paper','Primary marking scheme','Second question paper','Second marking scheme','Official course specification'];
   let encodedSize=0;
   for(let i=0;i<expected.length;i++){const f=body.sources[i];if(f?.label!==expected[i]||typeof f.data!=='string'||!f.data.startsWith('JVBERi0')||f.data.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(f.data))return reply({error:'Invalid PDF reference.'},400);encodedSize+=f.data.length;}
@@ -164,7 +170,7 @@ Deno.serve(async req=>{
    if(error)return reply({error:'AI budget service unavailable.'},503);
    if(!data)return reply({error:'Exam generation request limit reached. Try again after the hourly reset.'},429);
   }
-  const models=quality?await availableQualityModels(key):[body.retryModel===true?fallbackModel:primaryModel];
+  const models=quality?(await availableQualityModels(key)).filter(m=>!balanced||m!=='gemini-4-hydrogen'):[body.retryModel===true?fallbackModel:primaryModel];
   let model=models[0]!;
   const targeted=body.stage==='repair'&&(body.repairMode==='patch'||semantic&&body.repairMode==='semantic-patch');
   const task=quality?richOneShotPrompt+'\n\n'+qualitySupplement:rich?richOneShotPrompt:oneShot?oneShotPrompt:semantic?(body.stage==='generate'?semanticGenerate:body.stage==='review'?semanticReview:semanticPatch):targeted?patchTask:body.stage==='review'?'Independently solve every generated question and audit the complete printed paper and scheme against all reference PDFs. Check accuracy, original content, correct scope, difficulty, choice rules, totals, exact rubric and visual layout. Review the actual text and geometry of both documents, including fit, overlaps, diagrams and missing material. Return JSON {"pass":true,"issues":[]} only if all checks pass; otherwise {"pass":false,"issues":["specific correction"]}. At most 20 concise issues. Do not return the full draft.':body.stage==='repair'?'Repair the supplied full examination pair using the listed issues. Preserve correct existing content and layouts, correct all issues, and return the entire revised pair. '+schema:instruction+schema;
@@ -181,7 +187,7 @@ Deno.serve(async req=>{
    model=candidate;
    const remaining=submitDeadline-Date.now();
    if(remaining<5000)break;
-   res=await fetch(interactionRoot,{method:'POST',headers,body:JSON.stringify({model,input,background:true,store:true,...(oneShot?{}:{response_format:{type:'text',mime_type:'application/json',schema:targeted?patchSchema:body.stage==='review'?reviewSchema:semantic?semanticSchema:examSchema}}),generation_config:{max_output_tokens:quality&&model==='gemini-4-hydrogen'?98304:oneShot?65536:targeted?8192:body.stage==='review'?4096:32768,thinking_level:quality?'high':semantic&&body.stage==='review'?'medium':'low'}}),signal:AbortSignal.timeout(Math.min(remaining,quality?30000:70000))});
+   res=await fetch(interactionRoot,{method:'POST',headers,body:JSON.stringify({model,input,background:true,store:true,...(oneShot?{}:{response_format:{type:'text',mime_type:'application/json',schema:targeted?patchSchema:body.stage==='review'?reviewSchema:semantic?semanticSchema:examSchema}}),generation_config:{max_output_tokens:quality&&model==='gemini-4-hydrogen'?98304:oneShot?65536:targeted?8192:body.stage==='review'?4096:32768,thinking_level:balanced?'medium':quality?'high':semantic&&body.stage==='review'?'medium':'low'}}),signal:AbortSignal.timeout(Math.min(remaining,quality?30000:70000))});
    if(res.ok)break;
    // Only retry an explicit HTTP rejection, before a provider receipt exists.
    // Never retry on transport/timeout ambiguity or after an accepted job.
@@ -196,7 +202,7 @@ Deno.serve(async req=>{
   if(!res)return reply({status:'failed',error:'The quality model submission could not be completed. You can try the fast generator.',retryable:false});
   if(!res.ok){const detail=await res.json().catch(()=>({}));const failure=providerFailure(detail);return reply({status:'failed',error:res.status===429?'The Gemini API quota is exhausted. Try again later.':'Gemini submission failed: '+failure.category+' ('+failure.code+', HTTP '+res.status+').',retryable:res.status!==429&&(failure.retryable||res.status>=500)});}
   const result=await res.json();
-  console.info('Whole exam submitted',JSON.stringify({format:quality?'one-shot-quality-v3':rich?'one-shot-html-v2':oneShot?'one-shot-v1':semantic?'semantic-v1':'coordinate-v1',stage:body.stage,model,inputPdfBytes:Math.floor(encodedSize*.75),status:result.status}));
+  console.info('Whole exam submitted',JSON.stringify({format:balanced?'one-shot-balanced-v4':quality?'one-shot-quality-v3':rich?'one-shot-html-v2':oneShot?'one-shot-v1':semantic?'semantic-v1':'coordinate-v1',stage:body.stage,model,inputPdfBytes:Math.floor(encodedSize*.75),status:result.status}));
   if(['completed','failed','incomplete','cancelled','requires_action'].includes(result.status))return outputReply(result,oneShot);
   if(!['in_progress','pending','queued'].includes(result.status)||typeof result.id!=='string'||!/^[-_A-Za-z0-9]{1,512}$/.test(result.id))return reply({error:'Gemini did not accept the examination job.'},502);
   return reply({status:'pending',ticket:await issueTicket(result.id,user.id,service,oneShot)});
