@@ -38,7 +38,7 @@ export async function prepareMarkedExam(files:readonly File[],signal:AbortSignal
 }
 export type ExamAnalysisStage='Opening PDF'|'Reading PDF page'|'Rendering page'|'Reading PDF text'|'Preparing page image'|'AI extracting questions'|'Retrying incomplete AI response';
 /** A page is counted only after a validated extraction. Successful pages are kept even
- * if a later page fails. Timeouts stop provider work rather than silently consuming quota.
+ * if a later page fails. Timeouts stop further requests rather than silently consuming quota.
  */
 export async function analyseMarkedExam(prepared:PreparedExam,subject:string,pages:number[],request:ReturnType<typeof createStudyAiJson>,signal:AbortSignal,onPage:(page:number,result:Awaited<ReturnType<typeof analysePage>>&{detail?:string})=>void,onStart?:(page:number)=>void,onStage?:(page:number,stage:ExamAnalysisStage)=>void){
  let pdf:Awaited<ReturnType<typeof openPdfData>>|null=null;
@@ -50,9 +50,9 @@ export async function analyseMarkedExam(prepared:PreparedExam,subject:string,pag
    try{
     let file=prepared.photos[n-1];
     if(!file&&pdf){
-     const document=pdf;
+     const pdfDocument=pdf;
      onStage?.(n,'Reading PDF page');
-     const page=await examStage('Reading PDF page '+n,20000,signal,()=>document.getPage(n));
+     const page=await examStage('Reading PDF page '+n,20000,signal,()=>pdfDocument.getPage(n));
      try{
       // Render before requesting the optional text layer: scanned exams do not
       // need text extraction in order to be submitted to the vision model.
