@@ -22,9 +22,9 @@ function CardQuestion({ card, onNext, last, readRecording }: { card: StudyCard&{
   const deterministic = answer.kind === 'list' || answer.kind === 'timeline';
 
   return (
-    <div className="card-test">
+    <div className="card-test fc-panel">
       {card.sourceLabel&&<p>{card.sourceLabel}</p>}
-      <h4>{card.front}</h4>
+      <h2>{card.front}</h2>
       {!revealed ? (
         <form onSubmit={event => {
           event.preventDefault();
@@ -44,8 +44,12 @@ function CardQuestion({ card, onNext, last, readRecording }: { card: StudyCard&{
           {answer.kind === 'list' ? (
             <fieldset>
               <legend>{answer.ordered ? 'Enter the items in order' : 'Enter the items in any order'}</legend>
-              {answer.items.map((_, index) => <label key={index}>Item {index + 1}
-                <NativeInput name="item" type="text" maxLength={500} autoComplete="off" />
+              {answer.items.map((_, index) => <label key={index} className="fc-box-row"><span className="fc-box-n">{index + 1}</span>
+                <NativeInput name="item" type="text" aria-label={'Item '+(index+1)} maxLength={500} autoComplete="off" onKeyDown={event=>{
+                 if(event.key!=='Enter')return;
+                 const next=event.currentTarget.form?.querySelectorAll<HTMLInputElement>('input[name="item"]')[index+1];
+                 if(next){event.preventDefault();next.focus();}
+                }}/>
               </label>)}
             </fieldset>
           ) : answer.kind === 'timeline' ? (
@@ -69,17 +73,17 @@ function CardQuestion({ card, onNext, last, readRecording }: { card: StudyCard&{
           ) : (
             <label>Your answer<NativeTextArea name="response" rows={3} maxLength={3000} /></label>
           )}
-          <NativeButton type="submit">{deterministic ? 'Check answer' : 'Reveal model answer'}</NativeButton>
+          <NativeButton type="submit" className="button primary">{deterministic ? 'Check answer' : 'Reveal model answer'}</NativeButton>
         </form>
       ) : (
         <>
-          <div className="flashcard-face" aria-live="polite">
+          <div className="fc-answerkey" aria-live="polite">
             {response && <><h4>Your answer</h4><p className="card-text">{response}</p></>}
             {answer.kind==='graph'?<div className="app-tool-grid"><section className="sl-stack"><h4>Your diagram</h4><LegacyBoardPreview board={{shapes:drawing}}/></section><section className="sl-stack"><h4>Model answer</h4><StudyCardAnswer card={card}/></section></div>:<><h4>Model answer</h4><StudyCardAnswer card={card}/></>}
             {score !== null && <p>{Math.round(score * 100)}% correct</p>}
           </div>
           {score !== null ? (
-            <NativeButton type="button" onClick={() => onNext(score)}>{last ? 'See results' : 'Next question'}</NativeButton>
+            <NativeButton type="button" className="button primary" onClick={() => onNext(score)}>{last ? 'See results' : 'Next question'}</NativeButton>
           ) : (
             <div className="study-actions" aria-label="Grade your answer">
               <NativeButton type="button" onClick={() => onNext(1)}>Got it</NativeButton>
@@ -107,18 +111,19 @@ export function FlashcardTest({ cards, readRecording }: { cards: (StudyCard&{sou
   const card = queue[scores.length];
 
   if (card) return (
-    <>
-      <p>Question {scores.length + 1} of {queue.length}</p>
+    <div className="fc-wrap narrow fc-structured-test">
+      <div className="fc-topbar"><div className="fc-title"><strong>Test yourself</strong><span>Question {scores.length + 1} of {queue.length}</span></div></div>
+      <div className="fc-progressbar" role="progressbar" aria-label="Test progress" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={scores.length+1}><i style={{width:100*(scores.length+1)/queue.length+'%'}}/></div>
       <CardQuestion key={card.id} card={card} last={scores.length + 1 === queue.length} readRecording={readRecording}
         onNext={score => setScores(previous => [...previous, score])} />
-    </>
+    </div>
   );
 
   const missed = queue.filter((_, index) => (scores[index] ?? 0) < passing);
   const average = scores.length?Math.round(scores.reduce((sum, score) => sum + score, 0) * 100 / scores.length):0;
   return (
-    <div aria-live="polite">
-      <h4>Test results</h4>
+    <div className="fc-wrap narrow fc-done" aria-live="polite">
+      <div className="fc-done-emoji" aria-hidden="true">🎉</div><h2>Test results</h2>
       <p>{average}% overall · {queue.length - missed.length} of {queue.length} cards learned this round</p>
       <ul>{queue.map((item, index) => <li key={item.id}>{item.front} · {Math.round((scores[index] ?? 0) * 100)}%</li>)}</ul>
       {missed.length > 0 && (
