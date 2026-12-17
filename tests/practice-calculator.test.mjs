@@ -6,6 +6,6 @@ test('calculator respects precedence, scientific notation, signs, powers and per
  for(const input of ['', '1/0','sqrt(-1)','2+','(2','2abc','alert(1)','constructor.constructor(1)','2;3','1e999','2'.repeat(161)])assert.equal(calc(input),null,input);
 });
 test('calculator appears for calculation tasks, not ordinary recall',()=>{
- for(const question of [{question:'Calculate the acceleration.'},{question:'A car moves 120 m in 10 s. Find its speed.'},{question:'What is 15% of 240? Determine the amount.'},{question:'Find the result',taskData:{numericCriterion:{}}},{question:'Complete the checkpoints',taskData:{workingCriterion:{}}}])assert.equal(needs(question),true,question.question);
+ for(const question of [{question:'Calculate the acceleration.'},{question:'A car moves 120 m in 10 s. Find its speed.'},{question:'What is 15% of 240?'},{question:'What is 7 × 6?'},{question:'Find the result',taskData:{numericCriterion:{}}},{question:'Complete the checkpoints',taskData:{workingCriterion:{}}}])assert.equal(needs(question),true,question.question);
  for(const question of [{question:'State the formula for kinetic energy.'},{question:'Explain how to calculate acceleration.'},{question:'Define velocity.'},{question:'Calculate 4+5 without a calculator.'},{question:'Calculate 4+5',type:'timeline'},{question:'Name the three factors of production.'}])assert.equal(needs(question),false,question.question);
 });
