@@ -167,3 +167,37 @@
 
 .study-session-content,.study-activity-workspace,.study-question-player{overflow-wrap:anywhere}.study-session-tools{min-width:0;max-width:100%}.study-session-footer{flex-wrap:wrap}.study-activity-workspace fieldset{min-width:0}.study-activity-workspace img,.study-activity-workspace canvas,.study-activity-workspace svg{max-width:100%}.study-activity-workspace .app-tool-grid{min-width:0}.study-music-panel .study-spotify-embed{padding-top:12px}.study-music-panel [aria-label='Spotify study music']+.study-spotify-embed{border-top:1px solid var(--line)}
 @media(max-width:640px){.study-session-tools{width:100%;justify-content:space-between}.study-clock-control,.study-session-icon{min-height:44px}.study-session-content .sl-study-actions{flex-wrap:wrap}.study-question-player .study-actions>button{flex:1 1 140px}}
+
+/* Native study workspace: keep the question on the page rather than in a
+   second card, and use the same surface, primary buttons and text as the app. */
+.parity-surface .parity-dialog.parity-dialog-fullscreen:has(.sl-study-active){
+ background:var(--bg,var(--surface));color:var(--text);padding:0;
+}
+.parity-surface .sl-study-active .study-session-bar{
+ background:var(--surface);padding:12px clamp(16px,4vw,36px);
+}
+.study-session-brand strong{font-size:17px}
+.study-session-content{width:min(100%,920px);gap:22px;padding:clamp(24px,4vw,44px) clamp(18px,4vw,40px) 28px}
+.study-activity-heading{gap:4px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.study-activity-heading h4{font-size:clamp(19px,2.4vw,25px);font-weight:750}
+.study-activity-subject{font-size:12px}
+.study-activity-workspace,.study-question-player{gap:16px}
+.study-question-player .study-question-prompt{font-size:clamp(21px,2.6vw,28px);line-height:1.4;margin:0}
+.study-question-player .study-question-progress{font-size:12px}
+.study-question-player textarea,.study-topic-recall textarea{background:var(--surface);border-radius:var(--sl-radius-md,10px);min-height:132px}
+.study-question-player .study-actions{gap:8px;align-items:center}
+.study-question-player .study-actions .study-question-complete,.study-question-player .study-question-complete{
+ min-width:136px;min-height:44px;text-align:center;align-self:flex-start;
+}
+.study-question-choices{display:grid;grid-template-columns:1fr;gap:8px}
+.study-question-choices>button{justify-content:flex-start;text-align:left;white-space:normal;min-height:48px;padding:12px 16px}
+.study-question-choices>button[aria-pressed=true]{border-color:var(--primary);outline:1px solid var(--primary)}
+.study-question-options{font-size:13px;color:var(--muted)}
+.study-question-options>summary{cursor:pointer;width:fit-content;padding:6px 0}
+.study-question-options>.study-actions{padding-top:8px}
+.study-question-player .flashcard-face{gap:10px;padding:16px 0}
+.study-question-player .flashcard-face h4{margin:0;font-size:17px}
+.study-question-player .flashcard-face .card-text{font-size:16px;line-height:1.55}
+.study-session-content .sl-study-actions{padding-top:16px}
+.study-session-footer{background:var(--surface);padding:10px clamp(16px,4vw,36px)}
+@media(max-width:640px){.study-session-content{padding:20px 16px}.study-question-player .study-actions .study-question-complete{width:100%}}
