@@ -12,6 +12,7 @@ import {createClient} from '@supabase/supabase-js';
 import {createAiPaperCloud} from '../../preview/src/features/papers/generated-exam-cloud.ts';
 
 const live=process.argv.includes('--live');
+const publicSources=process.argv.includes('--public-sources');
 const compactPublic=process.argv.includes('--compact-public');
 const output=process.env.STUDY_EXAM_ARTIFACTS??'artifacts/exam-acceptance';
 const origin='https://exam-acceptance.example.test';
@@ -30,6 +31,7 @@ try{
   if(url===origin+'/fixture.js')return route.fulfill({contentType:'application/javascript',body:entry.code});
   if((live||compactPublic)&&url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'))return route.continue();
   if(compactPublic&&url.startsWith('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/'))return route.continue();
+  if(publicSources&&/^https:\/\/cdn\.jsdelivr\.net\/npm\/pdfjs-dist@6\.5\.438\/legacy\/build\/pdf(?:\.worker)?\.min\.mjs$/.test(url))return route.continue();
   return route.abort();
  });
  await page.goto(origin);
@@ -43,6 +45,12 @@ try{
   await writeFile(join(output,'compact-public-source-report.json'),JSON.stringify(report,null,2));
   console.log('COMPACT PUBLIC SOURCES acceptance: '+JSON.stringify(report));
  }
+ if(publicSources){
+  const receipt=await page.evaluate(async()=>{const m=await import('/fixture.js');return m.inspectPublicCompactSources('economics');});
+  assert.equal(receipt.sources.length,5);assert.ok(receipt.textChars<receipt.originalBase64Chars/5);
+  await writeFile(join(output,'compact-source-receipt.json'),JSON.stringify(receipt,null,2));
+  console.log('PUBLIC COMPACT SOURCES '+JSON.stringify(receipt));
+ }else{
  let pair,requests=0;
  if(live){
   const url='https://qsvttqhjbrxoqynwvqwt.supabase.co';
@@ -142,6 +150,7 @@ try{
  }
  await writeFile(join(output,'receipt.json'),JSON.stringify({mode:live?'live-staging-provider':'synthetic-browser',source:pair.source??null,elapsedMs:pair.elapsedMs??null,requests,paperPages:pair.paperPages,schemePages:pair.schemePages},null,2));
  console.log((live?'LIVE STAGING PROVIDER':'SYNTHETIC BROWSER')+' acceptance: both PDFs parsed and rasterized; local save verified'+(live?'; staging receipt verified':''));
+ }
 }finally{
  if(client)await client.auth.signOut({scope:'local'});
  await browser.close();
