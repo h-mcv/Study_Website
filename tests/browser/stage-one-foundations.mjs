@@ -162,12 +162,31 @@ export async function checkFoundationComponents(){
   const response=numericalReview.getByRole('textbox',{name:/Your answer/});
   try{await response.waitFor();}catch(error){throw new Error('Numerical practice did not render a response control: '+await numericalReview.innerText(),{cause:error});}
   assert.equal(await numeric.getByText(/Reviewed numerical result:/).count(),0);
+  const calculator=numericalReview.getByRole('complementary',{name:'Calculator',exact:true});
+  await calculator.waitFor();
+  const expression=calculator.getByRole('textbox',{name:'Calculator expression'});
+  await response.fill('draft');
+  await expression.fill('19.6/2');await expression.press('Enter');
+  assert.equal(await expression.inputValue(),'9.8');
+  assert.equal(await response.inputValue(),'draft','Calculator must not submit or replace the answer');
+  await calculator.getByRole('button',{name:'Clear',exact:true}).click();
+  await calculator.getByRole('button',{name:'7',exact:true}).click();
+  await calculator.getByRole('button',{name:'Multiply',exact:true}).click();
+  await calculator.getByRole('button',{name:'8',exact:true}).click();
+  await calculator.getByRole('button',{name:'Equals',exact:true}).click();
+  assert.equal(await expression.inputValue(),'56');
+  await calculator.getByRole('button',{name:'Calculator',exact:true}).click();
+  assert.equal(await expression.count(),0);
+  await calculator.getByRole('button',{name:'Calculator',exact:true}).click();
+  assert.equal(await expression.inputValue(),'56');
+
   await response.fill('9.81+0 m/s²');
   await numericalReview.getByRole('button',{name:'Complete',exact:true}).click();
   await numeric.getByText('Enter one supported numerical result with its unit, or compare and self-grade. No mark has been saved.',{exact:true}).waitFor();
   await response.fill('9.80 m/s²');
   await numericalReview.getByRole('button',{name:'Complete',exact:true}).click();
   await numeric.getByRole('heading',{name:'Saved result · 100%',exact:true}).waitFor();
+  assert.equal(await calculator.count(),0,'Calculator is hidden after marking');
   await numeric.getByText(/Reviewed numerical result: 9.81 m\/s²/).waitFor();
   const algebra=page.getByRole('region',{name:'Algebra practice fixture'});
   const algebraDeck=algebra.getByRole('combobox',{name:/^Private deck/});
