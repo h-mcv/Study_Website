@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {build} from 'vite';
+import {buildExamPdf} from '../../preview/src/features/assessments/marked-exam-pdf.ts';
 export async function checkFoundationComponents(){
  const [bundle]=await build({configFile:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production'),__STUDY_SITE_VARIANT__:JSON.stringify('lc'),__STUDY_DESIGN_PREVIEW__:'false'},build:{write:false,lib:{entry:fileURLToPath(new URL('./fixtures/stage-one-foundations.tsx',import.meta.url)),formats:['es']}}});
  const module=bundle.output.find(asset=>asset.type==='chunk');assert.ok(module);
@@ -13,6 +14,7 @@ export async function checkFoundationComponents(){
    const url=route.request().url();
    if(url===origin+'/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>'});
    if(url===origin+'/fixture.js')return route.fulfill({contentType:'application/javascript',body:module.code});
+   if(url==='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs')return route.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:`export const GlobalWorkerOptions={};export function getDocument({data}){const raw=new TextDecoder().decode(data);if(!raw.includes('/Count 2 /Kids'))throw Error('Missing fixture pages');return {promise:Promise.resolve({numPages:2,async getPage(n){return {getViewport({scale}){return {width:595*scale,height:842*scale}},render({canvas}){const c=canvas.getContext('2d');c.fillStyle='white';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='black';c.font='28px sans-serif';c.fillText('Fixture question '+n,40,60);return {promise:Promise.resolve(),cancel(){}}},async getTextContent(){if(n===2)throw Error('Scanned page');return {items:[{str:'Fixture printed question'}]}},cleanup(){}}}}),async destroy(){}}}`});
    return route.abort();
   });
   await page.addInitScript(()=>{window.__spoken=[];Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class {constructor(text){this.text=text;}}});Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{localService:true,default:true,lang:'en-IE'}],speak:u=>window.__spoken.push(u.text),cancel:()=>{}}});});
@@ -307,6 +309,24 @@ export async function checkFoundationComponents(){
   await generatedReview.getByRole('button',{name:'Complete',exact:true}).click();
   await generatedReview.getByRole('heading',{name:'Saved result · 100%',exact:true}).waitFor();
   await generatedReview.getByText(/Reviewed equivalent expression: 2x/).waitFor();
+  const exam=page.getByRole('region',{name:'PDF extraction fixture'});
+  await exam.getByRole('button',{name:/Attach images/}).click();
+  const jpg=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=400;canvas.height=600;const c=canvas.getContext('2d');c.fillStyle='white';c.fillRect(0,0,400,600);c.fillStyle='black';c.fillText('Fixture',20,30);return canvas.toDataURL('image/jpeg').split(',')[1]});
+  const pdf=Buffer.from(buildExamPdf([1,2].map(()=>({bytes:new Uint8Array(Buffer.from(jpg,'base64')),width:400,height:600}))));
+  await exam.locator('input[type=file]').setInputFiles({name:'two-page-exam.pdf',mimeType:'application/pdf',buffer:pdf});
+  await exam.getByRole('checkbox',{name:/I may process this exam/}).check();
+  await exam.getByRole('button',{name:'Analyse PDF',exact:true}).click();
+  await exam.getByText('1 of 2 analysed.',{exact:false}).waitFor();
+  await exam.getByText('Page 2 of 2 · AI extracting questions',{exact:true}).waitFor();
+  await exam.getByRole('button',{name:'Cancel processing',exact:true}).click();
+  await exam.getByText(/Analysis cancelled. Completed pages are retained/).waitFor();
+  await exam.getByRole('button',{name:'Allow second page response',exact:true}).click();
+  await exam.getByRole('button',{name:'Retry remaining pages',exact:true}).click();
+  await exam.getByText('2 of 2 analysed.',{exact:false}).waitFor();
+  assert.equal(await exam.getByRole('textbox',{name:'Question wording',exact:true}).count(),2);
+  await exam.getByRole('checkbox',{name:/I checked every included question/}).check();
+  await exam.getByRole('button',{name:'Save exam to learning system',exact:true}).click();
+  await exam.getByText('Saved questions: 2',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('Stage-one curriculum and notification components passed');
  }finally{await browser.close();}
