@@ -2,6 +2,7 @@ import {useId,useState} from 'react';
 import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
 import {AssessmentDialog} from './AssessmentDialog';
 import {jcGrades,validateResult,type ResultCommand,type ResultInput,type TopicOutcome} from './assessment-model';
+import type {SavePlanner} from '../planner/PlannerWorkspace';
 import {MarkedExamUpload} from './MarkedExamUpload';
 import type {MarkedExamInput} from './marked-exam-model';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
@@ -10,7 +11,7 @@ import type {Sitting} from './legacy-assessment-display';
 
 const answers=[['right','Right'],['mixed','Mixed'],['wrong','Wrong']] as const;
 const bands=['90–100%','80–89%','70–79%','60–69%','50–59%','40–49%','30–39%','0–29%'];
-export function LegacyAssessmentResult({examId,sitting,save,close,onSaved,snapshot,examName,saveMarkedExam,photoRequest,markedExamDemo=false}:{snapshot:LegacyStudySnapshot;examName:string;saveMarkedExam?:(input:MarkedExamInput)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;markedExamDemo?:boolean;examId:string;sitting:Sitting;save:(command:ResultCommand)=>Promise<boolean>;close:()=>void;onSaved:()=>void}){
+export function LegacyAssessmentResult({examId,sitting,save,close,onSaved,snapshot,examName,saveMarkedExam,photoRequest,markedExamDemo=false,savePractice}:{snapshot:LegacyStudySnapshot;savePractice?:SavePlanner|undefined;examName:string;saveMarkedExam?:(input:MarkedExamInput)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;markedExamDemo?:boolean;examId:string;sitting:Sitting;save:(command:ResultCommand)=>Promise<boolean>;close:()=>void;onSaved:()=>void}){
  const r=sitting.result,prefix=useId();
  const [kind,setKind]=useState(String(r?.markingType??''));
  const [level,setLevel]=useState<'H'|'O'>(r?.level==='O'?'O':'H');
@@ -58,5 +59,5 @@ export function LegacyAssessmentResult({examId,sitting,save,close,onSaved,snapsh
   </>}
   {clearing&&<div className="field span-2"><p>Clear this recorded grade?</p><NativeButton type="button" className="button" disabled={busy} onClick={()=>setClearing(false)}>Keep result</NativeButton></div>}
   {error&&<p className="span-2" role="alert">{error}</p>}
- </form>{saveMarkedExam&&<MarkedExamUpload snapshot={snapshot} save={saveMarkedExam} request={photoRequest} demo={markedExamDemo} disabled={busy} onPendingChange={setAttachmentOpen} context={{examId,subjectId:sitting.subjectId,title:(examName+' · '+sitting.subject).slice(0,200)}}/>}</AssessmentDialog>;
+ </form>{saveMarkedExam&&<MarkedExamUpload snapshot={snapshot} save={saveMarkedExam} savePractice={savePractice} request={photoRequest} demo={markedExamDemo} disabled={busy} onPendingChange={setAttachmentOpen} context={{examId,subjectId:sitting.subjectId,title:(examName+' · '+sitting.subject).slice(0,200)}}/>}</AssessmentDialog>;
 }
