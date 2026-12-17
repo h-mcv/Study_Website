@@ -158,12 +158,23 @@ try{
  const importer=page.getByRole('region',{name:'Marked exam import',exact:true});
  await importer.getByRole('button',{name:/Attach images/}).click();
  const samplePng=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=160;canvas.height=240;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,160,240);ctx.fillStyle='black';ctx.fillText('Example exam',15,30);return canvas.toDataURL('image/png').split(',')[1];});
- await importer.locator('input[type=file]').setInputFiles([{name:'page-1.png',mimeType:'image/png',buffer:Buffer.from(samplePng,'base64')},{name:'page-2.png',mimeType:'image/png',buffer:Buffer.from(samplePng,'base64')}]);
+ const heic=Buffer.from(await readFile(new URL('../fixtures/exam-photo.heic.base64',import.meta.url),'utf8'),'base64');
+ assert.match(await importer.locator('input[type=file]').getAttribute('accept'),/\.heic/);
+ await importer.locator('input[type=file]').setInputFiles([{name:'page-1.png',mimeType:'image/png',buffer:Buffer.from(samplePng,'base64')},{name:'IMG_1234.HEIC',mimeType:'application/octet-stream',buffer:heic}]);
  await importer.getByRole('checkbox',{name:/I may process this exam/}).check();
  await importer.getByRole('button',{name:'Prepare combined PDF',exact:true}).click();
  await importer.getByText('2 pages prepared.',{exact:false}).waitFor();
  const pdfLink=importer.getByRole('link',{name:'Download combined exam PDF'});
  assert.ok(await pdfLink.evaluate(async a=>(await (await fetch(a.href)).text()).includes('/Count 2 /Kids')));
+ const combined=Buffer.from(await pdfLink.evaluate(async a=>Array.from(new Uint8Array(await (await fetch(a.href)).arrayBuffer()))));
+ // A deterministic renderer stub verifies the local PDF import path without relying on CDN uptime.
+ await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs',route=>route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/javascript',body:`export const GlobalWorkerOptions={};export function getDocument({data}){const raw=new TextDecoder().decode(data);if(!raw.startsWith('%PDF-')||!raw.includes('/Count 2 /Kids'))throw Error('Invalid combined fixture PDF');return {promise:Promise.resolve({numPages:2}),async destroy(){}}}`}));
+ await importer.locator('input[type=file]').setInputFiles([{name:'Scanned exam.PDF',mimeType:'application/octet-stream',buffer:combined}]);
+ await importer.getByRole('button',{name:'Prepare combined PDF',exact:true}).click();
+ await importer.getByText('2 pages prepared.',{exact:false}).waitFor();
+ const original=importer.getByRole('link',{name:'Download original PDF'});
+ assert.deepEqual(Buffer.from(await original.evaluate(async a=>Array.from(new Uint8Array(await (await fetch(a.href)).arrayBuffer())))),combined,'PDF remains byte-identical');
+
  await importer.getByRole('button',{name:'Load sample analysis',exact:true}).click();
  await importer.getByText(/Fictional example only/).waitFor();
  page.once('dialog',dialog=>dialog.accept());
