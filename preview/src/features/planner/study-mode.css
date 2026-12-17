@@ -201,3 +201,8 @@
 .study-session-content .sl-study-actions{padding-top:16px}
 .study-session-footer{background:var(--surface);padding:10px clamp(16px,4vw,36px)}
 @media(max-width:640px){.study-session-content{padding:20px 16px}.study-question-player .study-actions .study-question-complete{width:100%}}
+
+/* Recorded session summary, shared with the existing study surface. */
+.study-review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0;border-bottom:1px solid var(--border, #d9dce2)}
+.study-review-metrics>div{display:flex;flex-direction:column;gap:4px;min-width:0}.study-review-metrics strong{font-size:clamp(1.25rem,3vw,1.8rem);font-variant-numeric:tabular-nums}.study-review-metrics span,.study-review-activities small{font-size:.85em;color:var(--muted, #777)}
+.study-review-activities{list-style:none;padding:0;margin:0}.study-review-activities li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border, #d9dce2)}.study-review-activities li>span:last-child{font-size:.85em;white-space:nowrap}
