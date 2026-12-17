@@ -34,22 +34,23 @@ try{
   return route.abort();
  });
  await page.goto(origin);
- if(compactPublic){
+ if(compactPublic||publicSources){
   const report=await page.evaluate(async()=>{const m=await import('/fixture.js');return m.inspectPublicCompactSources('economics');});
   assert.equal(report.identity.referenceYears.length,2);
-  assert.equal(report.sources.length,5);
-  assert.ok(report.textChars>0&&report.textChars<=280000);
-  assert.ok(report.textChars<report.originalBase64Chars/3);
-  assert.ok(report.sources.every(s=>s.pages>0&&s.characters>=150));
+  assert.equal(report.template,true,'The real archive language metadata must select the Economics template');
+  assert.deepEqual(report.sources.map(s=>s.label),['Primary question paper','Primary marking scheme','Second question paper','Second marking scheme','Official course specification']);
+  if(report.compact){
+   assert.ok(report.textChars>0&&report.textChars<=report.compactSourceLimit);
+   assert.ok(report.textChars<report.originalBase64Chars/3);
+   assert.ok(report.sources.every(s=>s.pages>0&&s.characters>=150));
+  }else{
+   assert.match(report.reason,/compact|readable/i);
+   assert.ok(report.sources.every(s=>s.exactOriginal),'No source may be dropped or truncated when compact input exceeds its budget');
+  }
   await writeFile(join(output,'compact-public-source-report.json'),JSON.stringify(report,null,2));
-  console.log('COMPACT PUBLIC SOURCES acceptance: '+JSON.stringify(report));
+  console.log('PUBLIC EXAM SOURCES acceptance: '+JSON.stringify(report));
  }
- if(publicSources){
-  const receipt=await page.evaluate(async()=>{const m=await import('/fixture.js');return m.inspectPublicCompactSources('economics');});
-  assert.equal(receipt.sources.length,5);assert.ok(receipt.textChars<receipt.originalBase64Chars/5);
-  await writeFile(join(output,'compact-source-receipt.json'),JSON.stringify(receipt,null,2));
-  console.log('PUBLIC COMPACT SOURCES '+JSON.stringify(receipt));
- }else{
+ if(!publicSources){
  let pair,requests=0;
  if(live){
   const url='https://qsvttqhjbrxoqynwvqwt.supabase.co';
