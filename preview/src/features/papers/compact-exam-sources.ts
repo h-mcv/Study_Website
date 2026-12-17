@@ -16,7 +16,7 @@ export function examPageText(items:readonly unknown[]){
   if(!item||typeof item!=='object'||!('str' in item)||typeof item.str!=='string')continue;
   // Retain meaningful line breaks and mathematical notation. Remove only
   // control characters and redundant horizontal whitespace.
-  const text=item.str.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/[ \t]+/g,' ');
+  const text=Array.from(item.str).filter(ch=>{const code=ch.charCodeAt(0);return code===9||code===10||code===13||code>=32&&code!==127;}).join('').replace(/[ \t]+/g,' ');
   out+=text+('hasEOL' in item&&item.hasEOL===true?'\n':' ');
  }
  return out.split('\n').map(line=>line.trim()).filter(Boolean).join('\n');
