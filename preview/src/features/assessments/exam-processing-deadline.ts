@@ -1,5 +1,7 @@
 export class ExamStageTimeout extends Error{
- constructor(public readonly stage:string,public readonly milliseconds:number){super(stage+' timed out after '+Math.round(milliseconds/1000)+' seconds.');this.name='ExamStageTimeout';}
+ readonly stage:string;
+ readonly milliseconds:number;
+ constructor(stage:string,milliseconds:number){super(stage+' timed out after '+Math.round(milliseconds/1000)+' seconds.');this.name='ExamStageTimeout';this.stage=stage;this.milliseconds=milliseconds;}
 }
 /** A stalled renderer, SDK or decoder must never hold the upload UI indefinitely.
  * The child signal cancels cooperative work; the race also handles non-cooperative promises.
