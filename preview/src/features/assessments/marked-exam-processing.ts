@@ -12,7 +12,7 @@ export async function prepareMarkedExam(files:readonly File[],signal:AbortSignal
  const kinds=await Promise.all(files.map(detectExamAttachment));check(signal);
  if(kinds.includes('pdf')&&(files.length!==1||kinds[0]!=='pdf'))throw Error('Choose a single PDF, or a set of photographs. PDFs cannot be mixed with other files.');
  if(files.length===1&&kinds[0]==='pdf'){
-  const file=files[0];if(file.size>32*1024*1024||!file.size)throw Error('Choose a PDF up to 32 MB.');
+  const file=files[0];if(!file||file.size>32*1024*1024||!file.size)throw Error('Choose a PDF up to 32 MB.');
   const pdf=await openPdfData(new Uint8Array(await file.arrayBuffer()),signal);
   try{if(pdf.numPages>60)throw Error('Choose a PDF of no more than 60 pages.');return {pdf:new Blob([file],{type:'application/pdf'}),pageCount:pdf.numPages,photos:[]};}finally{await pdf.destroy().catch(()=>{});}
  }
