@@ -133,7 +133,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
           <NativeButton unstyled={embedded} className={embedded?'button primary study-question-complete':undefined} type="button" disabled={marking} onClick={() => void advance()}>
             {marking?'Preparing more questions…':feed?'Next question':entry.index + 1 < entry.queue.length ? 'Next question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
           </NativeButton>
-          {feed&&!embedded&&<NativeButton type="button" disabled={marking} onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
+          {feed&&(!embedded||markMessage)&&<NativeButton type="button" disabled={marking} onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
           {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}>Cancel generation</NativeButton>}
           {markMessage&&<p role="status">{markMessage}</p>}
         </div>
@@ -146,14 +146,14 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
           <div className="study-actions">
             <NativeButton unstyled={embedded} className={embedded?'button primary study-question-complete':undefined} type="button" disabled={marking} onClick={() => void grade({ kind: 'timeline', order: order.map(index => items[index]!) })}>{marking?'Marking…':embedded?'Complete':'Check and save'}</NativeButton>
             {!embedded&&<NativeButton type="button" disabled={marking} onClick={() => void pause({ kind: 'timeline', order: order.map(index => items[index]!) })}>Save answer and pause</NativeButton>}
-          </div>
+          </div>{markMessage&&<p role="status">{markMessage}</p>}
         </>
       ) : (
         <>
           {model.kind==='text'&&model.algebraCriterion&&<p className="sl-help">{model.algebraCriterion.mode==='equation'?'Enter an equation with one equals sign.':model.algebraCriterion.mode==='real-solutions'?'Enter exact roots separated by commas. Use sqrt(…), ±, or no real solutions.':model.algebraCriterion.mode==='solutions'?'Enter all roots, separated by commas, as fractions or exact decimals.':model.algebraCriterion.mode==='expanded'?'Enter an expanded polynomial with like terms collected.':model.algebraCriterion.mode==='factorised'?'Enter a fully factorised product of linear factors.':'Enter a polynomial in '+model.algebraCriterion.variable+'.'}</p>}
           {model.kind==='text'&&model.numericCriterion&&<p className="sl-help">Enter your numerical answer with units, if required.</p>}
           {working?<div className="sl-stack"><p>Enter each checkpoint result. Leave unknown results blank, or enter ? to omit all.</p>{working.steps.map((step,i)=><label key={step.label}>{step.label} ({step.points} practice points)<NativeTextArea rows={1} maxLength={300} disabled={marking||revealed} value={workingAnswers[i]??''} onChange={event=>{const values=[...workingAnswers];values[i]=event.currentTarget.value.replace(/[\r\n]/g,' ');setAnswer(values.join('\n'));}}/></label>)}</div>:<label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
-            <NativeTextArea aria-label={model.kind==='list'?'Your answer, one item per line':'Your answer'} value={answer} disabled={marking} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
+            <NativeTextArea aria-label={model.kind==='list'?'Your answer, one item per line':'Your answer'} value={answer} disabled={marking||revealed} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
           </label>}
           {revealed && model.kind === 'text' && <div className="flashcard-face">
             <h4>Model answer</h4>
