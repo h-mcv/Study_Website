@@ -127,3 +127,43 @@ test('card deletion is scoped and bulk import skips exact pairs without replacin
  assert.equal(cards.length,3);assert.equal(cards[0],base.flashcardDecks[0].cards[0]);assert.equal(cards[2].secId,'section');assert.equal(cards[2].subId,'sub');assert.equal(cards[2].front,'Oxygen');
  assert.ok(applyFlashcardCommand(base,{kind:'import-terms',deckId:'deck',cards:[{front:'Water',back:''}]}).error);
 });
+
+test('all seven card types survive creation, individual editing and typed player projection',()=>{
+ const owner='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+ const basic=readCardFields();
+ const recording={audioPath:owner+'/sample.mp3',audioName:'Sample.mp3',durationSeconds:30};
+ const line={id:'axis',t:'line',x1:20,y1:30,x2:170,y2:30,color:'#335CFF',sw:2};
+ const rows=[
+  {format:'term',front:'Term prompt',back:'Definition'},
+  {format:'list',front:'List prompt',back:'First\nSecond',ordered:true},
+  {format:'timeline',front:'Timeline prompt',back:'1914 - First event\n1915 - Second event'},
+  {format:'info',front:'Info prompt',back:'# Heading\n- Main point\n  - Supporting point'},
+  {format:'graph',front:'Graph prompt',back:'Label x',additions:[line]},
+  {format:'music-set-work',front:'Piece',piece:'Piece',composer:'Composer',back:'# Tempo\n- Andante',recording},
+  {format:'music-extract',front:'Extract prompt',piece:'Piece',composer:'Composer',back:'# Texture\n- Solo opening',recording,start:'2',end:'20',accepted:'Solo',marking:'Identify texture.'}
+ ];
+ const cards=rows.map((row,index)=>{
+  const built=buildStructuredCard({...basic,...row});
+  assert.ok(built.card,row.format+': '+built.error);
+  return {...built.card,id:'c'+index,custom:'retain'};
+ });
+ let state={settings:{},subjects:[{id:'m',name:'Music'}],flashcardDecks:[{id:'all',subjectId:'m',topic:'Formats',isPrivate:true,keepOrder:true,cards}]};
+ const kinds=['term','list','timeline','info','graph','music','music'];
+ for(let i=0;i<cards.length;i++){
+  const raw=state.flashcardDecks[0].cards[i],fields=readCardFields(raw);
+  assert.ok(fields,rows[i].format);
+  const updated=fields.format==='music-set-work'?{...fields,piece:'Edited piece'}:fields.format==='music-extract'?{...fields,marking:'Edited marking notes'}:{...fields,front:fields.front+' edited'};
+  const result=applyFlashcardCommand(state,{kind:'save-card',deckId:'all',cardId:raw.id,front:updated.front,back:updated.back,fields:updated});
+  assert.ok(result.snapshot,rows[i].format+': '+result.error);
+  state=result.snapshot;
+  const stored=state.flashcardDecks[0].cards[i];
+  assert.equal(stored.id,raw.id);
+  assert.equal(stored.custom,'retain');
+  if(raw.data?.audioPath)assert.equal(stored.data.audioPath,raw.data.audioPath);
+  const deck=readStudyDecks(state).decks[0];
+  assert.equal(deck.cards[i].answer.kind,kinds[i]);
+  if(fields.format==='graph')assert.deepEqual(deck.cards[i].answer.board.shapes,[line]);
+  if(fields.format==='music-extract')assert.equal(deck.cards[i].answer.end,20);
+ }
+ assert.deepEqual(readStudyDecks(state).decks[0].cards.map(card=>card.answer.kind),kinds);
+});

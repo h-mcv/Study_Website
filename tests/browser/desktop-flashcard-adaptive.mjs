@@ -159,6 +159,7 @@ try{
   await page.keyboard.press('Space');
   await page.locator('.fc-legacy-card.flipped').waitFor();
   await page.locator('.fc-legacy-face.back').getByText('Four',{exact:true}).waitFor();
+  await shot(page,'candidate-flip-back');
   await page.keyboard.press('ArrowRight');
   await page.locator('.fc-legacy-face.front').getByText('Three plus three',{exact:true}).waitFor();
   assert.equal(await face.getAttribute('aria-pressed'),'false');

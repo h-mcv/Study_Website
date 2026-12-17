@@ -208,7 +208,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade, parity-shell, production-parity-shell, poker]
+        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade, parity-shell, production-parity-shell, poker, desktop-flashcard-editor, desktop-flashcard-adaptive]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

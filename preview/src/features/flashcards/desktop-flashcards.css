@@ -179,3 +179,15 @@
 .parity-surface .fc-generated-review .topic-row > div { flex:1; display:grid; gap:6px; min-width:0; }
 .parity-surface .fc-generated-review textarea { min-height:52px; }
 @media(max-width:620px) { .parity-surface .fc-quizlet-separators { grid-template-columns:1fr; } }
+
+/* Single-card editing follows the same compact layout as deck editing. */
+.parity-surface .fc-single-card-form > fieldset { display:grid; gap:8px; min-width:0; }
+.parity-surface .fc-single-card-form > fieldset > label { display:grid; gap:5px; font-size:12px; font-weight:700; color:var(--muted); }
+.parity-surface .fc-single-card-form > fieldset > label :is(input:not([type=checkbox]),textarea,select) { font-size:13px; color:var(--text); background:var(--surface); width:100%; }
+.parity-surface .fc-single-card-form > fieldset > label input:not([type=checkbox]) { min-height:39px; }
+.parity-surface .fc-single-card-form .fc-single-type { font-size:12px; font-weight:700; color:var(--muted); margin:0; }
+.parity-surface .fc-single-card-form .fc-advanced-criteria { margin:4px 0; padding:8px 10px; }
+.parity-surface .fc-single-card-form .fc-graph-answer { margin:4px 0; }
+.parity-surface .parity-dialog.parity-dialog-fullscreen:has(.fc-graph-workspace) { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; border-radius:0; padding:0; margin:0; overflow:auto; }
+.parity-surface .fc-graph-workspace { max-width:none; width:100%; min-height:100dvh; }
+.parity-surface .fc-graph-workspace .fc-modal-head { flex-wrap:wrap; }
