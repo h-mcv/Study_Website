@@ -26,10 +26,10 @@ export type FlashcardCommand =
   | { kind: 'delete-deck'; deckId: string }
   | ({ kind: 'import-terms'; deckId: string; cards: readonly {front:string;back:string}[]; placement?:Placement });
 
-export function editableFlashcardDecks(snapshot: LegacyStudySnapshot) {
+export function editableFlashcardDecks(snapshot: LegacyStudySnapshot, ownedDesktop = false) {
   const library = readLegacyFlashcardLibrary(snapshot);
   return library.status === 'ready' ? library.decks.flatMap(deck =>
-    deck.status === 'identified' && deck.raw.isPrivate === true && !deck.raw._flashcardCardsMissing
+    deck.status === 'identified' && (ownedDesktop || deck.raw.isPrivate === true) && !deck.raw._flashcardCardsMissing
       && !(isRecord(snapshot.flashcardDeckTombstones) && Object.hasOwn(snapshot.flashcardDeckTombstones, deck.raw.id))
       ? [deck] : []) : [];
 }
@@ -53,14 +53,14 @@ function cardInput(command: CardInput) {
   return { ...(command.fields ?? readCardFields()!), front: command.front, back: command.back };
 }
 
-export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: FlashcardCommand): ReturnType<StudyMutation> {
+export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: FlashcardCommand, ownedDesktop = false): ReturnType<StudyMutation> {
   const { flashcardDecks } = snapshot;
   if (Object.hasOwn(snapshot, 'flashcardDecks') && !Array.isArray(flashcardDecks)
     || Object.hasOwn(snapshot, 'flashcardDeckTombstones') && !isRecord(snapshot.flashcardDeckTombstones)) {
     return { error: 'The flashcard library needs recovery before editing.' };
   }
   const decks: unknown[] = Array.isArray(flashcardDecks) ? flashcardDecks : [];
-  const target = command.kind === 'create-deck' || command.kind==='create-deck-terms' ? null : editableFlashcardDecks(snapshot).find(deck => deck.raw.id === command.deckId);
+  const target = command.kind === 'create-deck' || command.kind==='create-deck-terms' ? null : editableFlashcardDecks(snapshot, ownedDesktop).find(deck => deck.raw.id === command.deckId);
   if (command.kind !== 'create-deck' && command.kind!=='create-deck-terms' && !target) return { error: 'Choose an available private deck.' };
 
   const now = Date.now();
@@ -78,7 +78,7 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     return {snapshot:{...snapshot,flashcardDecks:[...decks,{id:crypto.randomUUID(),subjectId:command.subjectId,topic,isPrivate:true,keepOrder:true,createdAt:now,_syncUpdatedAt:now,cards}]}};
   }
   if(command.kind==='move-deck-subject'&&target){
-    if(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(card=>card.status!=='identified')||!folderSubjects(snapshot).some(s=>s.id===command.subjectId)||target.raw.subjectId===command.subjectId||!text(target.raw.topic,120))return {error:'Choose an identified, unpublished deck and a different active subject.'};
+    if((!ownedDesktop&&(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)))||target.cards.some(card=>card.status!=='identified')||!folderSubjects(snapshot).some(s=>s.id===command.subjectId)||target.raw.subjectId===command.subjectId||!text(target.raw.topic,120))return {error:'Choose an identified, unpublished deck and a different active subject.'};
     const topic=target.raw.topic.trim().toLowerCase();
     if(decks.some(deck=>deck!==target.raw&&isRecord(deck)&&deck.subjectId===command.subjectId&&typeof deck.topic==='string'&&deck.topic.trim().toLowerCase()===topic))return {error:'The destination subject already has a deck with that name.'};
     const folders=readFolders(snapshot);if(!folders)return {error:'Existing folders need recovery before moving the deck.'};
@@ -86,14 +86,14 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     return {snapshot:{...snapshot,flashcardDecks:decks.map(deck=>deck===target.raw?updated:deck),...(snapshot.flashcardFolders!==undefined?{flashcardFolders:folders.map(folder=>folder.deckIds.includes(target.raw.id)?{...folder,deckIds:folder.deckIds.filter(id=>id!==target.raw.id)}:folder)}:{})}};
   }
   if(command.kind==='save-diagram'&&target){
-    if(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
+    if((!ownedDesktop&&(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)))||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
     const diagram=mergeDeckDiagram(target.raw.diagram,command.diagram);
     return diagram?updateDeck({diagram}):{error:'The diagram or its existing saved points need recovery.'};
   }
   if (command.kind === 'delete-deck' && target) {
     // Deletion uses the original deck tombstone and folder membership format.
     // Never delete a shared/published, incomplete or ambiguous deck.
-    if(target.cards.some(card=>card.status!=='identified')||target.raw.communitySig||
+    if(target.cards.some(card=>card.status!=='identified')||target.raw.isPrivate!==true||target.raw.communitySig||
        Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id))
       return {error:'Review the original or published deck before deleting it.'};
     const folders=snapshot.flashcardFolders;
@@ -105,7 +105,7 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
       ...(Array.isArray(folders)?{flashcardFolders:folders.map(folder=>isRecord(folder)&&Array.isArray(folder.deckIds)&&folder.deckIds.includes(target.raw.id)?{...folder,deckIds:folder.deckIds.filter(id=>id!==target.raw.id)}:folder)}:{})}};
   }
   if(target&&(command.kind==='set-deck-order'||command.kind==='delete-section'||command.kind==='reorder-card')){
-    if(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
+    if((!ownedDesktop&&(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)))||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
     const cards=Array.isArray(target.raw.cards)?target.raw.cards:[];
     if(command.kind==='set-deck-order')return typeof command.keepOrder==='boolean'?updateDeck({keepOrder:command.keepOrder}):{error:'Choose a valid deck order.'};
     if(command.kind==='reorder-card'){
@@ -147,14 +147,14 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
   }
   if(command.kind==='delete-card'&&target){
     const card=target.cards.find(entry=>entry.status==='identified'&&entry.raw.id===command.cardId);
-    if(!card||card.status!=='identified'||target.raw.communitySig||
-       Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id))
+    if(!card||card.status!=='identified'||(!ownedDesktop&&(target.raw.communitySig||
+       Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id))))
       return {error:'Choose an identified card in an unpublished private deck.'};
     const cards=Array.isArray(target.raw.cards)?target.raw.cards:[];
     return updateDeck({cards:cards.filter(row=>row!==card.raw)});
   }
   if(command.kind==='import-terms'&&target){
-    if(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
+    if((!ownedDesktop&&(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)))||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
     if(!Array.isArray(command.cards)||command.cards.length<1||command.cards.length>200||
       command.cards.some(card=>!isRecord(card)||!text(card.front,2000)||!text(card.back,20000)))
       return {error:'Import between 1 and 200 complete prompt/answer pairs.'};
@@ -227,7 +227,7 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     }
     const cards: unknown[] = Array.isArray(target.raw.cards) ? target.raw.cards : [];
     if(command.beforeCardId!==undefined){
-      if(previous||target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(entry=>entry.status!=='identified'))return {error:'Choose an unpublished deck and a new card to insert.'};
+      if(previous||(!ownedDesktop&&(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)))||target.cards.some(entry=>entry.status!=='identified'))return {error:'Choose an unpublished deck and a new card to insert.'};
       const index=cards.findIndex(row=>isRecord(row)&&row.id===command.beforeCardId);
       if(index<0)return {error:'The insertion position is no longer available.'};
       return updateDeck({cards:[...cards.slice(0,index),card,...cards.slice(index)],keepOrder:true});

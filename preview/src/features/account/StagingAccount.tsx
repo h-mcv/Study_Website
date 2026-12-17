@@ -770,7 +770,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                   <NativeButton type="button" className="button" disabled={busy} onClick={()=>void signOut()}>{production?'Sign out':'Sign out of staging'}</NativeButton></div>
               </details>:undefined}>
               {flashcardPanels.study}
-            </DesktopFlashcards>:mobile?<MobileFlashcardWorkspace key={'mobileflashcardworkspace:' + (activeOwner)} onViewChange={setMobileTool} {...(mobile?{draftStatus:mobileDraftStatus}:{})} study={flashcardPanels.study} editor={flashcardPanels.editor} recovery={flashcardPanels.recovery&&<fieldset disabled={mobileDraftPending}>{flashcardPanels.recovery}</fieldset>}/>:<>{flashcardPanels.recovery}{flashcardPanels.editor}{flashcardPanels.study}</>}
+            </DesktopFlashcards>:mobile?<MobileFlashcardWorkspace key={'mobileflashcardworkspace:' + (activeOwner)} onViewChange={setMobileTool} {...(mobile?{draftStatus:mobileDraftStatus}:{})} study={flashcardPanels.study} editor={undefined} recovery={flashcardPanels.recovery&&<fieldset disabled={mobileDraftPending}>{flashcardPanels.recovery}</fieldset>}/>:<>{flashcardPanels.recovery}{flashcardPanels.editor}{flashcardPanels.study}</>}
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>

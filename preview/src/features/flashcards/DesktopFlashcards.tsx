@@ -121,21 +121,21 @@ export function DesktopFlashcards({children, mobile=false, defaultSubject, recov
     setModal(null);
   };
   const actions: DesktopActions = {
-    openEditor: request => setModal({kind: 'editor', request}),
-    openCreation: (subjectId, deckId, quizlet) => setModal({kind: 'create', subjectId:subjectId||defaultSubject||'', ...(deckId ? {deckId} : {}), initial: quizlet ? 'quizlet' : 'manual'}),
-    recover: () => setModal({kind: 'recover'}),
-    ...(renderShare ? {share: (deckId: string) => setModal({kind: 'share', deckId})} : {}),
-    ...(renderShared ? {importShared: (subjectId: string) => setModal({kind: 'shared', subjectId})} : {}),
-    ...(renderVisibility ? {openVisibility: (deckId: string) => setModal({kind:'visibility', deckId})} : {}),
+    openEditor: request => {if(!mobile)setModal({kind: 'editor', request});},
+    openCreation: (subjectId, deckId, quizlet) => {if(!mobile)setModal({kind: 'create', subjectId:subjectId||defaultSubject||'', ...(deckId ? {deckId} : {}), initial: quizlet ? 'quizlet' : 'manual'});},
+    recover: () => {if(!mobile)setModal({kind: 'recover'});},
+    ...(!mobile&&renderShare ? {share: (deckId: string) => setModal({kind: 'share', deckId})} : {}),
+    ...(!mobile&&renderShared ? {importShared: (subjectId: string) => setModal({kind: 'shared', subjectId})} : {}),
+    ...(!mobile&&renderVisibility ? {openVisibility: (deckId: string) => setModal({kind:'visibility', deckId})} : {}),
     offline, revision, save, community, courseSpecReader, utility, reportUnbackedForm
   };
   return <DesktopFlashcardContext.Provider value={actions}>
     <div className={mobile?"desktop-flashcards mobile-parity-flashcards":"desktop-flashcards"}>{children}</div>
-    {modal?.kind === 'create' && <CreateFlashcards modal={modal} renderEditor={renderEditor} renderGeneration={renderGeneration} close={close} offline={offline}/>}
-    {modal?.kind === 'editor' && <FlashcardDialog title={modal.request.kind === 'card' && !modal.request.cardId ? 'Add card' : titles[modal.request.kind]} close={close} wide={['card','manual','diagram'].includes(modal.request.kind)}>{renderEditor(modal.request, close)}</FlashcardDialog>}
-    {modal?.kind === 'recover' && <FlashcardDialog title="Recover flashcard drafts" close={close} wide>{recovery}{renderEditor(null, close)}</FlashcardDialog>}
-    {modal?.kind === 'share' && <FlashcardDialog title="Share flashcard deck" close={close} wide>{renderShare?.(modal.deckId)}</FlashcardDialog>}
-    {modal?.kind === 'visibility' && <FlashcardDialog title="Deck privacy" close={close} wide>{renderVisibility?.(modal.deckId)}</FlashcardDialog>}
-    {modal?.kind === 'shared' && <FlashcardDialog title="Import shared set" close={close}>{renderShared?.(modal.subjectId)}</FlashcardDialog>}
+    {!mobile&&modal?.kind === 'create' && <CreateFlashcards modal={modal} renderEditor={renderEditor} renderGeneration={renderGeneration} close={close} offline={offline}/>}
+    {!mobile&&modal?.kind === 'editor' && <FlashcardDialog title={modal.request.kind === 'card' && !modal.request.cardId ? 'Add card' : titles[modal.request.kind]} close={close} wide={['card','manual','diagram'].includes(modal.request.kind)}>{renderEditor(modal.request, close)}</FlashcardDialog>}
+    {!mobile&&modal?.kind === 'recover' && <FlashcardDialog title="Recover flashcard drafts" close={close} wide>{recovery}{renderEditor(null, close)}</FlashcardDialog>}
+    {!mobile&&modal?.kind === 'share' && <FlashcardDialog title="Share flashcard deck" close={close} wide>{renderShare?.(modal.deckId)}</FlashcardDialog>}
+    {!mobile&&modal?.kind === 'visibility' && <FlashcardDialog title="Deck privacy" close={close} wide>{renderVisibility?.(modal.deckId)}</FlashcardDialog>}
+    {!mobile&&modal?.kind === 'shared' && <FlashcardDialog title="Import shared set" close={close}>{renderShared?.(modal.subjectId)}</FlashcardDialog>}
   </DesktopFlashcardContext.Provider>;
 }

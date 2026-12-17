@@ -49,25 +49,25 @@ export function DesktopDeckLibrary({snapshot, decks, subjectId, onSubjectChange,
     </NativeButton>;
   })}</div>;
   return <div className="fc-wrap fc-library">
-    <div className="page-header"><div><h1 onClick={event => {if (event.detail === 3) actions?.recover();}}>Flashcards</h1><p className="muted">Create, flip through and test decks for every subject.</p></div>
+    <div className="page-header"><div><h1 onClick={event => {if (!mobile&&event.detail === 3) actions?.recover();}}>Flashcards</h1><p className="muted">{mobile?'Flip through and test decks for every subject.':'Create, flip through and test decks for every subject.'}</p></div>
       <div className="toolbar">
         {selection && !mobile && <NativeButton type="button" className="button ghost" disabled={actions?.offline} onClick={() => {
           const name = window.prompt('New folder name');
           if (name?.trim()) saveFolder({kind:'save-folder',subjectId:selection.id,name});
         }}>📁 New folder</NativeButton>}
         <NativeButton type="button" className="button primary" onClick={onStudy}>🧠 Study all {selection?.name ?? 'subjects'}</NativeButton>
-        <NativeButton type="button" className="button ghost" disabled={actions?.offline} onClick={() => create(true)}>🟣 Import from Quizlet</NativeButton>
-        <NativeButton type="button" className="button ghost" disabled={!actions?.importShared} onClick={()=>actions?.importShared?.(creationSubject)}>🔗 Import shared set</NativeButton>
+        {!mobile&&<><NativeButton type="button" className="button ghost" disabled={actions?.offline} onClick={() => create(true)}>🟣 Import from Quizlet</NativeButton>
+        <NativeButton type="button" className="button ghost" disabled={!actions?.importShared} onClick={()=>actions?.importShared?.(creationSubject)}>🔗 Import shared set</NativeButton></>}
         {!mobile&&<NativeButton type="button" className="button primary" onClick={() => create()}>+ Create deck</NativeButton>}
       </div>
     </div>
     {missing > 0 && <div className="card side-note fc-recovery-notice"><strong>Some flashcard data needs recovery.</strong>
-      <p className="small">{missing} deck(s) have an incomplete saved card list.</p><NativeButton type="button" className="button ghost" onClick={actions?.recover}>Review flashcard recovery</NativeButton></div>}
+      <p className="small">{missing} deck(s) have an incomplete saved card list.</p>{!mobile&&<NativeButton type="button" className="button ghost" onClick={actions?.recover}>Review flashcard recovery</NativeButton>}</div>}
     <div className="fc-chips fc-library-tabs" role="group" aria-label="Flashcard library tabs">
-      {([['mine','My decks'], ['insights','📊 Insights'], ['community','🌐 Community']] as const).map(([id,label]) => <NativeButton key={id} type="button"
+      {([['mine','My decks'], ['insights','📊 Insights'], ['community','🌐 Community']] as const).filter(([id])=>!mobile||id!=='community').map(([id,label]) => <NativeButton key={id} type="button"
         className={'fc-chip'+(tab === id ? ' active' : '')} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</NativeButton>)}
     </div>
-    {tab === 'community' ? actions?.community ?? <p className="empty">Reconnect to view Community.</p> : tab === 'insights' ? <>{chips}<FlashcardCourseInsights snapshot={snapshot} decks={decks} subjectId={subjectId} mobile={mobile}>{insightContent}</FlashcardCourseInsights></>
+    {!mobile&&tab === 'community' ? actions?.community ?? <p className="empty">Reconnect to view Community.</p> : tab === 'insights' ? <>{chips}<FlashcardCourseInsights snapshot={snapshot} decks={decks} subjectId={subjectId} mobile={mobile}>{insightContent}</FlashcardCourseInsights></>
       : !decks.length && !missing ? <div className="fc-empty"><div className="fc-empty-emoji">🗂️</div><h2>No flashcards yet</h2>
         <p className="muted">Make your first deck by hand, from a photo of your notes, by pasting from Quizlet, or let Sparky turn your class notes into cards.</p>
         {!mobile&&<NativeButton type="button" className="button primary" onClick={() => create()}>+ Create your first deck</NativeButton>}
