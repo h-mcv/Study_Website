@@ -71,6 +71,12 @@ export function SpotifyPlayerPanel({connection,session,owner,transport,disabled=
   excludedRef.current=next;setExcluded([...next]);
  }
  async function command(action:()=>Promise<boolean>,message:string){if(await action()){if(current())setStatus(message);}else if(current())setStatus('The browser player could not confirm the command.');}
+ const autoList=useRef(false);
+ useEffect(()=>{
+  if(!logoReady||disabled||busy||autoList.current)return;
+  autoList.current=true;
+  void perform(list);
+ },[logoReady,disabled,busy]);
  const unavailable=disabled||busy||!logoReady;
  return <section className="sl-stack" aria-label="Spotify browser playback">
   {logoSrc&&!logoError?<div style={{background:'#fff',padding:12,width:'fit-content',borderRadius:8}}><img src={logoSrc} alt="Spotify" width={104} onLoad={()=>setLogoReady(true)} onError={()=>{setLogoReady(false);setLogoError(true);}}/></div>:<p className="sl-help">The official Spotify branding asset is not packaged. Browser playback remains disabled until it is supplied and reviewed.</p>}
