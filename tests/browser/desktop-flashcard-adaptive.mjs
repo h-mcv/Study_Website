@@ -151,6 +151,25 @@ try{
  await subject.press('Escape');
  await subject.waitFor({state:'detached'});
  await page.locator('.fc-deck').getByText('Fixture Arithmetic',{exact:true}).click();
+ if(!mobile){
+  await page.getByRole('button',{name:/Flip through/}).click();
+  const face=page.getByRole('button',{name:'Flip card',exact:true});
+  await face.waitFor();
+  await page.locator('body').evaluate(body=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();body.focus();});
+  await page.keyboard.press('Space');
+  await page.locator('.fc-legacy-card.flipped').waitFor();
+  await page.locator('.fc-legacy-face.back').getByText('Four',{exact:true}).waitFor();
+  await page.keyboard.press('ArrowRight');
+  await page.locator('.fc-legacy-face.front').getByText('Three plus three',{exact:true}).waitFor();
+  assert.equal(await face.getAttribute('aria-pressed'),'false');
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.fc-legacy-face.front').getByText('Two plus two',{exact:true}).waitFor();
+  await face.click();
+  await page.locator('.fc-legacy-card.flipped').waitFor();
+  await page.getByRole('button',{name:'Exit',exact:true}).click();
+  await page.getByRole('button',{name:/Flip through/}).waitFor();
+  assert.equal(writes,0,'Flip-through is read only');
+ }
  await page.getByRole('button',{name:/Test yourself/}).click();
  const chooser=page.getByRole('dialog',{name:'AI practice — Fixture Arithmetic',exact:true});
  await assertModes(chooser);
