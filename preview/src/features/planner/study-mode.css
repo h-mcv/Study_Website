@@ -206,3 +206,51 @@
 .study-review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0;border-bottom:1px solid var(--border, #d9dce2)}
 .study-review-metrics>div{display:flex;flex-direction:column;gap:4px;min-width:0}.study-review-metrics strong{font-size:clamp(1.25rem,3vw,1.8rem);font-variant-numeric:tabular-nums}.study-review-metrics span,.study-review-activities small{font-size:.85em;color:var(--muted, #777)}
 .study-review-activities{list-style:none;padding:0;margin:0}.study-review-activities li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border, #d9dce2)}.study-review-activities li>span:last-child{font-size:.85em;white-space:nowrap}
+
+
+/* Study shell: the activity controls belong to the viewport, not to the
+   question. Only the workspace scrolls in the full-screen dialog. */
+.parity-surface .parity-dialog.parity-dialog-fullscreen:has(> .sl-study-active){
+ height:100dvh;max-height:100dvh;overflow:hidden;padding:0;
+}
+.parity-surface .parity-dialog-fullscreen > .sl-study-active{
+ display:block;box-sizing:border-box;height:100%;min-height:0;max-height:none;max-width:none;padding:0;margin:0;
+}
+.parity-surface .parity-dialog-fullscreen > .sl-study-active > .sl-guided-fieldset{
+ display:block;box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:none;margin:0;padding:0;border:0;
+}
+.study-session-shell{display:flex;flex-direction:column;min-width:0;min-height:0}
+.parity-surface .parity-dialog-fullscreen .study-session-shell{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;width:100%;min-height:0;overflow:hidden;
+}
+.parity-surface .parity-dialog-fullscreen .study-session-shell > .study-session-bar{position:relative;grid-row:1;flex-shrink:0;min-width:0}
+.parity-surface .parity-dialog-fullscreen .study-session-shell > .study-session-content{
+ grid-row:2;min-height:0;width:100%;max-width:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ margin:0;padding:clamp(20px,3vw,36px) max(clamp(16px,4vw,48px),calc((100% - 1240px)/2)) 32px;
+}
+.parity-surface .parity-dialog-fullscreen .study-session-shell > .study-session-transition{
+ padding-inline:max(clamp(16px,4vw,48px),calc((100% - 640px)/2));justify-content:safe center;
+}
+.parity-surface .parity-dialog-fullscreen .study-session-shell > .study-session-footer{
+ grid-row:3;position:relative;z-index:4;flex-shrink:0;margin:0;
+}
+.study-session-footer{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:8px clamp(16px,4vw,36px) max(8px,env(safe-area-inset-bottom));box-sizing:border-box;
+}
+.study-session-footer-progress{display:flex;flex-direction:column;gap:4px;min-width:0}
+.study-session-footer-progress progress{width:min(180px,30vw);margin:0}
+.study-session-activity-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto}
+.study-session-footer .study-session-activity-controls button{font-size:13px;font-weight:600;min-height:38px;white-space:nowrap;margin:0}
+.study-session-footer .study-footer-finish{border:1px solid var(--line,var(--sl-border));background:transparent;color:var(--text,var(--sl-text))}
+.study-session-footer .study-footer-skip{color:var(--muted,var(--sl-muted))}
+.study-session-footer .study-footer-finish:hover,.study-session-footer .study-footer-skip:hover{background:var(--surface-2,var(--sl-raised));color:var(--text,var(--sl-text))}
+.parity-surface .study-session-task .study-question-player textarea{min-height:clamp(140px,24dvh,260px)}
+.study-question-player .study-question-complete{margin-top:4px}
+@media(max-width:640px){
+ .parity-surface .parity-dialog-fullscreen .study-session-shell > .study-session-content{padding:18px 16px 24px}
+ .study-session-footer{padding-inline:12px;gap:6px;flex-wrap:nowrap}
+ .study-session-footer-progress{font-size:11px}
+ .study-session-footer .study-session-activity-controls{gap:4px}
+ .study-session-footer .study-session-activity-controls button{font-size:12px;min-height:42px;padding:7px 9px}
+}
