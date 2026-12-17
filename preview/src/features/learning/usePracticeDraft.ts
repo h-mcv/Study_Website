@@ -4,9 +4,9 @@ import {initialPracticeDraft,readPracticeDraft,writePracticeDraft,clearPracticeD
 export type PracticeDraftBinding={key:string;identity:DraftIdentity};
 /** Writes synchronously on user edits, not on unmount or a delayed effect.
  * The parent keys the player by review identity and owns terminal cleanup. */
-export function usePracticeDraft(binding:PracticeDraftBinding|undefined,defaultMethod='',uncertainMaterialRecovery=false){
+export function usePracticeDraft(binding:PracticeDraftBinding|undefined,defaultMethod='',uncertainMaterialRecovery=false,defaultMode:'paper'|'online'='paper'){
  const [restored]=useState(()=>{try{return binding?readPracticeDraft(window.sessionStorage,binding.key,binding.identity):null;}catch{return null;}});
- const [draft,setDraft]=useState(()=>restored??{...initialPracticeDraft(defaultMethod),...(uncertainMaterialRecovery?{assistance:'unknown' as const}:{})});
+ const [draft,setDraft]=useState(()=>restored??{...initialPracticeDraft(defaultMethod),mode:defaultMode,...(uncertainMaterialRecovery?{assistance:'unknown' as const}:{})});
  const current=useRef(draft);
  const [failed,setFailed]=useState(false);
  function update(patch:Partial<PracticeDraft>){
