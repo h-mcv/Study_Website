@@ -97,3 +97,23 @@ test('only an explicit final completion marker ends the scheme; ordinary End hea
 test('partial provider output is recoverable text, not a publishable exam',async()=>{
  await assert.rejects(renderOneShotResponse('=== PROVIDER INCOMPLETE ===\n'+response,new AbortController().signal),/generation limit/);
 });
+
+test('balanced generator submits exactly two reference pairs and preserves the full specification',async t=>{
+ const doc=(year,kind)=>({id:'jc/science/'+year+'/'+kind+'.pdf',cycle:'jc',subjectId:'science',subjectName:'Science',year,label:'Common Level Written'+(kind==='scheme'?' Marking Scheme':''),language:'English',kind,level:'common',bytes:100});
+ const paper=doc(2026,'paper'),docs=[paper,doc(2026,'scheme'),doc(2025,'paper'),doc(2025,'scheme'),doc(2024,'paper'),doc(2024,'scheme')],pdf=new TextEncoder().encode('%PDF-1.4\\nreference fixture');
+ t.mock.method(globalThis,'fetch',async()=>new Response(pdf));
+ const previous=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({measureText:t=>({width:t.length*6})})})};
+ const calls=[];
+ try{
+  const result=await generateOneShotExam({paper,docs,balanced:true,signal:new AbortController().signal,loadCurriculum:async()=>pdf,progress:()=>{},call:async body=>{calls.push(body);return response;}});
+  assert.equal(calls.length,1);assert.equal(calls[0].format,'one-shot-balanced-v4');
+  assert.deepEqual(calls[0].sources.map(s=>s.label),['Primary question paper','Primary marking scheme','Second question paper','Second marking scheme','Official course specification']);
+  assert.ok(result.paperPdf.size>0&&result.schemePdf.size>0);
+ }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('balanced quota failure does not resubmit or switch models',async()=>{
+ let count=0;
+ const cloud=createAiPaperCloud({functions:{invoke:async()=>({data:{status:'failed',error:'quota exhausted',retryable:true},error:null})}},{getSnapshot:()=>({status:'account',accountId:'balanced-test'})},'balanced-test');
+ await assert.rejects(cloud.generateWhole({format:'one-shot-balanced-v4',stage:'generate',identity:'test',sources:[]},new AbortController().signal,()=>count++),/quota exhausted/);
+ assert.equal(count,1);
+});
