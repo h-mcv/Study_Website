@@ -28,15 +28,15 @@ export function StudyCardAnswer({ card }: { card: StudyCard }) {
     );
     case 'info': return <InfoSections sections={answer.sections} />;
     case 'music': return (
-      <>
-        {answer.title && <h4>{answer.title}</h4>}
-        {answer.composer && <p>{answer.composer}</p>}
+      <div className="music-card-back">
+        {answer.title && <p className="music-piece-title">{answer.title}</p>}
+        {!answer.extract && answer.composer && <p className="music-meta">Composer: {answer.composer}</p>}
         <InfoSections sections={answer.sections} />
-        {answer.accepted.length > 0 && <><h4>Possible answers</h4>
+        {answer.accepted.length > 0 && <><h4>Possible correct answers</h4>
           <ul>{answer.accepted.map((item, index) => <li key={index}>{item}</li>)}</ul></>}
-        {answer.uncertainties.length > 0 && <><h4>Details to check</h4>
+        {answer.uncertainties.length > 0 && <><h4>Check these details</h4>
           <ul>{answer.uncertainties.map((item, index) => <li key={index}>{item}</li>)}</ul></>}
-      </>
+      </div>
     );
     case 'graph': return (
       <div className="fc-graph-answer">
