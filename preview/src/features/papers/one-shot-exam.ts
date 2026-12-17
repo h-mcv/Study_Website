@@ -4,7 +4,7 @@ import {composeRichExamHtml} from './rich-exam-html.ts';
 import {auditExamQuality,economicsTemplate,type ExamQualityAudit} from './exam-quality.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
 import {loadWholeExamSources,type WholeExamInputs} from './whole-exam-generator.ts';
-import {loadCompactExamSources} from './compact-exam-sources.ts';
+import {prepareCompactExamSources} from './compact-exam-sources.ts';
 import {ownsEconomicsLayout} from './economics-exam-template.ts';
 import {readOneShotDraft,saveOneShotDraft,discardOneShotDraft} from './one-shot-draft-store.ts';
 
@@ -108,12 +108,14 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;q
   progress('Recovering the existing AI response; no new generation request…');
   input.onDraft?.(saved.raw);
  }else{
-  const {identity,sources}=input.compact?await loadCompactExamSources(input):await loadWholeExamSources(input,input.balanced?2:3);
+  const original=await loadWholeExamSources(input,input.compact||input.balanced?2:3);
+  const {identity}=original;
+  const {sources,compact}=input.compact?await prepareCompactExamSources(original.sources,signal,progress):{sources:original.sources,compact:false};
   const quality=input.quality!==false,blueprint=quality?economicsTemplate(input.paper):null;
   const requestIdentity=blueprint?JSON.stringify({...JSON.parse(identity),verifiedFormat:blueprint,...(ownsEconomicsLayout(input.paper)?{layoutTemplate:'lc-economics-hl-2025-v1'}:{})}):identity;
-  progress(input.compact?'Sending five locally extracted reference texts to Gemini…':'Sending multiple original papers, matching schemes and syllabus to Gemini…');
+  progress(compact?'Sending five locally extracted reference texts to Gemini…':'Sending multiple original papers, matching schemes and syllabus to Gemini…');
   if(signal.aborted)throw Error('Generation cancelled.');
-  const response=await input.call({stage:'generate',identity:requestIdentity,sources,format:input.compact?'one-shot-compact-v5':input.balanced?'one-shot-balanced-v4':quality?'one-shot-quality-v3':'one-shot-html-v2'},signal,capture);
+  const response=await input.call({stage:'generate',identity:requestIdentity,sources,format:compact?'one-shot-compact-v5':input.compact||input.balanced?'one-shot-balanced-v4':quality?'one-shot-quality-v3':'one-shot-html-v2'},signal,capture);
   // Mocks and alternative clients may not implement the early capture callback.
   if(!captured)await capture(response);
   if(quality&&typeof raw==='string'&&!raw.startsWith('=== PROVIDER INCOMPLETE ===')&&typeof document!=='undefined'){
@@ -121,7 +123,7 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;q
    try{
     const split=splitOneShotExam(raw);
     if(/<article\b/i.test(split.scheme)&&typeof document.createElement('template').content!=='undefined'){
-     audit=await auditExamQuality(split.paper,split.scheme,input.paper,sources[sources.length-1]!.data,signal,input.compact===true);
+     audit=await auditExamQuality(split.paper,split.scheme,input.paper,sources[sources.length-1]!.data,signal,compact);
      if(scope)await saveOneShotDraft(scope,input.paper.id,raw,audit);
     }
    }catch(error){if(signal.aborted)throw error;audit={warnings:['The curriculum check could not complete.'],checked:0,matched:0,template:blueprint?.name??null};if(scope)await saveOneShotDraft(scope,input.paper.id,raw,audit);}
