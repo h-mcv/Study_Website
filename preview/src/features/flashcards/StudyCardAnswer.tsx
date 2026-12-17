@@ -1,15 +1,16 @@
+import {Fragment} from 'react';
 import { LegacyBoardPreview } from './LegacyBoardPreview.tsx';
 import { type StudyCard } from './backup-decks.ts';
 import { type InfoSection } from './structured-card-editor.ts';
 
 function InfoSections({ sections }: { sections: InfoSection[] }) {
   return sections.map((section, index) => (
-    <div key={index}>
+    <Fragment key={index}>
       {section.heading && <h4>{section.heading}</h4>}
       {section.points.length > 0 && <ul>{section.points.map((point, position) => (
         <li key={position}>{point.text}{point.subs.length > 0 && <ul>{point.subs.map((sub, i) => <li key={i}>{sub}</li>)}</ul>}</li>
       ))}</ul>}
-    </div>
+    </Fragment>
   ));
 }
 
@@ -22,7 +23,7 @@ export function StudyCardAnswer({ card }: { card: StudyCard }) {
     }
     case 'timeline': return (
       <ol>{answer.events.map((event, index) => (
-        <li key={index}>{event.when && <><strong>{event.when}</strong> · </>}{event.label}</li>
+        <li key={index}>{event.when && <><strong>{event.when}</strong> — </>}{event.label}</li>
       ))}</ol>
     );
     case 'info': return <InfoSections sections={answer.sections} />;
@@ -38,10 +39,10 @@ export function StudyCardAnswer({ card }: { card: StudyCard }) {
       </>
     );
     case 'graph': return (
-      <>
-        <LegacyBoardPreview board={answer.board} />
-        {answer.notes && <p className="card-text">{answer.notes}</p>}
-      </>
+      <div className="fc-graph-answer">
+        <div className="fc-wb"><LegacyBoardPreview board={answer.board} /></div>
+        {answer.notes && <div className="fc-graph-description">{answer.notes}</div>}
+      </div>
     );
     case 'fallback': return (
       <>
