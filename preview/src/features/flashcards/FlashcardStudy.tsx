@@ -32,12 +32,15 @@ import {DesktopSavedReviews} from './DesktopSavedReviews';
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
 
-function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,visible=true,topic='',close,onTest }: { topic?:string;close?:()=>void;onTest?:()=>void;cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean }) {
+function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,visible=true,topic='',close,onTest,onShuffle }: { topic?:string;close?:()=>void;onTest?:()=>void;onShuffle?:()=>void;cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean }) {
   const parity=!!useContext(ParityContext),lastSwipe=useRef(0);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [slide,setSlide]=useState<"next"|"previous"|null>(null);
   const face=useRef<HTMLDivElement>(null),keepFocus=useRef(false);
+  const [leaving,setLeaving]=useState<"next"|"previous"|null>(null);
+  const pendingMove=useRef<ReturnType<typeof setTimeout>|null>(null);
+  useEffect(()=>()=>{if(pendingMove.current!==null)clearTimeout(pendingMove.current);},[]);
   useLayoutEffect(()=>{if(keepFocus.current){face.current?.focus();keepFocus.current=false;}},[index]);
   const card = cards[index];
   const labels=card&&({
@@ -65,23 +68,38 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
   const swipe=useMobileCardSwipe(mobile,direction=>{lastSwipe.current=performance.now();move(Math.max(0,Math.min(cards.length,index+(direction==='next'?1:-1))));});
 
   function move(to: number) {
-    if(to===index)return;
-    setSlide(to>index?"next":"previous");
-    setIndex(to);
-    setFlipped(false);
+    if(to===index||to<0||to>cards.length||pendingMove.current!==null)return;
+    const direction=to>index?"next":"previous";
+    const go=()=>{pendingMove.current=null;setLeaving(null);setSlide(direction);setIndex(to);setFlipped(false);};
+    if(parity&&close&&to<cards.length&&card&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      setLeaving(direction);
+      pendingMove.current=setTimeout(go,130);
+    }else go();
   }
 
-  if(parity&&close)return <div className="fc-wrap narrow">
+  useEffect(()=>{
+    if(!parity||!close||!visible||!card)return;
+    const onKey=(event:KeyboardEvent)=>{
+      if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey||event.repeat)return;
+      const target=event.target;
+      if(target instanceof Element&&target.closest('input,textarea,select,[contenteditable="true"],audio,video,[role="dialog"],[data-no-card-swipe]'))return;
+      if(document.querySelector('[role="dialog"][aria-modal="true"],dialog[open]'))return;
+      if(target instanceof Element&&target.closest('button,a')&&[' ','Enter'].includes(event.key))return;
+      if([' ','Enter','ArrowUp','ArrowDown'].includes(event.key)){
+        event.preventDefault();if(pendingMove.current===null)setFlipped(value=>!value);
+      }else if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+        event.preventDefault();keepFocus.current=target===face.current;move(index+(event.key==='ArrowRight'?1:-1));
+      }
+    };
+    document.addEventListener('keydown',onKey);
+    return ()=>document.removeEventListener('keydown',onKey);
+  });
+
+  if(parity&&close)return <div className={card? "fc-wrap":"fc-wrap narrow"}>
       <div className="fc-topbar"><NativeButton type="button" className="button ghost" aria-label="Exit" onClick={close}>✕</NativeButton><div className="fc-title"><strong>{card?'Flip through':'Deck complete'}</strong><span>{topic}</span></div></div>
       <div className="fc-progressbar" role="progressbar" aria-label="Deck progress" aria-valuemin={0} aria-valuemax={cards.length} aria-valuenow={Math.min(index+1,cards.length)}><i style={{width:(Math.min(index+1,cards.length)/Math.max(1,cards.length)*100)+'%'}}/></div>
-      {card?<><div key={card.id+':'+index} className={'fc-legacy-scene'+(slide?' '+slide:'')}><div className={'fc-legacy-card'+(flipped?' flipped':'')} ref={face} role="button" tabIndex={0} data-card-face="true" aria-label="Flip card" aria-pressed={flipped} style={mobile?{touchAction:'pan-y'}:undefined} {...swipe}
-       onClick={event=>{if(lastSwipe.current>0&&performance.now()-lastSwipe.current<400||event.target instanceof Element&&event.target.closest('button,a,input,select,textarea,audio,video,[data-no-card-swipe]'))return;setFlipped(value=>!value);}}
-       onKeyDown={event=>{
-        if(event.target!==event.currentTarget)return;
-        if([' ','Enter','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();setFlipped(value=>!value);}
-        else if(event.key==='ArrowRight'){event.preventDefault();keepFocus.current=true;move(index+1);}
-        else if(event.key==='ArrowLeft'&&index>0){event.preventDefault();keepFocus.current=true;move(index-1);}
-       }}>
+      {card?<><div key={card.id+':'+index} className={'fc-legacy-scene'+(leaving?' exit-'+leaving:slide?' '+slide:'')}><div className={'fc-legacy-card'+(flipped?' flipped':'')} ref={face} role="button" tabIndex={0} data-card-face="true" aria-label="Flip card" aria-pressed={flipped} style={mobile?{touchAction:'pan-y'}:undefined} {...swipe}
+       onClick={event=>{if(pendingMove.current!==null||lastSwipe.current>0&&performance.now()-lastSwipe.current<400||event.target instanceof Element&&event.target.closest('button,a,input,select,textarea,audio,video,[data-no-card-swipe]'))return;setFlipped(value=>!value);}}>
        <div className="fc-legacy-face front" aria-hidden={flipped} inert={flipped}><span className="fc-label">{labels?.[0]}</span><p className="card-text">{card.front}</p><span className="fc-hint">Click or press space to flip</span>
         {card.answer.kind==='music'&&card.answer.extract&&!flipped&&<MusicRecording key={card.id} path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording?{read:readRecording}:{})}/>}
        </div>
@@ -93,8 +111,8 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
        <span className="fc-count">{index+1} / {cards.length}</span>
        {!mobile&&<NativeButton type="button" className="button round primary" aria-label={index===cards.length-1?'Finish':'Next card'} onClick={()=>move(index+1)}>{index===cards.length-1?'✓':'→'}</NativeButton>}
       </div>
-      {!mobile&&speechEnabled&&visible&&!!visibleSpeech&&<div className="fc-tools"><NativeButton type="button" className="button ghost" onClick={()=>setSpeechStatus(readVisible()?'':'Speech is unavailable for this text.')}>🔊 Listen</NativeButton></div>}
-      {!mobile&&<p className="fc-kbd">Space flips · ← → move through the deck</p>}{speechStatus&&<p role="status">{speechStatus}</p>}</>:<div className="fc-done"><h2>You went through all {cards.length} cards</h2><p>Lock it in by testing yourself next.</p><div className="fc-controls"><NativeButton type="button" onClick={()=>move(0)}>↺ Go again</NativeButton>{onTest&&<NativeButton type="button" onClick={onTest}>🧠 Test yourself</NativeButton>}<NativeButton type="button" onClick={close}>Back to deck</NativeButton></div></div>}
+      {!mobile&&<div className="fc-tools">{speechEnabled&&visible&&!!visibleSpeech&&<NativeButton type="button" className="button ghost" onClick={()=>setSpeechStatus(readVisible()?'':'Speech is unavailable for this text.')}>🔊 Listen</NativeButton>}{onShuffle&&<NativeButton type="button" className="button ghost" disabled={!!leaving} onClick={onShuffle}>🔀 Shuffle</NativeButton>}</div>}
+      {!mobile&&<p className="fc-kbd">Space flips · ← → move through the deck</p>}{speechStatus&&<p role="status">{speechStatus}</p>}</>:<div className="fc-done"><div className="fc-done-emoji" aria-hidden="true">🎉</div><h2>You went through all {cards.length} cards</h2><p>Lock it in by testing yourself next.</p><div className="fc-controls"><NativeButton type="button" onClick={()=>move(0)}>↺ Go again</NativeButton>{onTest&&<NativeButton type="button" onClick={onTest}>🧠 Test yourself</NativeButton>}<NativeButton type="button" onClick={close}>Back to deck</NativeButton></div></div>}
     </div>;
   if (!card) return (
     <div aria-live="polite">
@@ -150,7 +168,7 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
 
   const tutorContext=buildDeckTutorContext(deck,cards);
   if(tutor&&tutorRequest)return <DeckTutor key={JSON.stringify(tutorContext)} context={tutorContext} request={tutorRequest} close={()=>setTutor(false)} onPendingChange={onTutorPendingChange}/>;
-  if(parity&&flipStarted)return <FlipThrough key={scope.key+'/'+shuffles} cards={cards} topic={deck.topic} close={()=>setFlipStarted(false)} onTest={()=>{setFlipStarted(false);setTestMenu(true);}} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}/>;
+  if(parity&&flipStarted)return <FlipThrough key={scope.key+'/'+shuffles} cards={cards} topic={deck.topic} close={()=>setFlipStarted(false)} onTest={()=>{setFlipStarted(false);setTestMenu(true);}} {...(!deck.keepOrder?{onShuffle:()=>{setOrderIds(shuffleStudyCards(deck.cards).map(card=>card.id));setShuffles(count=>count+1);}}:{})} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}/>;
   if (desktop && !test && !diagramPractice) return <>
     <DesktopDeckDetail deck={deck} snapshot={snapshot} scope={scope} scopes={scopes} count={cards.length} setScope={setScopeKey}
       close={close} onFlip={()=>setFlipStarted(true)} onTest={()=>setTestMenu(true)} onInsights={()=>setInsights(true)}
