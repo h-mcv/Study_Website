@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useCallback,useState} from 'react';
 import {Button} from '../../ui/controls';
 import {MaterialQuestionActivity} from '../learning/MaterialQuestionActivity';
 import {materialQuestionEligible,readStudyMaterials,type Material,type SourceQuestion} from '../learning/study-materials';
@@ -7,10 +7,16 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import type {SavePlanner} from '../planner/PlannerWorkspace';
 
+function PaperQuestion({onWarning,...props}:Parameters<typeof MaterialQuestionActivity>[0]&{onWarning:(id:string,warning:string|undefined)=>void}){
+ const id=props.question?.id??'';
+ const onExitWarning=useCallback((warning:string|undefined)=>onWarning(id,warning),[id,onWarning]);
+ return <MaterialQuestionActivity {...props} onExitWarning={onExitWarning}/>;
+}
 function PaperAttempt({material,questions,subjectName,request,save,snapshot,onClose}:{material:Material;questions:SourceQuestion[];subjectName:string;request?:ReturnType<typeof createStudyAiJson>|undefined;save?:SavePlanner|undefined;snapshot:LegacyStudySnapshot;onClose:()=>void}){
  const [index,setIndex]=useState(0),[visited,setVisited]=useState([0]),[sessionId]=useState(()=>crypto.randomUUID());
  const [warnings,setWarnings]=useState<Record<string,string>>({});
  const coverage=readClassCoverage(snapshot);
+ const warningChange=useCallback((id:string,warning:string|undefined)=>setWarnings(old=>{if(old[id]===warning)return old;const next={...old};if(warning)next[id]=warning;else delete next[id];return next;}),[]);
  function go(n:number){if(n<0||n>=questions.length)return;setIndex(n);setVisited(old=>old.includes(n)?old:[...old,n]);}
  function close(){if(Object.keys(warnings).length&&!window.confirm('Some answers or feedback have not been saved. Close this practice paper anyway?'))return;onClose();}
  const marks=questions.reduce((sum,q)=>sum+(q.maxMarks??0),0);
@@ -22,7 +28,7 @@ function PaperAttempt({material,questions,subjectName,request,save,snapshot,onCl
   <div className="row" style={{flexWrap:'wrap'}} aria-label="Paper questions">{questions.map((q,i)=><Button key={q.id} variant={index===i?'primary':'outline'} onClick={()=>go(i)}>{i+1}{latest.has(q.id)?' ✓':''}</Button>)}</div>
   {questions.map((q,i)=>visited.includes(i)&&<div key={q.id} hidden={i!==index}>
    <p className="muted">{q.reference} · Question {i+1} of {questions.length}</p>
-   <MaterialQuestionActivity question={q} subjectName={subjectName} request={request} save={materialQuestionEligible(q,material,coverage)?save:undefined} sessionId={sessionId} onExitWarning={warning=>setWarnings(old=>{if(old[q.id]===warning)return old;const next={...old};if(warning)next[q.id]=warning;else delete next[q.id];return next;})}/>
+   <PaperQuestion question={q} subjectName={subjectName} request={request} save={materialQuestionEligible(q,material,coverage)?save:undefined} sessionId={sessionId} onWarning={warningChange}/>
   </div>)}
   <div className="row"><Button variant="outline" disabled={index===0} onClick={()=>go(index-1)}>Previous question</Button><Button disabled={index===questions.length-1} onClick={()=>go(index+1)}>Next question</Button></div>
   {latest.size>0&&<p role="status">{latest.size} of {questions.length} results saved · {Array.from(latest.values()).reduce((n,a)=>n+a.feedback.earned,0)}/{Array.from(latest.values()).reduce((n,a)=>n+a.feedback.max,0)} estimated marks on saved responses</p>}
