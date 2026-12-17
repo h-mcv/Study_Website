@@ -23,7 +23,7 @@ export function verifyEconomicsQuestions(ids:readonly number[]){
  if(ids.length===16&&ids.every((n,i)=>n===expected[i]))return [];
  return ['The paper does not contain exactly Questions 1–16 in order (10 short, 6 extended). Check the assessment structure.'];
 }
-export async function auditExamQuality(paperHtml:string,schemeHtml:string,source:Pick<PaperDocument,'cycle'|'subjectName'|'year'|'level'>,specData:string,signal:AbortSignal):Promise<ExamQualityAudit>{
+export async function auditExamQuality(paperHtml:string,schemeHtml:string,source:Pick<PaperDocument,'cycle'|'subjectName'|'year'|'level'>,specData:string,signal:AbortSignal,specIsText=false):Promise<ExamQualityAudit>{
  const template=economicsTemplate(source),warnings:string[]=[];
  const result:ExamQualityAudit={warnings,checked:0,matched:0,template:template?.name??null};
  // Inert HTML parsing; never execute or attach model output.
@@ -42,6 +42,10 @@ export async function auditExamQuality(paperHtml:string,schemeHtml:string,source
   if(missing.length)warnings.push('Missing curriculum evidence for question(s): '+missing.join(', ')+'.');
  }
  try{
+  if(specIsText){
+   const checked=verifyCurriculumQuotes(quotes,specData.replace(/\[Source page \d+ of \d+\]/g,'').replace(/\[No extractable text on this page; visual content or blank page not reproduced\.\]/g,''));
+   result.checked=checked.checked;result.matched=checked.matched;warnings.push(...checked.warnings);return result;
+  }
   const bytes=Uint8Array.from(atob(specData),c=>c.charCodeAt(0));
   const pdf=await openPdfData(bytes,signal);
   let text='';
