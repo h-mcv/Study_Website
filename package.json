@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
+    "heic-to": "1.6.7",
     "katex": "0.19.1",
     "mathlive": "0.111.4",
     "react": "19.2.7",

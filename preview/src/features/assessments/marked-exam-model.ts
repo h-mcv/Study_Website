@@ -13,8 +13,13 @@ export function decodeMarkedExamPage(value:unknown):MarkedExamQuestion[]|undefin
  if(!isRecord(value)||!Array.isArray(value.questions)||value.questions.length>16)return;
  const result:MarkedExamQuestion[]=[];
  for(const q of value.questions){
-  if(!isRecord(q)||!text(q.reference,160)||!text(q.prompt,6000)||!text(q.workings,6000)||!text(q.solution,6000)||!text(q.topic,180)||!text(q.notes,500)||typeof q.uncertain!=='boolean'||!category(q.category)||!(q.maxMarks===null||mark(q.maxMarks,1))||!(q.teacherMarks===null||mark(q.teacherMarks,0)&&typeof q.maxMarks==='number'&&q.teacherMarks<=q.maxMarks))return;
-  result.push({reference:q.reference,prompt:q.prompt,workings:q.workings,solution:q.solution,topic:q.topic,maxMarks:q.maxMarks,teacherMarks:q.teacherMarks,category:q.category,notes:q.notes,uncertain:q.uncertain,sectionIds:[],covered:false});
+  if(!isRecord(q))return;
+  // Optional unknown values are often omitted or null in model replies. Never
+  // infer marks; preserve actual question text and flag incomplete rows for review.
+  const reference=q.reference??'',prompt=q.prompt??'',workings=q.workings??'',solution=q.solution??'',topic=q.topic??'',notes=q.notes??'',maxMarks=q.maxMarks??null,teacherMarks=q.teacherMarks??null,reason=q.category??'unknown';
+  const uncertain=q.uncertain??true;
+  if(!text(reference,160)||!text(prompt,6000)||!text(workings,6000)||!text(solution,6000)||!text(topic,180)||!text(notes,500)||typeof uncertain!=='boolean'||!category(reason)||!(maxMarks===null||mark(maxMarks,1))||!(teacherMarks===null||mark(teacherMarks,0)&&typeof maxMarks==='number'&&teacherMarks<=maxMarks))return;
+  result.push({reference,prompt,workings,solution,topic,maxMarks,teacherMarks,category:reason,notes,uncertain:uncertain||!reference.trim()||!prompt.trim()||maxMarks===null,sectionIds:[],covered:false});
  }
  return result;
 }

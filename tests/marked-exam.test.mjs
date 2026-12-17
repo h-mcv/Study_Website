@@ -34,3 +34,18 @@ test('AI extraction rejects impossible marks and invalid categories',()=>{
  assert.equal(decodeMarkedExamPage({questions:[{...question,category:'made-up'}]}),undefined);
  const decoded=decodeMarkedExamPage({questions:[question]});assert.equal(decoded[0].covered,false);assert.deepEqual(decoded[0].sectionIds,[]);
 });
+
+ test('upload identification works for missing and incorrect MIME metadata',async()=>{
+ const {detectExamAttachment,examAttachmentAccept}=await import('../preview/src/features/assessments/exam-attachment-format.ts');
+ assert.equal(await detectExamAttachment(new File(['%PDF-1.7\n'], 'paper.PDF',{type:'application/octet-stream'})),'pdf');
+ const fixture=await import('node:fs/promises').then(fs=>fs.readFile(new URL('./fixtures/exam-photo.heic.base64',import.meta.url),'utf8'));
+ assert.equal(await detectExamAttachment(new File([Buffer.from(fixture,'base64')],'IMG_001.HEIC',{type:''})),'heic');
+ assert.equal(await detectExamAttachment(new File([Buffer.from(fixture,'base64')],'photo.dat',{type:'application/octet-stream'})),'heic');
+ assert.equal(await detectExamAttachment(new File(['unknown'],'paper.docx')) ,null);
+ assert.ok(examAttachmentAccept.includes('.heic'));assert.ok(examAttachmentAccept.includes('.heif'));
+ });
+ test('missing AI optional fields retain question text without inventing teacher marks',()=>{
+ const rows=decodeMarkedExamPage({questions:[{reference:'Q1',prompt:'Explain demand',maxMarks:10}]});
+ assert.equal(rows[0].prompt,'Explain demand');assert.equal(rows[0].teacherMarks,null);assert.equal(rows[0].category,'unknown');assert.equal(rows[0].uncertain,true);
+ assert.equal(decodeMarkedExamPage({questions:[{reference:'Q1',prompt:'Explain demand',maxMarks:10,teacherMarks:11}]}),undefined);
+ });
