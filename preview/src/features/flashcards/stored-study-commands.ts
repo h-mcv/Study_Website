@@ -4,7 +4,7 @@ import { sameStudyData } from '../../data/study-recovery.ts';
 import { readStudyDecks, type StudyCard, type MixedRecallRef } from './backup-decks.ts';
 import { deckSyncStamp } from './flashcard-commands.ts';
 import { isWritableQuestion } from './review-checkpoint.ts';
-import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
+import { buildQuestionIndex,readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { recordFlashcardReview } from './review-outcome.ts';
 import { curriculumBinding } from '../learning/curriculum-binding.ts';
 import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam-prep-history.ts';
@@ -22,6 +22,7 @@ import { validStudentBoard,readDiagramTask } from './stored-diagram-task.ts';
 
 type Cursor = { sessionId: string; questionId: string; responseMs?:number };
 export type StoredStudyCommand =
+  | {kind:'start-saved-question';sessionId:string;deckId:string;subjectId:string;questionId:string}
   | { kind: 'start'; sessionId: string; deckId: string; cardIds: string[] }
   | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
@@ -105,6 +106,15 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   const { learning, saved, history, sessions } = existing;
   const now = Date.now();
 
+  if(command.kind==='start-saved-question'){
+    if(!/^[a-f0-9-]{36}$/.test(command.sessionId)||saved.length>=20||[learning.activeSession,...saved,...sessions].some(row=>isRecord(row)&&row.id===command.sessionId))return {error:'Cannot start this saved question.'};
+    const library=readStudyDecks(snapshot),deck=library.status==='ready'?library.decks.find(d=>d.id===command.deckId&&d.subjectId===command.subjectId):undefined;
+    const raw=decks.find(d=>isRecord(d)&&d.id===command.deckId);
+    const q=buildQuestionIndex(snapshot).questions.get(command.questionId);
+    if(!deck||!q||!isRecord(raw)||!isRecord(raw.aiQuiz)||!Array.isArray(raw.aiQuiz.questions)||!raw.aiQuiz.questions.includes(q)||!studyQuestion(q,snapshot)||!isWritableQuestion(q))return {error:'The original Smart Test question is unavailable or has changed.'};
+    const session={id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:[command.deckId],scopeKind:'deck',scopeLabel:deck.topic||'Saved question',typeMode:'mixed',status:'paused',stage:'first-pass',round:1,nativeSingleReattempt:true,startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,queueIds:[q.id],retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null};
+    return {snapshot:{...snapshot,flashcardLearning:{...learning,savedSessions:[...saved,session],reviewHistory:history,sessions:[...sessions.slice(-99),session]}}};
+  }
   if(command.kind==='start-bank'){
     if(command.localRecall===true&&(command.mode!=='mixed'||command.aiFeed===true||command.guidedReview===true)||!/^[a-f0-9-]{36}$/.test(command.sessionId)||!bankMode(command.mode)||!Array.isArray(command.deckIds)||!command.deckIds.length||saved.length>=20||
       [learning.activeSession,...saved,...sessions].some(row=>isRecord(row)&&row.id===command.sessionId))return {error:'Cannot start this saved review.'};
@@ -297,7 +307,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
-          ...(!outcome.session.currentResult.correct && !isAiAdaptiveReview(entry.raw,entry.queue) ? [entry.current.id] : [])])]
+          ...(entry.raw.nativeSingleReattempt!==true && !outcome.session.currentResult.correct && !isAiAdaptiveReview(entry.raw,entry.queue) ? [entry.current.id] : [])])]
       };
       nextHistory = outcome.history;
       // The legacy adaptive test records the first resolved source deck as exam-preparation evidence.
@@ -309,7 +319,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         let answer=typeof entry.current.answer==='string'?entry.current.answer:'';
         if(entry.current.type==='timeline'){try{const items:unknown=JSON.parse(answer);if(Array.isArray(items)&&items.every(item=>typeof item==='string'))answer=items.join(' → ');}catch{/* retain the original answer */}}
         if(entry.current.type==='diagram_label'&&isRecord(entry.current.taskData)&&Array.isArray(entry.current.taskData.labelTargets))answer=entry.current.taskData.labelTargets.flatMap((item,index)=>isRecord(item)&&typeof item.label==='string'?[`${index+1}. ${item.label}`]:[]).join('\n');
-        const evidence=recordPrepEvidence(snapshot,{subject:subject.key,topic:source.topic.trim().slice(0,150),year:defaultPrepYear(snapshot),score:outcome.question.lastScore,source:'flashcard',prompt:entry.current.question.trim().slice(0,3000),answer:answer.slice(0,3000),type:entry.current.type==='definition'?'recall':'other',mistake:outcome.question.lastScore<passingReviewScore},now);
+        const evidence=recordPrepEvidence(snapshot,{subject:subject.key,topic:source.topic.trim().slice(0,150),year:defaultPrepYear(snapshot),score:outcome.question.lastScore,source:'flashcard',smartQuestionId:entry.current.id,prompt:entry.current.question.trim().slice(0,3000),answer:answer.slice(0,3000),type:entry.current.type==='definition'?'recall':'other',mistake:outcome.question.lastScore<passingReviewScore},now);
         // A damaged optional history must not destroy an otherwise valid flashcard grade.
         if('snapshot' in evidence)captured=evidence.snapshot;
       }
