@@ -41,8 +41,9 @@ export function DesktopDeckDetail({deck, snapshot, scopes, scope, count, setScop
   onInsights: () => void; onTutor?: (() => void) | undefined; onDiagram?: (() => void) | undefined;
 }) {
   const actions = useContext(DesktopFlashcardContext);
-  const writable = actions ? editableFlashcardDecks(snapshot).find(row => row.raw.id === deck.id) : undefined;
-  const complete = !!writable && !actions!.offline && !writable.raw.communitySig &&
+  const writable = actions ? editableFlashcardDecks(snapshot,!actions.offline).find(row => row.raw.id === deck.id) : undefined;
+  const complete = !!writable && !actions!.offline && writable.cards.every(card=>card.status==='identified');
+  const deletable = complete && writable!.raw.isPrivate===true && !writable!.raw.communitySig &&
     !(Array.isArray(snapshot.settings.communityPublishedIds) && snapshot.settings.communityPublishedIds.includes(deck.id));
   const raw = (Array.isArray(snapshot.flashcardDecks) ? snapshot.flashcardDecks : []).find(row => isRecord(row) && row.id === deck.id);
   const privateDeck = isRecord(raw) && raw.isPrivate === true;
@@ -50,7 +51,7 @@ export function DesktopDeckDetail({deck, snapshot, scopes, scope, count, setScop
   const folderId = folders.find(folder => folder.deckIds.includes(deck.id))?.id ?? '';
   const statistic = desktopDeckStatistics(snapshot, deck.id, Date.now());
   const sections = deck.sections;
-  const save = (command: FlashcardCommand) => actions?.save(actions.revision, current => applyFlashcardCommand(current, command));
+  const save = (command: FlashcardCommand) => actions?.save(actions.revision, current => applyFlashcardCommand(current, command,!actions.offline));
   const open = (request: DeckEditorRequest) => actions?.openEditor({...request, deckId: deck.id});
   const confirm = (message: string, command: FlashcardCommand) => {
     if (window.confirm(message)) void save(command);
@@ -101,7 +102,9 @@ export function DesktopDeckDetail({deck, snapshot, scopes, scope, count, setScop
       <div className="row fc-study-actions">
         <NativeButton type="button" className="button primary" disabled={!count} onClick={onFlip}>👀 Flip through</NativeButton>
         <NativeButton type="button" className="button primary" disabled={!count} onClick={onTest}>🧠 Test yourself</NativeButton>
+        <NativeButton type="button" className="button ghost" disabled={!complete} onClick={() => open({kind:'manual',manualMode:'edit'})}>✏️ Edit deck</NativeButton>
       </div>
+      {!complete&&<p className="small" role="status">{actions?.offline?'Reconnect to edit the whole deck.':'This deck needs complete saved card data before bulk editing.'}</p>}
       <div className="fc-secbar">
         {!!sections.length && <><span className="small">Study:</span><NativeSelect value={scope.key} aria-label="Study" style={{maxWidth:260}} onChange={event => setScope(event.currentTarget.value)}>{scopes.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}</NativeSelect>
           {scope.sectionId && <span className="pill neutral">{count} card{count === 1 ? '' : 's'} in scope</span>}</>}
@@ -110,12 +113,11 @@ export function DesktopDeckDetail({deck, snapshot, scopes, scope, count, setScop
         <NativeButton type="button" className="button ghost" disabled={!writable} onClick={() => sectionName()}>+ Add section</NativeButton>
       </div>
       <details className="fc-more-actions"><summary>Deck options</summary><div className="fc-more-actions-inner">
-        <NativeButton type="button" className="button ghost" disabled={!complete} onClick={() => open({kind:'manual',manualMode:'edit'})}>✏️ Edit deck</NativeButton>
-        <NativeButton type="button" className="button ghost" disabled={!writable} onClick={() => actions?.openCreation(deck.subjectId ?? '', deck.id)}>+ Add cards</NativeButton>
+        <NativeButton type="button" className="button ghost" disabled={!writable} onClick={() => deletable ? actions?.openCreation(deck.subjectId ?? '', deck.id) : open({kind:'card'})}>+ Add cards</NativeButton>
         <NativeButton type="button" className="button ghost" disabled={!complete} onClick={() => open({kind:'diagram'})}>{deck.diagram?.points.length ? '🖼 Edit diagram' : '🖼 Add diagram'}</NativeButton>
         <NativeButton type="button" className="button ghost" disabled={!actions?.share} onClick={() => actions?.share?.(deck.id)}>🔗 Share</NativeButton>
         <NativeButton type="button" className="button ghost" disabled={!onTutor} onClick={onTutor}>💬 Ask Sparky</NativeButton>
-        <NativeButton type="button" className="button ghost danger" disabled={!complete} onClick={() => confirm('Delete this private deck and all its cards? Its existing study history will be retained.',{kind:'delete-deck', deckId:deck.id})}>Delete deck</NativeButton>
+        <NativeButton type="button" className="button ghost danger" disabled={!deletable} onClick={() => confirm('Delete this private deck and all its cards? Its existing study history will be retained.',{kind:'delete-deck', deckId:deck.id})}>Delete deck</NativeButton>
         {onDiagram && <NativeButton type="button" className="button ghost" onClick={onDiagram}>Study diagram labels</NativeButton>}
       </div></details>
       {!!folders.length && <label className="row fc-folder-select"><span className="small">Folder:</span><NativeSelect value={folderId} disabled={!actions || actions.offline} onChange={event => {

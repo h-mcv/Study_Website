@@ -70,7 +70,9 @@ export function readManualSections(raw:string):ManualSection[]|null{
  try{const rows:unknown=JSON.parse(raw);return validManualSections(rows)?rows:null;}catch{return null;}
 }
 export type ManualDeckEdit={remove:readonly string[]; topic:string; subjectId:string};
-export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows:readonly ManualRow[],edit?:ManualDeckEdit,newSections:readonly ManualSection[]=[],owner?:string):{snapshot:LegacyStudySnapshot}|{error:string}{
+export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows:readonly ManualRow[],edit?:ManualDeckEdit,newSections:readonly ManualSection[]=[],owner?:string,ownedDesktop=false):{snapshot:LegacyStudySnapshot}|{error:string}{
+ const editable=(state:LegacyStudySnapshot)=>editableFlashcardDecks(state,ownedDesktop);
+ const apply=(state:LegacyStudySnapshot,command:Parameters<typeof applyFlashcardCommand>[1])=>applyFlashcardCommand(state,command,ownedDesktop);
  const checked=readManualRows(JSON.stringify(rows));
  if(!checked?.length)return {error:'Enter up to 100 complete card rows.'};
  for(const [index,row] of checked.entries()){
@@ -85,8 +87,8 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
  let editedIds=new Set<string>();
  if('deckId' in target){
   deckId=target.deckId;
-  const deck=editableFlashcardDecks(snapshot).find(d=>d.raw.id===deckId);
-  if(!deck||deck.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deckId)||deck.cards.some(c=>c.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
+  const deck=editable(snapshot).find(d=>d.raw.id===deckId);
+  if(!deck||(!ownedDesktop&&(deck.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deckId)))||deck.cards.some(c=>c.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
   if (edit) {
    positions=deck.cards.flatMap(card=>card.status==='identified'?[card.raw]:[]);
    const present=new Set(checked.flatMap(row=>row.cardId?[row.cardId]:[]));
@@ -96,16 +98,16 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
    }).map(raw=>String(raw.id)));
    if (new Set(edit.remove).size!==edit.remove.length || edit.remove.some(id=>!editedIds.has(id)||present.has(id)) ||
     [...editedIds].some(id=>!present.has(id)&&!edit.remove.includes(id))) return {error:'The deck cards changed. Reopen the editor before saving.'};
-   const renamed=applyFlashcardCommand(next,{kind:'rename-deck',deckId,topic:edit.topic});
+   const renamed=apply(next,{kind:'rename-deck',deckId,topic:edit.topic});
    if('error' in renamed)return renamed;
    next=renamed.snapshot;
    if(edit.subjectId!==deck.raw.subjectId){
-    const moved=applyFlashcardCommand(next,{kind:'move-deck-subject',deckId,subjectId:edit.subjectId});
+    const moved=apply(next,{kind:'move-deck-subject',deckId,subjectId:edit.subjectId});
     if('error' in moved)return moved;
     next=moved.snapshot;
    }
    for (const cardId of edit.remove) {
-    const deleted=applyFlashcardCommand(next,{kind:'delete-card',deckId,cardId});
+    const deleted=apply(next,{kind:'delete-card',deckId,cardId});
     if('error' in deleted)return deleted;
     next=deleted.snapshot;
    }
@@ -114,7 +116,7 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
  }else{
   if(!folderSubjects(snapshot).some(s=>s.id===target.subjectId)||checked.some(r=>r.cardId))return {error:'Choose an active subject and new cards.'};
   const first=checked[0]!;
-  const created=applyFlashcardCommand(snapshot,{kind:'create-deck',subjectId:target.subjectId,topic:target.topic,front:first.front,back:first.back,fields:manualFields(first)});
+  const created=apply(snapshot,{kind:'create-deck',subjectId:target.subjectId,topic:target.topic,front:first.front,back:first.back,fields:manualFields(first)});
   if('error' in created)return created;
   next=created.snapshot;
   const decks=next.flashcardDecks;
@@ -124,17 +126,17 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
  }
  const newSectionIds=new Map<string,string>();
  for(const section of newSections){
-  const added=applyFlashcardCommand(next,{kind:'save-section',deckId,name:section.name});
+  const added=apply(next,{kind:'save-section',deckId,name:section.name});
   if('error' in added)return added;
   next=added.snapshot;
-  const deck=editableFlashcardDecks(next).find(entry=>entry.raw.id===deckId);
+  const deck=editable(next).find(entry=>entry.raw.id===deckId);
   const stored=Array.isArray(deck?.raw.sections)?deck.raw.sections.at(-1):undefined;
   if(!isRecord(stored)||typeof stored.id!=='string')return {error:'The added section could not be identified.'};
   newSectionIds.set(section.id,stored.id);
  }
  function place(cardId:string,row:ManualRow){
   if(row.sectionId===undefined)return null;
-  const deck=editableFlashcardDecks(next).find(entry=>entry.raw.id===deckId);
+  const deck=editable(next).find(entry=>entry.raw.id===deckId);
   const card=deck?.cards.find(entry=>entry.status==='identified'&&entry.raw.id===cardId);
   const saved=card?.status==='identified'?card.raw:null;
   const sectionId=newSectionIds.get(row.sectionId)??row.sectionId;
@@ -142,25 +144,25 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
   // Older drafts had no subsection field. Keep the saved subsection while the parent remains the same.
   const subId=row.subId??(currentSection===sectionId&&typeof currentSub==='string'?currentSub:'');
   if(sectionId===currentSection&&subId===currentSub)return null;
-  const result=applyFlashcardCommand(next,{kind:'place-card',deckId,cardId,placement:{sectionId,subId}});
+  const result=apply(next,{kind:'place-card',deckId,cardId,placement:{sectionId,subId}});
   if('error' in result)return result;
   next=result.snapshot;
   return null;
  }
  if(!('deckId' in target)&&checked[0]?.sectionId){
-  const card=editableFlashcardDecks(next).find(entry=>entry.raw.id===deckId)?.cards[0];
+  const card=editable(next).find(entry=>entry.raw.id===deckId)?.cards[0];
   if(card?.status!=='identified')return {error:'The first card could not be identified.'};
   const failed=place(card.raw.id,checked[0]);if(failed)return failed;
  }
  // Build all changes in memory. A failed row returns no snapshot; only the caller's single revision-guarded save persists the batch.
  for(const row of remaining){
-  if(row.cardId){order.push(row.cardId);const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&old?.status==='identified'&&row.format==='music-extract'&&unchangedExtract(row,old.raw,f,owner)){const failed=place(row.cardId,row);if(failed)return failed;continue;}if(f&&row.format!=='music-extract'&&(row.format==='music-set-work'?f.piece===row.front&&f.composer===(row.composer??'')&&(f.sourceNotes??'')===(row.sourceNotes??''):f.front===row.front)&&f.back===row.back&&f.ordered===row.ordered&&!row.additions?.length&&row.boardShapes===undefined){const failed=place(row.cardId,row);if(failed)return failed;continue;}}
-  if(row.cardId){const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f?.format==='term'&&(f.accepted||f.numericValue||f.algebraExpression||f.workingRows||f.mathTemplate))return {error:'Edit the answer-checking criteria of this card individually before changing its prompt or answer.'};}
-  const result=applyFlashcardCommand(next,{kind:'save-card',deckId,front:row.front,back:row.back,fields:manualFields(row),...(row.cardId?{cardId:row.cardId}:{})});
+  if(row.cardId){order.push(row.cardId);const old=editable(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&old?.status==='identified'&&row.format==='music-extract'&&unchangedExtract(row,old.raw,f,owner)){const failed=place(row.cardId,row);if(failed)return failed;continue;}if(f&&row.format!=='music-extract'&&(row.format==='music-set-work'?f.piece===row.front&&f.composer===(row.composer??'')&&(f.sourceNotes??'')===(row.sourceNotes??''):f.front===row.front)&&f.back===row.back&&f.ordered===row.ordered&&!row.additions?.length&&row.boardShapes===undefined){const failed=place(row.cardId,row);if(failed)return failed;continue;}}
+  if(row.cardId){const old=editable(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f?.format==='term'&&(f.accepted||f.numericValue||f.algebraExpression||f.workingRows||f.mathTemplate))return {error:'Edit the answer-checking criteria of this card individually before changing its prompt or answer.'};}
+  const result=apply(next,{kind:'save-card',deckId,front:row.front,back:row.back,fields:manualFields(row),...(row.cardId?{cardId:row.cardId}:{})});
   if('error' in result)return result;next=result.snapshot;
   if(row.cardId){const failed=place(row.cardId,row);if(failed)return failed;}
   if((edit||row.sectionId) && !row.cardId){
-   const deck=editableFlashcardDecks(next).find(d=>d.raw.id===deckId);
+   const deck=editable(next).find(d=>d.raw.id===deckId);
    const added=deck?.cards.at(-1);
    if(added?.status!=='identified')return {error:'The inserted card could not be identified.'};
    order.push(added.raw.id);
@@ -168,7 +170,7 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
   }
  }
  if(edit){
-  const deck=editableFlashcardDecks(next).find(d=>d.raw.id===deckId);
+  const deck=editable(next).find(d=>d.raw.id===deckId);
   const collection=Array.isArray(next.flashcardDecks)?next.flashcardDecks:[];
   if(!deck)return {error:'The edited deck is unavailable.'};
   const cardsById=new Map(deck.cards.flatMap(card=>card.status==='identified'?[[card.raw.id,card.raw] as const]:[]));

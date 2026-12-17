@@ -265,7 +265,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   snapshot: LegacyStudySnapshot; revision: string; save: SaveAccountChange; offline?: boolean;
   uploadRecording?: UploadRecording | undefined;guard?:DraftGuard|undefined;draftOwner?:string;draftBrand?:'lc'|'jc';aiRequest?:ReturnType<typeof createStudyAiJson>;onGeneratedPendingChange?:((pending:boolean)=>void)|undefined;desktop?:DeckEditorRequest|null|undefined;onClose?:()=>void;analyseMusic?:AnalyseMusic;readRecording?:ReadRecording;
 }) {
-  const decks = editableFlashcardDecks(snapshot);
+  const ownedDesktop = desktop !== undefined && !offline && !guard;
+  const decks = editableFlashcardDecks(snapshot,ownedDesktop);
   const [deckId, setDeckId] = useState(desktop?.deckId ?? '');
   const dragging=useRef<{deckId:string;cardId:string;revision:string}|null>(null);
   const [dragOver,setDragOver]=useState<string|null>(null);
@@ -356,7 +357,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     ?.find(item => item.id === editor?.sectionId);
   const placement = Math.max(0, choices.findIndex(entry =>
     entry.sectionId === card?.raw.secId && entry.subId === (card.raw.subId ?? '')));
-  const submit = (baseline: string, command: FlashcardCommand) => save(baseline, current => applyFlashcardCommand(current, command));
+  const submit = (baseline: string, command: FlashcardCommand) => save(baseline, current => applyFlashcardCommand(current, command,ownedDesktop));
   function resumable(draft:SavedEditorDraft){
     if(draft.editor.revision!==revision)return false;
     if(draft.editor.kind==='new')return true;
@@ -365,7 +366,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     const target=decks.find(item=>item.raw.id===draft.deckId);
     if(!target||editorDeckStamp(target.raw)!==draft.deckStamp)return false;
     const requiresOnline=draft.editor.kind==='quizlet'||draft.editor.kind==='move-deck'||draft.editor.kind==='manual'&&draft.editor.manualMode!=='create';
-    if((requiresOnline&&(offline||guard))||((requiresOnline||draft.editor.kind==='manual')&&(
+    if((requiresOnline&&(offline||guard))||(!ownedDesktop&&(requiresOnline||draft.editor.kind==='manual')&&(
       target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)
     )))return false;
     if(draft.editor.kind==='diagram'&&(guard||offline||!readDeckDiagram(target.raw.diagram)))return false;
@@ -546,7 +547,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
        return c.fields&&manualFormats.includes(c.fields.format as ManualFormat)&&(c.fields.format!=='music-extract'||extract)&&(editor.manualMode==='edit'||!['graph','music-set-work','music-extract'].includes(c.fields.format))?[{cardId:c.raw.id,format:c.fields.format as ManualFormat,front:c.fields.format==='music-set-work'?c.fields.piece:c.fields.front,back:c.fields.back,ordered:c.fields.ordered,...(extract?{extract,composer:c.fields.composer}:{}),...(c.fields.format==='music-set-work'?{composer:c.fields.composer,sourceNotes:c.fields.sourceNotes??''}:{}),...(c.fields.format==='graph'&&isRecord(c.raw.data)?{originalBoard:c.raw.data.board}:{}),...(typeof c.raw.secId==='string'?{sectionId:c.raw.secId}:{}) ,...(typeof c.raw.subId==='string'?{subId:c.raw.subId}:{})}]:[];}):[]} newDeck={editor.kind==='manual-new'?{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId,topics:creationTopics,existing:!!matching.deck,conflict:matching.error}:undefined} targetSections={matching.deck?readDeckSections(matching.deck.raw.sections):sections} legacyMode={editor.manualMode} editDeck={editor.kind==='manual'&&editor.manualMode==='edit'&&deck?{subjectId:String(deck.raw.subjectId??''),topic:String(deck.raw.topic??''),subjects:folderSubjects(snapshot),sections}:undefined} busy={submission.busy} stale={editor.revision!==revision||offline&&editor.manualMode!=='create'} save={async(rows,destination,edit,sections)=>{if((!offline||editor.manualMode==='create'&&!edit)&&await submission.run(()=>save(editor.revision,current=>{
         const target=creation&&destination?privateCreationDeck(current,destination):{};
         if(target.error)return {error:target.error};
-        return applyManualBatch(current,target.deck?{deckId:target.deck.raw.id}:destination??{deckId},rows,edit,sections,draftOwner);
+        return applyManualBatch(current,target.deck?{deckId:target.deck.raw.id}:destination??{deckId},rows,edit,sections,draftOwner,ownedDesktop);
        }))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='quizlet-new'&&<QuizletImport restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices.slice(0,1)} newDeck={{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId}} busy={submission.busy} save={async(cards,_index,destination)=>{if(!destination)return false;if(await submission.run(()=>importDestination(editor.revision,destination,cards))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='quizlet'&&deck&&<QuizletImport key={deckId} restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices} busy={submission.busy} save={async(cards,index)=>{const selected=choices[index];if(!selected)return false;if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards,placement:{sectionId:selected.sectionId,subId:selected.subId}}))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
@@ -569,7 +570,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
                   ...(chosen ? { placement: { sectionId: chosen.sectionId, subId: chosen.subId } } : {}) };
             if(!additional.length)return submit(editor.revision,command);
             return save(editor.revision,current=>{
-              const first=applyFlashcardCommand(current,command);
+              const first=applyFlashcardCommand(current,command,ownedDesktop);
               if('error' in first)return first;
               let next=first.snapshot;
               const created=command.kind==='create-deck'&&Array.isArray(next.flashcardDecks)?next.flashcardDecks.at(-1):null;
@@ -578,7 +579,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
               if(!destination)return {error:'The recording deck is unavailable.'};
               for(const values of additional){
                 const result=applyFlashcardCommand(next,{kind:'save-card',deckId:destination,front:values.front,back:values.back,fields:values,
-                  ...(place?{placement:{sectionId:place.sectionId,subId:place.subId}}:{})});
+                  ...(place?{placement:{sectionId:place.sectionId,subId:place.subId}}:{})},ownedDesktop);
                 if('error' in result)return result;
                 next=result.snapshot;
               }
