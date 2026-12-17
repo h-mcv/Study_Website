@@ -120,3 +120,9 @@ test('oversized input, unsupported formats and aborted calls never dispatch', as
   assert.deepEqual(await client.grade(checkpoint), { status: 'invalid-request' });
   assert.equal(client.requests.length, 0);
 });
+
+test('reasoning parts do not corrupt the final JSON response',async()=>{
+ const client=setup(async()=>({data:{candidates:[{content:{parts:[{thought:true,text:'Internal draft, not JSON'},{text:JSON.stringify(success)}]}}]},error:null}));
+ const {checkpoint}=client.checkpoints.prepare('legacy-session');
+ assert.deepEqual(await client.grade(checkpoint),{status:'ready',value:success});
+});
