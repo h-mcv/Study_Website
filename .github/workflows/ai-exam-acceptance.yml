@@ -35,7 +35,8 @@ jobs:
       - run: npm ci
       - run: bash scripts/install-ci-chromium.sh
       - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
-      - run: node tests/browser/whole-exam-acceptance.mjs
+      - name: Verify actual public reference extraction and local PDF acceptance (no AI requests)
+        run: node tests/browser/whole-exam-acceptance.mjs --compact-public
       - uses: actions/upload-artifact@v4
         if: always()
         with:
