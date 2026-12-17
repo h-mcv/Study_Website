@@ -10,7 +10,7 @@ import type {SavePlanner} from '../planner/PlannerWorkspace';
 import {readStudyMaterials} from '../learning/study-materials';
 import {markedExamCategories,type MarkedExamInput,type MarkedExamQuestion} from './marked-exam-model';
 import {examAttachmentAccept} from './exam-attachment-format';
-import {analyseMarkedExam,prepareMarkedExam,type PreparedExam} from './marked-exam-processing';
+import {analyseMarkedExam,prepareMarkedExam,type PreparedExam,type ExamAnalysisStage} from './marked-exam-processing';
 import './marked-exam.css';
 type Row=MarkedExamQuestion&{id:string;page:number;include:boolean};
 const makeRow=(row:MarkedExamQuestion,page:number):Row=>({...row,reference:('Page '+page+' · '+row.reference).slice(0,200),id:crypto.randomUUID(),page,include:!!row.prompt.trim()});
@@ -20,7 +20,8 @@ const sample:MarkedExamQuestion[]=[
 ];
 export function MarkedExamUpload({snapshot,save,request,demo,disabled,onPendingChange,context,savePractice}:{context?:{examId:string;subjectId:string;title:string};snapshot:LegacyStudySnapshot;savePractice?:SavePlanner|undefined;save:(input:MarkedExamInput)=>Promise<boolean>;request?:ReturnType<typeof createStudyAiJson>|undefined;demo:boolean;disabled:boolean;onPendingChange:(pending:boolean)=>void}){
  const [open,setOpen]=useState(false),[subject,setSubject]=useState(context?.subjectId??''),[title,setTitle]=useState(context?.title??''),[files,setFiles]=useState<File[]>([]),[prepared,setPrepared]=useState<PreparedExam|null>(null),[rows,setRows]=useState<Row[]>([]);
- const [authorised,setAuthorised]=useState(false),[reviewed,setReviewed]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[completed,setCompleted]=useState<number[]>([]),[failed,setFailed]=useState<number[]>([]),[example,setExample]=useState(false),[activePage,setActivePage]=useState<number|null>(null),[partialConfirmed,setPartialConfirmed]=useState(false);
+ const [authorised,setAuthorised]=useState(false),[reviewed,setReviewed]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[completed,setCompleted]=useState<number[]>([]),[failed,setFailed]=useState<number[]>([]),[example,setExample]=useState(false),[activePage,setActivePage]=useState<number|null>(null),[partialConfirmed,setPartialConfirmed]=useState(false),[stage,setStage]=useState<ExamAnalysisStage|null>(null),[stageStarted,setStageStarted]=useState(0),[stageElapsed,setStageElapsed]=useState(0);
+ useEffect(()=>{if(!busy||!stageStarted)return;const tick=()=>setStageElapsed(Math.max(0,Math.floor((Date.now()-stageStarted)/1000)));tick();const id=window.setInterval(tick,1000);return()=>window.clearInterval(id);},[busy,stageStarted]);
  const controller=useRef<AbortController|null>(null),pdfUrl=useRef<string|null>(null);
  const subjects=(Array.isArray(snapshot.subjects)?snapshot.subjects:[]).flatMap(s=>isRecord(s)&&typeof s.id==='string'&&typeof s.name==='string'&&s.active!==false?[{id:s.id,label:s.name}]:[]);
  const demoMath=subjects.find(s=>/^(maths|mathematics)$/i.test(s.label));
@@ -29,14 +30,14 @@ export function MarkedExamUpload({snapshot,save,request,demo,disabled,onPendingC
  const history=library?.materials.filter(m=>m.kind==='school-exam'&&(!context||m.edition==='assessment:'+context.examId&&m.subjectId===context.subjectId))??[];
  useEffect(()=>{onPendingChange(open);return()=>onPendingChange(false);},[open,onPendingChange]);
  useEffect(()=>()=>{controller.current?.abort();if(pdfUrl.current)URL.revokeObjectURL(pdfUrl.current);},[]);
- function resetDocument(){controller.current?.abort();if(pdfUrl.current)URL.revokeObjectURL(pdfUrl.current);pdfUrl.current=null;setPrepared(null);setRows([]);setCompleted([]);setFailed([]);setReviewed(false);setExample(false);setActivePage(null);setPartialConfirmed(false);}
+ function resetDocument(){controller.current?.abort();if(pdfUrl.current)URL.revokeObjectURL(pdfUrl.current);pdfUrl.current=null;setPrepared(null);setRows([]);setCompleted([]);setFailed([]);setReviewed(false);setExample(false);setActivePage(null);setPartialConfirmed(false);setStage(null);setStageStarted(0);setStageElapsed(0);}
  function reset(){resetDocument();setFiles([]);setSubject(context?.subjectId??'');setTitle(context?.title??'');setAuthorised(false);setMessage('');setOpen(false);}
  function changeRow(id:string,patch:Partial<Row>){setRows(old=>old.map(r=>r.id===id?{...r,...patch}:r));setReviewed(false);}
  function changeFiles(next:File[]){resetDocument();setFiles(next);setMessage('');}
  function move(index:number,delta:number){const next=files.slice(),other=index+delta;if(other<0||other>=next.length)return;[next[index],next[other]]=[next[other]!,next[index]!];changeFiles(next);}
  async function process(){
   if(!subject||!title.trim()||!authorised||!files.length||busy||controller.current)return;
-  const control=new AbortController();controller.current=control;setBusy(true);setMessage('');
+  const control=new AbortController();controller.current=control;setBusy(true);setMessage('');setStage(null);setStageStarted(Date.now());setStageElapsed(0);
   try{
    let document=prepared;
    if(!document){document=await prepareMarkedExam(files,control.signal);if(control.signal.aborted)return;setPrepared(document);pdfUrl.current=URL.createObjectURL(document.pdf);}
@@ -46,9 +47,9 @@ export function MarkedExamUpload({snapshot,save,request,demo,disabled,onPendingC
    await analyseMarkedExam(document,subjects.find(s=>s.id===subject)?.label??'',pages,request,control.signal,(page,result)=>{
     if(result.status==='ready'){setRows(old=>[...old.filter(r=>r.page!==page),...result.value.map(row=>makeRow(row,page))].sort((a,b)=>a.page-b.page));setCompleted(old=>[...new Set([...old,page])]);}
     else{setFailed(old=>[...new Set([...old,page])]);const reason=result.detail??(result.status==='invalid-response'?'AI returned an incomplete or unreadable result':result.status==='rate-limited'?'AI request limit reached':result.status==='blocked'?'Sign in again before continuing':result.status==='invalid-request'?'Page exceeded the request limit':'AI service unavailable');setMessage('Page '+page+': '+reason+'. Completed pages are retained. Retry remaining pages or review them manually.');}
-   },setActivePage);
+   },setActivePage,(page,nextStage)=>{setActivePage(page);setStage(nextStage);setStageStarted(Date.now());setStageElapsed(0);});
   }catch(e){setMessage(control.signal.aborted?'Analysis cancelled. Completed pages are retained.':e instanceof Error?e.message:'Exam processing unavailable.');}
-  finally{if(controller.current===control){controller.current=null;setBusy(false);setActivePage(null);}}
+  finally{if(controller.current===control){controller.current=null;setBusy(false);setActivePage(null);setStage(null);setStageStarted(0);}}
  }
  function loadSample(){if(!demoMath||context&&context.subjectId!==demoMath.id)return;resetDocument();setSubject(context?.subjectId??demoMath.id);setFiles([]);setTitle(context?.title??'Demo marked exam '+new Date().toLocaleDateString());setAuthorised(true);setExample(true);setRows(sample.map((row,i)=>makeRow(row,i+1)));setMessage('Fictional example only — no AI was called. Review and save to test the learning-engine connection.');}
  function addManual(){setRows(old=>[...old,makeRow({reference:'',prompt:'',workings:'',solution:'',topic:'',maxMarks:null,teacherMarks:null,category:'unknown',notes:'',uncertain:true,sectionIds:[],covered:false},prepared?.pageCount??1)]);setRows(old=>old.map((r,i)=>i===old.length-1?{...r,include:true}:r));setReviewed(false);}
@@ -69,7 +70,8 @@ export function MarkedExamUpload({snapshot,save,request,demo,disabled,onPendingC
    <Checkbox label="I may process this exam and have removed personal identifiers" checked={authorised} disabled={busy} onChange={v=>{setAuthorised(v);setReviewed(false);}}/>
    <p className="sl-help">PDFs are opened directly. JPEG, PNG, WebP and iPhone HEIC/HEIF photos are converted locally without cropping. {request?'AI analyses each page after you start, using PDF text where available as well as a page image. The original PDF is not saved to your account.':'The original document stays in your browser. Live AI is not available here.'} Up to 60 pages; a PDF can be up to 32 MB.</p>
    <div className="sl-row"><Button disabled={busy||!subject||!title.trim()||!authorised||!files.length||!!prepared&&!!request&&complete} onClick={()=>void process()}>{busy?(activePage?'Analysing page '+activePage+'…':'Preparing files…'):prepared&&request&&!complete?'Retry remaining pages':request?(pdfSelected?'Analyse PDF':'Combine and analyse exam'):'Prepare combined PDF'}</Button>{busy&&<Button variant="outline" disabled={!controller.current} onClick={()=>controller.current?.abort()}>Cancel processing</Button>}{demo&&<Button variant="outline" disabled={busy||!demoMath||!!context&&context.subjectId!==demoMath.id} onClick={loadSample}>Load sample analysis</Button>}</div>
-   {prepared&&<><p>{prepared.pageCount} pages prepared. {request&&completed.length+' of '+prepared.pageCount+' analysed.'} {activePage!==null&&'Processing page '+activePage+'…'} {failed.length>0&&'Failed pages: '+failed.join(', ')}</p>{pdfUrl.current&&<a href={pdfUrl.current} download="marked-exam.pdf">{pdfSelected?'Download original PDF':'Download combined exam PDF'}</a>}{request&&!complete&&<progress value={completed.length} max={prepared.pageCount} aria-label="Exam analysis progress"/>}</>}
+   {busy&&controller.current&&<div className="sl-marked-exam-status" role="status" aria-live="polite"><strong>{activePage!==null?'Page '+activePage+(prepared?' of '+prepared.pageCount:'')+' · ':''}{stage??'Preparing uploaded files'}</strong><span>{stageElapsed}s elapsed{stage==='AI extracting questions'||stage==='Retrying incomplete AI response'?' · Waiting for AI response':''}</span></div>}
+   {prepared&&<><p>{prepared.pageCount} pages prepared. {request&&completed.length+' of '+prepared.pageCount+' analysed.'} {failed.length>0&&'Failed pages: '+failed.join(', ')}</p>{pdfUrl.current&&<a href={pdfUrl.current} download="marked-exam.pdf">{pdfSelected?'Download original PDF':'Download combined exam PDF'}</a>}{request&&!complete&&<progress value={completed.length} max={prepared.pageCount} aria-label="Exam analysis progress"/>}</>}
    {(rows.length>0||prepared)&&<div className="sl-stack"><h4>Review extracted questions</h4>{prepared&&request&&!complete&&!busy&&<Checkbox label="Continue with manual review of unanalysed pages (I will add missing questions myself)" checked={partialConfirmed} onChange={v=>{setPartialConfirmed(v);setReviewed(false);}}/>}<p className="sl-help">Confirm the wording, marks and proposed corrections against the original. Merge continuation fragments manually and exclude duplicate rows. Uncertain marks should stay blank. Only confirmed covered topics enter automatic practice.</p>
     <p>{included.length} selected questions · {marked.length} with visible marks · {earned}/{maximum} known marks (not necessarily the full paper total)</p>
     <p>{included.filter(r=>r.covered||r.sectionIds.length>0).length} questions have confirmed topic coverage.</p>
