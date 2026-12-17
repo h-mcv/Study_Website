@@ -32,6 +32,8 @@ function readResponse(data: unknown): unknown {
   if (!isRecord(first) || !isRecord(first.content) || !Array.isArray(first.content.parts)) return;
   let text = '';
   for (const part of first.content.parts as unknown[]) {
+    // Gemini reasoning-capable models may return thought text or a separate thought signature.
+    if (isRecord(part) && part.thought === true) continue;
     if (!isRecord(part) || typeof part.text !== 'string' || text.length + part.text.length > 32_000) return;
     text += part.text;
   }
