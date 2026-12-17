@@ -210,7 +210,9 @@ try{
  await minimisePrompt.getByRole('button',{name:'Keep studying',exact:true}).click();
  await minimisePrompt.waitFor({state:'detached'});
  assert.equal(await answerField.inputValue({timeout:3000}),answer[1],'Cancelling minimise keeps unsaved answer');
- await smartTest.getByRole('button',{name:'Check and save',exact:true}).click();await smartTest.getByText('Saved result · 100%',{exact:true}).waitFor();
+ assert.equal(await smartTest.getByRole('button',{name:'Complete',exact:true}).count(),1,'Guided test has one primary submission action');
+ await smartTest.getByRole('button',{name:'Complete',exact:true}).click();await smartTest.getByText('Saved result · 100%',{exact:true}).waitFor();
+ assert.ok(await session.isVisible(),'Saving the mark must keep Study Mode open');
  // The browser-only sample snapshot and its changes survive a reload.
  const demo=await page.evaluate(()=>new Promise((resolve,reject)=>{const open=indexedDB.open('studylc-react-preview-planner',1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction('planners','readonly').objectStore('planners').get('lc:pages-demo-v1');read.onerror=()=>{db.close();reject(read.error);};read.onsuccess=()=>{const result=read.result;db.close();resolve(result?.snapshot);};};}));
  const imported=demo.settings.studyMaterialsV1;assert.ok(imported.materials.some(m=>m.kind==='school-exam'&&m.edition==='assessment:demo-completed-exam'));assert.ok(imported.questions.some(q=>q.teacherMarks===4&&q.losses.some(l=>l.category==='incorrect')&&q.sectionIds.length>0));
