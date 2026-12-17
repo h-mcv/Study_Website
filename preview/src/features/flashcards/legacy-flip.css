@@ -73,3 +73,18 @@
 .parity-surface .music-piece-title { font-weight:750; margin:2px 0; }
 .parity-surface .music-meta { font-size:12px; color:var(--muted); margin:4px 0; }
 @media(max-width:640px) { .parity-surface .fc-panel { padding:18px; } }
+
+.parity-surface .fc-legacy-face.back.rich.synonym { align-items:center; justify-content:center; text-align:center; font-size:clamp(24px,3vw,34px); font-weight:600; padding:56px 40px 40px; }
+.parity-surface .fc-synonym-answer { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; width:100%; }
+.parity-surface .fc-synonym-answer span { display:block; }
+.parity-surface .fc-verb-heading { margin:0 0 8px; }
+.parity-surface .fc-legacy-face.back.rich .conj-grid-wrap { width:100%; overflow-x:auto; }
+.parity-surface .fc-legacy-face.back.rich .conj-grid { width:100%; border-collapse:collapse; font-size:13px; }
+.parity-surface .fc-legacy-face.back.rich .conj-grid :is(th,td) { text-align:left; padding:8px; border:1px solid var(--line); }
+.parity-surface .fc-legacy-face.back.rich .conj-grid th { background:var(--surface-2); }
+.parity-surface .fc-legacy-face.back.rich .conj-grid .irregular-col { background:var(--warning-soft,var(--surface-2)); }
+.parity-surface .fc-wb-options { margin-bottom:14px; }
+.parity-surface .fc-wb-options .row { gap:6px; flex-wrap:wrap; }
+.parity-surface .fc-wb-options .fc-check { display:flex; }
+.parity-surface .fc-graph-answer .fc-wb figure { margin:0; width:100%; }
+.parity-surface .fc-graph-answer .fc-wb canvas { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
