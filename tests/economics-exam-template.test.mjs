@@ -4,6 +4,7 @@ import {economicsLayout,economicsCover,economicsSectionBar,economicsFooter,econo
 const source={cycle:'lc',subjectName:'Economics',level:'higher',year:2025,language:'English'};
 test('only the profiled Economics HL written format receives the fixed template',()=>{
  assert.ok(ownsEconomicsLayout(source));
+ assert.ok(ownsEconomicsLayout({...source,language:'english-version'}));
  for(const changes of [{year:2023},{year:2027},{level:'ordinary'},{language:'Irish'},{subjectName:'Business'}])assert.equal(ownsEconomicsLayout({...source,...changes}),false);
 });
 test('cover and section bars have fixed labels and all objects fit the measured A4 page',()=>{
