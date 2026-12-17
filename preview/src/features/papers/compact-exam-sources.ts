@@ -1,0 +1,64 @@
+import {openPdfData,type RenderedPdf} from './pdf-renderer.ts';
+import {loadWholeExamSources,type WholeExamInputs,type WholeExamSource} from './whole-exam-generator.ts';
+
+// The compact mode sends all readable text, with page boundaries, from both
+// complete reference pairs and the applicable specification. It never uses an
+// AI summary, silently truncates a source, or substitutes an unknown syllabus.
+export const compactSourceLimit=280_000;
+const perDocumentLimit=160_000;
+const pageLimit=180;
+type OpenPdf=(data:Uint8Array,signal:AbortSignal)=>Promise<RenderedPdf>;
+function decode(data:string){return Uint8Array.from(atob(data),c=>c.charCodeAt(0));}
+function cancelled(signal:AbortSignal){if(signal.aborted)throw Error('Generation cancelled.');}
+export function examPageText(items:readonly unknown[]){
+ let out='';
+ for(const item of items){
+  if(!item||typeof item!=='object'||!('str' in item)||typeof item.str!=='string')continue;
+  // Retain meaningful line breaks and mathematical notation. Remove only
+  // control characters and redundant horizontal whitespace.
+  const text=item.str.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/[ \t]+/g,' ');
+  out+=text+('hasEOL' in item&&item.hasEOL===true?'\n':' ');
+ }
+ return out.split('\n').map(line=>line.trim()).filter(Boolean).join('\n');
+}
+export async function extractExamSourceText(source:WholeExamSource,signal:AbortSignal,open:OpenPdf=openPdfData){
+ cancelled(signal);
+ const pdf=await open(decode(source.data),signal);
+ let text='',readable=0,empty=0;
+ try{
+  if(pdf.numPages<1||pdf.numPages>pageLimit)throw Error(source.label+' exceeds the compact-mode page limit.');
+  for(let n=1;n<=pdf.numPages;n++){
+   cancelled(signal);
+   const page=await pdf.getPage(n);
+   try{
+    const body=examPageText((await page.getTextContent()).items);
+    readable+=body.length;
+    if(!body)empty++;
+    text+='\n[Source page '+n+' of '+pdf.numPages+']\n'+(body||'[No extractable text on this page; visual content or blank page not reproduced.]')+'\n';
+    if(text.length>perDocumentLimit)throw Error(source.label+' exceeds the compact text limit; use the full PDF option.');
+   }finally{page.cleanup();}
+  }
+ }finally{await pdf.destroy().catch(()=>{});}
+ cancelled(signal);
+ if(readable<150||empty>Math.max(3,Math.floor(pdf.numPages*.5)))throw Error(source.label+' has insufficient readable text for compact generation; use the full PDF option.');
+ return {label:source.label,data:text.trim()};
+}
+export async function compactExamSources(sources:readonly WholeExamSource[],signal:AbortSignal,progress:(message:string)=>void,open:OpenPdf=openPdfData){
+ if(sources.length!==5)throw Error('Compact generation requires two complete question-paper/marking-scheme pairs and the specification.');
+ let total=0;
+ const extracted:WholeExamSource[]=[];
+ for(const source of sources){
+  cancelled(signal);
+  progress('Reading '+source.label.toLowerCase()+' locally…');
+  const item=await extractExamSourceText(source,signal,open);
+  total+=item.data.length;
+  if(total>compactSourceLimit)throw Error('The five source texts exceed the compact reference limit. Use the full PDF option; no source text was discarded.');
+  extracted.push(item);
+ }
+ return extracted;
+}
+export async function loadCompactExamSources(input:WholeExamInputs,open:OpenPdf=openPdfData){
+ const {identity,sources}=await loadWholeExamSources(input,2);
+ const textSources=await compactExamSources(sources,input.signal,input.progress,open);
+ return {identity,sources:textSources};
+}
