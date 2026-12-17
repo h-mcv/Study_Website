@@ -290,6 +290,43 @@ try{
  assert.equal(editedGraph.id,graph.id);
  assert.deepEqual(editedGraph.data.board.shapes,graph.data.board.shapes);
  assert.equal(editedGraph.data.notes,'Updated explanation');
+
+ // A no-explanation card previously expanded to the full 1000px board width.
+ // Use the fixture's isolated mock state to compare both card layouts.
+ const graphDeck=state.flashcardDecks.find(deck=>deck.topic==='Graph model deck');
+ graphDeck.keepOrder=true;
+ graphDeck.cards.push({...structuredClone(editedGraph),id:'unannotated-graph-fixture',front:'Graph without explanation',data:{...structuredClone(editedGraph.data),notes:'',board:{shapes:[...editedGraph.data.board.shapes,{id:'fixture-axis-label',t:'text',x:100,y:100,text:'Quantity',color:'#123456',fs:20}]}}});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.setViewportSize({width:1280,height:720});
+ await page.goto(origin+'/flashcards?subject=m');
+ await deckByName('Graph model deck').click();
+ await page.getByRole('button',{name:/Flip through/}).click();
+ const face=page.getByRole('button',{name:'Flip card',exact:true});
+ async function checkGraphFits(){
+  const back=page.locator('.fc-legacy-face.back');
+  const canvas=back.getByRole('img',{name:'Saved drawing'});
+  await canvas.waitFor();
+  assert.equal(await back.getByText('Drawing text',{exact:true}).count(),0);
+  const bounds=await canvas.evaluate(node=>{
+   const graph=node.getBoundingClientRect(),card=node.closest('.fc-legacy-face').getBoundingClientRect();
+   return {top:graph.top,bottom:graph.bottom,left:graph.left,right:graph.right,cardTop:card.top,cardBottom:card.bottom,cardLeft:card.left,cardRight:card.right,ratio:graph.width/graph.height,intrinsic:node.width/node.height};
+  });
+  assert.ok(bounds.top>=bounds.cardTop-1&&bounds.bottom<=bounds.cardBottom+1,JSON.stringify(bounds));
+  assert.ok(bounds.left>=bounds.cardLeft-1&&bounds.right<=bounds.cardRight+1,JSON.stringify(bounds));
+  assert.ok(Math.abs(bounds.ratio-bounds.intrinsic)<0.035,JSON.stringify(bounds));
+ }
+ await face.click();
+ await checkGraphFits();
+ await page.getByRole('button',{name:'Next card',exact:true}).click();
+ await page.locator('.fc-legacy-face.front').getByText('Graph without explanation',{exact:true}).waitFor();
+ await face.click();
+ await checkGraphFits();
+ assert.ok((await page.locator('.fc-legacy-face.back canvas').getAttribute('aria-description')).includes('Quantity'));
+ await page.setViewportSize({width:1440,height:620});
+ await checkGraphFits();
+ await page.setViewportSize({width:1280,height:900});
+ await checkGraphFits();
+ await page.getByRole('button',{name:'Exit',exact:true}).click();
  assert.deepEqual(errors,[]);
  console.log('Desktop flashcards verified with synthetic transport. Draft resume, atomic reorder and subsection placement, paste validation, offline batch, reconnect sync, graph model save/reload, reviewed generation and private Community copy passed.');
 }finally{

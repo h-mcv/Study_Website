@@ -30,17 +30,15 @@ export function LegacyBoardPreview({ board, size=boardSize, grid=0, notebookPape
   if (!parsed) return <p>Open the existing flashcard player to view this drawing.</p>;
   const skipped = parsed.skipped + unreadable;
   return (
-    <figure>
+    <figure className={notebookPaper?'board-preview notebook-board-preview':'board-preview graph-board-preview'}>
       <canvas ref={canvas} width={size.width} height={size.height} role="img"
-        aria-label="Saved drawing" style={{ maxWidth: '100%', height: 'auto' }} />
+        aria-label="Saved drawing" aria-description={parsed.labels.length?parsed.labels.join('; '):undefined}
+        style={{ maxWidth:'100%', height:'auto', ...(notebookPaper?{}:{
+          display:'block', marginInline:'auto',
+          width:'min(100%, '+size.width+'px, calc(var(--graph-preview-height, min(48vh, 420px)) * '+(size.width/size.height)+'))',
+        }) }} />
       {skipped > 0 && (
         <figcaption>{skipped} saved {skipped === 1 ? 'element is' : 'elements are'} available in the existing player.</figcaption>
-      )}
-      {parsed.labels.length > 0 && (
-        <details>
-          <summary>Drawing text</summary>
-          <ul>{parsed.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>
-        </details>
       )}
     </figure>
   );

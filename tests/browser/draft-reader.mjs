@@ -363,8 +363,8 @@ async function checkSavedReview(browser) {
     await page.getByRole('img', { name: 'Saved drawing' }).waitFor();
     assert.equal(await page.getByRole('textbox', { name: 'Saved explanation' }).inputValue(),
       'Stored drawing explanation');
-    await page.getByText('Drawing text').click();
-    await page.getByText('Stored axis label').waitFor();
+    assert.equal(await page.getByText('Drawing text',{exact:true}).count(),0);
+    assert.ok((await page.getByRole('img',{name:'Saved drawing'}).getAttribute('aria-description')).includes('Stored axis label'));
     await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
     await page.getByText('No readable study copy is available.').waitFor();
     assert.equal(await answer.count(), 0);
@@ -572,8 +572,10 @@ async function checkDiagramFeed(browser){
   await page.evaluate(async id=>{const container=document.createElement('main');document.body.append(container);(await import('/fixture.js')).mountAdaptiveFeed(container,id);},sessionId);
   const review=page.getByRole('region',{name:'Saved diagram question'});
   await review.getByRole('heading',{name:'Name the axes'}).waitFor();
-  await review.getByText('Drawing text',{exact:true}).click();
-  await review.getByText('[1]',{exact:true}).waitFor();await review.getByText('[2]',{exact:true}).waitFor();
+  assert.equal(await review.getByText('Drawing text',{exact:true}).count(),0);
+  const labelDescription=await review.getByRole('img',{name:'Saved drawing'}).getAttribute('aria-description');
+  assert.ok(labelDescription.includes('[1]')&&labelDescription.includes('[2]'));
+  assert.ok(!labelDescription.includes('Quantity')&&!labelDescription.includes('Price'));
   assert.equal(await review.getByText('Quantity',{exact:true}).count(),0);
   await review.getByLabel('Label 1').fill('Quantity');await review.getByLabel('Label 2').fill('Price');
   await review.getByRole('button',{name:'Check labels and save'}).click();

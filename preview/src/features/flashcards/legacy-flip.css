@@ -87,7 +87,17 @@
 .parity-surface .fc-wb-options .row { gap:6px; flex-wrap:wrap; }
 .parity-surface .fc-wb-options .fc-check { display:flex; }
 .parity-surface .fc-graph-answer .fc-wb figure { margin:0; width:100%; }
-.parity-surface .fc-graph-answer .fc-wb canvas { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.parity-surface .fc-graph-answer .fc-wb canvas { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
+/* Fit the complete drawing into the card's content box, not just its width.
+   The shared canvas keeps its native aspect ratio; notebook page layers are exempt. */
+.parity-surface .fc-legacy-face.back:has(> .fc-graph-answer) { container-type:size; }
+.parity-surface .fc-legacy-face.back > .fc-graph-answer { --graph-preview-height:min(420px, calc(100cqh - 4px)); }
+.parity-surface .fc-legacy-face.back > .fc-graph-answer .fc-graph-description { max-height:100cqh; overflow-y:auto; }
+.parity-surface .fc-legacy-face.back > .fc-graph-answer .fc-wb { align-self:center; }
+@media(max-width:620px) {
+ .parity-surface .fc-legacy-face.back > .fc-graph-answer:has(.fc-graph-description) { --graph-preview-height:min(420px, 60cqh); }
+ .parity-surface .fc-legacy-face.back > .fc-graph-answer .fc-graph-description { max-height:max(3em, calc(40cqh - 16px)); }
+}
 
 .parity-surface .music-player { display:flex; align-items:center; gap:12px; width:100%; max-width:100%; margin:9px 0; }
 .parity-surface .music-player-button { flex:0 0 auto; min-width:42px; min-height:42px; border:0; border-radius:999px; background:var(--primary); color:#fff; font-size:13px; font-weight:750; padding:9px 15px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
