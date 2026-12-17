@@ -221,7 +221,28 @@ try{
  await smartTest.getByLabel('Your answer',{exact:true}).waitFor();
  assert.equal(await smartTest.getByRole('button',{name:/Start Smart Test/}).count(),0,'The selected guided Smart Test should open automatically');
  const studyViewport=page.viewportSize();
- for(const width of [1280,768,390]){await page.setViewportSize({width,height:800});assert.ok(await session.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Study dialog must not overflow horizontally at '+width);const prompt=await smartTest.locator('.study-question-prompt').boundingBox();assert.ok(prompt&&prompt.width>Math.min(width*.65,650),'Question should occupy the main workspace at '+width);}
+ const footer=session.locator('.study-session-footer');
+ const activityControls=footer.getByRole('group',{name:'Activity controls',exact:true});
+ await activityControls.getByRole('button',{name:'Finish task',exact:true}).waitFor();
+ await activityControls.getByRole('button',{name:'Skip activity',exact:true}).waitFor();
+ assert.equal(await smartTest.getByRole('button',{name:'Finish task',exact:true}).count(),0);
+ assert.equal(await footer.getByRole('button',{name:'Complete',exact:true}).count(),0);
+ for(const width of [1280,1024,768,390]){
+  await page.setViewportSize({width,height:800});
+  assert.ok(await session.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Study dialog must not overflow horizontally at '+width);
+  const prompt=await smartTest.locator('.study-question-prompt').boundingBox();
+  assert.ok(prompt&&prompt.width>Math.min(width*.8,900),'Question should occupy the expanded workspace at '+width);
+  assert.ok(await session.evaluate(el=>Math.abs(el.querySelector('.study-session-footer').getBoundingClientRect().bottom-el.getBoundingClientRect().bottom)<=2),'Footer must stay at the bottom at '+width);
+  assert.ok(await session.evaluate(el=>el.querySelector('.study-session-content').getBoundingClientRect().bottom<=el.querySelector('.study-session-footer').getBoundingClientRect().top+1),'Workspace must not overlap activity controls');
+ }
+ const workspace=session.locator('.study-session-content');
+ const answerBox=smartTest.getByRole('textbox',{name:'Your answer',exact:true});
+ await answerBox.evaluate(el=>el.style.height='1200px');
+ await workspace.evaluate(el=>el.scrollTop=el.scrollHeight);
+ assert.ok(await workspace.evaluate(el=>el.scrollTop>0),'Long question workspace scrolls independently');
+ assert.ok(await session.evaluate(el=>Math.abs(el.querySelector('.study-session-footer').getBoundingClientRect().bottom-el.getBoundingClientRect().bottom)<=2),'Footer stays visible when scrolling a long question');
+ await answerBox.evaluate(el=>el.style.removeProperty('height'));
+ await workspace.evaluate(el=>el.scrollTop=0);
  if(studyViewport)await page.setViewportSize(studyViewport);
  const question=await smartTest.locator('.study-question-prompt').innerText();const known=[['Desayunar','To have breakfast'],['Me levanto','I get up'],['La asignatura','The subject']];const answer=known.find(([front])=>question.includes(front));assert.ok(answer,'Expected a seeded Spanish question, got '+question);
  const answerField=smartTest.getByRole('textbox',{name:'Your answer',exact:true});
