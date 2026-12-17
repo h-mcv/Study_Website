@@ -504,7 +504,9 @@ try{
   await account.page.getByRole('button',{name:/Fixture Arithmetic/}).first().click();
   await account.page.getByRole('button',{name:/Flip through/}).click();
   const face=account.page.getByRole('button',{name:'Flip card',exact:true});await face.click();assert.equal(await face.getAttribute('aria-pressed'),'true');
-  await account.page.getByRole('button',{name:'Next card',exact:true}).click();assert.equal(await face.getAttribute('aria-pressed'),'false');
+  await account.page.getByRole('button',{name:'Next card',exact:true}).click();
+  await account.page.locator('[data-card-face="true"][aria-pressed="false"]').waitFor();
+  assert.equal(await face.getAttribute('aria-pressed'),'false');
   await account.page.getByRole('button',{name:'Exit',exact:true}).click();await account.page.getByRole('button',{name:/All decks/}).click();
   assert.equal(await account.page.getByRole('heading',{name:'Local study planner'}).isVisible(),false);
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
