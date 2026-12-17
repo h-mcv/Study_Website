@@ -12,6 +12,7 @@ import {createClient} from '@supabase/supabase-js';
 import {createAiPaperCloud} from '../../preview/src/features/papers/generated-exam-cloud.ts';
 
 const live=process.argv.includes('--live');
+const compactPublic=process.argv.includes('--compact-public');
 const output=process.env.STUDY_EXAM_ARTIFACTS??'artifacts/exam-acceptance';
 const origin='https://exam-acceptance.example.test';
 const [bundle]=await build({configFile:false,logLevel:'error',build:{write:false,lib:{entry:fileURLToPath(new URL('./fixtures/whole-exam-acceptance.mjs',import.meta.url)),formats:['es']},rolldownOptions:{output:{inlineDynamicImports:true}}}});
@@ -27,10 +28,21 @@ try{
   const url=route.request().url();
   if(url===origin+'/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><title>Exam acceptance</title>'});
   if(url===origin+'/fixture.js')return route.fulfill({contentType:'application/javascript',body:entry.code});
-  if(live&&url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'))return route.continue();
+  if((live||compactPublic)&&url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'))return route.continue();
+  if(compactPublic&&url.startsWith('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/'))return route.continue();
   return route.abort();
  });
  await page.goto(origin);
+ if(compactPublic){
+  const report=await page.evaluate(async()=>{const m=await import('/fixture.js');return m.inspectPublicCompactSources('economics');});
+  assert.equal(report.identity.referenceYears.length,2);
+  assert.equal(report.sources.length,5);
+  assert.ok(report.textChars>0&&report.textChars<=280000);
+  assert.ok(report.textChars<report.originalBase64Chars/3);
+  assert.ok(report.sources.every(s=>s.pages>0&&s.characters>=150));
+  await writeFile(join(output,'compact-public-source-report.json'),JSON.stringify(report,null,2));
+  console.log('COMPACT PUBLIC SOURCES acceptance: '+JSON.stringify(report));
+ }
  let pair,requests=0;
  if(live){
   const url='https://qsvttqhjbrxoqynwvqwt.supabase.co';
