@@ -194,7 +194,7 @@ try{
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
  const smartTest=session.getByRole('region',{name:'Smart Test within Study Mode',exact:true});
  for(let i=0;i<3&&await smartTest.count()===0;i++){await session.getByRole('button',{name:'Skip activity',exact:true}).click();}
- assert.equal(await session.getByRole('button',{name:'Choose next activity',exact:true}).count(),0,'Short activities advance without a continuation prompt');
+ assert.equal(await session.getByRole('heading',{name:'Time for a short break?',exact:true}).count(),0,'Short activities advance without a continuation prompt');
  await smartTest.getByLabel('Your answer',{exact:true}).waitFor();
  assert.equal(await smartTest.getByRole('button',{name:/Start Smart Test/}).count(),0,'The selected guided Smart Test should open automatically');
  const studyViewport=page.viewportSize();
