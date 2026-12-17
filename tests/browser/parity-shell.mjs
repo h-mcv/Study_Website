@@ -449,6 +449,11 @@ try{
   await focusDialog.waitFor();
   await guided.getByText('0 tasks finished.',{exact:true}).waitFor();
   assert.ok(await focusDialog.evaluate(dialog=>dialog.getBoundingClientRect().width>=innerWidth*.95&&dialog.getBoundingClientRect().height>=innerHeight*.95));
+  const activityFooter=focusDialog.locator('.study-session-footer');
+  await activityFooter.getByRole('button',{name:'Finish task',exact:true}).waitFor();
+  assert.ok(await focusDialog.evaluate(dialog=>Math.abs(dialog.querySelector('.study-session-footer').getBoundingClientRect().bottom-dialog.getBoundingClientRect().bottom)<=2),'Activity footer must be flush with the bottom of the full-screen dialog');
+  assert.equal(await focusDialog.locator('.study-session-content').getByRole('button',{name:'Finish task',exact:true}).count(),0);
+ 
   await account.page.keyboard.press('Escape');
   await focusDialog.waitFor({state:'detached'});
   const compact=account.page.getByRole('region',{name:'Active guided study',exact:true});
