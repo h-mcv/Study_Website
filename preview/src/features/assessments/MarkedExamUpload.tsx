@@ -5,6 +5,8 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {type createStudyAiJson} from '../../data/study-ai-json';
 import {pagesBase} from '../../pages-path';
 import {readClassCoverage} from '../learning/class-coverage';
+import {ReviewedSchoolPaper} from './ReviewedSchoolPaper';
+import type {SavePlanner} from '../planner/PlannerWorkspace';
 import {readStudyMaterials} from '../learning/study-materials';
 import {markedExamCategories,type MarkedExamInput,type MarkedExamQuestion} from './marked-exam-model';
 import {analyseMarkedExam,prepareMarkedExam,type PreparedExam} from './marked-exam-processing';
@@ -15,7 +17,7 @@ const sample:MarkedExamQuestion[]=[
  {reference:'Q1',prompt:'Solve 2x + 5 = 13.',workings:'2x = 18, x = 9',solution:'Subtract 5 from both sides: 2x = 8, hence x = 4.',topic:'Linear equations',maxMarks:10,teacherMarks:4,category:'incorrect',notes:'Incorrect subtraction; confirm whether it was a slip or a misunderstanding.',uncertain:false,sectionIds:[],covered:false},
  {reference:'Q2',prompt:'Expand (x + 3)(x + 2).',workings:'x² + 6',solution:'x² + 5x + 6.',topic:'Algebraic expansion',maxMarks:10,teacherMarks:5,category:'forgotten',notes:'Missing cross terms; category is illustrative only.',uncertain:false,sectionIds:[],covered:false}
 ];
-export function MarkedExamUpload({snapshot,save,request,demo,disabled,onPendingChange,context}:{context?:{examId:string;subjectId:string;title:string};snapshot:LegacyStudySnapshot;save:(input:MarkedExamInput)=>Promise<boolean>;request?:ReturnType<typeof createStudyAiJson>|undefined;demo:boolean;disabled:boolean;onPendingChange:(pending:boolean)=>void}){
+export function MarkedExamUpload({snapshot,save,request,demo,disabled,onPendingChange,context,savePractice}:{context?:{examId:string;subjectId:string;title:string};snapshot:LegacyStudySnapshot;savePractice?:SavePlanner|undefined;save:(input:MarkedExamInput)=>Promise<boolean>;request?:ReturnType<typeof createStudyAiJson>|undefined;demo:boolean;disabled:boolean;onPendingChange:(pending:boolean)=>void}){
  const [open,setOpen]=useState(false),[subject,setSubject]=useState(context?.subjectId??''),[title,setTitle]=useState(context?.title??''),[files,setFiles]=useState<File[]>([]),[prepared,setPrepared]=useState<PreparedExam|null>(null),[rows,setRows]=useState<Row[]>([]);
  const [authorised,setAuthorised]=useState(false),[reviewed,setReviewed]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[completed,setCompleted]=useState<number[]>([]),[failed,setFailed]=useState<number[]>([]),[example,setExample]=useState(false);
  const controller=useRef<AbortController|null>(null),pdfUrl=useRef<string|null>(null);
@@ -53,7 +55,7 @@ export function MarkedExamUpload({snapshot,save,request,demo,disabled,onPendingC
  const marked=included.filter(r=>r.maxMarks!==null&&r.teacherMarks!==null),earned=marked.reduce((n,r)=>n+(r.teacherMarks??0),0),maximum=marked.reduce((n,r)=>n+(r.maxMarks??0),0);
  const complete=!request||!prepared||completed.length===prepared.pageCount;
  const valid=included.length>0&&included.every(r=>r.prompt.trim()&&r.reference.trim()&&(r.teacherMarks===null||r.maxMarks!==null&&r.teacherMarks>=0&&r.teacherMarks<=r.maxMarks));
- async function commit(){if(!reviewed||!authorised||!valid||!complete||busy||!subject||!title.trim())return;setBusy(true);setMessage('');try{const ok=await save({subjectId:subject,title,authorised,reviewed,...(context?{examId:context.examId}:{}),questions:included.map(({id:_id,page:_page,include:_include,...row})=>row)});if(ok){reset();setMessage('Exam saved. Confirmed covered questions are available to Study Mode; marks are not treated as mastery.');}else setMessage('Save not confirmed. Check marks, unique exam title, scope and library capacity.');}catch{setMessage('Exam save unavailable. Your review is still here.');}finally{setBusy(false);}}
+ async function commit(){if(!reviewed||!authorised||!valid||!complete||busy||!subject||!title.trim())return;setBusy(true);setMessage('');try{const ok=await save({subjectId:subject,title,authorised,reviewed,...(context?{examId:context.examId}:{}),questions:included.map(({id:_id,page:_page,include:_include,...row})=>row)});if(ok){reset();setMessage('Interactive paper saved. All reviewed questions can be practised below; confirmed covered questions also enter Study Mode.');}else setMessage('Save not confirmed. Check marks, unique exam title, scope and library capacity.');}catch{setMessage('Exam save unavailable. Your review is still here.');}finally{setBusy(false);}}
  return <section className="sl-ui sl-card sl-stack sl-marked-exam" aria-label="Marked exam import">
   <div className="sl-row sl-marked-exam-heading"><div><strong>{context?'Marked paper (optional)':'Learn from previous exams'}</strong></div><Button disabled={disabled||open} onClick={()=>setOpen(true)}>{context?'📎 Attach images / PDF':'Upload marked exam'}</Button></div>
   {open&&<div className="sl-stack sl-marked-exam-form"><div className="sl-row sl-marked-exam-heading"><h3>Import a marked exam</h3><Button variant="outline" disabled={busy} onClick={()=>{if(!rows.length&&!files.length||window.confirm('Discard this unsaved exam import?'))reset();}}>Cancel</Button></div>
@@ -89,6 +91,6 @@ export function MarkedExamUpload({snapshot,save,request,demo,disabled,onPendingC
    </div>}
   </div>}
   {message&&<p role="status">{message}</p>}
-  {history.length>0&&<details><summary>Previously imported exams ({history.length})</summary>{history.map(m=><p key={m.id}>{m.title} · {library?.questions.filter(q=>q.materialId===m.id).length??0} reviewed questions</p>)}<a href={pagesBase?pagesBase+'study/':'/study'}>Open Study Mode</a></details>}
+  {history.length>0&&<details><summary>Interactive exam papers ({history.length})</summary>{history.map(m=><ReviewedSchoolPaper key={m.id} snapshot={snapshot} material={m} request={request} save={savePractice}/>)}<a href={pagesBase?pagesBase+'study/':'/study'}>Open Study Mode</a></details>}
  </section>;
 }
