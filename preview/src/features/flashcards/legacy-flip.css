@@ -52,3 +52,24 @@
 @media(max-width:640px) { .parity-surface .fc-legacy-scene { height:min(58vh,460px); min-height:300px; } }
 @media(max-width:620px) { .parity-surface .fc-graph-answer { grid-template-columns:minmax(0,1fr); gap:12px; } .parity-surface .fc-graph-description { font-size:14px; } }
 @media(prefers-reduced-motion:reduce) { .parity-surface .fc-legacy-scene:is(.exit-next,.exit-previous) { animation:none; } }
+
+.parity-surface .fc-wrap .fc-controls .button.round { width:54px; height:54px; min-height:54px; border-radius:50%; font-size:20px; padding:0; justify-content:center; }
+.parity-surface .fc-controls .fc-count { min-width:80px; text-align:center; font-weight:700; color:var(--muted); }
+.parity-surface .fc-wrap > .fc-topbar { flex-wrap:wrap; }
+.parity-surface .fc-progressbar > i { transition:width .3s ease; }
+.parity-surface .fc-panel { border:1px solid var(--line); border-radius:22px; background:var(--surface); box-shadow:var(--shadow); padding:28px; }
+.parity-surface .fc-panel h2 { margin:0 0 4px; }
+.parity-surface .fc-panel form { display:grid; gap:12px; }
+.parity-surface .fc-panel fieldset { border:0; min-width:0; padding:0; margin:0; }
+.parity-surface .fc-panel .fc-box-row { display:flex; align-items:center; gap:10px; margin-top:10px; }
+.parity-surface .fc-panel .fc-box-n { min-width:22px; color:var(--muted); font-weight:700; text-align:right; }
+.parity-surface .fc-panel .fc-box-row input { flex:1; min-width:0; }
+.parity-surface .fc-panel form > .button { justify-self:end; }
+.parity-surface .fc-answerkey { margin:14px 0; padding:12px 14px; border-radius:12px; background:var(--surface-2); font-size:14px; text-align:left; }
+.parity-surface .fc-answerkey :is(ul,ol) { margin:4px 0 6px; padding-left:22px; }
+.parity-surface .music-card-back { display:grid; gap:8px; text-align:left; overflow-wrap:anywhere; width:100%; }
+.parity-surface .music-card-back h4 { margin:12px 0 5px; }
+.parity-surface .fc-legacy-face.back.rich .music-card-back ul { margin:5px 0 10px 19px; padding:0; }
+.parity-surface .music-piece-title { font-weight:750; margin:2px 0; }
+.parity-surface .music-meta { font-size:12px; color:var(--muted); margin:4px 0; }
+@media(max-width:640px) { .parity-surface .fc-panel { padding:18px; } }
