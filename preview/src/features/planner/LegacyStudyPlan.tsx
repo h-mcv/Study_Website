@@ -84,7 +84,6 @@ export function LegacyStudyPlan({data,save,openGuided,openTimetable,onPendingCha
    {save&&mode==='custom'&&<NativeButton unstyled type="button" className="button" onClick={()=>setTemplateOpen(true)}>🗓 {templateLabel}</NativeButton>}
    {today&&<NativeButton unstyled type="button" className="button primary" disabled={!!draftBlock} onClick={openGuided}>▶ Start Study Mode</NativeButton>}
   </div></div>
-  <div className="row study-prep-links"><a className="button" href="/study?section=mistakes" onClick={event=>{if(draftBlock)event.preventDefault();}}>Mistake notebook</a></div>
   <div className="weekbar"><h2>{today?'Today':dateLabel(date,{weekday:'long',month:'long',day:'numeric'})}</h2><div className="toolbar">
    <NativeButton unstyled type="button" className="button" disabled={!!draftBlock} aria-label="Previous day" onClick={()=>setDate(addDays(date,-1))}>← {dateLabel(addDays(date,-1),{weekday:'short'})}</NativeButton>
    <NativeButton unstyled type="button" className="button" disabled={!!draftBlock} onClick={()=>setDate(dateKey())}>Today</NativeButton>

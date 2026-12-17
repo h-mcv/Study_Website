@@ -19094,7 +19094,7 @@ function flashcardReconcileModal(){
             function flashcardsOpenForSubject(subjectId) { flashcardsFilterSubject = subjectId || 'all'; flashcardsSelectedDeckId = null;
                 flashcardStudySession = null; view = 'flashcards'; render(); }
 
-            function renderFlashcardsPage() { return appFrame(`<div class="page">${renderFlashcardsBody()}${!flashcardStudySession ? `<div class="row prep-entry-links">${nativePrepLink('mistakes','Mistake notebook')}</div>` : ''}</div>`); }
+            function renderFlashcardsPage() { return appFrame(`<div class="page">${renderFlashcardsBody()}</div>`); }
 
             function renderFlashcardsBody() {
                 if (flashcardStudySession) { if (flashcardStudySession.wb || flashcardDeck(flashcardStudySession.deckId)) return renderFlashcardSession(); flashcardStudySession = null; }
@@ -21047,7 +21047,7 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                         canLog)).join('') :
                     `<section class="card section"><p class="empty">${hasAnyStudyBlocks?'No supervised study block is scheduled for this day.':'Add a study block to your timetable — e.g. after-school supervised study — and this page will automatically plan what to do in it.'}</p>${hasAnyStudyBlocks?'':`<button class="button primary" style="margin-top:10px" data-action="open-event-form">+ Add a study block</button>`}</section>`;
                 return appFrame(
-                    `<div class="page">${header('Study plan',`${customMode ? 'The study timetable you built — change it any time.' : 'What to study in each block, planned for you.'} ${infoBtn('studyPlan')}`,customTtBtn+(isToday?`<button class="button primary" data-action="start-study-mode">▶ Start Study Mode</button>`:''))}${nativeSectionLinksHtml(studySections)}${dayNav}${customBanner}<div class="study-blocks">${blocksHtml}</div></div>`
+                    `<div class="page">${header('Study plan',`${customMode ? 'The study timetable you built — change it any time.' : 'What to study in each block, planned for you.'} ${infoBtn('studyPlan')}`,customTtBtn+(isToday?`<button class="button primary" data-action="start-study-mode">▶ Start Study Mode</button>`:''))}${nativeSectionLinksHtml({today:studySections.today})}${dayNav}${customBanner}<div class="study-blocks">${blocksHtml}</div></div>`
                 );
             }
 

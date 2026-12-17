@@ -161,7 +161,6 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
     {insights&&<FlashcardDialog title="Deck insights" close={()=>setInsights(false)} wide>
       <FlashcardCourseInsights snapshot={snapshot} decks={[deck]} subjectId={deck.subjectId}><ReviewOverview summary={readReviewSummary(snapshot,Date.now())} dueOnly={false} onFilter={()=>{}} onRefresh={()=>{}}/></FlashcardCourseInsights>
     </FlashcardDialog>}
-    <div className="fc-wrap fc-prep-link"><a className="button" href="/study?section=mistakes">Mistake notebook</a></div>
   </>;
   if(parity&&!test&&!diagramPractice&&!insights)return <div className="fc-wrap narrow"><div className="fc-deck-toolbar"><NativeButton type="button" className="button ghost" onClick={close}>← All decks</NativeButton><NativeButton type="button" className="button ghost" onClick={()=>setInsights(true)}>📊 Insights</NativeButton></div><div style={{borderTop:'5px solid '+flashcardSubjectColor(snapshot,deck.subjectId),paddingTop:12,marginBottom:20}}><h1>{deck.topic}</h1><p className="muted">{deck.subject}</p></div><section className="card section fc-deck-actions">
    {!mobile&&scopes.length>1&&<label>Study section<NativeSelect value={scope.key} onChange={event=>setScopeKey(event.currentTarget.value)}>{scopes.map(entry=><option key={entry.key} value={entry.key}>{entry.label}</option>)}</NativeSelect></label>}
@@ -290,7 +289,6 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
           setMixedOpen(false);setMixedRound({label:scopeLabel,cards});
         }}:{})}/>}
 
-    {!mobile&&<div className="fc-wrap fc-prep-link"><a className="button" href="/study?section=mistakes">Mistake notebook</a></div>}
   </>;
   return selected ? <DeckStudy key={selected.id} deck={selected} snapshot={snapshot} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}
     {...(startSavedTest ? { startSavedTest } : {})} {...(tutorRequest?{tutorRequest}:{})} onTutorPendingChange={onTutorPendingChange} /> : (
