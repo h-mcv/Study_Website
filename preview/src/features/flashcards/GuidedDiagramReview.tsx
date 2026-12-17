@@ -68,8 +68,8 @@ export function GuidedDiagramReview({task,entry,save,close,advance,busy,message,
    {typeof result.feedback==='string'&&<p>{result.feedback}</p>}
    {entry.pendingAnswer&&<p className="card-text">{entry.pendingAnswer}</p>}
    {comparison}
-   <div className="study-actions"><NativeButton type="button" disabled={busy} onClick={()=>void advance()}>{busy?'Preparing more questions…':feed?'Continue review':entry.index+1<entry.queue.length?'Next saved question':entry.retryQueue.length?'Start retry round':'Finish saved test'}</NativeButton>
-   {feed&&<NativeButton type="button" disabled={busy} onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
+   <div className="study-actions"><NativeButton unstyled={embedded} className={embedded?'button primary study-question-complete':undefined} type="button" disabled={busy} onClick={()=>void advance()}>{busy?'Preparing more questions…':feed?'Next question':entry.index+1<entry.queue.length?'Next question':entry.retryQueue.length?'Start retry round':'Finish saved test'}</NativeButton>
+   {feed&&(!embedded||message)&&<NativeButton type="button" disabled={busy} onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
    {busy&&<NativeButton type="button" onClick={cancel}>Cancel generation</NativeButton>}</div>
    {message&&<p role="status">{message}</p>}
   </div>:revealed?<div className="sl-stack">{comparison}
@@ -81,10 +81,12 @@ export function GuidedDiagramReview({task,entry,save,close,advance,busy,message,
     <LegacyBoardPreview board={task.preview}/>
     {task.kind==='labels'?<fieldset><legend>Enter the missing labels</legend>{task.targets.map((target,i)=><label key={target.shapeId}>Label {i+1}<NativeInput maxLength={500} value={labels[i]??''} onChange={event=>setLabels(previous=>previous.map((value,j)=>j===i?event.target.value:value))}/></label>)}</fieldset>:<label>Your answer<NativeTextArea rows={4} maxLength={3000} value={text} onChange={event=>setText(event.currentTarget.value)}/></label>}
    </>}
-   <div className="study-actions">{task.kind==='labels'?<NativeButton type="button" onClick={()=>void save({kind:'grade',...cursor,answer:answer()})}>Check labels and save</NativeButton>:<NativeButton type="button" disabled={marking||!ready} onClick={()=>setRevealed(true)}>Compare with model answer</NativeButton>}
+   {embedded?<><div className="study-actions"><NativeButton unstyled className="button primary study-question-complete" type="button" disabled={marking||(task.kind==='labels'?!labels.some(label=>label.trim()):!ready)} onClick={()=>{if(task.kind==='labels')void save({kind:'grade',...cursor,answer:answer()});else if(drawing&&request)void markDiagram();else setRevealed(true);}}>{marking?'Marking…':'Complete'}</NativeButton>
+   {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}</div>
+   {!marking&&<details className="study-question-options"><summary>Other options</summary><div className="study-actions">{drawing&&request&&<NativeButton type="button" disabled={!ready} onClick={()=>setRevealed(true)}>Compare and self-grade</NativeButton>}<NativeButton type="button" onClick={()=>void pause()}>Save answer and pause</NativeButton></div></details>}</>:<div className="study-actions">{task.kind==='labels'?<NativeButton type="button" onClick={()=>void save({kind:'grade',...cursor,answer:answer()})}>Check labels and save</NativeButton>:<NativeButton type="button" disabled={marking||!ready} onClick={()=>setRevealed(true)}>Compare with model answer</NativeButton>}
    {drawing&&request&&<NativeButton type="button" disabled={marking||!ready} onClick={()=>void markDiagram()}>{marking?'Marking diagram…':'Mark and save diagram with AI'}</NativeButton>}
    {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}
-   <NativeButton type="button" disabled={marking} onClick={()=>void pause()}>Save answer and pause</NativeButton></div>
+   <NativeButton type="button" disabled={marking} onClick={()=>void pause()}>Save answer and pause</NativeButton></div>}
    {markMessage&&<p role="status">{markMessage}</p>}
   </div>}
  </section>;
