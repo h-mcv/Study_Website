@@ -36,7 +36,7 @@ export function WrittenMaterialQuestionActivity({question,request,save,sessionId
  const canWritten=assistance!=='unknown'&&writtenSupported&&mode==='online'&&(!question?.archive||archiveReady&&archiveContext&&!questionImage);
  useEffect(()=>{onSelfCheck?.(referenceOnly&&submitted&&assistance==='none'?draft.materialCheck:undefined);return()=>onSelfCheck?.(undefined);},[onSelfCheck,referenceOnly,submitted,assistance,draft.materialCheck]);
  const ready=mode==='paper'?paperReady:!!response.trim();
- const exitWarning=busy?'This answer is still being processed. Leave this activity anyway?':feedback&&!saved?'This mark has not been saved. Leave this activity anyway?':writtenFeedback?'Your written feedback will be lost. Leave this activity anyway?':image&&!submitted?'Your uploaded answer photo will be lost. Leave this activity anyway?':undefined;
+ const exitWarning=busy?'This answer is still being processed. Leave this activity anyway?':feedback&&!saved?'This mark has not been saved. Leave this activity anyway?':writtenFeedback?'Your written feedback will be lost. Leave this activity anyway?':image&&!submitted?'Your uploaded answer photo will be lost. Leave this activity anyway?':!enabled&&!submitted&&response.trim()?'Your unsaved answer will be lost if you leave. Continue?':undefined;
  useEffect(()=>{onExitWarning?.(exitWarning);return()=>onExitWarning?.(undefined);},[onExitWarning,exitWarning]);
  function reveal(){update({assistance:'revealed',submitted:true});}
  async function choose(file:File){
