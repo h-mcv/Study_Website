@@ -91,7 +91,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  function next(){if(page.blocks.length){pages.push(page);if(pages.length>=100)throw Error('Examination exceeds the 100-page limit.');}page={width,height,blocks:[]};y=margin;}
  function ensure(n:number){if(y+n>bottom&&page.blocks.length)next();}
  function textBlock(text:string,x:number,top:number,w:number,h:number,format:Format={}){
-  if(text.trim())push({type:'text',x,y:top,width:w,height:h,text,size:format.size??12,font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{}),...(format.align?{align:format.align}:{})});
+  if(text.trim())push({type:'text',x,y:top,width:w,height:h,text,size:format.size??(visual?economicsLayout.bodySize:12),font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{}),...(format.align?{align:format.align}:{})});
  }
  function paragraph(text:string,format:Format={}){
   if(!text.trim())return;
