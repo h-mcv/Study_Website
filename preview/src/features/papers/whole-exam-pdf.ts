@@ -55,7 +55,7 @@ export async function renderWholeExamPdf(pages:PdfLayoutPage[],scheme:boolean,si
      ctx.font=layoutFont(b);
      const measure=(s:string)=>ctx.measureText(s).width;
      const rows=layoutTextRows(b.text,b.width,measure,b.font==='mono'),leading=b.size*1.16;
-     if(rows.length*leading>b.height+1||rows.some(row=>measure(row)>b.width+.1))throw Error('Generated text does not fit its page area. No clipped examination was saved.');
+     if(rows.length*leading>b.height+1||rows.some(row=>measure(row)>b.width+.1))throw Error('Generated text does not fit its page area ('+(scheme?'scheme':'paper')+' page '+(i+1)+', block '+(blocks.indexOf(b)+1)+', '+rows.length+' lines at '+b.size+' pt, '+b.width.toFixed(1)+' × '+b.height.toFixed(1)+' pt). No clipped examination was saved.');
      for(const [j,row] of rows.entries()){
       if(!row)continue;
       ctx.font=layoutFont(b);const width=measure(row),x=b.x+(b.align==='center'?(b.width-width)/2:b.align==='right'?b.width-width:0),top=b.y+j*leading;

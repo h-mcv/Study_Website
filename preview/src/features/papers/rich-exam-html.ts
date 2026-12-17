@@ -2,6 +2,7 @@ import type {LayoutText} from './whole-exam-layout.ts';
 import {layoutTextRows} from './whole-exam-layout.ts';
 import {examGraph} from './exam-graph.ts';
 import {economicsTemplate} from './exam-quality.ts';
+import {economicsLayout,economicsCover,economicsSectionBar,economicsFooter,economicsQuestionIds,ownsEconomicsLayout} from './economics-exam-template.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
 import type {PdfLayoutPage} from './whole-exam-pdf.ts';
 
@@ -75,7 +76,13 @@ type Measure=(block:LayoutText,text:string)=>number;
 type Format={bold?:boolean;italic?:boolean;size?:number;align?:'left'|'center'|'right';indent?:number;font?:'sans'|'serif'|'mono';gap?:number};
 export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,source?:PaperDocument):PdfLayoutPage[]{
  const template=document.createElement('template');template.innerHTML=html.replace(/^\s*\x60\x60\x60(?:html)?\s*|\s*\x60\x60\x60\s*$/gi,'');
- const width=595.28,height=841.89,margin=44,bodyWidth=width-2*margin,bottom=height-58;
+ const visual=ownsEconomicsLayout(source);
+ const width=595.28,height=841.89,margin=visual?economicsLayout.margin:44,bodyWidth=width-2*margin,bottom=visual?economicsLayout.bottom:height-58;
+ if(visual){
+  const ids=Array.from(template.content.querySelectorAll('h3')).map(h=>/^\s*Question\s+(\d+)\s*$/i.exec(cleanText(h))).filter(m=>m!==null).map(m=>Number(m![1]));
+  if(!economicsQuestionIds(ids))throw Error((scheme?'Marking scheme':'Question paper')+' must contain exactly Question 1 through Question 16 in order.');
+  if(!scheme){const sequence=Array.from(template.content.querySelectorAll('h2.section-heading,h3')).map(h=>upper(h)==='H2'?/^Section\s+([AB])\b/i.exec(cleanText(h))?.[1]?.toUpperCase():/^Question\s+(\d+)$/i.exec(cleanText(h))?.[1]).filter(Boolean);const expected=['A',...Array.from({length:10},(_,i)=>String(i+1)),'B',...Array.from({length:6},(_,i)=>String(i+11))];if(sequence.join(',')!==expected.join(','))throw Error('The Economics paper must contain Section A (Questions 1–10) then Section B (Questions 11–16).');}
+ }
  const pages:PdfLayoutPage[]=[];let page:PdfLayoutPage={width,height,blocks:[]},y=margin;
  const blueprint=source?economicsTemplate(source):null;
  let coverWritten=false;
@@ -84,11 +91,11 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  function next(){if(page.blocks.length){pages.push(page);if(pages.length>=100)throw Error('Examination exceeds the 100-page limit.');}page={width,height,blocks:[]};y=margin;}
  function ensure(n:number){if(y+n>bottom&&page.blocks.length)next();}
  function textBlock(text:string,x:number,top:number,w:number,h:number,format:Format={}){
-  if(text.trim())push({type:'text',x,y:top,width:w,height:h,text,size:format.size??12,font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{}),...(format.align?{align:format.align}:{})});
+  if(text.trim())push({type:'text',x,y:top,width:w,height:h,text,size:format.size??(visual?economicsLayout.bodySize:12),font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{}),...(format.align?{align:format.align}:{})});
  }
  function paragraph(text:string,format:Format={}){
   if(!text.trim())return;
-  const size=format.size??12,indent=format.indent??0,w=bodyWidth-indent;
+  const size=format.size??(visual?economicsLayout.bodySize:12),indent=format.indent??0,w=bodyWidth-indent;
   const proto:LayoutText={type:'text',x:0,y:0,width:w,height:0,size,text:'',font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{})};
   const rows=layoutTextRows(text,w-2,t=>measure(proto,t),proto.font==='mono'),leading=size*1.16;
   for(const row of rows){ensure(leading+3);textBlock(row,margin+indent,y,w,leading+2,format);y+=leading+2;}
@@ -97,6 +104,18 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  function rule(gray=.25){ensure(10);push({type:'line',x:margin,y:y+2,x2:width-margin,y2:y+2,weight:.7,gray});y+=9;}
  function answerLines(n:number){
   const lines=Math.min(60,Math.max(1,n));
+  if(visual&&!scheme){
+   let remaining=lines;
+   const step=economicsLayout.lineHeight;
+   while(remaining>0){
+    if(remaining*step+8<=bottom-margin)ensure(remaining*step+8);else ensure(step+8);
+    const count=Math.max(1,Math.min(remaining,Math.floor((bottom-y-8)/step)));
+    push({type:'rect',x:margin,y,width:bodyWidth,height:count*step,weight:.7,gray:0});
+    for(let i=1;i<count;i++)push({type:'line',x:margin,y:y+i*step,x2:width-margin,y2:y+i*step,weight:.4,gray:0});
+    y+=count*step+8;remaining-=count;if(remaining)next();
+   }
+   return;
+  }
   if(lines*17+10<=bottom-margin)ensure(lines*17+10);
   for(let i=0;i<lines;i++){
    ensure(19);y+=17;push({type:'line',x:margin+16,y,x2:width-margin,y2:y,weight:.35,gray:.45});
@@ -177,12 +196,25 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(blocked.has(tag))return;
   if(tag==='SVG'){diagram(el);return;}
   if(classes.contains('exam-graph')){dataGraph(el);return;}
-  if(classes.contains('page-break')){next();return;}
+  if(classes.contains('page-break')){if(!visual||scheme)next();return;}
   if(classes.contains('answer-lines')){answerLines(Math.floor(Number(el.getAttribute('data-lines'))||5));return;}
   if(classes.contains('working-box')||classes.contains('graph-grid')){workingBox(Number(el.getAttribute('data-mm'))||45,classes.contains('graph-grid'));return;}
   if(classes.contains('cover')){
    if(blueprint&&coverWritten)return;
-   coverWritten=true;next();y=90;
+   coverWritten=true;next();
+   if(visual){
+    pages.push(economicsCover(scheme));
+    if(!scheme){
+     paragraph('Instructions',{size:16,bold:true,gap:16});
+     paragraph('This practice examination has two sections and a maximum of 400 marks.',{gap:16});
+     paragraph('Section A: 100 marks',{bold:true});paragraph('Answer eight of the ten questions. Follow the internal choices where shown.',{gap:20});
+     paragraph('Section B: 300 marks',{bold:true});paragraph('Answer four of the six questions. Each extended response question carries 75 marks.',{gap:20});
+     paragraph('Use the spaces in this booklet. Show all workings where requested and label any additional work with the question number and part. Calculators may be used.');
+     paragraph('Calculator make and model:');workingBox(12,false);next();
+    }else{paragraph('Marking instructions',{size:16,bold:true,gap:14});paragraph('Apply the scoring guidance for each question. Count only the required choices and accept other valid responses consistent with the criteria.');}
+    return;
+   }
+   y=90;
    if(blueprint&&source){
     paragraph('Leaving Certificate Practice Examination',{size:22,bold:true,align:'center',gap:24});
     paragraph('Economics',{size:29,bold:true,align:'center',gap:18});
@@ -200,9 +232,15 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(tag==='TABLE'){table(el);return;}
   if(tag==='HR'){rule();return;}
   if(tag==='H1'||tag==='H2'||tag==='H3'||tag==='H4'){
+   if(visual&&!scheme&&tag==='H2'&&classes.contains('section-heading')){
+    const section=/^Section\s+([AB])\b/i.exec(cleanText(el))?.[1]?.toUpperCase();
+    if(section==='A'||section==='B'){next();for(const b of economicsSectionBar(section,y))push(b);y+=43;paragraph(section==='A'?'Answer 8 out of 10 questions.':'Answer 4 out of 6 questions.',{bold:true,gap:12});return;}
+   }
+   if(visual&&!scheme&&tag==='H3'&&/^Question\s+(?:[2-9]|10|1[2-6])$/i.test(cleanText(el)))next();
    if(blueprint&&!scheme&&tag==='H2'&&/\bsection\s+B\b/i.test(cleanText(el)))next();
    if(blueprint&&!scheme&&tag==='H3'&&/^\s*(?:question\s+)?(?:1[2-6])\b/i.test(cleanText(el)))next();
    ensure(tag==='H1'?65:42);
+   if(visual&&!scheme&&tag==='H3'){paragraph(cleanText(el),{size:12,bold:true,gap:13});return;}
    if(tag==='H2'&&classes.contains('section-heading')){rule();paragraph(cleanText(el),{size:16,bold:true,gap:10});rule();}
    else paragraph(cleanText(el),{size:tag==='H1'?24:tag==='H2'?16:tag==='H3'?14:12,bold:true,align:classes.contains('center')||tag==='H1'?'center':'left',gap:tag==='H1'?16:8});
    return;
@@ -237,6 +275,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  if(page.blocks.length)pages.push(page);
  if(!pages.length)throw Error('The examination markup has no printable content.');
  pages.forEach((p,i)=>{
+  if(visual){if(i>0)p.blocks.push(...economicsFooter(i+1,scheme));return;}
   p.blocks.push({type:'line',x:margin,y:height-44,x2:width-margin,y2:height-44,weight:.4,gray:.5});
   p.blocks.push({type:'text',x:margin,y:height-36,width:bodyWidth-45,height:15,size:9,font:'sans',text:scheme?'StudyLC • Practice marking scheme':'StudyLC • Practice examination'});
   p.blocks.push({type:'text',x:width-margin-45,y:height-36,width:45,height:15,size:9,font:'sans',align:'right',text:String(i+1)});

@@ -117,3 +117,29 @@ test('balanced quota failure does not resubmit or switch models',async()=>{
  await assert.rejects(cloud.generateWhole({format:'one-shot-balanced-v4',stage:'generate',identity:'test',sources:[]},new AbortController().signal,()=>count++),/quota exhausted/);
  assert.equal(count,1);
 });
+
+test('compact mode backs off after a throttled status check without sending another generation request',async t=>{
+ const original=setTimeout,delays=[],stages=[],messages=[];
+ t.mock.method(globalThis,'setTimeout',(fn,ms,...args)=>{
+  if(ms===60000||ms===120000){delays.push(ms);return original(fn,0,...args);}
+  return original(fn,ms,...args);
+ });
+ let polls=0;
+ const cloud=createAiPaperCloud({functions:{invoke:async(_name,{body})=>{
+  stages.push(body.stage);
+  if(body.stage==='generate')return {data:{status:'pending',ticket:'compact-test-ticket'},error:null};
+  polls++;
+  return polls===1?{data:{status:'pending',pollAfterMs:120000,notice:'Provider status checks are temporarily limited.'},error:null}:{data:{status:'completed',result:response},error:null};
+ }}},{getSnapshot:()=>({status:'account',accountId:'compact-poll-test'})},'compact-poll-test');
+ const result=await cloud.generateWhole({format:'one-shot-compact-v5',stage:'generate',identity:'test',sources:[]},new AbortController().signal,undefined,m=>messages.push(m));
+ assert.equal(result,response);
+ assert.deepEqual(stages,['generate','poll','poll']);
+ assert.deepEqual(delays,[60000,120000]);
+ assert.ok(messages.some(m=>m.includes('temporarily limited')));
+});
+test('compact generation quota failure never automatically resubmits',async()=>{
+ let count=0;
+ const cloud=createAiPaperCloud({functions:{invoke:async()=>({data:{status:'failed',error:'quota exhausted',retryable:true},error:null})}},{getSnapshot:()=>({status:'account',accountId:'compact-quota-test'})},'compact-quota-test');
+ await assert.rejects(cloud.generateWhole({format:'one-shot-compact-v5',stage:'generate',identity:'test',sources:[]},new AbortController().signal,()=>count++),/quota exhausted/);
+ assert.equal(count,1);
+});

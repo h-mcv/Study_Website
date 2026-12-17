@@ -12,6 +12,8 @@ import {createClient} from '@supabase/supabase-js';
 import {createAiPaperCloud} from '../../preview/src/features/papers/generated-exam-cloud.ts';
 
 const live=process.argv.includes('--live');
+const publicSources=process.argv.includes('--public-sources');
+const compactPublic=process.argv.includes('--compact-public');
 const output=process.env.STUDY_EXAM_ARTIFACTS??'artifacts/exam-acceptance';
 const origin='https://exam-acceptance.example.test';
 const [bundle]=await build({configFile:false,logLevel:'error',build:{write:false,lib:{entry:fileURLToPath(new URL('./fixtures/whole-exam-acceptance.mjs',import.meta.url)),formats:['es']},rolldownOptions:{output:{inlineDynamicImports:true}}}});
@@ -27,10 +29,28 @@ try{
   const url=route.request().url();
   if(url===origin+'/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><title>Exam acceptance</title>'});
   if(url===origin+'/fixture.js')return route.fulfill({contentType:'application/javascript',body:entry.code});
-  if(live&&url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'))return route.continue();
+  if((live||compactPublic||publicSources)&&(url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/')||url.startsWith('https://raw.githubusercontent.com/h-mcv/sec-exam-papers-public/main/')))return route.continue();
+  if((live||compactPublic||publicSources)&&url.startsWith('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/'))return route.continue();
   return route.abort();
  });
  await page.goto(origin);
+ if(compactPublic||publicSources){
+  const report=await page.evaluate(async()=>{const m=await import('/fixture.js');return m.inspectPublicCompactSources('economics');});
+  assert.equal(report.identity.referenceYears.length,2);
+  assert.equal(report.template,true,'The real archive language metadata must select the Economics template');
+  assert.deepEqual(report.sources.map(s=>s.label),['Primary question paper','Primary marking scheme','Second question paper','Second marking scheme','Official course specification']);
+  if(report.compact){
+   assert.ok(report.textChars>0&&report.textChars<=report.compactSourceLimit);
+   assert.ok(report.textChars<report.originalBase64Chars/3);
+   assert.ok(report.sources.every(s=>s.pages>0&&s.characters>=150));
+  }else{
+   assert.match(report.reason,/compact|readable/i);
+   assert.ok(report.sources.every(s=>s.exactOriginal),'No source may be dropped or truncated when compact input exceeds its budget');
+  }
+  await writeFile(join(output,'compact-public-source-report.json'),JSON.stringify(report,null,2));
+  console.log('PUBLIC EXAM SOURCES acceptance: '+JSON.stringify(report));
+ }
+ if(!publicSources){
  let pair,requests=0;
  if(live){
   const url='https://qsvttqhjbrxoqynwvqwt.supabase.co';
@@ -63,7 +83,7 @@ try{
   });
  }
  if(!live){
-  const source={id:'lc/economics/2026/paper.pdf',cycle:'lc',subjectId:'economics',subjectName:'Economics',year:2026,label:'Higher Level',language:'English',kind:'paper',level:'higher',bytes:100};
+  const source={id:'lc/economics/2024/paper.pdf',cycle:'lc',subjectId:'economics',subjectName:'Economics',year:2024,label:'Higher Level',language:'English',kind:'paper',level:'higher',bytes:100};
   const scope='one-shot-browser-recovery',raw='=== QUESTION PAPER ===\n# Economics practice paper\n## Question 1\nExplain scarcity. [10 marks]\n[ANSWER LINES: 6]\n[PAGE BREAK]\n## Question 2\nInterpret this table.\n| Period | Demand |\n| --- | --- |\n| 1 | 10 |\n| 2 | 20 |\n=== MARKING SCHEME ===\n# Marking scheme\nScarcity is the limited availability of resources relative to wants.\n=== END ===';
   await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw,source,scope});
   await page.reload();
@@ -101,13 +121,22 @@ try{
   const graphPaper='<article><section class="cover"><h1>Incorrect model cover</h1><p>999 marks</p></section><h2 class="section-heading">Section A</h2><h3>Question 1</h3><p>Interpret the hypothetical market.</p><pre class="exam-graph">'+JSON.stringify(graphData)+'</pre><div class="answer-lines" data-lines="6"></div></article>';
   const plotted=await page.evaluate(async html=>{const m=await import('/fixture.js');return m.inspectRichMarkup(html);},graphPaper);
   assert.equal(plotted.figures.length,1);assert.match(plotted.figures[0],/<circle cx="285" cy="155"/);assert.ok(plotted.allWithinPages);
-  const qualityRaw='=== QUESTION PAPER ===\n'+graphPaper+'\n=== MARKING SCHEME ===\n<article><section class="cover"><h1>Scheme</h1></section><h2>Section A</h2><p>Equilibrium quantity is 5, and price is 10.</p></article>\n=== END ===',qualityScope='quality-graph-browser-recovery';
-  await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw:qualityRaw,source,scope:qualityScope});
-  const qualityPair=await page.evaluate(async ({source,scope})=>{const m=await import('/fixture.js');return m.resumeOneShot(source,scope);},{source,scope:qualityScope});
+  // A full synthetic layout fixture, not an educational or provider-quality test.
+  const qualitySource={...source,id:'lc/economics/2025/paper.pdf',year:2025};
+  const items=(from,to,scheme)=>Array.from({length:to-from+1},(_,i)=>'<h3>Question '+(from+i)+'</h3>'+(scheme?'<p>Equilibrium quantity is 5, and price is 10.</p>':'<p>(a) Interpret the hypothetical market.</p><div class="answer-lines" data-lines="6"></div>')).join('');
+  const qualityPaper=graphPaper.replace('</article>',items(2,10,false)+'<h2 class="section-heading">Section B</h2>'+items(11,16,false)+'</article>');
+  const qualityRaw='=== QUESTION PAPER ===\n'+qualityPaper+'\n=== MARKING SCHEME ===\n<article>'+items(1,16,true)+'</article>\n=== END ===',qualityScope='quality-graph-browser-recovery';
+  await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw:qualityRaw,source:qualitySource,scope:qualityScope});
+  const qualityPair=await page.evaluate(async ({source,scope})=>{const m=await import('/fixture.js');return m.resumeOneShot(source,scope);},{source:qualitySource,scope:qualityScope});
+  assert.ok(qualityPair.paperPages>=18);
+  const bad=qualityRaw.replace('<h3>Question 16</h3>','<h3>Question 17</h3>');
+  await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw:bad,source:qualitySource,scope:'invalid-economics-manifest'});
+  await assert.rejects(page.evaluate(async ({source})=>{const m=await import('/fixture.js');return m.resumeOneShot(source,'invalid-economics-manifest');},{source:qualitySource}),/Question 1 through Question 16/);
   for(const kind of ['paper','scheme']){
    const file=join(output,'quality-'+kind+'.pdf');await writeFile(file,Buffer.from(qualityPair[kind],'base64'));
    const text=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});assert.match(text,/400 marks/);assert.doesNotMatch(text,/999 marks|Incorrect model cover|"series"/);
    if(kind==='scheme')assert.match(text,/Equilibrium quantity is 5/);
+   else{assert.match(text,/Short Response Questions/);assert.match(text,/Extended Response Questions/);assert.match(text,/Question 16/);assert.doesNotMatch(text,/Equilibrium quantity is 5/);}
    execFileSync('pdftoppm',['-r','96','-png',file,join(output,'quality-'+kind)],{stdio:'pipe'});
   }
   console.log('QUALITY BROWSER acceptance: computed intersection rendered, fixed Economics cover applied and PDFs saved.');
@@ -130,6 +159,7 @@ try{
  }
  await writeFile(join(output,'receipt.json'),JSON.stringify({mode:live?'live-staging-provider':'synthetic-browser',source:pair.source??null,elapsedMs:pair.elapsedMs??null,requests,paperPages:pair.paperPages,schemePages:pair.schemePages},null,2));
  console.log((live?'LIVE STAGING PROVIDER':'SYNTHETIC BROWSER')+' acceptance: both PDFs parsed and rasterized; local save verified'+(live?'; staging receipt verified':''));
+ }
 }finally{
  if(client)await client.auth.signOut({scope:'local'});
  await browser.close();
