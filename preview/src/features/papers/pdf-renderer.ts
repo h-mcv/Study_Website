@@ -39,8 +39,20 @@ export async function getPdfOperatorCodes(){
 }
 export async function fetchArchivePdf(url:string,signal:AbortSignal){
  if(!url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'))throw Error('Unexpected archive source.');
- const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
- if(!response.ok||Number(response.headers.get('content-length'))>maximumBytes)throw Error('The PDF could not be loaded or is too large.');
+ const archive='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
+ const relative=url.slice(archive.length);
+ const raw='https://raw.githubusercontent.com/h-mcv/sec-exam-papers-public/main/'+relative;
+ const options:RequestInit={signal,credentials:'omit',referrerPolicy:'no-referrer'};
+ let response:Response|undefined;
+ let firstStatus='network error';
+ try{response=await fetch(url,options);firstStatus=String(response.status);}catch(error){if(signal.aborted)throw error;}
+ if(!response?.ok){
+  if(response?.body)void response.body.cancel().catch(()=>{});
+  if(signal.aborted)throw Error('PDF loading cancelled.');
+  try{response=await fetch(raw,options);}catch(error){if(signal.aborted)throw error;throw Error('Archive PDF unavailable (CDN '+firstStatus+', raw archive network error): '+relative);}
+ }
+ if(!response.ok)throw Error('Archive PDF unavailable (CDN '+firstStatus+', raw archive '+response.status+'): '+relative);
+ if(Number(response.headers.get('content-length'))>maximumBytes)throw Error('The archive PDF exceeds 32 MB.');
  const reader=response.body?.getReader();
  if(!reader)throw Error('PDF streaming is unavailable.');
  const parts:Uint8Array[]=[];let length=0;
