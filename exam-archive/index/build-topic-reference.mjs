@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync} from "node:fs";
+import {resolve,relative} from "node:path";
+import {buildTopicReference} from "./topic-reference.mjs";
+const root=resolve(process.argv[2]??".");
+const output=process.argv[3];
+if(!output)throw Error("Usage: node exam-archive/index/build-topic-reference.mjs <repo-root> <new-output.json>");
+const read=p=>{const target=resolve(root,p);if(!relative(root,target).startsWith("exam-archive/index/")||!p.endsWith(".json"))throw Error("Invalid index path: "+p);return JSON.parse(readFileSync(target,"utf8"));};
+const progress=read("exam-archive/index/progress.json");
+const report=buildTopicReference(progress.completed.map(entry=>({entry,doc:read(entry.indexFile)})));
+report.expected={papers:progress.completedTopicPapers,rows:progress.totalIndexedEntries,contentRecorded:progress.completedContentEntries};
+report.progressMatches=report.summary.papers===report.expected.papers&&report.summary.rows===report.expected.rows&&report.summary.contentRecorded===report.expected.contentRecorded;
+writeFileSync(output,JSON.stringify(report,null,2)+"\n",{flag:"wx"});
+console.log(JSON.stringify({summary:report.summary,progressMatches:report.progressMatches},null,2));
+if(report.issues.length||!report.progressMatches)process.exitCode=1;
