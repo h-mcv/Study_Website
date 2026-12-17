@@ -15,6 +15,9 @@ import {generateSetWorkAnalysis} from './music-analysis';
 import {MusicExtractRow,type ExtractServices} from './MusicExtractRow';
 import {cardFormats} from './structured-card-editor.ts';
 const fresh=():ManualRow=>({key:crypto.randomUUID(),format:'term',front:'',back:'',ordered:false});
+const legacyFormats:Record<ManualFormat,string>={term:'📝 Term & definition',list:'📋 List (fill in the boxes)',timeline:'⏳ Timeline / sequence (reorder)',info:'📄 Info card (title + headings)',graph:'📈 Graph / diagram (whiteboard)','music-set-work':'🎼 Music set work','music-extract':'🎧 Music extract'};
+const legacyPrompts:Record<Exclude<ManualFormat,'music-extract'>,string>={term:'Term / cover word',list:'List title, e.g. Factors of production',timeline:'e.g. Causes of the First World War',info:'Card title, e.g. Annelida',graph:'e.g. Draw a supply and demand graph showing a price floor','music-set-work':'Set work title'};
+const legacyHints:Partial<Record<ManualFormat,string>>={list:'Tested with one box per item — you type each one from memory.',timeline:'Tested by putting the shuffled events back in order.',info:'# starts a heading, - adds a point, indent two spaces for a sub-point.',graph:'You draw the model answer on a whiteboard. In the test the student draws theirs and the AI compares the two.'};
 type Existing=Omit<ManualRow,'key'> & {cardId:string;originalBoard?:unknown};
 type Section=ManualSection&{subs?:readonly ManualSection[]};
 const sectionKey=(sectionId='',subId='')=>JSON.stringify([sectionId,subId]);
@@ -47,12 +50,11 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
  },[fields]);
  const available=existing.filter(c=>!rows.some(r=>r.cardId===c.cardId));
  const rowsRef=useRef(rows);rowsRef.current=rows;
- const editorRoot=useRef<HTMLElement>(null),focusAdded=useRef(false);
+ const editorRoot=useRef<HTMLElement>(null),focusAdded=useRef<number|null>(null);
  useEffect(()=>{
-  if(!focusAdded.current)return;
-  focusAdded.current=false;
-  const cards=editorRoot.current?.querySelectorAll('.fc-editor-card');
-  cards?.[cards.length-1]?.querySelector<HTMLInputElement>('input[data-fc-editor-field="front"]')?.focus();
+  if(focusAdded.current===null)return;
+  const index=focusAdded.current;focusAdded.current=null;
+  editorRoot.current?.querySelectorAll('.fc-editor-card')[index]?.querySelector<HTMLInputElement>('input[data-fc-editor-field="front"]')?.focus();
  },[rows]);
  const selectedRows=legacyMode?rows.filter(row=>row.cardId||row.front.trim()||row.back.trim()||row.extract||row.additions?.length||row.boardShapes?.length):rows;
  const canSave=!newDeck?.conflict&&!mediaPending.length&&!stale&&selectedRows.length>0&&!!readManualRows(JSON.stringify(selectedRows))&&selectedRows.every(r=>!manualRowError(r))&&(!(newDeck??editDeck)||topic.trim()&&((newDeck??editDeck)?.subjects.some(s=>s.id===subject)||editDeck?.subjectId===subject));
@@ -61,10 +63,15 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
  if (legacyMode) {
   function boardFor(row:ManualRow){return existing.find(card=>card.cardId===row.cardId)?.originalBoard;}
   const drawingRow=rows.find(row=>row.key===drawing);
-  function insert(index:number,focus=false) {
+  function insert(index:number,focus=true) {
    if(rows.length>=maximumManualRows||busy)return;
-   if(focus)focusAdded.current=true;
-   setRows(old => old.length>=maximumManualRows?old:[...old.slice(0,index),fresh(),...old.slice(index)]);
+   if(focus)focusAdded.current=index;
+   setRows(old => {
+    if(old.length>=maximumManualRows)return old;
+    const source=old[index-1]??old[index];
+    const next:ManualRow={...fresh(),format:source?.format??'term',...(source?.sectionId===undefined?{}:{sectionId:source.sectionId}),...(source?.subId===undefined?{}:{subId:source.subId})};
+    return [...old.slice(0,index),next,...old.slice(index)];
+   });
   }
   const addButton=(index:number)=><div className="fc-editor-insert"><NativeButton type="button" className="button ghost icon" disabled={rows.length>=maximumManualRows} aria-label={index===rows.length?'Add a card at the end':'Insert a card here'} onClick={()=>insert(index)}>+</NativeButton></div>;
   const submit=()=>void save(selectedRows,newDeck?{subjectId:subject,topic}:undefined,editDeck?{remove:removed,topic,subjectId:subject}:undefined,newSections).then(ok=>{if(!ok)setMessage('Save not confirmed. All draft cards are retained.');}).catch(()=>setMessage('Save not confirmed. All draft cards are retained.'));
@@ -95,7 +102,7 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
         if(!key||key===row.key)return;
         setRows(old=>{const from=old.findIndex(item=>item.key===key),to=old.findIndex(item=>item.key===row.key);if(from<0||to<0)return old;const next=old.slice(),[moved]=next.splice(from,1);if(moved)next.splice(to,0,moved);return next;});
       }}>
-       <div className="fc-editor-head" ><span className="fc-editor-number">{index+1}</span><NativeSelect aria-label={'Card '+(index+1)+' format'} value={row.format} disabled={!!row.cardId} onChange={event=>{const format=event.currentTarget.value as ManualFormat;setRows(old=>old.map(item=>item.key===row.key?{key:item.key,front:item.front,back:item.back,ordered:item.ordered,format,...(item.sectionId===undefined?{}:{sectionId:item.sectionId}),...(item.subId===undefined?{}:{subId:item.subId})}:item));}}>{manualFormats.filter(format=>format!=='music-extract'||extractServices||row.format==='music-extract').map(format=><option key={format} value={format}>{format==='term'?'📝 Term & definition':cardFormats[format]}</option>)}</NativeSelect>
+       <div className="fc-editor-head" ><span className="fc-editor-number">{index+1}</span><NativeSelect aria-label={'Card '+(index+1)+' format'} value={row.format} disabled={!!row.cardId} onChange={event=>{const format=event.currentTarget.value as ManualFormat;setRows(old=>old.map(item=>item.key===row.key?{key:item.key,front:item.front,back:item.back,ordered:item.ordered,format,...(item.sectionId===undefined?{}:{sectionId:item.sectionId}),...(item.subId===undefined?{}:{subId:item.subId})}:item));}}>{manualFormats.filter(format=>format!=='music-extract'||extractServices||row.format==='music-extract').map(format=><option key={format} value={format}>{legacyFormats[format]}</option>)}</NativeSelect>
         {!!sections.length&&<NativeSelect aria-label="Section" value={sectionKey(row.sectionId,row.subId??existing.find(card=>card.cardId===row.cardId&&card.sectionId===row.sectionId)?.subId)} onChange={event=>{
          const destination=placementOptions.find(item=>sectionKey(item.sectionId,item.subId)===event.currentTarget.value);
          if(destination)change(row.key,{sectionId:destination.sectionId,subId:destination.subId});
@@ -115,11 +122,12 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
          })]));
          return true;
         }}/>:<>
-       <NativeInput data-fc-editor-field="front" aria-label={'Card '+(index+1)+' prompt'} value={row.front} placeholder={row.format==='term'?'Term / cover word':row.format==='music-set-work'?'Set work title':'Title / prompt'} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/>
+       <NativeInput data-fc-editor-field="front" aria-label={'Card '+(index+1)+' prompt'} value={row.front} placeholder={legacyPrompts[row.format]} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/>
        {row.format==='music-set-work'&&<MusicSetWorkRow row={row} change={patch=>change(row.key,patch)} request={aiRequest}/>}
-       {row.format==='graph'?<GraphRow board={boardFor(row)} row={row} open={()=>setDrawing(row.key)}/>:<NativeTextArea data-fc-editor-field="back" aria-label={'Card '+(index+1)+' answer'} value={row.back} placeholder={row.format==='music-set-work'?'Analysis · # headings, - points':row.format==='term'?'Definition':row.format==='list'?'Enter one item per line.':row.format==='timeline'?'One date - event per line.':'Use # headings, - points and indented subpoints.'} rows={row.format==='term'?2:4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/>}
+       {row.format==='graph'?<GraphRow board={boardFor(row)} row={row} open={()=>setDrawing(row.key)}/>:<NativeTextArea data-fc-editor-field="back" aria-label={'Card '+(index+1)+' answer'} value={row.back} placeholder={row.format==='music-set-work'?'Analysis · # headings, - points':row.format==='term'?'Definition':row.format==='list'?'One item per line\nLand\nLabour\nCapital\nEnterprise':row.format==='timeline'?'One event per line, in the CORRECT order. Add a date before a dash:\n1914 - Assassination of Franz Ferdinand\n1914 - Britain declares war':'# Heading\n- point\n  - sub-point\n- another point'} rows={row.format==='term'?2:4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/>}
        </>}
-       {row.format==='list'&&<label className="small"><NativeInput type="checkbox" checked={row.ordered} onChange={event=>change(row.key,{ordered:event.currentTarget.checked})}/> Order matters (items must be typed in this order)</label>}
+       {legacyHints[row.format]&&<div className="small">{legacyHints[row.format]}</div>}
+       {row.format==='list'&&<label className="small fc-check"><NativeInput type="checkbox" checked={row.ordered} onChange={event=>change(row.key,{ordered:event.currentTarget.checked})}/> Order matters (items must be typed in this order)</label>}
        {row.front.trim()&&row.back.trim()&&manualRowError(row)&&<p className="small">{manualRowError(row)}</p>}
       </div>
     </Fragment>)}{legacyMode==='edit'&&addButton(rows.length)}</div>
