@@ -220,6 +220,24 @@ try{
  const imported=state.flashcardDecks.filter(deck=>deck.topic==='Imported deck');
  assert.equal(imported.length,1);
  assert.deepEqual(imported[0].cards.map(card=>card.front),['Good','Better','Appended']);
+ await create.click();
+ await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).fill('Quizlet legacy fixture');
+ await creation.getByRole('button',{name:/Import from Quizlet/}).click();
+ const quizlet=creation.getByRole('region',{name:'Quizlet import'});
+ await quizlet.getByRole('button',{name:/Upload a PDF/}).click();
+ await quizlet.getByText('Importing someone else\'s set?',{exact:true}).waitFor();
+ await quizlet.getByRole('button',{name:/Paste text/}).click();
+ await quizlet.getByRole('group',{name:'Between term and definition'}).getByRole('button',{name:'Custom',exact:true}).click();
+ await quizlet.getByRole('textbox',{name:'Custom term separator'}).fill('::');
+ await quizlet.getByRole('textbox',{name:'Quizlet export text'}).fill('Alpha::Beta\nGamma::Delta');
+ await quizlet.getByRole('button',{name:'Review 2 cards',exact:true}).click();
+ await quizlet.getByRole('textbox',{name:'Term 1',exact:true}).waitFor();
+ assert.equal(await quizlet.getByRole('textbox',{name:'Term 1',exact:true}).inputValue(),'Alpha');
+ await quizlet.getByRole('checkbox',{name:'Include pair 2',exact:true}).uncheck();
+ await quizlet.getByRole('button',{name:'Add ticked cards',exact:true}).click();
+ await deckByName('Quizlet legacy fixture').waitFor();
+ assert.equal(writes,8);
+ assert.deepEqual(state.flashcardDecks.find(deck=>deck.topic==='Quizlet legacy fixture').cards.map(card=>[card.front,card.back]),[['Alpha','Beta']]);
  assert.deepEqual(errors,[]);
  console.log('Desktop flashcards verified with synthetic transport. Draft resume, atomic reorder and subsection placement, paste validation, offline batch, reconnect sync, graph model save/reload, reviewed generation and private Community copy passed.');
 }finally{
