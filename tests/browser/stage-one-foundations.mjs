@@ -163,10 +163,10 @@ export async function checkFoundationComponents(){
   try{await response.waitFor();}catch(error){throw new Error('Numerical practice did not render a response control: '+await numericalReview.innerText(),{cause:error});}
   assert.equal(await numeric.getByText(/Reviewed numerical result:/).count(),0);
   await response.fill('9.81+0 m/s²');
-  await numericalReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await numericalReview.getByRole('button',{name:'Complete',exact:true}).click();
   await numeric.getByText('Enter one supported numerical result with its unit, or compare and self-grade. No mark has been saved.',{exact:true}).waitFor();
   await response.fill('9.80 m/s²');
-  await numericalReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await numericalReview.getByRole('button',{name:'Complete',exact:true}).click();
   await numeric.getByRole('heading',{name:'Saved result · 100%',exact:true}).waitFor();
   await numeric.getByText(/Reviewed numerical result: 9.81 m\/s²/).waitFor();
   const algebra=page.getByRole('region',{name:'Algebra practice fixture'});
@@ -188,10 +188,10 @@ export async function checkFoundationComponents(){
   await algebraResponse.waitFor();
   assert.equal(await algebraReview.getByText(/Reviewed equivalent expression:/).count(),0);
   await algebraResponse.fill('x/x');
-  await algebraReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await algebraReview.getByRole('button',{name:'Complete',exact:true}).click();
   await algebraReview.getByText('Enter one supported polynomial expression, or compare and self-grade. No mark has been saved.',{exact:true}).waitFor();
   await algebraResponse.fill('(2x+3)(x+1)');
-  await algebraReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await algebraReview.getByRole('button',{name:'Complete',exact:true}).click();
   await algebraReview.getByRole('heading',{name:'Saved result · 100%',exact:true}).waitFor();
   await algebraReview.getByText(/Reviewed equivalent expression: 2x/).waitFor();
   const equation=page.getByRole('region',{name:'Equation practice fixture'});
@@ -214,10 +214,10 @@ export async function checkFoundationComponents(){
   await equationResponse.waitFor();
   assert.equal(await equationReview.getByText(/Reviewed solution set:/).count(),0);
   await equationResponse.fill('x/x');
-  await equationReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await equationReview.getByRole('button',{name:'Complete',exact:true}).click();
   await equationReview.getByText('Enter all rational solutions separated by commas, or compare and self-grade. No mark has been saved.',{exact:true}).waitFor();
   await equationResponse.fill('-1');
-  await equationReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await equationReview.getByRole('button',{name:'Complete',exact:true}).click();
   await equationReview.getByRole('heading',{name:'Saved result · 0%',exact:true}).waitFor();
   await equationReview.getByText(/Your submitted solutions are valid but the set is incomplete/).waitFor();
   await equationReview.getByText(/Reviewed solution set: -1, -3\/2/).waitFor();
@@ -239,7 +239,7 @@ export async function checkFoundationComponents(){
   const expandedReview=expanded.locator('[aria-label="Smart Test within Study Mode"]');
   await expandedReview.getByText('Enter an expanded polynomial with like terms collected.',{exact:true}).waitFor();
   await expandedReview.getByRole('textbox',{name:/Your answer/}).fill('(2x+3)(x+1)');
-  await expandedReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await expandedReview.getByRole('button',{name:'Complete',exact:true}).click();
   await expandedReview.getByRole('heading',{name:'Saved result · 0%',exact:true}).waitFor();
   await expandedReview.getByText(/The expression is equivalent, but does not meet the reviewed required form/).waitFor();
   const working=page.getByRole('region',{name:'Checkpoint practice fixture'});
@@ -263,7 +263,7 @@ export async function checkFoundationComponents(){
   await workingReview.getByRole('textbox',{name:'Acceleration (2 practice points)',exact:true}).fill('3 m/s²');
   await workingReview.getByRole('textbox',{name:'Final speed (3 practice points)',exact:true}).fill('11 m/s');
   assert.equal(await workingReview.getByText(/Reviewed result:/).count(),0);
-  await workingReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await workingReview.getByRole('button',{name:'Complete',exact:true}).click();
   await workingReview.getByRole('heading',{name:'Saved result · 40%',exact:true}).waitFor();
   await workingReview.getByText(/First unmatched checkpoint: Final speed/).waitFor();
   await workingReview.getByText('Unmatched · 0 points',{exact:true}).waitFor();
@@ -285,7 +285,7 @@ export async function checkFoundationComponents(){
   await generatedReview.getByRole('heading',{name:'Expand and collect like terms: (2x+3)(x+1).',exact:true}).waitFor();
   assert.equal(await generatedReview.getByText(/Reviewed equivalent expression:/).count(),0);
   await generatedReview.getByRole('textbox',{name:/Your answer/}).fill('2x^2+5x+3');
-  await generatedReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await generatedReview.getByRole('button',{name:'Complete',exact:true}).click();
   await generatedReview.getByRole('heading',{name:'Saved result · 100%',exact:true}).waitFor();
   await generatedReview.getByText(/Reviewed equivalent expression: 2x/).waitFor();
   assert.deepEqual(errors,[]);
