@@ -31,7 +31,7 @@ test('unreadable and oversized sources fail before generation rather than being 
  await assert.rejects(extractExamSourceText(sources[0],signal,fakePdf([[{str:'x'.repeat(compactDocumentLimit+1)}]],counters)),/compact text limit/);
  assert.equal(counters.destroy,2);
  await assert.rejects(compactExamSources(sources,signal,()=>{},fakePdf([[{str:'x'.repeat(Math.floor(compactSourceLimit/5))}]],counters)),/five source texts exceed/);
- assert.equal(counters.destroy,5);
+ assert.equal(counters.destroy,2+sources.length);
 });
 test('compact loader selects two matching years and the full specification using the existing source matcher',async t=>{
  const doc=(year,kind)=>({id:'jc/science/'+year+'/'+kind+'.pdf',cycle:'jc',subjectId:'science',subjectName:'Science',year,label:'Common Level Written'+(kind==='scheme'?' Marking Scheme':''),language:'English',kind,level:'common',bytes:100});
