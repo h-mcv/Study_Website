@@ -81,7 +81,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  if(visual){
   const ids=Array.from(template.content.querySelectorAll('h3')).map(h=>/^\s*Question\s+(\d+)\s*$/i.exec(cleanText(h))).filter(m=>m!==null).map(m=>Number(m![1]));
   if(!economicsQuestionIds(ids))throw Error((scheme?'Marking scheme':'Question paper')+' must contain exactly Question 1 through Question 16 in order.');
-  if(!scheme){const headings=Array.from(template.content.querySelectorAll('h2.section-heading')).map(h=>/^Section\s+([AB])\b/i.exec(cleanText(h))?.[1]?.toUpperCase());if(headings.join(',')!=='A,B')throw Error('The Economics paper must contain Section A then Section B.');}
+  if(!scheme){const sequence=Array.from(template.content.querySelectorAll('h2.section-heading,h3')).map(h=>upper(h)==='H2'?/^Section\s+([AB])\b/i.exec(cleanText(h))?.[1]?.toUpperCase():/^Question\s+(\d+)$/i.exec(cleanText(h))?.[1]).filter(Boolean);const expected=['A',...Array.from({length:10},(_,i)=>String(i+1)),'B',...Array.from({length:6},(_,i)=>String(i+11))];if(sequence.join(',')!==expected.join(','))throw Error('The Economics paper must contain Section A (Questions 1–10) then Section B (Questions 11–16).');}
  }
  const pages:PdfLayoutPage[]=[];let page:PdfLayoutPage={width,height,blocks:[]},y=margin;
  const blueprint=source?economicsTemplate(source):null;
@@ -196,7 +196,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(blocked.has(tag))return;
   if(tag==='SVG'){diagram(el);return;}
   if(classes.contains('exam-graph')){dataGraph(el);return;}
-  if(classes.contains('page-break')){next();return;}
+  if(classes.contains('page-break')){if(!visual||scheme)next();return;}
   if(classes.contains('answer-lines')){answerLines(Math.floor(Number(el.getAttribute('data-lines'))||5));return;}
   if(classes.contains('working-box')||classes.contains('graph-grid')){workingBox(Number(el.getAttribute('data-mm'))||45,classes.contains('graph-grid'));return;}
   if(classes.contains('cover')){
