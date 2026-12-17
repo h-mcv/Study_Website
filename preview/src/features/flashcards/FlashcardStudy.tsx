@@ -43,10 +43,10 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
   useEffect(()=>()=>{if(pendingMove.current!==null)clearTimeout(pendingMove.current);},[]);
   useLayoutEffect(()=>{if(keepFocus.current){face.current?.focus();keepFocus.current=false;}},[index]);
   const card = cards[index];
-  const labels=card&&({
+  const labels=card&&(card.faceLabels??({
    term:['Term','Definition'],list:['List','Items'],timeline:['Timeline','In order'],info:['Info card','Contents'],
    graph:['Graph','Model answer'],music:['Music','Answer'],fallback:['Term','Definition'],
-  } as const)[card.answer.kind];
+  } as const)[card.answer.kind]);
   const [speechStatus,setSpeechStatus]=useState('');
   const spoke=useRef(false);
   const visibleSpeech=card?visibleCardSpeech(card,flipped):'';
@@ -103,7 +103,7 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
        <div className="fc-legacy-face front" aria-hidden={flipped} inert={flipped}><span className="fc-label">{labels?.[0]}</span><p className="card-text">{card.front}</p><span className="fc-hint">Click or press space to flip</span>
         {card.answer.kind==='music'&&card.answer.extract&&!flipped&&<MusicRecording key={card.id} path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording?{read:readRecording}:{})}/>}
        </div>
-       <div className={'fc-legacy-face back'+(card.answer.kind==='term'?'':' rich')} aria-hidden={!flipped} inert={!flipped}><span className="fc-label">{labels?.[1]}</span><StudyCardAnswer card={card}/>
+       <div className={'fc-legacy-face back'+(card.wordBankBack?.kind==='synonyms'?' rich synonym':card.wordBankBack?.kind==='verb'||card.answer.kind!=='term'?' rich':'')} aria-hidden={!flipped} inert={!flipped}><span className="fc-label">{labels?.[1]}</span><StudyCardAnswer card={card}/>
         {card.answer.kind==='music'&&flipped&&<MusicRecording key={card.id} path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording?{read:readRecording}:{})}/>}
        </div>
       </div></div><div className="fc-controls">
