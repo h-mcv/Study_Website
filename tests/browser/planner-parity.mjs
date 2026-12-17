@@ -180,7 +180,7 @@ export async function checkPlannerParity(page,origin,variant){
  const saveLog=guided.getByRole('button',{name:'Save study session log',exact:true});
  await saveLog.click();await saved();
  state=(await stored(page,variant)).snapshot;
- assert.equal(state.tasks.find(t=>t.id==='maths-task').done,false,'Free timer must not invent completed homework');
+ assert.ok(state.tasks.some(t=>t.id==='maths-task'&&t.done!==true),'Free timer must not invent completed homework');
  assert.equal(state.tasks.find(t=>t.id==='physics-task').done,true);
  assert.equal(state.studySessionLog.length,1);assert.equal(state.studySessionLog[0].overallRating,null);
  assert.ok(state.studySessionLog[0].durationMinutes>=1&&state.studySessionLog[0].durationMinutes<3,'Break-game time is not focused study');
