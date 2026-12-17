@@ -54,9 +54,12 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
   const savedWorkingResults=result&&Array.isArray(result.workingResults)?result.workingResults:null;
   const savedOrder=readLegacyReviewResponse(entry.current,entry.raw,entry.pendingAnswer);
   const dirty=!result&&!diagram&&(answer!==entry.pendingAnswer||model?.kind==='timeline'&&savedOrder.kind==='timeline'&&JSON.stringify(order.map(i=>items[i]))!==JSON.stringify(savedOrder.items));
-  useLayoutEffect(()=>{if(diagram)return;onExitWarning?.(marking?'Answer preparation or marking is still in progress. Leaving may cancel it. Continue?':dirty?'Your current answer has not been saved. Use Save answer and pause to keep it, or leave and discard it. Continue?':undefined);return()=>onExitWarning?.(undefined);},[dirty,marking,diagram,onExitWarning]);
+  useLayoutEffect(()=>{if(diagram)return;onExitWarning?.(marking?'Answer preparation or marking is still in progress. Leaving may cancel it. Continue?':dirty?'Your current answer has not been saved. Complete it or use Other options to save and pause before leaving. Continue?':undefined);return()=>onExitWarning?.(undefined);},[dirty,marking,diagram,onExitWarning]);
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=isAdaptiveReview(entry.raw,entry.queue);
+  const [selectedChoice,setSelectedChoice]=useState('');
+  const deterministic=model?.kind==='list'||model?.kind==='text'&&!!(model.exactAnswers||model.numericCriterion||model.algebraCriterion||model.workingCriterion);
+  const canAiMark=!!request&&!!adaptiveGradingInput(snapshot,entry.current,answer);
   const duration=useResponseDuration(feed&&!result&&!diagram&&recording.kind==='none'&&!entry.pendingAnswer&&!entry.raw.timelineQuestionId);
 
   async function pause(response: StudyAnswer) {
@@ -71,13 +74,14 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
     if(working&&response.kind==='text'&&response.selfScore===undefined&&!assessWorking(working,response.value)){setMarkMessage('Use one supported result per checkpoint, or leave a checkpoint blank. Unsupported expressions require self-check. No mark has been saved.');return;}
     if(model?.kind==='text'&&model.algebraCriterion&&response.kind==='text'&&response.selfScore===undefined&&algebraResponseScore(model.algebraCriterion,response.value)===null){setMarkMessage(model.algebraCriterion.mode==='equation'?'Enter one polynomial equation with an equals sign, or compare and self-grade. No mark has been saved.':model.algebraCriterion.mode==='real-solutions'?'Enter exact roots separated by commas, using sqrt(…) for a surd, or no real solutions. Unsupported syntax can be self-graded. No mark has been saved.':model.algebraCriterion.mode==='solutions'?'Enter all rational solutions separated by commas, or compare and self-grade. No mark has been saved.':'Enter one supported polynomial expression, or compare and self-grade. No mark has been saved.');return;}
     if(model?.kind==='text'&&model.numericCriterion&&response.kind==='text'&&response.selfScore===undefined&&numericResponseScore(model.numericCriterion,response.value)===null){setMarkMessage('Enter one supported numerical result with its unit, or compare and self-grade. No mark has been saved.');return;}
-    setMarkMessage('');await save({ kind: 'grade', ...cursor, answer: response, ...(!revealed?duration():{}) });
+    setMarkMessage('');setMarking(true);
+    try{if(!await save({ kind: 'grade', ...cursor, answer: response, ...(!revealed?duration():{}) }))setMarkMessage('The mark was not confirmed saved. Please try again.');}catch{setMarkMessage('The mark was not confirmed saved. Please try again.');}finally{setMarking(false);}
   }
 
   async function advance(){
     if(pending.current)return;
     const scope=adaptiveRefillScope(snapshot,entry,Date.now());
-    if(!scope){await save({kind:'advance',...cursor});return;}
+    if(!scope){setMarking(true);setMarkMessage('');try{if(!await save({kind:'advance',...cursor}))setMarkMessage('The next question could not be opened. Please try again.');}catch{setMarkMessage('The next question could not be opened. Please try again.');}finally{setMarking(false);}return;}
     if(guidedExactRefillScope(snapshot,entry,Date.now())){
       setMarking(true);setMarkMessage('');
       try{if(!await saveExactRefill())setMarkMessage('No approved question was confirmed saved. Review the current scope or finish.');}catch{setMarkMessage('Could not prepare an approved question. Saved answers are unchanged.');}finally{setMarking(false);}
@@ -126,30 +130,30 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
           {model.kind==='text'&&model.exactAnswers&&<p>Accepted exact answers: {model.exactAnswers.join(' · ')}</p>}
           {model.kind==='text'&&model.algebraCriterion&&<p>{isAlgebraSolutionMode(model.algebraCriterion.mode)?'Reviewed solution set:':model.algebraCriterion.mode==='equation'?'Reviewed equivalent equation:':'Reviewed equivalent expression:'} {algebraCriterionLabel(model.algebraCriterion)}. Final expression only; compare your working separately.</p>}
           {model.kind==='text'&&model.numericCriterion&&<p>Reviewed numerical result: {numericCriterionLabel(model.numericCriterion)}. Final answer only; compare your working with the model.</p>}
-          <NativeButton type="button" disabled={marking} onClick={() => void advance()}>
-            {marking?'Preparing more questions…':feed?'Continue review':entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
+          <NativeButton unstyled={embedded} className={embedded?'button primary study-question-complete':undefined} type="button" disabled={marking} onClick={() => void advance()}>
+            {marking?'Preparing more questions…':feed?'Next question':entry.index + 1 < entry.queue.length ? 'Next question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
           </NativeButton>
-          {feed&&<NativeButton type="button" disabled={marking} onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
+          {feed&&(!embedded||markMessage)&&<NativeButton type="button" disabled={marking} onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
           {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}>Cancel generation</NativeButton>}
           {markMessage&&<p role="status">{markMessage}</p>}
         </div>
       ) : model.kind === 'choice' ? (
-        <div className="study-actions">{model.choices.map(choice => <NativeButton key={choice} type="button"
-          onClick={() => void grade({ kind: 'choice', selected: choice })}>{choice}</NativeButton>)}</div>
+        <><div className={embedded?'study-question-choices':'study-actions'}>{model.choices.map(choice => <NativeButton key={choice} type="button" disabled={marking} aria-pressed={embedded?selectedChoice===choice:undefined}
+          onClick={() => embedded?setSelectedChoice(choice):void grade({ kind: 'choice', selected: choice })}>{choice}</NativeButton>)}</div>{embedded&&<div className="study-actions"><NativeButton unstyled className="button primary study-question-complete" type="button" disabled={marking||!selectedChoice} onClick={()=>void grade({kind:'choice',selected:selectedChoice})}>{marking?'Marking…':'Complete'}</NativeButton></div>}{markMessage&&<p role="status">{markMessage}</p>}</>
       ) : model.kind === 'timeline' ? (
         <>
           <TimelineOrder items={items} order={order} change={setOrder} />
           <div className="study-actions">
-            <NativeButton type="button" onClick={() => void grade({ kind: 'timeline', order: order.map(index => items[index]!) })}>Check and save</NativeButton>
-            <NativeButton type="button" onClick={() => void pause({ kind: 'timeline', order: order.map(index => items[index]!) })}>Save answer and pause</NativeButton>
-          </div>
+            <NativeButton unstyled={embedded} className={embedded?'button primary study-question-complete':undefined} type="button" disabled={marking} onClick={() => void grade({ kind: 'timeline', order: order.map(index => items[index]!) })}>{marking?'Marking…':embedded?'Complete':'Check and save'}</NativeButton>
+            {!embedded&&<NativeButton type="button" disabled={marking} onClick={() => void pause({ kind: 'timeline', order: order.map(index => items[index]!) })}>Save answer and pause</NativeButton>}
+          </div>{markMessage&&<p role="status">{markMessage}</p>}
         </>
       ) : (
         <>
           {model.kind==='text'&&model.algebraCriterion&&<p className="sl-help">{model.algebraCriterion.mode==='equation'?'Enter an equation with one equals sign.':model.algebraCriterion.mode==='real-solutions'?'Enter exact roots separated by commas. Use sqrt(…), ±, or no real solutions.':model.algebraCriterion.mode==='solutions'?'Enter all roots, separated by commas, as fractions or exact decimals.':model.algebraCriterion.mode==='expanded'?'Enter an expanded polynomial with like terms collected.':model.algebraCriterion.mode==='factorised'?'Enter a fully factorised product of linear factors.':'Enter a polynomial in '+model.algebraCriterion.variable+'.'}</p>}
           {model.kind==='text'&&model.numericCriterion&&<p className="sl-help">Enter your numerical answer with units, if required.</p>}
           {working?<div className="sl-stack"><p>Enter each checkpoint result. Leave unknown results blank, or enter ? to omit all.</p>{working.steps.map((step,i)=><label key={step.label}>{step.label} ({step.points} practice points)<NativeTextArea rows={1} maxLength={300} disabled={marking||revealed} value={workingAnswers[i]??''} onChange={event=>{const values=[...workingAnswers];values[i]=event.currentTarget.value.replace(/[\r\n]/g,' ');setAnswer(values.join('\n'));}}/></label>)}</div>:<label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
-            <NativeTextArea aria-label={model.kind==='list'?'Your answer, one item per line':'Your answer'} value={answer} disabled={marking} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
+            <NativeTextArea aria-label={model.kind==='list'?'Your answer, one item per line':'Your answer'} value={answer} disabled={marking||revealed} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
           </label>}
           {revealed && model.kind === 'text' && <div className="flashcard-face">
             <h4>Model answer</h4>
@@ -164,7 +168,11 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
               </NativeButton>
             ))}</div>
           </div>}
-          <div className="study-actions">
+          {embedded?<><div className="study-actions">
+            {!revealed&&<NativeButton unstyled className="button primary study-question-complete" type="button" disabled={marking||!answer.trim()} onClick={()=>void (deterministic?grade({kind:'text',value:answer}):canAiMark?markWithAi():reveal())}>{marking?'Marking…':'Complete'}</NativeButton>}
+            {marking&&pending.current&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}
+          </div>{markMessage&&<p role="status">{markMessage}</p>}
+          {!marking&&!revealed&&<details className="study-question-options"><summary>Other options</summary><div className="study-actions">{model.kind==='text'&&(deterministic||canAiMark)&&<NativeButton type="button" disabled={!answer.trim()} onClick={()=>void reveal()}>Compare and self-grade</NativeButton>}<NativeButton type="button" onClick={()=>void pause({kind:'text',value:answer})}>Save answer and pause</NativeButton></div></details>}</>:<div className="study-actions">
             {model.kind === 'list'||model.kind==='text'&&(model.exactAnswers||model.numericCriterion||model.algebraCriterion||model.workingCriterion)&&!revealed ? <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</NativeButton>
               : !revealed && <NativeButton type="button" disabled={marking||!answer.trim()} onClick={()=>void reveal()}>Compare with model answer</NativeButton>}
             {model.kind==='text'&&(model.exactAnswers||model.numericCriterion||model.algebraCriterion||model.workingCriterion)&&!revealed&&<NativeButton type="button" disabled={marking||!answer.trim()} onClick={()=>void reveal()}>Compare and self-grade instead</NativeButton>}
@@ -172,7 +180,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
             {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('AI marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}
             {markMessage&&<p role="status">{markMessage}</p>}
             <NativeButton type="button" disabled={marking} onClick={() => void pause({ kind: 'text', value: answer })}>Save answer and pause</NativeButton>
-          </div>
+          </div>}
         </>
       )}
     </section>

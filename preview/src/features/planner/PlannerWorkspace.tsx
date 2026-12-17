@@ -34,7 +34,14 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
   const [openStudyEvent,setOpenStudyEvent]=useState(false);
   const [calendarDate,setCalendarDate]=useState<string|undefined>(undefined);
   useEffect(()=>{setOpenStudyEvent(false);setView(initialView);},[initialView,viewRequest]);
-  useEffect(()=>{if(read?.status==='ready'&&repository.account)onViewActivity?.(view);},[view,read?.status,repository,onViewActivity]);
+  const lastReportedView=useRef<{view:PlannerView;request:number}|null>(null);
+  useEffect(()=>{
+    if(read?.status!=='ready'||!repository.account)return;
+    const previous=lastReportedView.current;
+    if(previous?.view===view&&previous.request===viewRequest)return;
+    lastReportedView.current={view,request:viewRequest};
+    onViewActivity?.(view);
+  },[view,viewRequest,read?.status,repository,onViewActivity]);
   const [loadVersion, setLoadVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const [draftPending,setDraftPending]=useState(false);

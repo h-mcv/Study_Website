@@ -239,7 +239,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     if(lastActivity.current?.owner===current.accountId&&lastActivity.current.event===event)return;
     lastActivity.current={owner:current.accountId,event};record(event);
   },[record,session]);
-  const recordPlannerView=useCallback((view:PlannerView)=>{setGuidedVisible(view==='Focus timer');recordView(plannerViewEvent(view));},[recordView]);
+  // The full-screen study overlay is independent of the planner tab in the native shell.
+  // Repository notifications after saving a response can re-report the underlying tab.
+  // Only an explicit navigation request or the study controls should close the overlay.
+  const nativeStudyShell=!!presentation;
+  const recordPlannerView=useCallback((view:PlannerView)=>{if(view==='Focus timer')setGuidedVisible(true);else if(!nativeStudyShell)setGuidedVisible(false);recordView(plannerViewEvent(view));},[recordView,nativeStudyShell]);
   useEffect(()=>{if(!cloud){lastActivity.current=null;return;}if(view!=='planner'&&!adminOpen)recordView(accountViewEvent(view));},[view,cloud?.ownerId,adminOpen,recordView]);
   useLayoutEffect(()=>{
     onAppearanceChange?.(cloud?readAccountAppearance(cloud.snapshot):null);
