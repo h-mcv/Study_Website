@@ -6,7 +6,7 @@ import {plannerClock} from './self-study-automation.ts';
 export type StudyPhase='task'|'deciding'|'break'|'review';
 export type StudyModeSession={
  id:string;phase:StudyPhase;startedAt:number;observedAt:number;phaseStartedAt:number;endAt:number|null;
- taskMs:number;breakMs:number;completedTasks:number;plannedItems:SavedStudyItem[];scheduled:boolean;adaptive?:boolean;
+ taskMs:number;breakMs:number;completedTasks:number;plannedItems:SavedStudyItem[];scheduled:boolean;adaptive?:boolean;pausedTaskMs?:number;
 };
 export type StudyModeAction='tick'|'finish-task'|'skip-task'|'take-break'|'next-task'|'finish';
 const MAX_SESSION=24*60*60*1000;
@@ -43,9 +43,11 @@ export function advanceStudyMode(session:StudyModeSession,action:StudyModeAction
  const deadline=Math.min(session.endAt??Infinity,session.startedAt+MAX_SESSION);
  const at=Math.min(deadline,Math.max(session.observedAt,now));
  const current={...session,observedAt:at};
- if(at>=deadline||action==='finish')return {...current,...elapsed(session,at),phase:'review',phaseStartedAt:at,completedTasks:session.completedTasks+Number(action==='finish-task'&&session.phase==='task')};
- if(action==='finish-task'&&session.phase==='task')return {...current,...elapsed(session,at),phase:'deciding',phaseStartedAt:at,completedTasks:session.completedTasks+1};
- if(action==='skip-task'&&session.adaptive&&session.phase==='task')return {...current,...elapsed(session,at),phase:'deciding',phaseStartedAt:at};
+ const completed={...current};delete completed.pausedTaskMs;
+ if(at>=deadline||action==='finish')return {...completed,...elapsed(session,at),phase:'review',phaseStartedAt:at,completedTasks:session.completedTasks+Number(action==='finish-task'&&session.phase==='task')};
+ if(action==='finish-task'&&session.phase==='task')return {...completed,...elapsed(session,at),phase:'deciding',phaseStartedAt:at,completedTasks:session.completedTasks+1};
+ if(action==='skip-task'&&session.adaptive&&session.phase==='task')return {...completed,...elapsed(session,at),phase:'deciding',phaseStartedAt:at};
+ if(action==='take-break'&&session.phase==='task')return {...current,...elapsed(session,at),pausedTaskMs:(session.pausedTaskMs??0)+Math.max(0,at-session.phaseStartedAt),phase:'break',phaseStartedAt:at};
  if(action==='take-break'&&session.phase==='deciding'&&canTakeBreak(session))return {...current,phase:'break',phaseStartedAt:at};
  if(action==='next-task'&&(session.phase==='break'||session.adaptive&&session.phase==='deciding'))return {...current,...elapsed(session,at),phase:'task',phaseStartedAt:at};
  return current;

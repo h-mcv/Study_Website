@@ -193,7 +193,8 @@ try{
  await page.getByRole('button',{name:'Return to guided study'}).click();
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
  const smartTest=session.getByRole('region',{name:'Smart Test within Study Mode',exact:true});
- for(let i=0;i<3&&await smartTest.count()===0;i++){await session.getByRole('button',{name:'Skip activity',exact:true}).click();await session.getByRole('button',{name:'Choose next activity',exact:true}).click();}
+ for(let i=0;i<3&&await smartTest.count()===0;i++){await session.getByRole('button',{name:'Skip activity',exact:true}).click();}
+ assert.equal(await session.getByRole('heading',{name:'Time for a short break?',exact:true}).count(),0,'Short activities advance without a continuation prompt');
  await smartTest.getByLabel('Your answer',{exact:true}).waitFor();
  assert.equal(await smartTest.getByRole('button',{name:/Start Smart Test/}).count(),0,'The selected guided Smart Test should open automatically');
  const studyViewport=page.viewportSize();
@@ -203,6 +204,10 @@ try{
  const answerField=smartTest.getByRole('textbox',{name:'Your answer',exact:true});
  await answerField.fill(answer[1]);
  assert.equal(await answerField.inputValue({timeout:3000}),answer[1],'Typed answer remains accessible before minimising');
+ await session.getByRole('button',{name:'Take a break',exact:true}).click();
+ await session.getByRole('heading',{name:'Take a breather',exact:true}).waitFor();
+ await session.getByRole('button',{name:'Resume activity',exact:true}).click();
+ assert.equal(await answerField.inputValue({timeout:3000}),answer[1],'A manual break preserves the current answer');
  await session.getByRole('button',{name:'Minimise guided study'}).click();
  const minimisePrompt=session.getByRole('region',{name:'Confirm minimise study',exact:true});
  await minimisePrompt.getByRole('alert').waitFor();
