@@ -32,7 +32,7 @@ export function decodeStudyCheckpoint(raw:unknown):StudyCheckpoint|null{
  if(s.scheduled&&(s.endAt===null||raw.scheduledDeadline===null)||!s.scheduled&&raw.scheduledDeadline!==null)return null;
  for(const item of s.plannedItems)if(!isRecord(item)||!str(item.id,200)||!str(item.subjectId,200)||!str(item.label)||!str(item.loggedLabel)||!Number.isSafeInteger(item.minutes)||!number(item.minutes,1,1440)||typeof item.logged!=='boolean'||(item.linked!==undefined&&typeof item.linked!=='boolean')||(item.learningActivityId!==undefined&&!str(item.learningActivityId)))return null;
  for(const row of raw.activityLog){
-  if(!isRecord(row)||!str(row.title)||!(row.outcome==='finished'||row.outcome==='skipped'))return null;
+  if(!isRecord(row)||!str(row.title)||!(row.outcome==='finished'||row.outcome==='skipped')||row.reviewId!==undefined&&(!str(row.reviewId,128)||!row.reviewId)||row.interrupted!==undefined&&(row.interrupted!==true||row.outcome!=='skipped'))return null;
   if(row.measurement!==undefined){const measurement=decodeActivityMeasurement(row.measurement);if(!measurement||measurement.outcome!==row.outcome)return null;}
  }
  // Only bounded, validated checkpoint fields are accepted. No original

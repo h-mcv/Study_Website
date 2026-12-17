@@ -169,33 +169,26 @@ export async function checkPlannerParity(page,origin,variant){
  assert.equal(await breakGames.count(),0);
  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
  await guided.getByRole('button',{name:'Finish session',exact:true}).click();
- await guided.getByRole('group',{name:'How did the session go?',exact:true}).getByRole('button',{name:'Good',exact:true}).click();
- await guided.getByLabel('Algebra worksheet · Maths',{exact:true}).check();
- await guided.getByLabel('Physics reading · Physics',{exact:true}).check();
- // A checklist selection can become obsolete while reviewing a session.
- // Finish that homework separately, without silently dropping the other selection.
+ await guided.getByRole('heading',{name:'Session summary',exact:true}).waitFor();
+ assert.equal(await guided.getByRole('checkbox').count(),0,'The review has no manual study questionnaire');
+ assert.equal(await guided.getByRole('group',{name:'How did the session go?',exact:true}).count(),0);
+ await guided.getByRole('region',{name:'Activities recorded'}).getByText('Free study',{exact:true}).first().waitFor();
  await guided.getByRole('button',{name:'Minimise session review',exact:true}).click();
  await view('Tasks and study plan');
  await panel.getByRole('button',{name:'Complete Physics reading',exact:true}).click();await saved();
  await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
  const saveLog=guided.getByRole('button',{name:'Save study session log',exact:true});
- await guided.getByText('Some selected homework or topics are no longer available.',{exact:false}).waitFor();
- assert.equal(await saveLog.isDisabled(),true);
- assert.equal(await guided.getByLabel('Physics reading · Physics',{exact:true}).count(),0);
- await guided.getByRole('button',{name:'Remove unavailable selections',exact:true}).click();
- assert.equal(await guided.getByLabel('Algebra worksheet · Maths',{exact:true}).isChecked(),true);
- assert.equal(await saveLog.isEnabled(),true);
  await saveLog.click();await saved();
  state=(await stored(page,variant)).snapshot;
- assert.equal(state.tasks.find(t=>t.id==='maths-task').done,true);
+ assert.ok(state.tasks.some(t=>t.id==='maths-task'&&t.done!==true),'Free timer must not invent completed homework');
  assert.equal(state.tasks.find(t=>t.id==='physics-task').done,true);
- assert.equal(state.studySessionLog.length,1);assert.equal(state.studySessionLog[0].overallRating,'good');
+ assert.equal(state.studySessionLog.length,1);assert.equal(state.studySessionLog[0].overallRating,null);
  assert.ok(state.studySessionLog[0].durationMinutes>=1&&state.studySessionLog[0].durationMinutes<3,'Break-game time is not focused study');
  await page.reload();
  await panel.getByRole('button',{name:'Open local planner',exact:true}).click();
  await view('Tasks and study plan');
  await panel.getByLabel('Show tasks').selectOption('done');
- await panel.getByText('Algebra worksheet',{exact:false}).first().waitFor();
+ await panel.getByText('Physics reading',{exact:false}).first().waitFor();
  assert.equal((await stored(page,variant)).snapshot.studySessionLog.length,1);
  // Keep the focus screen open across a wall-clock change; the scheduled
  // option must be refreshed and stop at 17:30, not one minute after starting.
@@ -207,7 +200,7 @@ export async function checkPlannerParity(page,origin,variant){
  await scheduled.click();
  await guided.getByRole('timer',{name:'Current task elapsed',exact:true}).waitFor();
  await page.clock.fastForward(32000);
- await guided.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();
+ await guided.getByRole('heading',{name:'Session summary',exact:true}).waitFor();
  accept(page);
  await guided.getByRole('button',{name:'Discard session',exact:true}).click();
  await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();

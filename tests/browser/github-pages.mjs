@@ -241,6 +241,15 @@ try{
  assert.equal(await smartTest.getByRole('button',{name:'Complete',exact:true}).count(),1,'Guided test has one primary submission action');
  await smartTest.getByRole('button',{name:'Complete',exact:true}).click();await smartTest.getByText('Saved result · 100%',{exact:true}).waitFor();
  assert.ok(await session.isVisible(),'Saving the mark must keep Study Mode open');
+ page.once('dialog',dialog=>dialog.accept());
+ await session.getByRole('button',{name:'Finish guided session',exact:true}).click();
+ await session.getByRole('heading',{name:'Session summary',exact:true}).waitFor();
+ await session.getByText(/1 answers? recorded · 1 correct/).waitFor();
+ await session.getByRole('region',{name:'Activities recorded'}).getByText('Unfinished',{exact:true}).waitFor();
+ assert.equal(await session.getByRole('checkbox').count(),0,'The guided review is a summary, not a questionnaire');
+ await session.getByRole('button',{name:'Save study session log',exact:true}).click();
+ await session.waitFor({state:'detached'});
+
  // The browser-only sample snapshot and its changes survive a reload.
  const demo=await page.evaluate(()=>new Promise((resolve,reject)=>{const open=indexedDB.open('studylc-react-preview-planner',1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction('planners','readonly').objectStore('planners').get('lc:pages-demo-v1');read.onerror=()=>{db.close();reject(read.error);};read.onsuccess=()=>{const result=read.result;db.close();resolve(result?.snapshot);};};}));
  const imported=demo.settings.studyMaterialsV1;assert.ok(imported.materials.some(m=>m.kind==='school-exam'&&m.edition==='assessment:demo-completed-exam'));assert.ok(imported.questions.some(q=>q.teacherMarks===4&&q.losses.some(l=>l.category==='incorrect')&&q.sectionIds.length>0));

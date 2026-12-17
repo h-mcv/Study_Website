@@ -41,6 +41,7 @@ export type PlannerData = {
   recallPilotEnabled?:boolean;
   timelinePilotEnabled?:boolean;
   typedPilotEnabled?:boolean;
+  sessionReviewAnswers?:import('../learning/session-review.ts').SessionReviewAnswer[];
   activityTiming?:import('../learning/activity-history.ts').ActivityTiming[];
   activityRecency?:import('../learning/activity-history.ts').ActivityRecency[];
   reminders?: PlannerReminder[];
