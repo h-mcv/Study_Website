@@ -79,9 +79,9 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
  if(!Number.isFinite(score)||score<0||score>1)return {error:'The estimated mark is invalid.'};
  const learningMark=command.capture===undefined?null:createExamMarkEvidence(command.capture,result,subject.key);
  if(command.capture!==undefined&&!learningMark)return {error:'The practice marking provenance is inconsistent.'};
- return recordPrepEvidence(snapshot,{subject:subject.key,topic,score,source:'marking',year:command.year,prompt:question,answer:result.workedAnswer.slice(0,3000),type:result.mistakeType,...(learningMark?{learningMark}:{})},now);
+ return recordPrepEvidence(snapshot,{subject:subject.key,topic,score,source:'marking',year:command.year,prompt:question,answer:result.workedAnswer.slice(0,3000),type:result.mistakeType,maxMarks:result.max,...(learningMark?{learningMark}:{})},now);
 }
-export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number];mistake?:boolean;learningMark?:ExamMarkEvidence};
+export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number];mistake?:boolean;smartQuestionId?:string;maxMarks?:number;learningMark?:ExamMarkEvidence};
 export function recordPrepEvidence(snapshot:LegacyStudySnapshot,evidence:PrepEvidence,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  const prep=readPrep(snapshot);if(!prep)return {error:'Saved exam preparation records need recovery.'};
  if(!writableEvidence(prep))return {error:'Unreadable practice evidence needs recovery before adding records.'};
@@ -97,7 +97,7 @@ export function recordPrepEvidence(snapshot:LegacyStudySnapshot,evidence:PrepEvi
   if(matches.length>1)return {error:'Multiple matching saved mistakes need review before recording.'};
   const old=matches[0];
   if(old!==undefined&&(!isRecord(old)||typeof old.id!=='string'||!old.id||typeof old.count!=='number'||!Number.isSafeInteger(old.count)||old.count<1||old.count>=Number.MAX_SAFE_INTEGER||mistakes.filter(row=>isRecord(row)&&row.id===old.id).length!==1))return {error:'The matching saved mistake needs recovery.'};
-  const row={...(isRecord(old)?old:{}),id:isRecord(old)?old.id:crypto.randomUUID(),subject,topic,prompt,answer:answer.slice(0,3000),type,at:now,count:isRecord(old)&&typeof old.count==='number'?old.count+1:1,resolved:false};
+  const row={...(isRecord(old)?old:{}),id:isRecord(old)?old.id:crypto.randomUUID(),subject,topic,prompt,answer:answer.slice(0,3000),type,source,smartQuestionId:source==='flashcard'?evidence.smartQuestionId??null:null,maxMarks:learningMark?.max??(typeof evidence.maxMarks==='number'&&Number.isInteger(evidence.maxMarks)&&evidence.maxMarks>0&&evidence.maxMarks<=400?evidence.maxMarks:null),at:now,count:isRecord(old)&&typeof old.count==='number'?old.count+1:1,resolved:false};
   mistakes=[row,...mistakes.filter(item=>item!==old)].slice(0,600);
  }
  return {snapshot:{...snapshot,examPrep:{...prep,year,attempts,mistakes}}};

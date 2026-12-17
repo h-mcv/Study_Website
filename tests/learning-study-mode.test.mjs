@@ -6,7 +6,7 @@ import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts
 import {coverageAllowsDeck,suggestDeckSection,readClassCoverage,deckCoverageStamp,embeddedDeckAllowed} from '../preview/src/features/learning/class-coverage.ts';
 import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
 import {studyActivityCandidates,chooseStudyActivity,studyActivityPresentation,coveredSectionForActivity} from '../preview/src/features/learning/study-activities.ts';
-import {practicePresentation,independentAttempt,escalateAssistance} from '../preview/src/features/learning/saved-practice.ts';
+import {practicePresentation,independentAttempt,escalateAssistance,preferredAnswerMode,readSavedPractice} from '../preview/src/features/learning/saved-practice.ts';
 import {createStudyMode,advanceStudyMode,observeStudyMode,resolveGuidedNextTask} from '../preview/src/features/planner/study-mode.ts';
 const date='2026-12-10',now=Date.now();
 const q={id:'q',question:'Define velocity',answer:'Rate of change of displacement',type:'definition',dimension:'recall',dueAt:now-60000,sourceRefs:[{deckId:'d',cardId:'c'}]};
@@ -247,3 +247,24 @@ test('a timed guided answer remains on screen at expiry but no overtime is count
  s=advanceStudyMode(s,'next-task',300000);s=advanceStudyMode(s,'finish-task',360000);
  assert.equal(s.taskMs,180000);assert.equal(s.breakMs,180000);assert.equal(s.completedTasks,1);assert.equal(s.pausedTaskMs,undefined);
  });
+
+test('saved questions choose paper for calculations and drawings and typed input for writing',()=>{
+ assert.equal(preferredAnswerMode('Calculate the velocity','Physics'),'paper');
+ assert.equal(preferredAnswerMode('Draw a labelled diagram','Biology'),'paper');
+ assert.equal(preferredAnswerMode('Discuss the economic effects of inflation','Economics'),'online');
+ assert.equal(preferredAnswerMode('Explain how to calculate speed','Physics'),'online');
+ assert.equal(preferredAnswerMode('Describe the trend in the graph','Economics'),'online');
+ assert.equal(preferredAnswerMode('Define a prime number','Maths'),'online');
+});
+test('saved smart question provenance is retained only for an available matching source',()=>{
+ const state=fixture();
+ state.examPrep={mistakes:[{id:'m1',subject:'p',prompt:q.question,answer:q.answer,topic:'Motion',count:1,resolved:false,source:'flashcard',smartQuestionId:'q'}]};
+ const items=readSavedPractice(state);
+ assert.equal(items[0].smartQuestionId,'q');
+ assert.equal(items[0].smartDeckId,'d');
+ assert.equal(items[0].answerMode,'online');
+ const paper=structuredClone(state);paper.examPrep.mistakes[0].source='paper';delete paper.examPrep.mistakes[0].smartQuestionId;
+ assert.equal(readSavedPractice(paper)[0].smartQuestionId,undefined);
+ const removed=structuredClone(state);removed.flashcardDecks=[];
+ assert.equal(readSavedPractice(removed)[0].smartQuestionId,undefined);
+});
