@@ -6,7 +6,7 @@ import type {PaperDocument} from './paper-catalogue.ts';
 // https://cdn.simplestudy.io/assets/backend/uploads/exam_papers/lc-economics-2025-qp-qnxik.pdf
 // Fixed visual components; no provider HTML, coordinates, or official crest.
 export const economicsLayout={width:595.28,height:841.89,margin:56.5,bottom:760,bodySize:11.5,lineHeight:25.5} as const;
-export function ownsEconomicsLayout(p:PaperDocument|undefined){return !!p&&p.cycle==='lc'&&p.subjectName.trim().toLowerCase()==='economics'&&p.level==='higher'&&p.year>=2025&&p.year<=2026&&p.language==='English';}
+export function ownsEconomicsLayout(p:PaperDocument|undefined){return !!p&&p.cycle==='lc'&&p.subjectName.trim().toLowerCase()==='economics'&&p.level==='higher'&&p.year>=2025&&p.year<=2026&&/^english(?:-version)?$/i.test(p.language.trim());}
 const {width,height,margin}=economicsLayout;
 const w=width-2*margin;
 function text(x:number,y:number,width:number,value:string,size:number,options:Partial<Pick<LayoutText,'font'|'align'|'bold'|'italic'>>={}):LayoutText{
