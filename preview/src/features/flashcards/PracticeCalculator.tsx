@@ -1,5 +1,5 @@
 import {useState,type ReactNode} from 'react';
-import {NativeButton} from '../../ui/native-controls';
+import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {calculatePracticeExpression,needsPracticeCalculator} from './practice-calculator';
 import './practice-calculator.css';
 
@@ -19,7 +19,7 @@ export function PracticeCalculator(){
  return <aside className="practice-calculator" aria-label="Calculator">
   <NativeButton unstyled type="button" className="practice-calculator-toggle" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span>Calculator</span><span aria-hidden="true">{open?'−':'+'}</span></NativeButton>
   {open&&<div className="practice-calculator-body">
-   <input type="text" aria-label="Calculator expression" autoComplete="off" spellCheck={false} inputMode="text" maxLength={160} placeholder="0" value={expression} onChange={e=>{setExpression(e.currentTarget.value);setError('');setEvaluated(false);}} onKeyDown={e=>{if(e.key==='Enter'||e.key==='='){e.preventDefault();e.stopPropagation();calculate();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setExpression('');setError('');setEvaluated(false);}}}/>
+   <NativeInput unstyled type="text" aria-label="Calculator expression" autoComplete="off" spellCheck={false} inputMode="text" maxLength={160} placeholder="0" value={expression} onChange={e=>{setExpression(e.currentTarget.value);setError('');setEvaluated(false);}} onKeyDown={e=>{if(e.key==='Enter'||e.key==='='){e.preventDefault();e.stopPropagation();calculate();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setExpression('');setError('');setEvaluated(false);}}}/>
    {error&&<p role="status">{error}</p>}
    <div className="practice-calculator-keys">{keys.map(([key,label])=><NativeButton unstyled type="button" className={key==='='?'practice-calculator-equals':undefined} aria-label={label} key={key} onClick={()=>press(key)}>{key}</NativeButton>)}</div>
   </div>}
