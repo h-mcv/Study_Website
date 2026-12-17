@@ -238,3 +238,12 @@ test('a timed guided answer remains on screen at expiry but no overtime is count
  const deciding=advanceStudyMode(s,'finish-task',300000);
  assert.equal(observeStudyMode(deciding,700000,true).phase,'review');
 });
+
+ test('manual breaks resume the same activity without counting break minutes as focus',()=>{
+ let s=createStudyMode('pause',0,30,[],false,true);
+ s=advanceStudyMode(s,'take-break',60000);assert.equal(s.phase,'break');assert.equal(s.taskMs,60000);assert.equal(s.completedTasks,0);assert.equal(s.pausedTaskMs,60000);
+ s=advanceStudyMode(s,'next-task',180000);assert.equal(s.phase,'task');assert.equal(s.breakMs,120000);assert.equal(s.pausedTaskMs,60000);
+ s=advanceStudyMode(s,'take-break',240000);assert.equal(s.pausedTaskMs,120000);
+ s=advanceStudyMode(s,'next-task',300000);s=advanceStudyMode(s,'finish-task',360000);
+ assert.equal(s.taskMs,180000);assert.equal(s.breakMs,180000);assert.equal(s.completedTasks,1);assert.equal(s.pausedTaskMs,undefined);
+ });
