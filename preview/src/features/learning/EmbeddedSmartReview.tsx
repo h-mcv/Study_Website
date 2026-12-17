@@ -6,6 +6,8 @@ import {type SaveAccountChange} from '../flashcards/AccountFlashcardEditor';
 import {GuidedAccountStudySessions as AccountStudySessions} from '../flashcards/GuidedAccountStudySessions';
 import {guidedBankSelection,guidedGenerationAllowed} from '../flashcards/adaptive-bank.ts';
 import {requestAdaptiveBatch} from '../flashcards/adaptive-generation.ts';
+import {applyStoredStudyCommand} from '../flashcards/stored-study-commands';
+import {buildQuestionIndex} from '../flashcards/legacy-review-sessions';
 import {startGuidedReview,guidedExactCard} from './start-guided-review.ts';
 import {readLegacyReviewSessions} from '../flashcards/legacy-review-sessions.ts';
 import {type CourseSpecReader} from '../classes/course-spec-reader.ts';
@@ -13,7 +15,7 @@ import {type ReadRecording} from '../flashcards/MusicRecording';
 import {readReviewSummary} from '../flashcards/review-summary';
 import {embeddedDeckAllowed} from './class-coverage.ts';
 
-export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId,save,request,courseReader,readRecording,autoStart=false,onExitWarning}:{onExitWarning?:((warning:string|undefined)=>void)|undefined;autoStart?:boolean;snapshot:LegacyStudySnapshot;revision:string;deckId:string;subjectId:string;reviewId:string;save:SaveAccountChange;request?:ReturnType<typeof createStudyAiJson>|undefined;courseReader?:CourseSpecReader|undefined;readRecording?:ReadRecording|undefined}){
+export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId,questionId,save,request,courseReader,readRecording,autoStart=false,onExitWarning}:{onExitWarning?:((warning:string|undefined)=>void)|undefined;autoStart?:boolean;snapshot:LegacyStudySnapshot;revision:string;deckId:string;subjectId:string;reviewId:string;questionId?:string;save:SaveAccountChange;request?:ReturnType<typeof createStudyAiJson>|undefined;courseReader?:CourseSpecReader|undefined;readRecording?:ReadRecording|undefined}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[open,setOpen]=useState(true);
  const pending=useRef<AbortController|null>(null),autoAttempted=useRef(false);
  useEffect(()=>()=>{pending.current?.abort();pending.current=null;},[]);
@@ -25,10 +27,10 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
  const allowed=embeddedDeckAllowed(snapshot,deckId,subjectId);
  const summary=useMemo(()=>readReviewSummary(snapshot,Date.now()),[snapshot]);
  const admission=summary.status==='ready'?summary.admission:undefined;
- const readyBank=useMemo(()=>guidedBankSelection(snapshot,{deckIds:[deckId],mode:'mixed'},Date.now()).length>0,[snapshot,deckId]);
- const nativeExact=useMemo(()=>!readyBank&&!!guidedExactCard(snapshot,{deckId,subjectId},Date.now()),[snapshot,deckId,subjectId,readyBank]);
- const canGenerate=!!request&&(admission?.remaining??0)>0;
- const validEntry=entry?.status==='ready'&&entry.raw.nativeBankFeed===true&&Array.isArray(entry.raw.scopeDeckIds)&&entry.raw.scopeDeckIds.length===1&&entry.raw.scopeDeckIds[0]===deckId;
+ const readyBank=useMemo(()=>questionId?!!buildQuestionIndex(snapshot).questions.get(questionId):guidedBankSelection(snapshot,{deckIds:[deckId],mode:'mixed'},Date.now()).length>0,[snapshot,deckId,questionId]);
+ const nativeExact=useMemo(()=>!questionId&&!readyBank&&!!guidedExactCard(snapshot,{deckId,subjectId},Date.now()),[snapshot,deckId,subjectId,readyBank,questionId]);
+ const canGenerate=!questionId&&!!request&&(admission?.remaining??0)>0;
+ const validEntry=entry?.status==='ready'&&(questionId?entry.raw.nativeSingleReattempt===true&&entry.current.id===questionId:entry.raw.nativeBankFeed===true)&&Array.isArray(entry.raw.scopeDeckIds)&&entry.raw.scopeDeckIds.length===1&&entry.raw.scopeDeckIds[0]===deckId;
  const guardedSave:SaveAccountChange=(expected,change)=>save(expected,current=>{
   if(!embeddedDeckAllowed(current,deckId,subjectId))return {error:'Deck coverage changed. Confirm its current scope before continuing.'};
   return change(current);
@@ -47,7 +49,7 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
    }
    if(controller.signal.aborted)return;
    const prepared=batch?.status==='ready'?{plan:batch.plan,questions:batch.questions}:undefined;
-   if(!await guardedSave(revision,current=>controller.signal.aborted?{error:'Review start cancelled.'}:startGuidedReview(current,{deckId,subjectId,reviewId},prepared))){if(!controller.signal.aborted)setMessage('No review could be started. Check the account status or use another activity.');}
+   if(!await guardedSave(revision,current=>controller.signal.aborted?{error:'Review start cancelled.'}:questionId?applyStoredStudyCommand(current,{kind:'start-saved-question',sessionId:reviewId,deckId,subjectId,questionId}):startGuidedReview(current,{deckId,subjectId,reviewId},prepared))){if(!controller.signal.aborted)setMessage('No review could be started. Check the account status or use another activity.');}
    else if(!controller.signal.aborted)setOpen(true);
   }catch{if(!controller.signal.aborted)setMessage('Review start was not confirmed.');}finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
