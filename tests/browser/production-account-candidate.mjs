@@ -111,7 +111,7 @@ try{
       assert.deepEqual(unchanged,previous);
       assert.equal(studySessionLog.length,(oldHistory?.length??0)+1);
       const log=studySessionLog.at(-1);
-      assert.equal(log.overallRating,'good');assert.equal(log.itemCount,0);
+      assert.equal(log.overallRating,null);assert.equal(log.itemCount,0);
       assert.ok(log.id&&typeof log.durationMinutes==='number');
       assert.ok(coins>=(oldCoins??0));
       await studySaveGate;
@@ -341,22 +341,23 @@ try{
    await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
    await guided.getByRole('button',{name:'Finish task',exact:true}).click();
    await guided.getByRole('button',{name:'Finish session',exact:true}).click();
-   const sessionRating=guided.getByRole('group',{name:'How did the session go?',exact:true});
-   await sessionRating.getByRole('button',{name:'Good',exact:true}).click();
-   assert.equal(await sessionRating.getByRole('button',{name:'Good',exact:true}).getAttribute('aria-pressed'),'true');
-   const reviewCheckbox=guided.getByRole('checkbox',{name:'Fixture review homework · Mathematics',exact:true});
-   await reviewCheckbox.waitFor();
-   assert.equal(await reviewCheckbox.isEnabled(),true);
+   await guided.getByRole('heading',{name:'Session summary',exact:true}).waitFor();
+   assert.equal(await guided.getByRole('group',{name:'How did the session go?',exact:true}).count(),0,'Retired rating questionnaire must stay removed');
+   assert.equal(await guided.getByRole('checkbox').count(),0,'Review must not ask the learner to re-enter completed tasks');
+   await guided.getByRole('region',{name:'Activities recorded'}).getByText('Free study',{exact:true}).first().waitFor();
    const saveStudyButton=guided.getByRole('button',{name:'Save study session log',exact:true});
+   const minimiseReview=guided.getByRole('button',{name:'Minimise session review',exact:true});
+   const discardReview=guided.getByRole('button',{name:'Discard session',exact:true});
    try{
     await saveStudyButton.click();
-    assert.equal(await saveStudyButton.isDisabled(),true);
-    assert.equal(await reviewCheckbox.isDisabled(),true);
-    assert.equal(await reviewCheckbox.isChecked(),false);
-    assert.equal(await sessionRating.getByRole('button',{name:'Okay',exact:true}).isDisabled(),true);
+    await guided.getByRole('button',{name:'Saving…',exact:true}).waitFor();
+    assert.equal(await guided.getByRole('button',{name:'Saving…',exact:true}).isDisabled(),true);
+    assert.equal(await minimiseReview.isDisabled(),true);
+    assert.equal(await discardReview.isDisabled(),true);
    }finally{releaseStudySave();}
    await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();
-   assert.equal(writes.length,3);assert.equal(remoteSnapshot.studySessionLog.at(-1).overallRating,'good');
+   assert.equal(writes.length,3);assert.equal(remoteSnapshot.studySessionLog.at(-1).overallRating,null);
+   assert.equal(remoteSnapshot.tasks.find(t=>t.id==='guided-checklist-task').done,false,'Free study must not invent completed homework');
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    // A real fragment-shaped synthetic legacy callback, with all backend requests
