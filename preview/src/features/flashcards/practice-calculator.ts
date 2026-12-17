@@ -8,7 +8,7 @@ export function needsPracticeCalculator(question:{question?:unknown;type?:unknow
  const task=question.taskData;
  if(isRecord(task)&&(Object.hasOwn(task,'numericCriterion')||Object.hasOwn(task,'workingCriterion')))return true;
  if(/^\s*(?:define|state the formula|recall|write (?:down )?the formula|explain how|describe how|what is the formula)\b/i.test(prompt))return false;
- return /\b(?:calculate|compute|work out|evaluate|estimate|determine|find|how (?:much|many|long|fast|far))\b/i.test(prompt)&&(/\d/.test(prompt)||/\b(?:calculate|compute|work out|evaluate)\b/i.test(prompt))||/\b(?:substitute|numerical (?:value|result)|percentage change)\b/i.test(prompt)&&/\d/.test(prompt);
+ return /\b(?:calculate|compute|work out|evaluate|estimate|determine|find|how (?:much|many|long|fast|far))\b/i.test(prompt)&&(/\d/.test(prompt)||/\b(?:calculate|compute|work out|evaluate)\b/i.test(prompt))||/\b(?:substitute|numerical (?:value|result)|percentage change)\b/i.test(prompt)&&/\d/.test(prompt)||/\bwhat (?:is|are)\b/i.test(prompt)&&/\d\s*(?:[+×÷*/^−]|%\s+of\b|\s+(?:plus|minus|times|divided by)\b)\s*\d/i.test(prompt);
 }
 
 /** Arithmetic only. No evaluation of JavaScript, assignments, names or external calls. */
