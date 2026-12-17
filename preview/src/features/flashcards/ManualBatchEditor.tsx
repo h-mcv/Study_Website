@@ -155,7 +155,7 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
  </fieldset>{message&&<p role="status">{message}</p>}</section>;
 }
 
-function GraphRow({board,row,open}:{board:unknown;row:ManualRow;open:()=>void}){
+export function GraphRow({board,row,open}:{board:unknown;row:ManualRow;open:()=>void}){
  const original=isRecord(board)&&Array.isArray(board.shapes)?board.shapes:[];
  const shapes=row.boardShapes??[...original,...(row.additions??[])];
  return <>
@@ -166,7 +166,7 @@ function GraphRow({board,row,open}:{board:unknown;row:ManualRow;open:()=>void}){
  </>;
 }
 
-function GraphAnswerEditor({row,board,close,save}:{row:ManualRow;board:unknown;close:()=>void;save:(explanation:string,shapes:unknown[])=>void}){
+export function GraphAnswerEditor({row,board,close,save}:{row:ManualRow;board:unknown;close:()=>void;save:(explanation:string,shapes:unknown[])=>void}){
  const original=isRecord(board)&&Array.isArray(board.shapes)?board:{shapes:[]};
  const initialShapes=row.boardShapes??[...original.shapes as unknown[],...(row.additions??[])];
  const [draft,setDraft]=useState<Record<string,unknown>>(()=>({...original,shapes:initialShapes}));
