@@ -1,3 +1,4 @@
+import {PracticeCalculatorLayout} from './PracticeCalculator';
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useContext,useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
@@ -118,6 +119,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
     const placeholder=entry.current.type==='definition'?'Write a precise definition using the essential key terms…'
      :entry.current.type==='list'?'Write one required item per line…':'Write what you remember, in your own words…';
     return <AdaptiveSessionLayout entry={entry} snapshot={snapshot} onPause={()=>void pauseAdaptive()} busy={working||saving} working={working}>
+      <PracticeCalculatorLayout question={entry.current} enabled={!result&&!working&&!revealed&&!!model}>
       {working?<NativeButton unstyled type="button" className="button ghost" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Cancelled. A save already submitted may still complete.');}}>Cancel {result?'generation':'marking'}</NativeButton>:<>
        {recording.kind==='ready'&&<MusicRecording path={recording.path} start={recording.start} end={recording.end} {...(readRecording?{read:readRecording}:{})}/>}
        {choiceUi}
@@ -153,6 +155,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
        </section>}
        {markMessage&&<p role="status">{markMessage}</p>}
       </>}
+      </PracticeCalculatorLayout>
      </AdaptiveSessionLayout>;
   }
   return (
@@ -161,6 +164,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
       <h3>{entry.label}</h3>
       <p>{feed?String(entry.raw.totalAnswered??0)+' answered · Adaptive review': 'Question '+(entry.index+1)+' of '+entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
       <h4>{entry.current.question}</h4>
+      <PracticeCalculatorLayout question={entry.current} enabled={!result&&!revealed&&!!model}>
       {recording.kind==='ready'&&<div className="sl-card"><p>Listen to the saved extract before answering.</p><MusicRecording path={recording.path} start={recording.start} end={recording.end} {...(readRecording?{read:readRecording}:{})}/></div>}
       {!model ? <p>Use the original player for this question format.</p> : result ? (
         <div className="flashcard-face">
@@ -211,6 +215,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
           </div>
         </>
       )}
+      </PracticeCalculatorLayout>
     </section>
   );
 }
