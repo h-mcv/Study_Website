@@ -110,7 +110,7 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;q
  }else{
   const {identity,sources}=input.compact?await loadCompactExamSources(input):await loadWholeExamSources(input,input.balanced?2:3);
   const quality=input.quality!==false,blueprint=quality?economicsTemplate(input.paper):null;
-  const requestIdentity=blueprint?JSON.stringify({...JSON.parse(identity),verifiedFormat:blueprint,...(ownsEconomicsLayout(input.paper)?{layoutTemplate:'lc-economics-hl-2025-v1',contentContract:'Question paper: two h2.section-heading elements (Section A, Section B); exact h3 Question 1 through Question 16 in order, A contains 1–10 and B 11–16. Marking scheme: separate h3 Question 1 through Question 16 in order, with a marking table or criteria below each. Omit cover, generic candidate instructions and section choice instructions from question paper: renderer provides them. Use answer-lines, working-box and exam-graph for content; do not generate page breaks or arbitrary coordinates.'}:{})}):identity;
+  const requestIdentity=blueprint?JSON.stringify({...JSON.parse(identity),verifiedFormat:blueprint,...(ownsEconomicsLayout(input.paper)?{layoutTemplate:'lc-economics-hl-2025-v1'}:{})}):identity;
   progress(input.compact?'Sending five locally extracted reference texts to Gemini…':'Sending multiple original papers, matching schemes and syllabus to Gemini…');
   if(signal.aborted)throw Error('Generation cancelled.');
   const response=await input.call({stage:'generate',identity:requestIdentity,sources,format:input.compact?'one-shot-compact-v5':input.balanced?'one-shot-balanced-v4':quality?'one-shot-quality-v3':'one-shot-html-v2'},signal,capture);
