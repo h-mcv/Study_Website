@@ -114,7 +114,8 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   setStartMessage('');setEndMessage('');
   const fresh=candidates(restored.date,restored.session.plannedItems,restored.scope,restored.allowUntracked);
   const active=fresh.find(a=>checkpointActivityMatches(restored,a))??null;
-  const next=restored.session.adaptive&&restored.session.phase==='task'&&!active?advanceStudyMode(restored.session,'skip-task',restored.session.observedAt):restored.session;
+  const next=restored.session.adaptive&&restored.session.phase==='task'&&!active?advanceStudyMode(restored.session,'skip-task',restored.session.observedAt):{...restored.session};
+  if(!active&&next.phase==='break')delete next.pausedTaskMs;
   if(!active)clearAnswerDraft();
   setSessionDate(restored.date);setScheduledDeadline(restored.scheduledDeadline);setScope(restored.scope);setAllowUntracked(restored.allowUntracked);setActivity(active);
   setCheckedMethod(undefined);setMaterialCheck(undefined);setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setReturningReviewId(restored.reviewId);setRating(restored.rating);
@@ -186,6 +187,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
    else if(autoContinue||value==='next-task'&&next.phase==='task'&&session.phase!=='task'){
     const remaining=next.endAt===null?240:Math.floor((next.endAt-next.observedAt)/60000);
     if(session.phase==='break')setSinceBreak(next.taskMs);
+    else if(session.phase==='deciding'&&session.taskMs-sinceBreak>=2700000)setSinceBreak(Math.max(sinceBreak,session.taskMs-1800000));
     const chosen=chooseStudyActivity(candidates(plannerClock().date,next.plannedItems),remaining,new Set(nextHandled),nextPrevious);
     next=resolveGuidedNextTask(autoContinue?next:session,now,!!chosen);
     setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setActivity(chosen);
@@ -272,7 +274,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  <div className="sl-row sl-study-actions">{parity?<>{session.adaptive&&<NativeButton unstyled type="button" className="button ghost" onClick={()=>action('skip-task')}>Skip activity</NativeButton>}<NativeButton unstyled type="button" className="button primary" onClick={()=>action('finish-task')}>Finish task</NativeButton></>:<><Button onClick={()=>action('finish-task')}>Finish task</Button>{session.adaptive&&<Button variant="outline" onClick={()=>action('skip-task')}>Skip activity</Button>}</>}</div>
  </div>}{session.phase==='deciding'?<>
  <h4>{session.adaptive?'Time for a short break?':canTakeBreak(session)?'Ready for the next activity?':'Planned activities complete'}</h4>
- {session.adaptive&&<Button variant={session.taskMs-sinceBreak>=2700000?'outline':'primary'} onClick={()=>action('next-task')}>Choose next activity</Button>}{canTakeBreak(session)&&<Button variant={session.adaptive&&session.taskMs-sinceBreak<2700000?'outline':'primary'} onClick={()=>action('take-break')}>{session.adaptive&&session.taskMs-sinceBreak>=2700000?'Recommended: take a break':'Take a break, then next task'}</Button>}
+ {session.adaptive&&<Button variant={session.taskMs-sinceBreak>=2700000?'outline':'primary'} onClick={()=>action('next-task')}>Continue studying</Button>}{canTakeBreak(session)&&<Button variant={session.adaptive&&session.taskMs-sinceBreak<2700000?'outline':'primary'} onClick={()=>action('take-break')}>{session.adaptive&&session.taskMs-sinceBreak>=2700000?'Recommended: take a break':'Take a break, then next task'}</Button>}
  <Button variant="outline" onClick={()=>action('finish')}>Finish session</Button>
  </>:session.phase==='break'?<>
  <h4>Take a breather</h4><p>{suggestions[Math.max(0,session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
