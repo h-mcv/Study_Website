@@ -16,6 +16,13 @@ function InfoSections({ sections }: { sections: InfoSection[] }) {
 
 export function StudyCardAnswer({ card }: { card: StudyCard }) {
   const answer = card.answer;
+  const wordBank=card.wordBankBack;
+  if(wordBank?.kind==='synonyms')return <div className="fc-synonym-answer">{wordBank.items.map((item,index)=><span key={index}>{item}</span>)}</div>;
+  if(wordBank?.kind==='verb'){
+   const pronouns=[...new Set(wordBank.tenses.flatMap(t=>t.forms.map(f=>f.pronoun)))];
+   return <><p className="fc-verb-heading"><strong>{wordBank.infinitive}</strong> — {wordBank.english}</p>
+   {!wordBank.tenses.length?<p className="small">Tick the tenses you've learnt on the Verbs page and their conjugation tables will show here.</p>:<div className="conj-grid-wrap"><table className="conj-grid"><thead><tr><th aria-label="Pronoun"/>{wordBank.tenses.map(t=><th key={t.id} className={t.irregular?'irregular-col':undefined}>{t.label}</th>)}</tr></thead><tbody>{pronouns.map(pronoun=><tr key={pronoun}><th scope="row">{pronoun}</th>{wordBank.tenses.map(t=><td key={t.id} className={t.irregular?'irregular-col':undefined}>{t.forms.find(f=>f.pronoun===pronoun)?.form??'—'}</td>)}</tr>)}</tbody></table>{!pronouns.length&&<p className="small">No saved conjugations for these tenses.</p>}</div>}</>;
+  }
   switch (answer.kind) {
     case 'list': {
       const List = answer.ordered ? 'ol' : 'ul';
