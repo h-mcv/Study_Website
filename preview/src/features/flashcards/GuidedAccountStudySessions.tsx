@@ -1,3 +1,4 @@
+import {PracticeCalculatorLayout} from './PracticeCalculator';
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import {assessWorking,readWorkingResponses,workingStepLabel} from './working-recall';
@@ -118,6 +119,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
       {!embedded&&<><NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton><h3>{entry.label}</h3></>}
       <p className={embedded?'study-question-progress':undefined}>{feed?String(entry.raw.totalAnswered??0)+' answered · Adaptive review': 'Question '+(entry.index+1)+' of '+entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
       <h4 className={embedded?'study-question-prompt':undefined}>{entry.current.question}</h4>
+      <PracticeCalculatorLayout question={entry.current} enabled={!result&&!revealed&&!!model}>
       {recording.kind==='ready'&&<div className="sl-card"><p>Listen to the saved extract before answering.</p><MusicRecording path={recording.path} start={recording.start} end={recording.end} {...(readRecording?{read:readRecording}:{})}/></div>}
       {!model ? <p>Use the original player for this question format.</p> : result ? (
         <div className="flashcard-face">
@@ -183,6 +185,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
           </div>}
         </>
       )}
+      </PracticeCalculatorLayout>
     </section>
   );
 }
