@@ -6,7 +6,7 @@ import {type ActivityKind} from './study-activities.ts';
 const kinds:readonly ActivityKind[]=['homework','coursework','flashcard-review','flashcard-create','flashcard-audit','chapter-review','saved-practice','material-question','topic-review','exam-prep','manual'];
 const measuredKinds:readonly ActivityKind[]=['flashcard-create','flashcard-audit','chapter-review','topic-review','exam-prep'];
 export type ActivityMeasurement={id:string;kind:ActivityKind;subjectId:string;plannedMinutes:number;timingBaseMinutes?:number;timingLimited?:true;observedMs:number;outcome:'finished'|'skipped';practiceMethod?:string;materialCheck?:MaterialCheck};
-export type ActivityLogRow={title:string;outcome:'finished'|'skipped';measurement?:ActivityMeasurement};
+export type ActivityLogRow={title:string;outcome:'finished'|'skipped';measurement?:ActivityMeasurement;reviewId?:string;interrupted?:true};
 const text=(x:unknown,max:number):x is string=>typeof x==='string'&&x.length<=max;
 export function decodeActivityMeasurement(v:unknown):ActivityMeasurement|null{
  if(!isRecord(v)||!text(v.id,500)||!v.id.trim()||!kinds.includes(v.kind as ActivityKind)||!text(v.subjectId,200)||typeof v.plannedMinutes!=='number'||!Number.isFinite(v.plannedMinutes)||v.plannedMinutes<1||v.plannedMinutes>480||typeof v.observedMs!=='number'||!Number.isFinite(v.observedMs)||v.observedMs<0||v.observedMs>86400000||!(v.outcome==='finished'||v.outcome==='skipped'))return null;
