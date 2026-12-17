@@ -30,8 +30,7 @@ try{
   if(url===origin+'/')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><title>Exam acceptance</title>'});
   if(url===origin+'/fixture.js')return route.fulfill({contentType:'application/javascript',body:entry.code});
   if((live||compactPublic||publicSources)&&(url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/')||url.startsWith('https://raw.githubusercontent.com/h-mcv/sec-exam-papers-public/main/')))return route.continue();
-  if(compactPublic&&url.startsWith('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/'))return route.continue();
-  if(publicSources&&/^https:\/\/cdn\.jsdelivr\.net\/npm\/pdfjs-dist@6\.5\.438\/legacy\/build\/pdf(?:\.worker)?\.min\.mjs$/.test(url))return route.continue();
+  if((live||compactPublic||publicSources)&&url.startsWith('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/'))return route.continue();
   return route.abort();
  });
  await page.goto(origin);
