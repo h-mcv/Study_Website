@@ -147,7 +147,7 @@ async function run(kind){
    ['study-mode-task',async()=>{await page.getByRole('button',{name:/^Just start/}).click();await button('Finish task').waitFor();}],
    ['study-mode-choice',async()=>{await button('Finish task').click();await button('Take a break, then next task').waitFor();}],
    ['study-mode-break',async()=>{await button('Take a break, then next task').click();await page.getByRole('button',{name:/Play a quick game/}).waitFor();}],
-   ['study-mode-review',async()=>{await (isOriginal?action('sm-finish-now'):page.getByRole('button',{name:/Finish guided session|⏹ Finish session/})).click();await page.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();}],
+   ['study-mode-review',async()=>{await (isOriginal?action('sm-finish-now'):page.getByRole('button',{name:/Finish guided session|⏹ Finish session/})).click();await page.getByRole('heading',{name:isOriginal?'What did you study?':'Session summary',exact:true}).waitFor();}],
    ['study-mode-scheduled',async()=>{
     if(isOriginal)await page.locator('[data-action=sm-save-log]').press('Enter');else {page.once('dialog',dialog=>dialog.accept());await button('Discard session').click();}
     await page.clock.setFixedTime(new Date('2026-12-13T14:35:00Z'));
