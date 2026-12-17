@@ -68,13 +68,14 @@ export async function inspectRichMarkup(html){
 
 export async function inspectPublicCompactSources(subjectId){
  const {loadWholeExamSources}=await import('../../../preview/src/features/papers/whole-exam-generator.ts');
- const {compactExamSources}=await import('../../../preview/src/features/papers/compact-exam-sources.ts');
+ const {prepareCompactExamSources,compactSourceLimit}=await import('../../../preview/src/features/papers/compact-exam-sources.ts');
+ const {ownsEconomicsLayout}=await import('../../../preview/src/features/papers/economics-exam-template.ts');
  const response=await fetch('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json',{credentials:'omit'});
  if(!response.ok)throw Error('Official reference archive unavailable.');
  const {documents}=readPaperCatalogue(await response.json(),'lc');
  const source=subjectExamTemplates(documents,subjectId).find(d=>d.level==='higher'&&/english/i.test(d.language));
  if(!source)throw Error('No matching English Higher Level written paper for '+subjectId);
  const {identity,sources}=await loadWholeExamSources({paper:source,docs:documents,signal,loadCurriculum:async()=>{throw Error('Public archived specification required for this source-only test.');},call:async()=>{throw Error('Source-only test must never submit a generation request.');},progress:()=>{}},2);
- const extracted=await compactExamSources(sources,signal,()=>{});
- return {identity:JSON.parse(identity),originalBase64Chars:sources.reduce((sum,s)=>sum+s.data.length,0),textChars:extracted.reduce((sum,s)=>sum+s.data.length,0),sources:extracted.map(s=>({label:s.label,characters:s.data.length,pages:(s.data.match(/\[Source page \d+ of \d+\]/g)??[]).length,unreadablePages:(s.data.match(/\[No extractable text on this page;/g)??[]).length}))};
+ const selection=await prepareCompactExamSources(sources,signal,()=>{});
+ return {identity:JSON.parse(identity),template:ownsEconomicsLayout(source),compact:selection.compact,reason:selection.reason??null,compactSourceLimit,originalBase64Chars:sources.reduce((sum,s)=>sum+s.data.length,0),textChars:selection.compact?selection.sources.reduce((sum,s)=>sum+s.data.length,0):0,sources:selection.sources.map((s,i)=>({label:s.label,characters:s.data.length,pages:selection.compact?(s.data.match(/\[Source page \d+ of \d+\]/g)??[]).length:0,unreadablePages:selection.compact?(s.data.match(/\[No extractable text on this page;/g)??[]).length:0,exactOriginal:!selection.compact&&s.data===sources[i].data&&s.data.startsWith('JVBERi0')}))};
 }
