@@ -64,7 +64,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
  }
  async function generateWhole(body:WholeExamRequest,signal:AbortSignal,onSubmitted?:()=>void,onStatus?:(message:string)=>void,onResult?:(result:unknown)=>Promise<void>):Promise<unknown>{
   current(signal);
-  type Reply={status?:string;ticket?:string;result?:unknown;error?:string;retryable?:boolean};
+  type Reply={status?:string;ticket?:string;result?:unknown;error?:string;retryable?:boolean;pollAfterMs?:number;notice?:string};
   async function invoke(payload:(WholeExamRequest&{retryModel?:boolean})|{stage:'poll'|'cancel';ticket:string},cancellable=true):Promise<Reply>{
    let timer:ReturnType<typeof setTimeout>|undefined;
    let rejectAbort:()=>void=()=>{};
@@ -123,7 +123,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
    for(;;){
     if(response.status==='failed'){
      forget();ticket=undefined;
-     if(body.format!=='one-shot-v1'&&body.format!=='one-shot-html-v2'&&body.format!=='one-shot-quality-v3'&&body.format!=='one-shot-balanced-v4'&&!retryModel&&response.retryable===true){
+     if(body.format!=='one-shot-v1'&&body.format!=='one-shot-html-v2'&&body.format!=='one-shot-quality-v3'&&body.format!=='one-shot-balanced-v4'&&body.format!=='one-shot-compact-v5'&&!retryModel&&response.retryable===true){
       retryModel=true;
       onStatus?.('Gemini could not complete the first job. Trying one alternative PDF-capable model…');
       response=await submit();failures=0;continue;
@@ -134,7 +134,10 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
     if(response.status!=='pending'||!ticket){forget();throw Error('Invalid examination job response.');}
     if(Date.now()>deadline)throw Error('Gemini is still generating the exam. Click Create exam to reconnect to this job.');
     onStatus?.((body.stage==='generate'?'Gemini is generating both documents':body.stage==='review'?'Gemini is checking the complete examination':'Gemini is repairing the examination')+(retryModel?' (alternative model)':'')+' · '+Math.floor((Date.now()-started)/1000)+'s elapsed…');
-    await pause(failures?15000:8000);
+    const normalDelay=body.format==='one-shot-compact-v5'?60_000:8_000;
+    const requestedDelay=typeof response.pollAfterMs==='number'&&Number.isFinite(response.pollAfterMs)?Math.max(0,Math.min(180_000,response.pollAfterMs)):0;
+    if(response.notice&&requestedDelay)onStatus?.(response.notice+' Reconnecting to the same job…');
+    await pause(Math.max(normalDelay,requestedDelay,failures?15_000:0));
     try{response=await invoke({stage:'poll',ticket});failures=0;}
     catch(error){
      if(signal.aborted)throw error;
