@@ -112,7 +112,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     const raw=decks.find(d=>isRecord(d)&&d.id===command.deckId);
     const q=buildQuestionIndex(snapshot).questions.get(command.questionId);
     if(!deck||!q||!isRecord(raw)||!isRecord(raw.aiQuiz)||!Array.isArray(raw.aiQuiz.questions)||!raw.aiQuiz.questions.includes(q)||!studyQuestion(q,snapshot)||!isWritableQuestion(q))return {error:'The original Smart Test question is unavailable or has changed.'};
-    const session={id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:[command.deckId],scopeKind:'deck',scopeLabel:deck.topic||'Saved question',typeMode:'mixed',status:'paused',stage:'first-pass',round:1,nativeSingleReattempt:true,startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,queueIds:[q.id],retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null};
+    const session={id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:[command.deckId],scopeKind:'deck',scopeLabel:deck.topic||'Saved question',typeMode:'mixed',status:'paused',stage:'first-pass',round:1,nativeSingleReattempt:true,nativeBankFeed:false,startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,queueIds:[q.id],retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null};
     return {snapshot:{...snapshot,flashcardLearning:{...learning,savedSessions:[...saved,session],reviewHistory:history,sessions:[...sessions.slice(-99),session]}}};
   }
   if(command.kind==='start-bank'){
