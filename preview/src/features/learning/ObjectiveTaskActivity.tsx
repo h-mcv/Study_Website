@@ -19,6 +19,7 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
  const [initial]=useState(()=>task&&draft.response?restoreAnswers(task,draft.response):null);
  const [values,setValues]=useState<Record<string,string>>(initial??{});
  const [invalidRecovery]=useState(()=>draft.submitted&&initial===null);
+ const [paper,setPaper]=useState(false);
  const [confirmed,setConfirmed]=useState(false),[recordingConfirmed,setRecordingConfirmed]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false),attemptId=useRef('');
  const warning=busy?'This result is still being saved. Leave this activity anyway?':draft.submitted&&!saved&&save&&!invalidRecovery?'This result has not been saved. Leave this activity anyway?':undefined;
@@ -52,6 +53,8 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
  {draft.assistance==='unknown'&&<p role="status">Earlier assistance state is unknown. This recovered attempt cannot be saved as assessment evidence.</p>}
  {task.kind==='listening'&&<LocalPracticeAudio locked={draft.submitted||Object.values(values).some(v=>!!v)} review={draft.submitted} onChange={()=>{setConfirmed(false);setRecordingConfirmed(false);}}/>}
  {!draft.submitted?<>
+ <Button variant="outline" onClick={()=>setPaper(v=>!v)}>{paper?'Answer directly instead':'Answer on paper instead'}</Button>
+ {paper&&<p>Complete every item on paper first, then enter your results below to check them against the reviewed answers.</p>}
  <p>{task.kind==='matching'?'Choose one distinct option for each item. Unused options may be distractors.':task.kind==='cloze'?'Complete each blank using your own recall.':'Listen to the appropriate authorised recording and respond to each item.'} Leave unknown answers blank.</p>
  {draft.assistance==='none'&&<Button variant="outline" onClick={()=>update({assistance:'cue'})}>Record that I used hints or notes</Button>}
  {draft.assistance==='cue'&&<p>Hints or notes used.</p>}
