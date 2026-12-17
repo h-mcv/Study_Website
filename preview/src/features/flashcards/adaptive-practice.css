@@ -75,7 +75,8 @@
 /* Match legacy adaptive player spacing and mobile controls. */
 .parity-surface .fc-adaptive-topbar { position:relative; }
 .parity-surface .fc-adaptive-progress-wrap { display:grid; gap:7px; }
-.parity-surface .fc-adaptive-choices .fc-adaptive-choice { margin-bottom:0; white-space:normal; }
+/* The original .flashcard-mcq-choice includes an 8px bottom margin in addition to the grid gap. */
+.parity-surface .fc-adaptive-choices .fc-adaptive-choice { white-space:normal; }
 @media(max-width:700px) {
  .parity-surface .fc-adaptive-topbar { position:sticky; top:0; z-index:5; margin:0 -4px; padding:10px 4px 12px; background:var(--bg); border-bottom:1px solid var(--line); }
  .parity-surface .fc-adaptive-topbar > div > strong { font-size:13px; }

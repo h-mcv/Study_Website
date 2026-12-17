@@ -193,12 +193,12 @@ try{
  assert.equal(writes,0);
  await chooser.getByRole('button',{name:/Multiple choice only/}).click();
  await page.getByRole('heading',{name:question.question,exact:true}).waitFor();
+ await shot(page,'candidate-adaptive-question');
  if(originalPanel&&!mobile){
   const panel=await page.locator('.fc-adaptive-panel').boundingBox();
   assert.ok(panel);
   for(const key of ['x','y','width','height'])assert.ok(Math.abs(panel[key]-originalPanel[key])<=2,key+': original '+originalPanel[key]+', candidate '+panel[key]);
  }
- await shot(page,'candidate-adaptive-question');
  assert.equal(state.flashcardLearning.savedSessions[0].typeMode,'mcq');
  assert.equal(state.flashcardLearning.savedSessions[0].queueIds[0],question.id);
  await page.getByRole('button',{name:'Four',exact:true}).click();
