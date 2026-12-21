@@ -1,0 +1,41 @@
+{
+  "business-2023": {
+    "paper": "5d5ccbc30e8a6f759e76051de1828c13776f4d2a1d0dafb23adaa4299a466e5d",
+    "expected": {
+      "Q2": "Business terminology",
+      "Q3": "International business",
+      "Q11": "Data protection",
+      "Q5": "Management",
+      "Q8": "Human resources",
+      "Q4": "International business",
+      "Q6": "Marketing",
+      "Q7": "Finance"
+    }
+  },
+  "engineering-2025": {
+    "paper": "0b0de7e952c29bf6ed9984a85ffc28ddcab78fd48b4f75473ac7b8e92eda6c63",
+    "expected": {
+      "Q3B": "Materials testing",
+      "Q3C": "Materials testing",
+      "Q8": "Manufacturing",
+      "Q4C": "Materials",
+      "Q5BIII": "Materials",
+      "Q6": "Manufacturing",
+      "Q4BII": "Materials",
+      "Q5BII": "Materials"
+    }
+  },
+  "physics-2023": {
+    "paper": "aabc53d82a590d2c96556ee256a80f130cea2c2fea7b2b0bbae3f67065dab2a1",
+    "expected": {
+      "Q3IV": "Waves",
+      "Q5I": "Electricity",
+      "Q14DII": "Modern physics",
+      "Q9VI": "Nuclear physics",
+      "Q14BII": "Waves",
+      "Q14A": "Mechanics",
+      "Q13IB": "Mechanics",
+      "Q5IV": "Electricity"
+    }
+  }
+}
