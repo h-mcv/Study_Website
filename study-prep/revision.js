@@ -1,3 +1,4 @@
+import {showTopicBank} from './topic-bank.js';
 import {initialData, escape as h, topicKey, dateKey, daysTo, mastery, recordAttempt, mistakeTypes, makeStudyPlan, projectStages, examCalendar, marksNeeded} from './model.js';
 import {topics, topicAliases, languages, courseworkDates, courseworkSource, cohortSource, firstRevisedExam, officialExams, examSources, assessmentPreset, topicExamples} from './content.js';
 import './practice.js';
@@ -114,6 +115,10 @@ class StudyRevision extends HTMLElement {
             <section class="card prep-panel"><div class="prep-heading">${this.hasAttribute('hide-heading') ? '' : `<h2>${sections[active]}</h2>`}
             ${showYear ? field('Exam year',select('year',Array.from({length:10},(_,i) => [2026+i,2026+i]),this.year,'data-change="year"')) : ''}</div>
             ${this[active]()}<p class="prep-status" role="status"></p></section>`;
+        if (active === 'questions') {
+            this.bankFilters ||= {cycle:this.cycle,subject:this.selectedSubject,topic:this.routeTopic};
+            showTopicBank(this,this.bankFilters);
+        }
         if (active === 'mock') this.renderMockTime();
     }
 
@@ -423,7 +428,10 @@ class StudyRevision extends HTMLElement {
 
     questions() {
         const previous = this.questionFilters || {subject:this.selectedSubject,topic:this.routeTopic || '',level:this.cycle === 'jc' ? 'common' : 'higher',count:5,difficulty:'all'};
-        return `<p>Find mentions of a topic in recent, searchable SEC papers. Open the full paper to check the question and its context.</p>
+        return `<h3>Questions by topic</h3>
+            <div data-topic-body class="ph-no-capture" data-sentry-mask></div>
+            <h3>Search full papers</h3>
+            <p>Find mentions of a topic in recent, searchable SEC papers. Open the full paper to check the question and its context.</p>
             <form data-form="questions" class="prep-form">
             ${this.subjectField(previous.subject)}
             ${field('Level',select('level',[['higher','Higher'],['ordinary','Ordinary'],['common','Common'],['foundation','Foundation']],previous.level))}

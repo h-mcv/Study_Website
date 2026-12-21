@@ -1,0 +1,726 @@
+{
+  "version": 1,
+  "origin": "StudyLC manual v2 index, chatgpt/exam-question-marking-foundation, 2026 Maths Higher Paper 1 and Paper 2; partial coverage, not new extraction",
+  "papers": [
+    {
+      "paperFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+      "paperSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+      "schemeFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+      "schemeSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+      "questions": [
+        {
+          "key": "Q1A",
+          "question": [
+            {
+              "page": 4,
+              "rect": [
+                9.23873,
+                17.10376,
+                91.04347,
+                49.17332
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 7,
+              "rect": [
+                9.40671,
+                11.16337,
+                93.05919,
+                32.3025
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Surds",
+            "Radical equations",
+            "Solving equations"
+          ]
+        },
+        {
+          "key": "Q1B",
+          "question": [
+            {
+              "page": 4,
+              "rect": [
+                9.23873,
+                49.64842,
+                91.04347,
+                83.73717
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                32.06499,
+                93.22717,
+                89.6632
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Rearranging formulae",
+            "Algebraic fractions",
+            "Subject of a formula"
+          ]
+        },
+        {
+          "key": "Q1C",
+          "question": [
+            {
+              "page": 5,
+              "rect": [
+                9.23873,
+                5.70125,
+                91.04347,
+                70.07792
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 8,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                91.20707
+              ]
+            },
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                38.7155
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Cubic equations",
+            "Polynomial division",
+            "Factor theorem",
+            "Quadratic factorisation"
+          ]
+        },
+        {
+          "key": "Q2A",
+          "question": [
+            {
+              "page": 6,
+              "rect": [
+                9.23873,
+                8.55188,
+                91.04347,
+                65.44565
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                49.64135
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Infinite geometric series",
+            "Recurring decimals",
+            "Fractions"
+          ]
+        },
+        {
+          "key": "Q2BI",
+          "question": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                27.67484
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 11,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                55.69807
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Financial maths",
+            "APR",
+            "Equivalent interest rates",
+            "Compound interest"
+          ]
+        },
+        {
+          "key": "Q2BII",
+          "question": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                27.91239,
+                91.04347,
+                87.41923
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                86.10043
+              ]
+            }
+          ],
+          "sharedContext": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                8.78943
+              ],
+              "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+              "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+              "readOnly": true
+            }
+          ],
+          "dependencies": [],
+          "topics": [
+            "Financial maths",
+            "Loan repayments",
+            "Annuities",
+            "Compound interest"
+          ]
+        },
+        {
+          "key": "Q3A",
+          "question": [
+            {
+              "page": 8,
+              "rect": [
+                9.23873,
+                8.55188,
+                91.04347,
+                55.2309
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                64.72377
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Differentiation",
+            "Product rule",
+            "Chain rule",
+            "Trigonometric derivatives",
+            "Exact values"
+          ]
+        },
+        {
+          "key": "Q3BI",
+          "question": [
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                51.43007
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 14,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                72.44312
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Integration",
+            "Antiderivatives",
+            "Constant of integration",
+            "Tangent slope"
+          ]
+        },
+        {
+          "key": "Q3BII",
+          "question": [
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                51.54884,
+                91.04347,
+                85.87514
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                67.81151
+              ]
+            }
+          ],
+          "sharedContext": [
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                15.67845
+              ],
+              "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+              "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+              "readOnly": true
+            }
+          ],
+          "dependencies": [
+            "Q3BI"
+          ],
+          "topics": [
+            "Integration",
+            "Constant of integration",
+            "Initial conditions"
+          ]
+        },
+        {
+          "key": "Q4A",
+          "question": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                38.24591
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 16,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                45.1285
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Complex numbers",
+            "Complex conjugates",
+            "Complex arithmetic"
+          ]
+        },
+        {
+          "key": "Q4B",
+          "question": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                38.48347,
+                91.04347,
+                85.04371
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 17,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                74.58078
+              ]
+            }
+          ],
+          "sharedContext": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                11.16496
+              ],
+              "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+              "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+              "readOnly": true
+            }
+          ],
+          "dependencies": [],
+          "topics": [
+            "Complex numbers",
+            "De Moivre’s theorem",
+            "Polar form",
+            "Modulus and argument"
+          ]
+        },
+        {
+          "key": "Q4C",
+          "question": [
+            {
+              "page": 11,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                59.98195
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 18,
+              "rect": [
+                9.23873,
+                7.48183,
+                94.40301,
+                62.70486
+              ]
+            }
+          ],
+          "sharedContext": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                11.16496
+              ],
+              "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+              "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+              "readOnly": true
+            }
+          ],
+          "dependencies": [],
+          "topics": [
+            "Complex numbers",
+            "Polar form",
+            "Multiplication",
+            "Modulus and argument"
+          ]
+        },
+        {
+          "key": "Q5A",
+          "question": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                31.3569
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 19,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                34.44017
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Indices",
+            "Fractional powers",
+            "Negative powers"
+          ]
+        },
+        {
+          "key": "Q5B",
+          "question": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                32.42588,
+                91.04347,
+                87.77556
+              ]
+            },
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                47.62923
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 19,
+              "rect": [
+                9.23873,
+                34.44017,
+                93.22717,
+                65.67384
+              ]
+            },
+            {
+              "page": 20,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                42.63456
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Sets",
+            "Venn diagrams",
+            "Rational and irrational numbers",
+            "Indices"
+          ]
+        },
+        {
+          "key": "Q5C",
+          "question": [
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                47.86678,
+                91.04347,
+                81.5992
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 20,
+              "rect": [
+                9.23873,
+                42.63456,
+                93.22717,
+                78.85611
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Logarithms",
+            "Exponential equations",
+            "Change of base"
+          ]
+        },
+        {
+          "key": "Q6A",
+          "question": [
+            {
+              "page": 14,
+              "rect": [
+                9.23873,
+                8.67066,
+                91.04347,
+                70.90935
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 21,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                81.46882
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Proof by induction",
+            "Factorials",
+            "Exponential inequalities"
+          ]
+        },
+        {
+          "key": "Q6B",
+          "question": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                37.77081
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 22,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                46.67237
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Factorials",
+            "Quadratic equations",
+            "Natural numbers"
+          ]
+        },
+        {
+          "key": "Q6C",
+          "question": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                37.88959,
+                91.04347,
+                88.607
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 23,
+              "rect": [
+                9.23873,
+                7.48183,
+                93.22717,
+                59.9734
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Geometric sequences",
+            "Geometric series",
+            "Inequalities"
+          ]
+        }
+      ],
+      "unavailable": [
+        "Remaining Paper 1 units outside recorded Section A"
+      ]
+    },
+    {
+      "paperFile": "lc/maths/2026/paper-paper-two-higher-level-ev.pdf",
+      "paperSha256": "15dc629eb04c0b751e218b5dfa8324eab688fc75ae4d804cc414dfb241b90dba",
+      "schemeFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+      "schemeSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+      "questions": [
+        {
+          "key": "Q3A",
+          "question": [
+            {
+              "page": 8,
+              "rect": [
+                9.23873,
+                9.02699,
+                91.04347,
+                53.68681
+              ]
+            }
+          ],
+          "scheme": [
+            {
+              "page": 50,
+              "rect": [
+                9.40671,
+                7.60059,
+                93.05919,
+                45.24726
+              ]
+            }
+          ],
+          "sharedContext": [],
+          "dependencies": [],
+          "topics": [
+            "Geometric constructions",
+            "Axial symmetry",
+            "Reflection"
+          ]
+        }
+      ],
+      "unavailable": [
+        "All other Paper 2 units"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "papers": [{
+    "paperFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+    "paperSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+    "groups": [
+      {"key":"Q1","children":["Q1A","Q1B","Q1C"]},
+      {"key":"Q2B","children":["Q2BI","Q2BII"]},
+      {"key":"Q2","children":["Q2A","Q2B"]},
+      {"key":"Q3B","children":["Q3BI","Q3BII"]},
+      {"key":"Q3","children":["Q3A","Q3B"]},
+      {"key":"Q4","children":["Q4A","Q4B","Q4C"]},
+      {"key":"Q5","children":["Q5A","Q5B","Q5C"]},
+      {"key":"Q6","children":["Q6A","Q6B","Q6C"]}
+    ],
+    "providedResults": [{"for":"Q3BII","from":"Q3BI","text":"g'(x) = 15x^2 - 18x - 35","source":"Official marking scheme, physical PDF page 14, final expression in (b)(i).","review":"Visually transcribed from the supplied marking scheme crop; not automatic."}]
+  }]
+}
