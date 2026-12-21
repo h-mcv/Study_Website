@@ -1,3 +1,4 @@
+import {TopicBank} from './TopicBank';
 import {paperSectionFor} from '../../workspace-navigation';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {ParityContext} from '../../parity/presentation';
@@ -181,6 +182,8 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  return <section className={parity?'parity-landing parity-papers sl-stack':'study-panel sl-stack'} aria-label="Past papers">
   {!parity&&<p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>}
   {parity&&!paper&&workspace!=='papers'&&<><a href="/past-papers" className="subject-page-back">← Browse papers</a><header className="page-header"><div><h1>Past Papers</h1></div></header></>}
+  {!paper&&(workspace==='papers'||section==='questions')&&<TopicBank key={subject+':'+section} cycle={cycle} expanded={section==='questions'}
+   subject={subject||new URLSearchParams(location.search).get('subject')||''} topic={new URLSearchParams(location.search).get('topic')||''}/>}
   {!liveRelease&&section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&section!=='ai-marking'&&section!=='results'&&<div className="sl-notice" data-tone="info">This section isn't available in the paper workspace. <a href="/past-papers">Browse papers</a></div>}
   {(!parity||workspace!=='papers'&&workspace!=='questions'&&!paper)&&<Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'marking',label:'Record results'}].map(option=>({...option,disabled:(gradePending&&option.id!=='marking')||(markingPending&&option.id!=='ai-marking')}))} value={workspace} onChange={value=>{if(!gradePending&&!markingPending){if(value==='ai-marking')setMarkingSource(undefined);setWorkspace(value);}}}/>}
    {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}

@@ -18,7 +18,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.STUDY_CHROME_BIN?{executablePath:process.env.STUDY_CHROME_BIN}:{});
 try{
  const manifest=JSON.parse(await readFile(path.join(root,'pages-build.json'),'utf8'));
  assert.equal(manifest.accountMode,'production');
@@ -315,6 +315,19 @@ try{
  await themePage.goto(origin+base+'past-papers/');
  assert.equal(await themePage.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgb(21, 21, 33)','Dark background must be set before React executes');
  assert.equal(await themePage.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark');
+ const bankPage=await browser.newPage({viewport:{width:375,height:760}});
+ const id='a'.repeat(24);
+ await bankPage.route('**/questions-v1/index.json',route=>route.fulfill({json:[{
+  id,cycle:'lc',subject:'mathematics',level:'higher',year:2025,key:'Q1',topics:['Algebra'],paper:'lc/maths/2025/paper-higher-level-ev.pdf'
+ }]}));
+ await bankPage.goto(origin+base+'past-papers/');
+ await bankPage.getByText('Questions by topic',{exact:true}).first().click();
+ const bank=bankPage.locator('[data-topic-body]');
+ await bank.getByRole('link',{name:'Question PDF'}).waitFor();
+ assert.ok((await bank.getByRole('link',{name:'Marking scheme'}).getAttribute('href')).endsWith('/aa/'+id+'/scheme.pdf'));
+ await bankPage.goto(origin+base+'past-papers/?section=questions');
+ await bank.getByRole('link',{name:'Question PDF'}).waitFor();
+ await bankPage.close();
  await themePage.close();
  console.log('Verified GitHub Pages guest navigation, course details, query refresh and prefixed assets.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
