@@ -455,3 +455,8 @@ Final verified checkpoint `105e79b`: [48664338954](https://github.com/h-mcv/Stud
 
 - SEC mirror PR #1 merged at 193b68a89d53c357bd22d88b49f017880648a05a. The website retains the verified immutable content URL. Applied only the finder, crop source and tests, fixtures and related tracker changes to website main d12f720f. Excluded generated banks and unrelated backend and development work.
 - On the isolated main worktree npm test passed 1,181/1,181 with the local preview server enabled. SITE_VARIANT=lc, jc and hub npm run build passed sequentially. In scripts/exam-crops STUDYLC_REAL_REPLAY="$HOME/Downloads/StudyLC_2021_Crop_Replay_v02/originals" ~/Downloads/studylc-env/bin/python -B -m unittest discover passed 105/105. Headless Chrome verified the existing questions component, retry, filters, pagination and 28 PDF paths. Next verify the hosted finder after release and sample the unresolved crop boundaries.
+
+### GitHub Pages question finder
+
+- The Pages deploy at d70ac91 succeeded but only the legacy site used the new bank. Added a lazy React finder in Past Papers and expanded it for /past-papers/?section=questions. Uses validated index entries and links pinned to SEC revision 5b02d6c. Preserved archive search, account boundaries and Vercel settings.
+- npm run lint, npm run typecheck, npm test and node scripts/build-github-pages.mjs passed. STUDY_CHROME_BIN pointing to installed Chrome with node tests/browser/github-pages.mjs passed, including mobile browse and direct entry with a synthetic PDF pair. SITE_VARIANT=lc, jc and hub npm run build passed. Next verify the Pages manifest, filters and both links with the real CDN after deployment.
