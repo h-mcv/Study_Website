@@ -1,3 +1,4 @@
+import {PracticeServices,TopicPractice} from '../papers/TopicPractice';
 import {GoogleBackgroundPanel} from './GoogleBackgroundPanel';
 import {useGoogleBackground} from './use-google-background';
 import {applyBackgroundGoogle} from './google-background-model';
@@ -641,7 +642,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const signedIn = snapshot.status === 'account' || snapshot.status === 'account-offline'
     || snapshot.status === 'account-loading' || snapshot.status === 'password-recovery';
   return (
-    <>
+    <PracticeServices.Provider value={{account:paperAnswers,request:plannerAiRequest}}>
       {message && <p role="status">{message}</p>}
       {settingsDialog&&account&&presentation?.onCloseSettings&&<SettingsDialog close={presentation.onCloseSettings} busy={busy||studyBusy||appearancePending} pending={protectedPending} form={profileInSettings?settingsProfileForm:undefined} formBlocked={!!settingsBlocked||settingsPanelPending}>{accountSettings}{message&&<p role="status">{message}</p>}</SettingsDialog>}
       {!mobile&&(snapshot.status==='guest'||account)&&<Announcements key={'announcements:' + (account?.accountId??'guest')} session={snapshot} reader={announcementReader} settings={cloud?.snapshot.settings??(snapshot.status==='guest'&&snapshot.local.status==='ready'?snapshot.local.snapshot.settings:{})} blocked={busy||studyBusy||protectedPending||Boolean(studyStatus?.reload)} canPopup={snapshot.status==='guest'||cloud?.snapshot.settings.onboarded===true} onDismiss={cloud? id=>saveStudy(cloud.revision,current=>dismissAnnouncement(current,id)):undefined} onApply={cloud?(item,index)=>saveStudy(cloud.revision,current=>applyAnnouncementAction(current,item,index)):undefined}/>}
@@ -778,6 +779,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>
+            <TopicPractice key={cloud.ownerId} onDirty={setPaperDirty}/>
             <AccountStudySessions {...(presentation?{onPause:()=>{setSelection({owner:activeOwner,id:null});setView('flashcards');}}:{})} onStudyActiveChange={focusCallback} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{
                 if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;
                 const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});
@@ -822,7 +824,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       </TimetableDialog>}
       {selectedSearch&&!mobile&&searchOverlay()}
       {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} musicMount={spotifyEnabled?mountStudySpotify:undefined} data={guidedData} review={guidedReview} checkpointKey={studyCheckpointKey(cloud.ownerId,variant??'hub')??undefined} request={plannerAiRequest} renderEditor={scope=><GuidedFlashcardActivity key={JSON.stringify(scope)} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} scope={scope} owner={cloud.ownerId} {...(variant==='lc'||variant==='jc'?{brand:variant}:{})}/>} renderReview={scope=><EmbeddedSmartReview autoStart key={scope.reviewId} {...scope} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={plannerAiRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;}}/>} visible={(!!presentation||view==='planner')&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} close={()=>setGuidedVisible(false)} projectDay={projectGuidedDay} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
-    </>
+    </PracticeServices.Provider>
   );
 }
 

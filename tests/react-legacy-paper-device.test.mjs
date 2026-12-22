@@ -58,3 +58,17 @@ test('original paper recents are reviewed against the current exact catalogue an
  marker=null;assert.deepEqual(readLegacyPaperRecents(storage,[doc],null),{status:'ready',recents:[{file:doc.id,at:5}]});
  let count=0;assert.equal(readLegacyPaperRecents({getItem(k){return k===ownerKey?null:++count===1?list:'[]';}},[doc],null).status,'changed');
 });
+
+test('guest snippet and worksheet answers stay separate from each other and the original paper',async()=>{
+ const values=new Map();
+ const service=createGuestPaperService({getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},'preview:lc');
+ const snippet={...doc,subjectId:'maths',generated:true,id:'lc/maths/2026/bank-'+'a'.repeat(24)+'.pdf'};
+ const sheet={...snippet,id:'lc/maths/2026/bank-'+'a'.repeat(64)+'.pdf'};
+ const initial=await service.read(snippet);
+ assert.equal(initial.baseline.status,'absent');
+ assert.equal((await service.save(snippet,initial.baseline,JSON.parse(raw))).status,'saved');
+ assert.equal((await service.read(sheet)).baseline.status,'absent');
+ assert.equal((await service.read(doc)).baseline.status,'absent');
+ assert.equal((await service.read({...snippet,subjectId:'english'})).status,'unavailable');
+ assert.equal((await service.read({...snippet,id:doc.id})).status,'unavailable');
+});

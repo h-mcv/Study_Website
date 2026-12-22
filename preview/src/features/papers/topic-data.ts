@@ -1,0 +1,31 @@
+import {readPdfResponse} from './pdf-renderer.ts';
+const base='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@5b02d6c3b9dd1aca4aca76f1a0b0e1bd57e7111b/questions-v1/';
+export type Entry={id:string;cycle:'jc'|'lc';subject:string;level:string;year:number;key:string;topics:string[];paper:string};
+export function valid(row:unknown):row is Entry{
+ if(!row||typeof row!=='object')return false;
+ const r=row as Partial<Entry>;
+ return typeof r.id==='string'&&/^[a-f0-9]{24}$/.test(r.id)
+  &&(r.cycle==='lc'||r.cycle==='jc')&&typeof r.subject==='string'&&/^[a-z ]{1,60}$/.test(r.subject)
+  &&typeof r.year==='number'&&Number.isInteger(r.year)&&r.year>=1990&&r.year<=2100
+  &&typeof r.level==='string'&&['higher','ordinary','foundation','common'].includes(r.level)
+  &&typeof r.key==='string'&&/^Q[A-Z0-9]{1,14}$/.test(r.key)
+  &&typeof r.paper==='string'&&/^(lc|jc)\/[a-z0-9-]+\/\d{4}\/[a-z0-9-]+\.pdf$/.test(r.paper)
+  &&Array.isArray(r.topics)&&r.topics.length>0&&r.topics.length<=12
+  &&r.topics.every(t=>typeof t==='string'&&t.length>0&&t.length<150);
+}
+export const urlFor=(entry:Entry,scheme=false)=>base+entry.id.slice(0,2)+'/'+entry.id+'/'+(scheme?'scheme':'question')+'.pdf';
+export const paperLabel=(r:Entry)=>r.year+(r.paper.includes('paper-one')?' · Paper 1':r.paper.includes('paper-two')?' · Paper 2':'')+' · '+r.key;
+export const title=(v:string)=>v==='lc'?'Leaving Certificate':v==='jc'?'Junior Cycle':v.charAt(0).toUpperCase()+v.slice(1);
+export async function loadBank(signal:AbortSignal){
+ const response=await fetch(base+'index.json',{credentials:'omit',signal});
+ if(!response.ok)throw Error('Index unavailable');
+ const data:unknown=await response.json();
+ if(!Array.isArray(data)||!data.length||data.length>30000||!data.every(valid)||new Set(data.map(r=>r.id)).size!==data.length)throw Error('Invalid bank');
+ return data;
+}
+export async function snippet(r:Entry,scheme:boolean,signal:AbortSignal){
+ if(!valid(r))throw Error('Unknown question');
+ const response=await fetch(urlFor(r,scheme),{credentials:'omit',signal:AbortSignal.any([signal,AbortSignal.timeout(45000)])});
+ if(!response.ok)throw Error('Cannot load '+paperLabel(r));
+ return readPdfResponse(response);
+}

@@ -52,6 +52,9 @@ export async function fetchArchivePdf(url:string,signal:AbortSignal){
   try{response=await fetch(raw,options);}catch(error){if(signal.aborted)throw error;throw Error('Archive PDF unavailable (CDN '+firstStatus+', raw archive network error): '+relative);}
  }
  if(!response.ok)throw Error('Archive PDF unavailable (CDN '+firstStatus+', raw archive '+response.status+'): '+relative);
+ return readPdfResponse(response);
+}
+export async function readPdfResponse(response:Response){
  if(Number(response.headers.get('content-length'))>maximumBytes)throw Error('The archive PDF exceeds 32 MB.');
  const reader=response.body?.getReader();
  if(!reader)throw Error('PDF streaming is unavailable.');

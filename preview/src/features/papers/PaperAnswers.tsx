@@ -118,7 +118,7 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate,controls}:{draft:
  </section>;
 }
 
-export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,requestedPage,legacyDeviceRead,localFile,onPdfFailed}:{document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;deviceOnly?:boolean;requestedPage?:number;localFile?:File|undefined;onPdfFailed?:(value:boolean)=>void}){
+export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=false,requestedPage,legacyDeviceRead,localFile,onPdfFailed}:{onDraft?:(draft:PaperDraft|null)=>void;document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;deviceOnly?:boolean;requestedPage?:number;localFile?:File|undefined;onPdfFailed?:(value:boolean)=>void}){
  const parity=!!useContext(ParityContext);
  const savedLocation=deviceOnly?'this browser':'your account';
  const savedType=deviceOnly?'browser':'account';
@@ -127,6 +127,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
  const [baseline,setBaseline]=useState<PaperAnswerBaseline|null>(null),[accountBusy,setAccountBusy]=useState(false),[accountMessage,setAccountMessage]=useState('');
  const accountPending=useRef(false);
  const [autoSaveAllowed,setAutoSaveAllowed]=useState(false);
+ useEffect(()=>{onDraft?.(draft);},[draft,onDraft]);
  const latest=useRef(draft);latest.current=draft;
  const autoScan=useRef<AbortController|null>(null),[autoScanMessage,setAutoScanMessage]=useState('');
  const stopAutoScan=useCallback(()=>{if(autoScan.current){autoScan.current.abort();autoScan.current=null;setAutoScanMessage('Automatic detection stopped. Your answers are unchanged; you can detect fields manually.');}},[]);

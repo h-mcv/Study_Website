@@ -1,4 +1,4 @@
-import {TopicBank} from './TopicBank';
+import {TopicBank,ArchiveSearch} from './TopicBank';
 import {paperSectionFor} from '../../workspace-navigation';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {ParityContext} from '../../parity/presentation';
@@ -27,7 +27,7 @@ import {localArchiveFiles,readLocalArchivePdf} from './local-paper-archive';
 import { site, variant, liveRelease } from '../../site';
 import './legacy-paper-archive.css';
 
-type State={status:'loading'}|{status:'error'}|{status:'ready';documents:PaperDocument[];skipped:number};
+type State={status:'loading'}|{status:'error'}|{status:'ready';documents:PaperDocument[];searchable:PaperDocument[];skipped:number};
 const PAGE_SIZE=24;
 function PdfPanel({document,title,page,localFile}:{document:PaperDocument;title:string;page?:number;localFile?:File|undefined}){
  const [localUrl,setLocalUrl]=useState(''),[localError,setLocalError]=useState('');
@@ -115,7 +115,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
      raw=JSON.parse(await localManifest.text());
     }
     const result=readPaperCatalogue(raw,cycle);
-    if(active)setState({status:'ready',...result});
+    if(active)setState({status:'ready',...result,searchable:[...result.documents,...readPaperCatalogue(raw,cycle==='lc'?'jc':'lc').documents]});
    }catch{if(active)setState({status:'error'});}
   })();
   return()=>{active=false;abort.abort();};
@@ -181,15 +181,22 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const paperActions=paper?.kind==='paper'&&<div className="archive-viewer-actions row">{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{parity?(scheme?.id===suggestion.id?'Close Marking Scheme':'Marking Scheme'):(scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme')}</Button>}{paper.generated?<Button variant="outline" onClick={()=>{const file=fileFor(paper);if(!file)return;const url=URL.createObjectURL(file);const a=window.document.createElement('a');a.href=url;a.download='ai-paper.pdf';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),2000);}}>Download PDF</Button>:parity?<details><summary>Paper options</summary>{paperOptions}</details>:paperOptions}</div>;
  return <section className={parity?'parity-landing parity-papers sl-stack':'study-panel sl-stack'} aria-label="Past papers">
   {!parity&&<p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>}
-  {parity&&!paper&&workspace!=='papers'&&<><a href="/past-papers" className="subject-page-back">← Browse papers</a><header className="page-header"><div><h1>Past Papers</h1></div></header></>}
-  {!paper&&(workspace==='papers'||section==='questions')&&<TopicBank key={subject+':'+section} cycle={cycle} expanded={section==='questions'}
-   subject={subject||new URLSearchParams(location.search).get('subject')||''} topic={new URLSearchParams(location.search).get('topic')||''}/>}
+  {parity&&!paper&&workspace!=='papers'&&workspace!=='questions'&&<><a href="/past-papers" className="subject-page-back">← Browse papers</a><header className="page-header"><div><h1>Past Papers</h1></div></header></>}
+  {!paper&&(workspace==='papers'||workspace==='questions')&&<>
+   <nav className="bank-tabs" aria-label="Past paper tabs">
+    {(['papers','questions'] as const).map(tab=><NativeButton unstyled type="button" key={tab} aria-pressed={workspace===tab}
+     onClick={()=>{if(workspace!==tab&&canLeave()){setDirty(false);setWorkspace(tab);}}}>{tab==='papers'?'Paper archive':'Questions by topic'}</NativeButton>)}
+   </nav>
+   {state.status==='ready'&&<div hidden={workspace!=='papers'}><ArchiveSearch docs={state.searchable} open={open}/></div>}
+   {workspace==='questions'&&<TopicBank cycle={cycle} services={{account:answerStore,deviceOnly:!!guestAnswers,request:markingRequest,onDirty:setDirty}}
+    subject={subject||new URLSearchParams(location.search).get('subject')||''} topic={new URLSearchParams(location.search).get('topic')||''}/>}
+  </>}
   {!liveRelease&&section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&section!=='ai-marking'&&section!=='results'&&<div className="sl-notice" data-tone="info">This section isn't available in the paper workspace. <a href="/past-papers">Browse papers</a></div>}
   {(!parity||workspace!=='papers'&&workspace!=='questions'&&!paper)&&<Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'marking',label:'Record results'}].map(option=>({...option,disabled:(gradePending&&option.id!=='marking')||(markingPending&&option.id!=='ai-marking')}))} value={workspace} onChange={value=>{if(!gradePending&&!markingPending){if(value==='ai-marking')setMarkingSource(undefined);setWorkspace(value);}}}/>}
    {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}
    {workspace==='ai-marking'&&<PracticeMarking key={markingSource?.paper.id+':'+markingSource?.page+':'+markingSource?.preferred} onPendingChange={reportMarking} {...(markingSource?{source:markingSource}:{})} {...(markingRequest?{request:markingRequest}:{})} {...(snapshot?{snapshot}:{})} {...(savePracticeResult?{save:savePracticeResult}:{})}/>}
   {state.status==='loading'?<>{parity&&workspace==='papers'&&<h1>Past Papers</h1>}<p role="status">Loading exam archive…</p></>:state.status==='error'?<div className="sl-stack">{parity&&workspace==='papers'&&<h1>Past Papers</h1>}<p role="alert">The exam archive could not be loaded. No saved data has changed.</p>{parity&&folderControl}<Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button>{liveRelease?<a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">Open the official exam archive</a>:<a href={site.origin+'/past-papers'}>Open original past papers</a>}</div>:<>
-   <div hidden={workspace!=='questions'||!!paper}><QuestionFinder documents={browseDocs} initialSection={section??'questions'} onOpen={open} onMark={(doc,pageNumber)=>markFrom(doc,pageNumber)} markingDisabled={gradePending||markingPending} onMockPendingChange={onMockPendingChange} {...(snapshot?{snapshot}:{})} {...(saveMock?{saveMock:(command:Parameters<MockSave>[0])=>saveMock(command,browseDocs)}:{})}/></div>
+   <div hidden={workspace!=='questions'||!!paper}><details open={section==='mock'}><summary>Search full papers and build a practice set</summary><QuestionFinder documents={browseDocs} initialSection={section??'questions'} onOpen={open} onMark={(doc,pageNumber)=>markFrom(doc,pageNumber)} markingDisabled={gradePending||markingPending} onMockPendingChange={onMockPendingChange} {...(snapshot?{snapshot}:{})} {...(saveMock?{saveMock:(command:Parameters<MockSave>[0])=>saveMock(command,browseDocs)}:{})}/></details></div>
    {parity?<div hidden={workspace!=='papers'||!!paper} className="archive-directory">
     <NativeButton unstyled type="button" className="subject-page-back" onClick={()=>{if(subject)chooseSubject('');else setSubjectSearch('');}}>{subject?'← Back to subjects':'← Back to levels'}</NativeButton>
     <header className="page-header"><div><h1>{displayName}</h1><p className="muted">{subject?'Pick a paper to open it and start filling it in.':'Pick a subject.'}</p></div>

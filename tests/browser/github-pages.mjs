@@ -220,6 +220,17 @@ try{
  assert.equal(await session.getByRole('heading',{name:'Time for a short break?',exact:true}).count(),0,'Short activities advance without a continuation prompt');
  await smartTest.getByLabel('Your answer',{exact:true}).waitFor();
  assert.equal(await smartTest.getByRole('button',{name:/Start Smart Test/}).count(),0,'The selected guided Smart Test should open automatically');
+ const id='a'.repeat(24);
+ const stubBank=target=>target.route('**/questions-v1/index.json',route=>route.fulfill({json:[{
+  id,cycle:'lc',subject:'mathematics',level:'higher',year:2025,key:'Q1',topics:['Algebra'],paper:'lc/maths/2025/paper-higher-level-ev.pdf'
+ }]}));
+ await stubBank(page);
+ await page.route('**/questions-v1/*/*/*.pdf',route=>route.fulfill({status:404}));
+ const toggleBank=smartTest.locator('summary').filter({hasText:'Questions by topic'});
+ await toggleBank.click();
+ await smartTest.getByRole('button',{name:'Answer online',exact:true}).waitFor();
+ await toggleBank.click();
+ await smartTest.getByLabel('Your answer',{exact:true}).waitFor();
  const studyViewport=page.viewportSize();
  const footer=session.locator('.study-session-footer');
  const activityControls=footer.getByRole('group',{name:'Activity controls',exact:true});
@@ -316,15 +327,23 @@ try{
  assert.equal(await themePage.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgb(21, 21, 33)','Dark background must be set before React executes');
  assert.equal(await themePage.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark');
  const bankPage=await browser.newPage({viewport:{width:375,height:760}});
- const id='a'.repeat(24);
- await bankPage.route('**/questions-v1/index.json',route=>route.fulfill({json:[{
-  id,cycle:'lc',subject:'mathematics',level:'higher',year:2025,key:'Q1',topics:['Algebra'],paper:'lc/maths/2025/paper-higher-level-ev.pdf'
- }]}));
+ await stubBank(bankPage);
+ await bankPage.route('**/sec-exam-papers-public@main/manifest.json',route=>route.fulfill({json:['lc','jc'].map(level=>({
+  level,subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Marking Scheme - Higher Level',language:'english-version',file:level+'/maths/2025/marking-scheme-higher-level.pdf',bytes:1000
+ }))}));
  await bankPage.goto(origin+base+'past-papers/');
- await bankPage.getByText('Questions by topic',{exact:true}).first().click();
+ await bankPage.getByRole('button',{name:'Search papers and marking schemes'}).click();
+ const searchPanel=bankPage.locator('.bank-search');
+ for(const [name,value] of [['Subject','Mathematics'],['Year','2025'],['Type','scheme'],['Level','higher'],['Exam','jc']]){
+  await searchPanel.getByRole('combobox',{name,exact:true}).selectOption(value);
+ }
+ assert.deepEqual(await searchPanel.locator('select').evaluateAll(nodes=>nodes.map(el=>el.value)),['scheme','jc','2025','Mathematics','higher']);
+ await searchPanel.getByText('1 result',{exact:true}).waitFor();
+ await bankPage.getByRole('button',{name:'Questions by topic',exact:true}).click();
  const bank=bankPage.locator('[data-topic-body]');
  await bank.getByRole('link',{name:'Question PDF'}).waitFor();
- assert.ok((await bank.getByRole('link',{name:'Marking scheme'}).getAttribute('href')).endsWith('/aa/'+id+'/scheme.pdf'));
+ await bank.getByRole('button',{name:'Marking scheme',exact:true}).click();
+ await bank.locator('.bank-scheme .bank-pdf').waitFor();
  await bankPage.goto(origin+base+'past-papers/?section=questions');
  await bank.getByRole('link',{name:'Question PDF'}).waitFor();
  await bankPage.close();
