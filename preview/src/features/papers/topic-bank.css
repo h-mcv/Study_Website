@@ -1,18 +1,49 @@
-.bank-feed,.bank-card,.bank-search{min-width:0;width:100%}
-.bank-tools,.bank-search{padding:14px 0}
-.bank-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin:12px 0}
-.bank-filters label{min-width:0;font-size:.86rem;font-weight:600}
-.bank-filters :is(input,select){display:block;width:100%;margin-top:5px;max-width:100%}
-.bank-card{max-width:850px;margin:12px auto 24px;border:1px solid #82949e59;border-radius:16px;overflow:hidden;background:var(--card,#fff);box-shadow:0 3px 14px #253c5410}
-.bank-card header,.bank-tools>.sl-row,.bank-tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.bank-card header{padding:16px;border-bottom:1px solid #82949e40}
+.bank-feed,.bank-card,.bank-search{min-width:0;width:100%;color:var(--text)}
+.bank-tools,.bank-search>.sl-stack,.bank-card{
+ border:1px solid var(--line);border-radius:var(--radius,14px);
+ background:var(--surface);padding:16px
+}
+.bank-tools>.sl-row,.bank-tabs,.bank-card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bank-tools strong,.bank-search strong{margin-right:auto}
+.bank-tools small,.bank-card small,.bank-scan{display:block;color:var(--muted);font-size:13px;line-height:1.55}
+.bank-search{margin:0 0 16px}
+.bank-search>.sl-stack{margin-top:12px}
+.bank-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:12px;margin:14px 0}
+.bank-filters label{min-width:0;font-size:13px;font-weight:600}
+.bank-filters :is(input,select),.bank-search .exam-paper-row select{
+ display:block;width:100%;margin-top:5px;max-width:100%;background-color:var(--surface-2);
+ color:var(--text);border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;padding:10px
+}
+.bank-search .exam-paper-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bank-search .exam-paper-row span{flex:1 1 240px}
+.bank-search .exam-paper-row select{width:auto;max-width:min(100%,260px)}
+.bank-card{max-width:850px;margin:6px auto 16px;padding:0;overflow:hidden;box-shadow:var(--shadow)}
+.bank-card header{padding:16px;border-bottom:1px solid var(--line)}
 .bank-card header>div{flex:1 1 200px}
-.bank-card small{display:block;margin-top:4px}
-.bank-pdf{background:white;color:#162335;padding:clamp(6px,2vw,20px);min-height:110px}
+.bank-card small{margin-top:4px}
+.bank-card a,.parity-papers>.sl-row a,.bank-pdf a{color:var(--primary);font-size:14px;font-weight:600;text-underline-offset:3px}
+.bank-pdf{background:#fff;color:#222238;padding:clamp(6px,2vw,20px);min-height:110px}
 .bank-pdf canvas{max-width:100%;filter:none!important}
-.bank-scheme{padding:12px;text-align:center;background:#36ad9e1c}
+.bank-scheme{padding:12px;text-align:center;background:var(--surface-2);border-top:1px solid var(--line)}
 .bank-scheme .bank-pdf{margin-top:12px}
-.bank-tabs{border-bottom:1px solid #82949e50;margin-bottom:12px}
-.bank-tabs button{font:inherit;font-weight:650;cursor:pointer;background:transparent;color:inherit;padding:12px 4px;border:0;border-bottom:3px solid transparent}
-.bank-tabs button[aria-pressed=true]{border-bottom-color:#18a496}
-@media(max-width:500px){.bank-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.bank-tabs{gap:8px;font-size:.9rem}}
+.bank-tabs{border-bottom:1px solid var(--line);margin-bottom:18px}
+.bank-tabs button{font:inherit;font-weight:600;cursor:pointer;background:transparent;color:var(--muted);padding:11px 12px;border:0;border-bottom:3px solid transparent}
+.bank-tabs button:hover{background:var(--surface-2)}
+.bank-tabs button[aria-pressed=true]{color:var(--primary);border-bottom-color:currentColor}
+[data-theme=dark] :is(.bank-search,.bank-filters){color-scheme:dark}
+[data-theme=dark] .bank-pdf{background:#191925;color:var(--text)}
+[data-theme=dark] .bank-pdf canvas{filter:invert(1) hue-rotate(180deg) contrast(.82)!important}
+@media(max-width:540px){
+ .bank-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bank-tabs{gap:4px;font-size:14px}
+ .bank-tabs button{padding:10px 4px}
+ .bank-tools strong{width:100%}
+}
+[data-theme=dark] :is(.bank-feed,.bank-search,.parity-papers) .sl-button[data-variant=primary]:enabled{
+ background:var(--primary);color:var(--bg)
+}
+[data-theme=dark] .bank-filters input::placeholder{color:var(--muted)}
+.parity-surface .parity-paper-pages [data-paper-field] .sl-button{
+ background:var(--surface);color:var(--text);border-color:var(--muted);
+ min-height:20px;min-width:20px;height:20px;padding:0 4px;line-height:1;font-size:13px
+}

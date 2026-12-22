@@ -212,20 +212,30 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
  const currentPage=draft?(draft.data.pageOrder.includes(page)?page:requestedAnswerPage(draft,requestedPage)):'';
  const continuous=parity&&positioned&&!!pdf;
  useEffect(()=>{
-  if(!parity||!pdf||accountBusy||latest.current||account&&baseline?.status!=='absent')return;
-  const empty=createPaperDraft(pdf.numPages,Date.now());latest.current=empty;setDraft(empty);setPage('');
-  // Restore the original first-open detection, but only on a verified empty
-  // draft. No autosave is triggered by suggestions alone. Never replace edits.
+  if(!parity||!pdf||accountBusy||account&&!baseline||autoScan.current)return;
+  const saved=baseline?.status==='ready'?baseline.draft:null;
+  if(latest.current!==saved||saved?.data.boxes.length)return;
+  const empty=saved??createPaperDraft(pdf.numPages,Date.now());latest.current=empty;setDraft(empty);setPage('');
+  // Only suggest fields on first open or a verified box-free draft. Never save suggestions alone.
   const controller=new AbortController();autoScan.current=controller;
   const pages=Array.from({length:Math.min(pdf.numPages,60)},(_,i)=>i+1);
   setAutoScanMessage('Finding printed answer fields…');
   void scanPaperAnswerFields(document,pages,controller.signal,(done,total)=>{if(autoScan.current===controller)setAutoScanMessage('Finding printed answer fields · '+done+'/'+total+' pages');},localFile).then(result=>{
    if(autoScan.current!==controller||controller.signal.aborted||latest.current!==empty)return;
    const added=appendDetectedPaperFields(empty,result.fields,Math.max(Date.now(),empty.updatedAt));
+   if(!added.added&&document.generated&&!saved&&pdf.numPages<1000){
+    const extra=insertBlankPaperPage(empty,'pdf-'+pdf.numPages,empty.updatedAt);
+    const writing=appendPaperAnswer(extra.draft,extra.pageId,'text',empty.updatedAt,[6,5]);
+    const boxes=writing.data.boxes.map(box=>({...box,w:88,h:88,fit:true,auto:true}));
+    latest.current={...writing,data:{...writing.data,boxes}};
+    setDraft(latest.current);
+    setAutoScanMessage('No printed answer area found. A writing page is ready below the question.');
+    return;
+   }
    latest.current=added.draft;setDraft(added.draft);
    setAutoScanMessage((added.added?'Automatically detected '+added.added+' answer field'+(added.added===1?'':'s')+'. Review or edit them before answering.':'No automatic answer fields were found. Add your own boxes or detect manually.')+(result.failed.length?' '+result.failed.length+' pages could not be scanned.':'')+(pdf.numPages>60?' Only the first 60 pages were scanned.':''));
   }).catch(()=>{if(autoScan.current===controller)setAutoScanMessage('Automatic field detection is unavailable. You can still add answer boxes manually.');}).finally(()=>{if(autoScan.current===controller)autoScan.current=null;});
- },[parity,pdf,account,accountBusy,baseline,document]);
+ },[parity,pdf,account,accountBusy,baseline,document,localFile]);
  const time=()=>Math.max(Date.now(),draft?.updatedAt??0);
  async function load(file:File){
   if(accountPending.current)return;
@@ -280,8 +290,9 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
  return <section className={parity?'archive-answer-workspace':'sl-card sl-stack'} aria-label="Paper answer workspace">
   {!parity&&<><h3>Paper answers</h3><p>Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.</p>{paperOptions}</>}
   {positioned&&<p role="status" className={parity&&pdf?'archive-sr-only':undefined}>{pdfMessage}</p>}
+  {autoScanMessage&&<p role="status" className="bank-scan">{autoScanMessage}</p>}
   {parity&&<details className="archive-answer-options" open={!positioned||undefined}>
-   <summary>Answer options</summary><div className="sl-stack">{paperOptions}{autoScanMessage&&<p role="status">{autoScanMessage}</p>}{autoScan.current&&<Button variant="outline" onClick={stopAutoScan}>Stop automatic detection</Button>}</div>
+   <summary>Answer options</summary><div className="sl-stack">{paperOptions}{autoScan.current&&<Button variant="outline" onClick={stopAutoScan}>Stop automatic detection</Button>}</div>
   </details>}
   {parity&&dirty&&!autoSaveAllowed&&accountMessage&&<p role="status">{accountMessage}</p>}
   {!draft&&<>

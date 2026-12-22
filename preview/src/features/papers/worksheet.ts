@@ -27,13 +27,18 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
    const src=await PDFDocument.load(bytes);
    for(const [part,page] of src.getPages().entries()){
     const embedded=await output.embedPage(page);
-    const scale=Math.min(515/embedded.width,708/embedded.height);
+    const answer=!scheme&&part===src.getPageCount()-1?66:0;
+    const scale=Math.min(515/embedded.width,(708-answer)/embedded.height);
     const height=embedded.height*scale;
-    if(top-height<75){sheet=output.addPage([595,842]);top=800;}
+    if(top-height-answer<75){sheet=output.addPage([595,842]);top=800;}
     const label=(scheme?'Marking scheme ':'Question ')+(index+1)+'   |   '+paperLabel(r)+'   |   '+r.level+(part?' (continued)':'');
     sheet.drawText(label,{x:40,y:top-11,size:10,font,color:rgb(.05,.3,.34)});
     top-=height+22;
     sheet.drawPage(embedded,{x:40,y:top,xScale:scale,yScale:scale});
+    if(answer){
+     top-=answer;
+     sheet.drawRectangle({x:40,y:top,width:515,height:answer-8,borderWidth:0.8,borderColor:rgb(.55,.58,.64)});
+    }
     top-=26;
    }
    progress(++done);

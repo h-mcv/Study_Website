@@ -83,3 +83,17 @@ export function suggestedScheme(document:PaperDocument,catalogue:readonly PaperD
  if(first.part==='unnumbered'&&catalogue.filter(item=>!item.generated&&item.kind==='paper'&&item.cycle===document.cycle&&item.subjectId===document.subjectId&&item.year===document.year&&item.level===document.level&&item.language===document.language).length!==1)return null;
  return first.document;
 }
+
+// A single displayed title can represent several official language or format
+// variants. Group only the search presentation. Keep each file's own draft ID.
+export function groupSearchResults(docs:readonly PaperDocument[]){
+ const groups=new Map<string,PaperDocument[]>(),seen=new Set<string>();
+ for(const doc of docs){
+  if(seen.has(doc.id))continue;
+  seen.add(doc.id);
+  const key=JSON.stringify([doc.cycle,doc.subjectName,doc.year,doc.kind,doc.label.trim().replace(/\s+/g,' ').toLowerCase()]);
+  const group=groups.get(key);
+  if(group)group.push(doc);else groups.set(key,[doc]);
+ }
+ return [...groups.values()];
+}
