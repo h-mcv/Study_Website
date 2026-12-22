@@ -14,7 +14,7 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 - Grouped matching search titles with per-file selection, themed the archive and previews, added subtopic filters and automatic image-based field detection. New worksheet layouts have distinct draft IDs. Existing answers are never migrated onto moved pages.
 - Ran `python3 scripts/exam-crops/build_chapters.py <bank01> <questions-v1/index.json>` on 2,953 pairs. 1,394 have suggested subtopics. Broad labels remain where evidence was weak.
 - Passed `npm run typecheck`, `npm run lint`, `npm test` (1,186 passed), `SITE_VARIANT=<lc|jc|hub> npm run build`, `node scripts/build-github-pages.mjs`, `node tests/browser/github-pages.mjs` and `git diff --check`. Local Chrome with the published bank and synthetic answers verified the 2024 Higher Maths scheme row, 2025 History writing fallback, dark preview, editable 2025 Algebra grid and a 14-question worksheet (29 fields).
-- No local blocker. Next verify the deployed Pages commit and sample additional chapter labels and raster layouts. Detection is heuristic and large papers still scan the first 60 pages automatically.
+- In a clean Chrome session, opening 2024 LC Higher Maths Paper One initially detected 89 fields with two unscanned pages. Retrying unsupported geometry as a bounded image found 91 fields with zero failed pages. No local blocker. Next verify the deployed Pages commit and sample additional chapter labels and raster layouts. Detection is heuristic and large papers still scan the first 60 pages automatically.
 
 ## Completed milestones
 

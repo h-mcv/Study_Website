@@ -52,6 +52,7 @@ export function rasterFields(data:Uint8ClampedArray,w:number,h:number,n:number){
 export async function scanImage(page:Awaited<ReturnType<RenderedPdf['getPage']>>,number:number,signal:AbortSignal){
  const size=page.getViewport({scale:1});
  const viewport=page.getViewport({scale:Math.min(1000/size.width,2000/size.height)});
+ if(!(viewport.width>0&&viewport.width<=1001&&viewport.height>0&&viewport.height<=2001))throw Error('Invalid scan size');
  const canvas=document.createElement('canvas');
  canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
  const ctx=canvas.getContext('2d',{willReadFrequently:true});

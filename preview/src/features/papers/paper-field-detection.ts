@@ -8,7 +8,7 @@ export type PaperFieldScan={fields:DetectedPaperField[];scanned:number[];failed:
 export async function scanPaperAnswerFields(document:PaperDocument,pages:readonly number[],signal:AbortSignal,onProgress:(done:number,total:number)=>void=()=>{},localFile?:File):Promise<PaperFieldScan>{
  const requested=[...new Set(pages)];
  if(document.kind!=='paper'||!requested.length||requested.length>60||requested.some(p=>!Number.isInteger(p)||p<1||p>1000))throw Error('Choose up to 60 PDF pages.');
- const operators=await getPdfOperatorCodes();
+ const operators=document.generated?null:await getPdfOperatorCodes().catch(()=>null);
  if(signal.aborted)throw Error('Detection cancelled.');
  // Geometry touches the operator list on an isolated PDF document, never the displayed pages.
  const pdf=await openRenderedPdf(document,signal,localFile);
@@ -19,7 +19,9 @@ export async function scanPaperAnswerFields(document:PaperDocument,pages:readonl
    try{
     if(number>pdf.numPages)throw Error('Page is not in this PDF.');
     const page=await pdf.getPage(number);
-    const vector=document.generated?[]:await detectPageFields(page,operators,number);
+    // Unsupported path operators or excessive vector complexity can still
+    // be handled by the bounded pixel scan without relaxing geometry limits.
+    const vector=operators?await detectPageFields(page,operators,number).catch(()=>[]):[];
     const found=vector.length?vector:await scanImage(page,number,signal);
     page.cleanup();
     if(fields.length+found.length>5000)throw Error('Too many detected fields.');
