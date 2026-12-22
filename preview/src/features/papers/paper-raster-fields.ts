@@ -1,22 +1,44 @@
 import type {DetectedPaperField} from './paper-field-geometry.ts';
 import type {RenderedPdf} from './pdf-renderer.ts';
 
-type Rule={left:number;right:number;y:number};
+type Rule={left:number;right:number;y:number;dotted?:boolean};
 // Image-only crops lose all PDF paths. Match aligned horizontal rules in a
 // bounded thumbnail, rejecting interiors containing printed words or figures.
 export function rasterFields(data:Uint8ClampedArray,w:number,h:number,n:number){
  const rules:Rule[]=[];
  for(let y=0;y<h;y++){
-  let left=-1,last=-1,ink=0;
+  let left=-1,last=-1,ink=0,gaps=0,minGap=10,maxGap=0;
   for(let x=0;x<=w;x++){
    if(x<w&&data[(y*w+x)*4]!<239){
     if(left<0)left=x;
+    if(last>=0&&x-last>1){gaps++;minGap=Math.min(minGap,x-last);maxGap=Math.max(maxGap,x-last);}
     last=x;ink++;
-   }else if(left>=0&&(x-last>4||x===w)){
-    if(last-left>w*.24&&ink>(last-left)*.58)rules.push({left,right:last,y});
-    left=-1;ink=0;
+   }else if(left>=0&&(x-last>9||x===w)){
+    const dotted=gaps>=10&&maxGap-minGap<=2&&ink<(last-left)*.7;
+    if(last-left>w*.16&&(dotted||ink>(last-left)*.8))rules.push({left,right:last,y,dotted});
+    left=-1;last=-1;ink=0;gaps=0;minGap=10;maxGap=0;
    }
   }
+ }
+ // Thin diagonals can have just one dark pixel per row. Count their
+ // vertical extent as well as dense rows of type. Pale squared paper is OK.
+ function clearInterior(left:number,right:number,top:number,bottom:number){
+  let marked=0;
+  for(let row=top+4;row<bottom-3;row++){
+   let dark=0;
+   for(let x=left+5;x<right-4;x++)if(data[(row*w+x)*4]!<166)dark++;
+   if(dark>5||(dark&&++marked>4))return false;
+  }
+  return true;
+ }
+ function hasSide(x:number,top:number,bottom:number){
+  let count=0;
+  for(let y=top+2;y<bottom-1;y++){
+   for(let i=Math.max(x-2,0);i<=Math.min(x+2,w-1);i++){
+    if(data[(y*w+i)*4]!<230){count++;break;}
+   }
+  }
+  return count>(bottom-top)*.55;
  }
  const areas:Rule[]=[];
  const bottoms:number[]=[];
@@ -29,13 +51,9 @@ export function rasterFields(data:Uint8ClampedArray,w:number,h:number,n:number){
   const top=previous[i]!.y;
   previous[i]=rule;
   if(y-top<12)continue;
-  let clear=true;
-  for(let row=top+4;row<y-3&&clear;row++){
-   let dark=0;
-   for(let x=left+5;x<right-4;x++)if(data[(row*w+x)*4]!<155)dark++;
-   if(dark>5)clear=false;
-  }
-  if(!clear)continue;
+  if(!clearInterior(left,right,top,y))continue;
+  // Widely separated borders without side walls are usually dividers.
+  if(y-top>w*.09&&!hasSide(left,top,y)&&!hasSide(right,top,y))continue;
   const adjacent=areas.findIndex((a,j)=>aligned(a)&&Math.abs(bottoms[j]!-top)<5);
   if(adjacent>=0)bottoms[adjacent]=y;
   else{areas.push({left,right,y:top});bottoms.push(y);}
@@ -43,9 +61,23 @@ export function rasterFields(data:Uint8ClampedArray,w:number,h:number,n:number){
  const fields:DetectedPaperField[]=[];
  areas.forEach(({left,right,y},i)=>{
   const height=bottoms[i]!-y;
-  if(height<20)return;
+  if(height<16)return;
   fields.push({type:'text',page:'pdf-'+n,x:(left+2)*100/w,y:(y+2)*100/h,w:(right-left-4)*100/w,h:(height-4)*100/h});
  });
+ // Isolated dotted blanks and solid underlines next to a label have no
+ // second rule. Require whitespace above and avoid the edges of frames.
+ for(const {left,right,y,dotted} of rules){
+  const height=Math.round(w*.029),top=y-height;
+  if(top<0||y>h*.97||areas.some((a,i)=>y>=a.y-4&&y<=bottoms[i]!+4&&left<a.right&&right>a.left))continue;
+  if(!dotted){
+   let label=0;
+   for(let row=top;row<y;row++)for(let x=Math.max(0,left-36);x<left-4;x++)if(data[(row*w+x)*4]!<145)label++;
+   if(label<20)continue;
+  }
+  if(!clearInterior(left,right,top,y)||hasSide(left,top,y)||hasSide(right,top,y))continue;
+  if(fields.some(f=>Math.abs((f.y+f.h)*h/100-y)<5&&Math.abs(f.x*w/100-left)<6))continue;
+  fields.push({type:'text',page:'pdf-'+n,x:left*100/w,y:top*100/h,w:(right-left)*100/w,h:height*100/h});
+ }
  return fields;
 }
 

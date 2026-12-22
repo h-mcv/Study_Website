@@ -47,3 +47,7 @@
  background:var(--surface);color:var(--text);border-color:var(--muted);
  min-height:20px;min-width:20px;height:20px;padding:0 4px;line-height:1;font-size:13px
 }
+/* Avoid covering prompts above short lines with three controls per field. */
+@media (hover:hover) {
+ .parity-paper-pages [data-paper-field]:not(:hover):not(:focus-within) .sl-button{opacity:0}
+}

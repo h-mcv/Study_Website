@@ -648,7 +648,7 @@ function examPaperRuledBands(H:Edge[], claimed:Rect[], ctx:FrameContext):AnswerR
     if (cur) bands.push(cur);
     const out:AnswerRect[] = [];
     for (const b of bands) {
-        if (b.n < 3) continue;
+        if (b.n < 2 || (b.n === 2 && b.x1-b.x0 < pageW*.32)) continue;
         const rowGap = (b.lastY - b.firstY) / (b.n - 1);
         let top = b.firstY - rowGap * 0.92;const bottom = b.lastY + 2;
         // never run over printed text sitting above/inside the lines
@@ -657,7 +657,7 @@ function examPaperRuledBands(H:Edge[], claimed:Rect[], ctx:FrameContext):AnswerR
             return cx > b.x0 && cx < b.x1 && cy > top && cy < bottom;
         });
         const between = inside.filter(t => t.y + t.h / 2 > b.firstY + 2);
-        if (between.length > 1) continue;                  // text between the rules = a table, not writing lines
+        if (between.length > 0) continue;                  // text between the rules = a table, not writing lines
         for (const t of inside) { if (t.y + t.h < b.firstY) top = Math.max(top, t.y + t.h + 1); }
         if (bottom - top < 24) continue;
         out.push({ x0: b.x0, y0: top, x1: b.x1, y1: bottom, rowH: rowGap });
@@ -669,14 +669,19 @@ function examPaperRuledBands(H:Edge[], claimed:Rect[], ctx:FrameContext):AnswerR
 function examPaperUnderscoreBlanks(textRects:TextRect[], claimedBoxes:Rect[]):AnswerRect[] {
     const out:AnswerRect[] = [];
     for (const t of textRects) {
-        const m = /_{4,}/.exec(t.str);
-        if (!m || !t.size) continue;
-        const per = t.w / Math.max(1, t.str.length);
-        const x0 = t.x + per * m.index, w = per * m[0].length;
-        if (w < 28) continue;
-        const box = { x0, y0: t.y - t.size * 0.45, x1: x0 + w, y1: t.y + t.size * 1.2 };
-        const hit = claimedBoxes.some(c => Math.min(c.x1, box.x1) - Math.max(c.x0, box.x0) > 6 && Math.min(c.y1, box.y1) - Math.max(c.y0, box.y0) > 0.4 * (box.y1 - box.y0));
-        if (!hit) out.push(box);
+        if (!t.size) continue;
+        for(const m of t.str.matchAll(/_{4,}/g)){
+            const per = t.w / Math.max(1, t.str.length);
+            const x0 = t.x + per * m.index, w = per * m[0].length;
+            if (w < 28) continue;
+            // Clip the lead-in to the preceding working grid. Even a few pixels
+            // of overlap would otherwise discard this entire answer at insertion.
+            const above=claimedBoxes.filter(b=>b.x1>x0&&b.x0<x0+w&&b.y1<=t.y+1);
+            const top=Math.max(t.y-t.size*.45,...above.map(b=>b.y1+1));
+            const box = { x0, y0:top, x1:x0+w, y1:t.y+t.size*1.2 };
+            const hit = claimedBoxes.some(c => Math.min(c.x1, box.x1) - Math.max(c.x0, box.x0) > 6 && Math.min(c.y1, box.y1) - Math.max(c.y0, box.y0) > 0.4 * (box.y1 - box.y0));
+            if (!hit) out.push(box);
+        }
     }
     return out;
 }
@@ -686,7 +691,7 @@ function examPaperLineBlanks(H:Edge[], textRects:TextRect[], existing:Rect[], pa
     const out:AnswerRect[] = [];
     for (const e of H) {
         const len = e.a2 - e.a1;
-        if (len < 36 || len > pageW * 0.5) continue;
+        if (len < 36 || len > pageW * 0.86) continue;
         // lines that run into sloped ink are arrows/edges in a diagram, not underlines
         if ((diags || []).some(d => d.x1 >= e.a1 - 20 && d.x0 <= e.a2 + 20 && d.y1 >= e.p - 20 && d.y0 <= e.p + 20)) continue;
         const t = textRects.find(tr => tr.size && (tr.str.trim().length >= 4 || /[=:\u20AC\u00A3$]\s*$/.test(tr.str)) &&
@@ -783,6 +788,23 @@ function examPaperAnalysePage(geo:Geometry, textRects:TextRect[], pageW:number, 
             for (const c of cells) handle(c, true, cells.length);
         }
     };
+    // A printed result prompt at the bottom of squared working paper can
+    // interrupt its vertical rules. Keep the uninterrupted rows together.
+    for (const f of frames) {
+        if (f.x1-f.x0 < pageW*.45 || f.y1-f.y0 < 60 || insideAccepted(f)) continue;
+        const crosses = geo.V.filter(v=>v.p>f.x0+2 && v.p<f.x1-2 && v.a1<=f.y0+3 && v.a2>=f.y1-3);
+        if(crosses.length<10)continue;
+        const pitch=(crosses.at(-1)!.p-crosses[0]!.p)/(crosses.length-1);
+        if(pitch<6||pitch>35||crosses.some((v,i)=>Math.abs(v.p-crosses[0]!.p-i*pitch)>2))continue;
+        const rows=geo.H.filter(h=>h.p>f.y0+2&&h.p<f.y1-2&&h.a1<=f.x0+3&&h.a2>=f.x1-3);
+        if(rows.length<2||rows.some((h,i)=>Math.abs(h.p-f.y0-(i+1)*pitch)>3))continue;
+        const ink=[...geo.diags,...geo.curves,...geo.images];
+        if(ink.some(d=>d.x1>f.x0&&d.x0<f.x1&&d.y1>f.y0&&d.y0<f.y1))continue;
+        const bottom=Math.min(f.y1,...textRects.filter(t=>t.x+t.w>f.x0&&t.x<f.x1&&t.y>f.y0&&t.y<f.y1).map(t=>t.y));
+        if(bottom-f.y0<3*pitch)continue;
+        accepted.push(f);
+        texts.push({x0:f.x0+2,x1:f.x1-2,y0:f.y0+2,y1:bottom-2});
+    }
     for (const f of frames) handle(f, false, 0);
 
     const taken = (c:Rect) => accepted.some(a => (c.x0 + c.x1) / 2 > a.x0 && (c.x0 + c.x1) / 2 < a.x1 && (c.y0 + c.y1) / 2 > a.y0 && (c.y0 + c.y1) / 2 < a.y1) ||
@@ -827,19 +849,30 @@ function examPaperAnalysePage(geo:Geometry, textRects:TextRect[], pageW:number, 
         });
         if (!dup) uniqueBoxes.push(b);
     }
-    return { texts: uniqueBoxes, checks: finalChecks };
+    const artwork=[...geo.images,...drawings];
+    const outside=(b:Rect)=>!artwork.some(a=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>2 &&
+        Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>2);
+    return { texts: uniqueBoxes.filter(outside), checks: finalChecks.filter(outside) };
 }
 
 
 /** Return ordinary legacy-compatible field geometry, without generating IDs or
  * modifying any draft. Any unsupported/oversized page fails independently. */
-export async function detectPageFields(rawPage:unknown, OPS:Operators, pageNumber:number):Promise<DetectedPaperField[]> {
+export async function detectPageFields(rawPage:unknown, OPS:Operators, pageNumber:number, policy?:{allowRaster:boolean}):Promise<DetectedPaperField[]> {
     if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 1000 || !OPS || !Number.isInteger(OPS.constructPath)) throw Error('PDF detection is unavailable.');
     const page=pagePort(rawPage);
     const viewport=viewportPort(page.getViewport({scale:1.4}));
     const geo = await examPaperReadPageGeometry(page, viewport, OPS);
     if ([geo.H, geo.V, geo.images, geo.curves, geo.smallShapes, geo.diags].some(a => a.length > 3000)) throw Error('Page geometry is too complex.');
     const text = await examPaperReadPageText(page, viewport);
+    // A normal embedded picture must never be treated as a scanned sheet.
+    // A single full-page image, however, may be the only source of rules.
+    if(policy)policy.allowRaster=!geo.images.length||geo.images.every(im=>
+        im.x1-im.x0>=viewport.width*.85&&im.y1-im.y0>=viewport.height*.85);
+    if(/do not write (?:on (?:this|the) page|in this (?:space|area))|ná scríobh ar an leathanach/i.test(text.map(t=>t.str).join(' ').replace(/\s+/g,' '))&&text.length<35){
+        if(policy)policy.allowRaster=false;
+        return [];
+    }
     const found = examPaperAnalysePage(geo, text, viewport.width, viewport.height);
     const fields:MutableField[] = [];
     const percent = (v:number, size:number) => round2(Math.max(0, Math.min(100, v / size * 100)));

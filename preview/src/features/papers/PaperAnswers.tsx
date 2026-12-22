@@ -10,7 +10,7 @@ import type {LegacyPaperReadPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
 import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 import { PaperFieldDetection } from './PaperFieldDetection';
-import {appendDetectedPaperFields,clearUntouchedDetectedFields,isUntouchedDetectedField,scanPaperAnswerFields} from './paper-field-detection';
+import {refreshPaperFields,clearUntouchedDetectedFields,isUntouchedDetectedField,scanPaperAnswerFields} from './paper-field-detection';
 
 
 function BoxPosition({box,index,onMove,onResize,onHeight}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void;onResize:(width:number)=>void;onHeight:(height:number|null)=>void}){
@@ -129,6 +129,7 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
  const [autoSaveAllowed,setAutoSaveAllowed]=useState(false);
  useEffect(()=>{onDraft?.(draft);},[draft,onDraft]);
  const latest=useRef(draft);latest.current=draft;
+ const openedPdf=useRef<RenderedPdf|null>(null);
  const autoScan=useRef<AbortController|null>(null),[autoScanMessage,setAutoScanMessage]=useState('');
  const stopAutoScan=useCallback(()=>{if(autoScan.current){autoScan.current.abort();autoScan.current=null;setAutoScanMessage('Automatic detection stopped. Your answers are unchanged; you can detect fields manually.');}},[]);
  const replaceDraft=useCallback((value:PaperDraft)=>{stopAutoScan();latest.current=value;setDraft(value);},[stopAutoScan]);
@@ -214,15 +215,16 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
  useEffect(()=>{
   if(!parity||!pdf||accountBusy||account&&!baseline||autoScan.current)return;
   const saved=baseline?.status==='ready'?baseline.draft:null;
-  if(latest.current!==saved||saved?.data.boxes.length)return;
+  if(openedPdf.current===pdf||latest.current!==saved)return;
+  openedPdf.current=pdf;
   const empty=saved??createPaperDraft(pdf.numPages,Date.now());latest.current=empty;setDraft(empty);setPage('');
-  // Only suggest fields on first open or a verified box-free draft. Never save suggestions alone.
+  // Recheck saved papers too. Suggestions alone never arm a write.
   const controller=new AbortController();autoScan.current=controller;
   const pages=Array.from({length:Math.min(pdf.numPages,60)},(_,i)=>i+1);
   setAutoScanMessage('Finding printed answer fields…');
   void scanPaperAnswerFields(document,pages,controller.signal,(done,total)=>{if(autoScan.current===controller)setAutoScanMessage('Finding printed answer fields · '+done+'/'+total+' pages');},localFile).then(result=>{
    if(autoScan.current!==controller||controller.signal.aborted||latest.current!==empty)return;
-   const added=appendDetectedPaperFields(empty,result.fields,Math.max(Date.now(),empty.updatedAt));
+   const added=refreshPaperFields(empty,result,Math.max(Date.now(),empty.updatedAt));
    if(!added.added&&document.generated&&!saved&&pdf.numPages<1000){
     const extra=insertBlankPaperPage(empty,'pdf-'+pdf.numPages,empty.updatedAt);
     const writing=appendPaperAnswer(extra.draft,extra.pageId,'text',empty.updatedAt,[6,5]);
@@ -233,7 +235,7 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
     return;
    }
    latest.current=added.draft;setDraft(added.draft);
-   setAutoScanMessage((added.added?'Automatically detected '+added.added+' answer field'+(added.added===1?'':'s')+'. Review or edit them before answering.':'No automatic answer fields were found. Add your own boxes or detect manually.')+(result.failed.length?' '+result.failed.length+' pages could not be scanned.':'')+(pdf.numPages>60?' Only the first 60 pages were scanned.':''));
+   setAutoScanMessage((added.added?'Automatically detected '+added.added+' answer field'+(added.added===1?'':'s')+'. Review or edit them before answering.':result.fields.length?'Saved answers already cover the detected fields.':'No automatic answer fields were found. Add your own boxes or detect manually.')+(result.failed.length?' '+result.failed.length+' pages could not be scanned.':'')+(pdf.numPages>60?' Only the first 60 pages were scanned.':''));
   }).catch(()=>{if(autoScan.current===controller)setAutoScanMessage('Automatic field detection is unavailable. You can still add answer boxes manually.');}).finally(()=>{if(autoScan.current===controller)autoScan.current=null;});
  },[parity,pdf,account,accountBusy,baseline,document,localFile]);
  const time=()=>Math.max(Date.now(),draft?.updatedAt??0);

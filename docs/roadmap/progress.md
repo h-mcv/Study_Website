@@ -9,6 +9,12 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Answer scan repair
+
+- Reopening a verified saved draft now refreshes untouched suggestions only on successfully scanned pages. Filled and manually adjusted fields win overlaps. No automatic write on open.
+- In Chrome, compared 2024 Higher Maths Paper One and Biology page overlays. Maths page 2 now stays empty, page 6 has both working grids and page 9 has one working grid and two short blanks instead of eleven fragmented controls. Checked a 2025 Algebra snippet with a synthetic saved answer across reopening, History fallback and a 14-question worksheet with 30 fields.
+- Passed `npm run typecheck`, `npm run lint`, `npm test` (1,189 passed), `SITE_VARIANT=<lc|jc|hub> npm run build`, `node scripts/build-github-pages.mjs`, `node tests/browser/github-pages.mjs` and `git diff --check`. No local blocker. Next verify the deployed revision and extend labelled fixtures for embedded diagrams and scanned pages. Image-only detection remains heuristic and auto-scans cover the first 60 pages.
+
 ## Paper bank and editor · 2026-12-22
 
 - Grouped matching search titles with per-file selection, themed the archive and previews, added subtopic filters and automatic image-based field detection. New worksheet layouts have distinct draft IDs. Existing answers are never migrated onto moved pages.
