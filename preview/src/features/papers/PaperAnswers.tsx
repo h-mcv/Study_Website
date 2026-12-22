@@ -119,13 +119,14 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate,controls}:{draft:
 }
 
 export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=false,requestedPage,legacyDeviceRead,localFile,onPdfFailed}:{onDraft?:(draft:PaperDraft|null)=>void;document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;deviceOnly?:boolean;requestedPage?:number;localFile?:File|undefined;onPdfFailed?:(value:boolean)=>void}){
- const parity=!!useContext(ParityContext);
+ const parity=!!useContext(ParityContext)||!!document.generated;
  const savedLocation=deviceOnly?'this browser':'your account';
  const savedType=deviceOnly?'browser':'account';
  const [draft,setDraft]=useState<PaperDraft|null>(null),[pages,setPages]=useState('1'),[page,setPage]=useState(''),[message,setMessage]=useState('');
  const request=useRef(0);
  const [baseline,setBaseline]=useState<PaperAnswerBaseline|null>(null),[accountBusy,setAccountBusy]=useState(false),[accountMessage,setAccountMessage]=useState('');
  const accountPending=useRef(false);
+ const [initialReadDone,setInitialReadDone]=useState(false);
  const [autoSaveAllowed,setAutoSaveAllowed]=useState(false);
  useEffect(()=>{onDraft?.(draft);},[draft,onDraft]);
  const latest=useRef(draft);latest.current=draft;
@@ -148,6 +149,7 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
  // a local draft or send an automatic write during initialization.
  useEffect(()=>{
   if(!parity||!account||latest.current||accountPending.current)return;
+  setInitialReadDone(false);
   let active=true;const version=++request.current;
   accountPending.current=true;setAccountBusy(true);setAccountMessage('Checking saved '+savedType+' answers…');
   void account.read(document).then(result=>{
@@ -157,7 +159,7 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
    if(result.baseline.status==='ready'){replaceDraft(result.baseline.draft);setPage('');setAccountMessage('Saved '+savedType+' answers opened.');}
    else setAccountMessage('No saved '+savedType+' answers for this paper. You can start a new draft.');
   }).catch(()=>{if(active&&request.current===version)setAccountMessage('Saved '+savedType+' answers could not be verified.');}).finally(()=>{
-   if(active&&request.current===version){accountPending.current=false;setAccountBusy(false);}
+   if(active&&request.current===version){accountPending.current=false;setAccountBusy(false);setInitialReadDone(true);}
   });
   return()=>{active=false;accountPending.current=false;};
  },[parity,account,document,replaceDraft]);
@@ -213,7 +215,8 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
  const currentPage=draft?(draft.data.pageOrder.includes(page)?page:requestedAnswerPage(draft,requestedPage)):'';
  const continuous=parity&&positioned&&!!pdf;
  useEffect(()=>{
-  if(!parity||!pdf||accountBusy||account&&!baseline||autoScan.current)return;
+  // A failed account check must disable writes, not the local scanner.
+  if(!parity||!pdf||accountBusy||account&&!initialReadDone||autoScan.current)return;
   const saved=baseline?.status==='ready'?baseline.draft:null;
   if(openedPdf.current===pdf||latest.current!==saved)return;
   openedPdf.current=pdf;
@@ -225,8 +228,10 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
   void scanPaperAnswerFields(document,pages,controller.signal,(done,total)=>{if(autoScan.current===controller)setAutoScanMessage('Finding printed answer fields · '+done+'/'+total+' pages');},localFile).then(result=>{
    if(autoScan.current!==controller||controller.signal.aborted||latest.current!==empty)return;
    const added=refreshPaperFields(empty,result,Math.max(Date.now(),empty.updatedAt));
-   if(!added.added&&document.generated&&!saved&&pdf.numPages<1000){
-    const extra=insertBlankPaperPage(empty,'pdf-'+pdf.numPages,empty.updatedAt);
+   if(!result.fields.length&&document.generated&&added.draft.data.pageOrder.length<1000&&
+      !added.draft.data.pageOrder.some(id=>id.startsWith('blank-'))&&
+      !added.draft.data.boxes.length&&!added.draft.data.strokes.length){
+    const extra=insertBlankPaperPage(added.draft,'pdf-'+pdf.numPages,empty.updatedAt);
     const writing=appendPaperAnswer(extra.draft,extra.pageId,'text',empty.updatedAt,[6,5]);
     const boxes=writing.data.boxes.map(box=>({...box,w:88,h:88,fit:true,auto:true}));
     latest.current={...writing,data:{...writing.data,boxes}};
@@ -237,7 +242,7 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
    latest.current=added.draft;setDraft(added.draft);
    setAutoScanMessage((added.added?'Automatically detected '+added.added+' answer field'+(added.added===1?'':'s')+'. Review or edit them before answering.':result.fields.length?'Saved answers already cover the detected fields.':'No automatic answer fields were found. Add your own boxes or detect manually.')+(result.failed.length?' '+result.failed.length+' pages could not be scanned.':'')+(pdf.numPages>60?' Only the first 60 pages were scanned.':''));
   }).catch(()=>{if(autoScan.current===controller)setAutoScanMessage('Automatic field detection is unavailable. You can still add answer boxes manually.');}).finally(()=>{if(autoScan.current===controller)autoScan.current=null;});
- },[parity,pdf,account,accountBusy,baseline,document,localFile]);
+ },[parity,pdf,account,accountBusy,initialReadDone,baseline,document,localFile]);
  const time=()=>Math.max(Date.now(),draft?.updatedAt??0);
  async function load(file:File){
   if(accountPending.current)return;
@@ -296,8 +301,8 @@ export function PaperAnswers({onDraft,document,dirty,onDirty,account,deviceOnly=
   {parity&&<details className="archive-answer-options" open={!positioned||undefined}>
    <summary>Answer options</summary><div className="sl-stack">{paperOptions}{autoScan.current&&<Button variant="outline" onClick={stopAutoScan}>Stop automatic detection</Button>}</div>
   </details>}
-  {parity&&dirty&&!autoSaveAllowed&&accountMessage&&<p role="status">{accountMessage}</p>}
-  {!draft&&<>
+  {parity&&(dirty||initialReadDone)&&!autoSaveAllowed&&accountMessage&&<p role="status">{accountMessage}</p>}
+  {!draft&&(!parity||!positioned||(!pdf&&!pdfMessage.startsWith('Loading')&&!!pdfMessage))&&<>
    <form className="sl-stack" onSubmit={event=>{event.preventDefault();if(accountPending.current)return;request.current++;try{replaceDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
     <TextInput label="PDF page count" type="number" min={1} max={1000} value={pages} onChange={e=>setPages(e.target.value)} readOnly={!!pdf} required description={pdf?'Page count verified by the renderer.':'Check the page count shown in your PDF viewer.'}/>
     <Button type="submit" disabled={accountBusy}>Start new answer draft</Button>

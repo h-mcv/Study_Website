@@ -16,6 +16,7 @@ test('worksheet includes every matched scheme after all questions and keeps solu
  assert.deepEqual(calls,['question','scheme'].flatMap(kind=>entries.map(r=>r.id+'/'+kind+'.pdf')));
  assert.equal((await PDFDocument.load(await combined.arrayBuffer())).getPageCount(),4);
  assert.equal(questions.length,1);
+ assert.deepEqual(fieldsForFile(questions[0]).map(f=>f.page),['pdf-1','pdf-2']);
  assert.equal((await PDFDocument.load(await questions[0].arrayBuffer())).getPageCount(),2);
 });
 
@@ -23,4 +24,27 @@ test('missing schemes never produce a partial worksheet',async t=>{
  const pdf=await PDFDocument.create();pdf.addPage().drawText('Question');
  t.mock.method(globalThis,'fetch',async url=>url.endsWith('scheme.pdf')?new Response(null,{status:404}):new Response(await pdf.save()));
  await assert.rejects(worksheet(entries,new AbortController().signal,()=>{}),/Cannot load/);
+});
+
+import {attachFields,sourceFields,placeFields,fieldsForFile} from '../preview/src/features/papers/source-fields.ts';
+import {scanPaperAnswerFields} from '../preview/src/features/papers/paper-field-detection.ts';
+import index from '../preview/src/features/papers/source-fields.json' with {type:'json'};
+
+test('source layout is bounded, file-specific and usable before any canvas is visible',async()=>{
+ for(const id of Object.keys(index)){
+  const fields=await sourceFields(id);
+  for(const field of fields){
+   assert.match(field.page,/^pdf-[1-9]\d*$/);
+   assert.ok(field.x>=0&&field.y>=0&&field.w>0&&field.h>0&&field.x+field.w<=100.001&&field.y+field.h<=100.001,id);
+  }
+ }
+ const field={type:'text',x:10,y:15,w:45,h:35,lh:20,page:'pdf-2'};
+ const file=attachFields(new File([],'question.pdf'),[field]);
+ assert.equal(fieldsForFile(new File([],'question.pdf')),undefined);
+ const result=await scanPaperAnswerFields({kind:'paper',generated:true},[1,2],new AbortController().signal,undefined,file);
+ assert.deepEqual(result.fields,[field]);
+ assert.deepEqual(result.scanned,[1,2]);
+ assert.deepEqual(placeFields([field],2,5,40,142,400,200),[
+  {...field,page:'pdf-5',x:8000/595,y:53000/842,w:18000/595,h:7000/842}
+ ]);
 });

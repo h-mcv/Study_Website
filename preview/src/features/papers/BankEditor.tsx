@@ -57,6 +57,8 @@ export function BankEditor({volumes,services,close}:{volumes:Work[];services:Ser
 }
 function Volume({work,services,close,index,count,go}:{work:Work;services:Services;close:()=>void;index:number;count:number;go:(index:number)=>void}){
  const [dirty,setDirty]=useState(false),[draft,setDraft]=useState<PaperDraft|null>(null);
+ const editor=useRef<HTMLElement>(null);
+ useEffect(()=>{editor.current?.scrollIntoView({block:'start'});},[]);
  const dirtyHandler=useRef(services.onDirty);dirtyHandler.current=services.onDirty;
  const change=useCallback((v:boolean)=>{setDirty(v);dirtyHandler.current?.(v);},[]);
  useEffect(()=>()=>dirtyHandler.current?.(false),[]);
@@ -74,7 +76,7 @@ function Volume({work,services,close,index,count,go}:{work:Work;services:Service
   }catch(e){if(!controller.signal.aborted)setFeedback(e instanceof Error?e.message:'Marking unavailable');}
   finally{setPending(undefined);}
  }
- return <section className="sl-stack parity-papers">
+ return <section ref={editor} className="sl-stack parity-papers" style={{scrollMarginTop:80}}>
   <div className="sl-row"><Button variant="outline" onClick={()=>{if(!dirty||window.confirm('Close this draft? Unsaved edits will be lost.')){services.onDirty?.(false);close();}}}>Back to questions</Button>
   <strong>{work.doc.label}</strong>{url&&<a href={url} download="worksheet-with-schemes.pdf">Download worksheet and schemes</a>}</div>
   {count>1&&<div className="sl-row"><Button disabled={!index||dirty} onClick={()=>go(index-1)}>Previous part</Button>
