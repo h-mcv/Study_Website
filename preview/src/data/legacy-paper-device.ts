@@ -1,5 +1,5 @@
 import type {PaperAnswerService,PaperAnswerBaseline} from './paper-answer-service.ts';
-import {documentUrl,type PaperDocument} from '../features/papers/paper-catalogue.ts';
+import {documentUrl,validPaperIdentity,type PaperDocument} from '../features/papers/paper-catalogue.ts';
 import {readPaperDraft,recentPapers,type RecentPaper,type PaperDraft} from '../features/papers/paper-workspace.ts';
 
 export type LegacyPaperRead={status:'ready';draft:PaperDraft}|{status:'absent'|'foreign-cache'|'invalid'|'unavailable'|'changed'};
@@ -25,7 +25,8 @@ export function readLegacyPaperDevice(storage:Pick<Storage,'getItem'>,document:P
 export function createGuestPaperService(storage:Pick<Storage,'getItem'|'setItem'>,namespace:string,exclusive?:(key:string,action:()=>ReturnType<PaperAnswerService['save']>)=>ReturnType<PaperAnswerService['save']>):PaperAnswerService{
  const issued=new WeakMap<PaperAnswerBaseline,{key:string;raw:string|null}>();
  function keyFor(document:PaperDocument){
-  if(document.kind!=='paper'||!documentUrl(document)||!document.id.startsWith(document.cycle+'/')||!/^[a-z0-9:-]{1,60}$/.test(namespace))throw Error('Invalid paper identity');
+  const valid=document.generated?validPaperIdentity(document)&&/\/bank-(?:[a-f0-9]{24}|[a-f0-9]{64})\.pdf$/.test(document.id):!!documentUrl(document);
+  if(document.kind!=='paper'||!valid||!document.id.startsWith(document.cycle+'/')||!/^[a-z0-9:-]{1,60}$/.test(namespace))throw Error('Invalid paper identity');
   return 'study-react-guest-paper:'+namespace+':'+document.id;
  }
  function baseline(key:string,raw:string|null,draft:PaperDraft|null){
