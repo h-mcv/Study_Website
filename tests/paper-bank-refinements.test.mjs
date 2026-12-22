@@ -18,3 +18,26 @@ test('image-based answer grid combines pale rules and avoids printed content',()
  assert.deepEqual(fields,[{type:'text',page:'pdf-2',x:10.5,y:36,w:79,h:43}]);
  assert.deepEqual(rasterFields(pixels.fill(255),400,200,1),[]);
 });
+
+import {refreshPaperFields} from '../preview/src/features/papers/paper-field-detection.ts';
+import {createPaperDraft} from '../preview/src/features/papers/paper-workspace.ts';
+test('reopening refreshes untouched boxes only, keeping answers, manual placements and failed pages',()=>{
+ const draft=createPaperDraft(2,1);
+ const field={type:'text',page:'pdf-1',x:10,y:10,w:20,h:10};
+ const box={...field,auto:true,value:''};
+ draft.data.boxes=[{...box,id:'typed',value:'abc'},{...box,id:'moved',auto:false,y:23},{...box,id:'old',y:42},{...box,id:'other',page:'pdf-2'}];
+ const {draft:next}=refreshPaperFields(draft,{fields:[field,{...field,y:23},{...field,y:60}],scanned:[1],failed:[2]},2);
+ assert.deepEqual(next.data.boxes.slice(0,3).map(b=>b.id),['typed','moved','other']);
+ assert.equal(next.data.boxes[0].value,'abc');
+ assert.equal(next.data.boxes.length,4);
+ assert.equal(next.data.boxes[3].y,60);
+});
+test('thin diagonal artwork is excluded while an isolated dotted answer line is detected',()=>{
+ const data=new Uint8ClampedArray(800*500*4).fill(255);
+ for(let x=80;x<=720;x++)for(const y of [100,150])data[(y*800+x)*4]=40;
+ for(let y=100;y<=150;y++)data[(y*800+y)*4]=20;
+ for(let x=100;x<600;x+=7)data[(310*800+x)*4]=20;
+ const fields=rasterFields(data,800,500,1);
+ assert.equal(fields.length,1);
+ assert.ok(fields[0].y>55);
+});

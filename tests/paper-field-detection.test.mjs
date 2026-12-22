@@ -38,3 +38,16 @@ test('detected fields append without replacing existing data, and only untouched
  assert.equal(appendDetectedPaperFields(cleared,[field],6).added,0);
  assert.throws(()=>appendDetectedPaperFields(cleared,[{...field,w:101}],7));
 });
+test('ignore a no-writing frame and preserve both blanks on a shared answer line',async()=>{
+ const page=fixture([91,20],[[[19],[100,100,200,80]],[]]);
+ const item=str=>({str,width:145,transform:[12,0,0,12,110,138]});
+ page.getTextContent=async()=>({items:[item('Do not write on this page')]});
+ const policy={allowRaster:true};
+ assert.deepEqual(await detectPageFields(page,OPS,1,policy),[]);
+ assert.equal(policy.allowRaster,false);
+ const open=fixture([],[]);
+ open.getTextContent=async()=>({items:[item('________ or ________')]});
+ const fields=await detectPageFields(open,OPS,1);
+ assert.equal(fields.length,2);
+ assert.ok(fields[0].x+fields[0].w<fields[1].x);
+});

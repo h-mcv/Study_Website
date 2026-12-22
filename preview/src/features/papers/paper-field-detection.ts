@@ -21,8 +21,9 @@ export async function scanPaperAnswerFields(document:PaperDocument,pages:readonl
     const page=await pdf.getPage(number);
     // Unsupported path operators or excessive vector complexity can still
     // be handled by the bounded pixel scan without relaxing geometry limits.
-    const vector=operators?await detectPageFields(page,operators,number).catch(()=>[]):[];
-    const found=vector.length?vector:await scanImage(page,number,signal);
+    const policy={allowRaster:true};
+    const vector=operators?await detectPageFields(page,operators,number,policy).catch(()=>[]):[];
+    const found=vector.length||!policy.allowRaster?vector:await scanImage(page,number,signal);
     page.cleanup();
     if(fields.length+found.length>5000)throw Error('Too many detected fields.');
     fields.push(...found);scanned.push(number);
@@ -66,4 +67,13 @@ export function clearUntouchedDetectedFields(draft:PaperDraft,now:number){
  if(!Number.isSafeInteger(now)||now<draft.updatedAt)throw Error('Invalid edit timestamp.');
  const boxes=draft.data.boxes.filter(box=>!isUntouchedDetectedField(box));
  return boxes.length===draft.data.boxes.length?draft:{...draft,updatedAt:now,data:{...draft.data,boxes}};
+}
+
+// Refresh only untouched suggestions on successfully read pages. Manual moves
+// and resizes clear auto, and a filled field always wins an overlap.
+export function refreshPaperFields(draft:PaperDraft,scan:PaperFieldScan,now:number){
+ const pages=new Set(scan.scanned.map(n=>'pdf-'+n));
+ const boxes=draft.data.boxes.filter(box=>!pages.has(String(box.page))||!isUntouchedDetectedField(box));
+ const base=boxes.length===draft.data.boxes.length?draft:{...draft,data:{...draft.data,boxes}};
+ return appendDetectedPaperFields(base,scan.fields.filter(f=>pages.has(f.page)),now);
 }
