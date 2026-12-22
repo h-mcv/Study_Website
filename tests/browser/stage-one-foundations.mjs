@@ -4,15 +4,20 @@ import {chromium} from 'playwright';
 import {build} from 'vite';
 export async function checkFoundationComponents(){
  const [bundle]=await build({configFile:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production'),__STUDY_SITE_VARIANT__:JSON.stringify('lc'),__STUDY_DESIGN_PREVIEW__:'false'},build:{write:false,lib:{entry:fileURLToPath(new URL('./fixtures/stage-one-foundations.tsx',import.meta.url)),formats:['es']}}});
- const module=bundle.output.find(asset=>asset.type==='chunk');assert.ok(module);
+ const chunks=new Map(bundle.output.filter(asset=>asset.type==='chunk').map(asset=>['/'+asset.fileName,asset.code]));
+ const entry=bundle.output.find(asset=>asset.type==='chunk'&&asset.isEntry);
+ assert.ok(entry,'Expected a foundation fixture entry module');
  const browser=await chromium.launch({executablePath:process.env.STUDY_CHROME_BIN});
  try{
   const page=await browser.newPage();page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',error=>errors.push(String(error)));
   const origin='https://foundations.example.test';
   await page.route('**/*',route=>{
    const url=route.request().url();
-   if(url===origin+'/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>'});
-   if(url===origin+'/fixture.js')return route.fulfill({contentType:'application/javascript',body:module.code});
+   if(url===origin+'/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><div id="root"></div><script type="module" src="/'+entry.fileName+'"></script></body></html>'});
+   const resource=new URL(url);
+   if(resource.origin!==origin)return route.abort();
+   const code=chunks.get(resource.pathname);
+   if(code!==undefined)return route.fulfill({contentType:'application/javascript',body:code});
    return route.abort();
   });
   await page.addInitScript(()=>{window.__spoken=[];Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class {constructor(text){this.text=text;}}});Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{localService:true,default:true,lang:'en-IE'}],speak:u=>window.__spoken.push(u.text),cancel:()=>{}}});});
