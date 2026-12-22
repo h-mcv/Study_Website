@@ -779,7 +779,6 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>
-            <TopicPractice key={cloud.ownerId} onDirty={setPaperDirty}/>
             <AccountStudySessions {...(presentation?{onPause:()=>{setSelection({owner:activeOwner,id:null});setView('flashcards');}}:{})} onStudyActiveChange={focusCallback} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{
                 if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;
                 const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});
@@ -787,6 +786,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               }}
               selected={selection?.owner === activeOwner ? selection.id : null}
               select={id => setSelection({ owner: activeOwner, id })} />
+            <TopicPractice key={cloud.ownerId} onDirty={setPaperDirty}/>
           </fieldset>}
           {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy}><AssessmentsView key={'assessmentsview:' + (cloud.ownerId)} snapshot={cloud.snapshot} saveEvent={command=>saveStudy(cloud.revision,current=>applyPlannerCommand(current,command))} onGradePendingChange={setGradePending} onPrepProjectPendingChange={setPrepProjectPending} savePrepProject={command=>saveStudy(cloud.revision,current=>applyPrepProjectCommand(current,command))} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))} saveTopicOutcome={command=>saveStudy(cloud.revision,current=>applyTopicOutcomeCommand(current,command))} saveExamSetup={command=>saveStudy(cloud.revision,current=>applyExamSetup(current,command))} removeAssessment={id=>saveStudy(cloud.revision,current=>deleteAssessment(current,id))} saveHistoricalResults={input=>saveStudy(cloud.revision,current=>applyHistoricalResults(current,input))} saveMarkedExam={input=>saveStudy(cloud.revision,current=>applyMarkedExamImport(current,input))} photoRequest={mathsRequest}/></fieldset>}
           {variant==='lc'&&view==='cao'&&cloud&&<fieldset className="planner-workspace" aria-label="Account CAO planner" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><CaoView key={'caoview:' + (cloud.ownerId)} snapshot={cloud.snapshot} aiRequest={createStudyAiJson(client.functions,session,cloud.ownerId)} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/></fieldset>}
