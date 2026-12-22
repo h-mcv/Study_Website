@@ -1,3 +1,4 @@
+import {attachFields,sourceFields} from './source-fields';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '../../ui/controls';
 import {NativeSelect,NativeInput} from '../../ui/native-controls';
@@ -103,7 +104,7 @@ export function TopicBank({cycle,subject='',topic='',services}:Props){
   {matches.slice(0,limit).map(r=><article key={r.id} className="bank-card">
    <header><div><strong>{paperLabel(r)}</strong><small>{title(r.subject)} · {title(r.level)} · {describe(r).join(' · ')}</small></div>
     <a href={urlFor(r)} target="_blank" rel="noopener noreferrer">Question PDF</a>
-    <Button disabled={!!busy} onClick={()=>void run(async signal=>workFor(r,new File([new Uint8Array(await snippet(r,false,signal))],'question.pdf',{type:'application/pdf'})))}>Answer online</Button>
+    <Button disabled={!!busy} onClick={()=>void run(async signal=>workFor(r,attachFields(new File([new Uint8Array(await snippet(r,false,signal))],'question.pdf',{type:'application/pdf'}),await sourceFields(r.id))))}>Answer online</Button>
    </header>
    <Preview row={r}/><Scheme row={r}/>
   </article>)}

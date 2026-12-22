@@ -1,3 +1,5 @@
+import {attachFields,sourceFields,placeFields} from './source-fields.ts';
+import type {DetectedPaperField} from './paper-field-geometry.ts';
 import {PDFDocument,StandardFonts,rgb} from 'pdf-lib';
 import {snippet,type Entry,paperLabel} from './topic-data.ts';
 export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:number)=>void){
@@ -7,6 +9,7 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
  let done=0;
  const options={updateFieldAppearances:false,useObjectStreams:true};
  const questions:File[]=[];
+ const fields:DetectedPaperField[]=[];
  // Keep online volumes within the editor's size and field detection limits.
  // Print output always includes every page in one file.
  async function volume(indices:number[]){
@@ -17,7 +20,11 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
   if(bytes.length>32*1024*1024&&indices.length>1){
    const mid=Math.ceil(indices.length/2);
    await volume(indices.slice(0,mid));await volume(indices.slice(mid));
-  }else questions.push(new File([bytes],'worksheet-'+(questions.length+1)+'.pdf',{type:'application/pdf'}));
+  }else{
+   const file=new File([bytes],'worksheet-'+(questions.length+1)+'.pdf',{type:'application/pdf'});
+   const local=indices.flatMap((original,i)=>fields.filter(f=>f.page==='pdf-'+(original+1)).map(f=>({...f,page:'pdf-'+(i+1)})));
+   questions.push(attachFields(file,local));
+  }
  }
  for(const scheme of [false,true]){
   let sheet=output.addPage([595,842]),top=800;
@@ -25,6 +32,7 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
    signal.throwIfAborted();
    const bytes=await snippet(r,scheme,signal);
    const src=await PDFDocument.load(bytes);
+   const mapped=scheme?[]:await sourceFields(r.id);
    for(const [part,page] of src.getPages().entries()){
     const embedded=await output.embedPage(page);
     const answer=!scheme&&part===src.getPageCount()-1?66:0;
@@ -35,8 +43,10 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
     sheet.drawText(label,{x:40,y:top-11,size:10,font,color:rgb(.05,.3,.34)});
     top-=height+22;
     sheet.drawPage(embedded,{x:40,y:top,xScale:scale,yScale:scale});
+    if(!scheme)fields.push(...placeFields(mapped,part+1,output.getPageCount(),40,top,embedded.width*scale,height));
     if(answer){
      top-=answer;
+     fields.push({type:'text',page:'pdf-'+output.getPageCount(),x:4200/595,y:100*(842-top-answer+10)/842,w:51100/595,h:100*(answer-12)/842});
      sheet.drawRectangle({x:40,y:top,width:515,height:answer-8,borderWidth:0.8,borderColor:rgb(.55,.58,.64)});
     }
     top-=26;

@@ -111,3 +111,15 @@ LC Later Modern History retains the documents with the source questions. Ireland
 After running bank_review.py, run python -B export_topics.py results/bank01 /path/to/new/questions-v1 in a separate mirror checkout. Use a new output directory. Review the staged paths and publication rights before pushing. The exporter includes paired leaves with an exact candidate match, a suggested topic, a single marking unit, clean ancestor chain and no review flags or dependencies. It verifies both PDF hashes. Candidates have no official topic verification. The index contains source page numbers and a path-derived ID independent of parser revision suffixes. The site uses the matching Git commit in study-prep/topic-bank.js. Retain the previous revision for rollback.
 
 Listening task splits retain the audio requirement. Their printed labels do not establish recording timestamps. Review against the original recording before use.
+
+### Rebuilding answer fields for the topic bank
+
+Use a local copy of the exact published archive, its questions-v1 directory and matching bank01 reports. Install the site's npm dependencies and Playwright Chromium. From the repository root run
+
+```sh
+python3 scripts/exam-crops/map_fields.py "$BANK" "$ARCHIVE/questions-v1/index.json" > /tmp/field-plan.json
+node scripts/exam-crops/source_fields.mjs "$ARCHIVE" /tmp/field-plan.json /tmp/field-pages.json
+python3 scripts/exam-crops/map_fields.py "$BANK" "$ARCHIVE/questions-v1/index.json" /tmp/field-pages.json
+```
+
+Regenerate when publishing new crops or changing the full-paper detector. The first step plans unique source pages. Chromium uses the same pinned PDF.js version and scanSourcePage as the archive editor. The last step verifies each snippet digest and projects answer fields into the final question-only regions, skipping shared context and separate answer-book layouts. Only commit the resulting source-fields.json, never the temporary files. Each row gives the output page, checkbox flag, left, top, right, bottom, relative line height and indentation in percentages. An empty list requests a separate writing area.
