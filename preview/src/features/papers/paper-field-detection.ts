@@ -1,3 +1,4 @@
+import {scanImage} from './paper-raster-fields.ts';
 import { detectPageFields, type DetectedPaperField } from './paper-field-geometry.ts';
 import { getPdfOperatorCodes, openRenderedPdf } from './pdf-renderer.ts';
 import type { PaperDocument } from './paper-catalogue.ts';
@@ -18,7 +19,9 @@ export async function scanPaperAnswerFields(document:PaperDocument,pages:readonl
    try{
     if(number>pdf.numPages)throw Error('Page is not in this PDF.');
     const page=await pdf.getPage(number);
-    const found=await detectPageFields(page,operators,number);
+    const vector=document.generated?[]:await detectPageFields(page,operators,number);
+    const found=vector.length?vector:await scanImage(page,number,signal);
+    page.cleanup();
     if(fields.length+found.length>5000)throw Error('Too many detected fields.');
     fields.push(...found);scanned.push(number);
    }catch{failed.push(number);}
