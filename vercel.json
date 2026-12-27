@@ -347,274 +347,406 @@
   ],
   "redirects": [
     {
+      "source": "/:page(tools|past-papers|games|formula-book|maths-helper|practice|exam-timetable|exam-question-finder|mock-paper-builder|oral-practice|listening-practice|marks-needed-calculator|quadratic-solver|simultaneous-equation-solver|suvat-calculator|trigonometry-solver|chemistry-calculator|significant-figures-calculator|unit-converter|word-counter|statistics-calculator|periodic-table|scientific-calculator|cao-points-calculator|translate|leaving-cert-grade-explorer)",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://studylc.vercel.app/:page",
+      "permanent": true
+    },
+    {
+      "source": "/:section(tools|practice)/:tool",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://studylc.vercel.app/:section/:tool",
+      "permanent": true
+    },
+    {
+      "source": "/study-planner",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/tasks",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/study",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/classes",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/flashcards",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/tests-and-exams",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/sparky-closet",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cao-planner",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/insights",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/timetable",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/practice",
       "destination": "/tools",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/exam-timetable",
       "destination": "/tests-and-exams?section=exams",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/exam-question-finder",
       "destination": "/past-papers?section=questions",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mock-paper-builder",
       "destination": "/past-papers?section=mock",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/oral-practice",
       "destination": "/tools/oral-practice",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/listening-practice",
       "destination": "/tools/listening-practice",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/marks-needed-calculator",
       "destination": "/tools/marks-needed-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/matrix-calculator",
       "destination": "/tools/matrix-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/graph-plotter",
       "destination": "/tools/graph-plotter",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/probability-distribution",
       "destination": "/tools/probability-distribution",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/chemical-equation-balancer",
       "destination": "/tools/chemical-equation-balancer",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/differentiation-calculator",
       "destination": "/tools/differentiation-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/integration-calculator",
       "destination": "/tools/integration-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/exam-countdown",
       "destination": "/tools/exam-countdown",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/exam-time-allocation",
       "destination": "/tools/exam-time-allocation",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/irish-verb-conjugator",
       "destination": "/tools/irish-verb-conjugator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/spanish-verb-conjugator",
       "destination": "/tools/spanish-verb-conjugator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/bibliography-generator",
       "destination": "/tools/bibliography-generator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/printable-study-timetable",
       "destination": "/tools/printable-study-timetable",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/circuit-simulator",
       "destination": "/tools/circuit-simulator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/ray-diagram-simulator",
       "destination": "/tools/ray-diagram-simulator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/economics-simulator",
       "destination": "/tools/economics-simulator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/economics-graph-generator",
       "destination": "/tools/economics-graph-generator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/physics-virtual-lab",
       "destination": "/tools/physics-virtual-lab",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/quadratic-solver",
       "destination": "/quadratic-solver",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/quadratic-solver",
       "destination": "/quadratic-solver",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/simultaneous-equation-solver",
       "destination": "/simultaneous-equation-solver",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/simultaneous-equation-solver",
       "destination": "/simultaneous-equation-solver",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/suvat-calculator",
       "destination": "/suvat-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/suvat-calculator",
       "destination": "/suvat-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/trigonometry-solver",
       "destination": "/trigonometry-solver",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/trigonometry-solver",
       "destination": "/trigonometry-solver",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/chemistry-calculator",
       "destination": "/chemistry-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/chemistry-calculator",
       "destination": "/chemistry-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/significant-figures-calculator",
       "destination": "/significant-figures-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/significant-figures-calculator",
       "destination": "/significant-figures-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/unit-converter",
       "destination": "/unit-converter",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/unit-converter",
       "destination": "/unit-converter",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/word-counter",
       "destination": "/word-counter",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/word-counter",
       "destination": "/word-counter",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/statistics-calculator",
       "destination": "/statistics-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/statistics-calculator",
       "destination": "/statistics-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/periodic-table",
       "destination": "/periodic-table",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/periodic-table",
       "destination": "/periodic-table",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/scientific-calculator",
       "destination": "/scientific-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/scientific-calculator",
       "destination": "/scientific-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/cao-points-calculator",
       "destination": "/cao-points-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/cao-points-calculator",
       "destination": "/cao-points-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/grade-boundaries",
       "destination": "/tools/grade-boundaries",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/study-catch-up-planner",
       "destination": "/tools/study-catch-up-planner",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/essay-planner",
       "destination": "/tools/essay-planner",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/pomodoro-timer",
       "destination": "/tools/pomodoro-timer",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/coursework-deadlines",
       "destination": "/tools/coursework-deadlines",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/subject-choice-adviser",
       "destination": "/tools/subject-choice-adviser",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/cao-eligibility-checker",
@@ -629,72 +761,72 @@
     {
       "source": "/practice/sraith-pictiur-randomiser",
       "destination": "/tools/sraith-pictiur-randomiser",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/marks-needed-calculator",
       "destination": "/tools/marks-needed-calculator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/applied-maths-simulator",
       "destination": "/tools/applied-maths-simulator",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/accounting-worksheet",
       "destination": "/tools/accounting-worksheet",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/biology-diagram-trainer",
       "destination": "/tools/biology-diagram-trainer",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/music-interval-trainer",
       "destination": "/tools/music-interval-trainer",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/music-chord-trainer",
       "destination": "/tools/music-chord-trainer",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/music-theory-trainer",
       "destination": "/tools/music-theory-trainer",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/oral-practice",
       "destination": "/tools/oral-practice",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/listening-practice",
       "destination": "/tools/listening-practice",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/translate",
       "destination": "/translate",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/translate",
       "destination": "/translate",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/practice/leaving-cert-grade-explorer",
       "destination": "/leaving-cert-grade-explorer",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/tools/leaving-cert-grade-explorer",
       "destination": "/leaving-cert-grade-explorer",
-      "permanent": false
+      "permanent": true
     }
   ],
   "git": {

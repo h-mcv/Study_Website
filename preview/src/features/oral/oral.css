@@ -1,0 +1,11 @@
+.oral-practice { max-width: 760px; }
+.oral-practice h3 { font-size: var(--sl-body); }
+.oral-practice ul { margin: 4px 0; padding-left: 18px; }
+.sl-ui .oral-prompt { font-size: var(--sl-section); line-height: 1.35; font-weight: 600; }
+.sl-ui .oral-recordings { list-style: none; padding: 0; }
+.oral-recordings li { padding: 10px 0; border-top: 1px solid var(--sl-border); }
+.oral-recordings audio { width: 100%; max-width: 420px; }
+.oral-practice del { color: var(--sl-secondary); }
+/* Every language and part stays visible on a phone. */
+.sl-ui.oral-practice .sl-segments { flex-wrap: wrap; }
+.sl-ui.oral-practice .sl-input-shell input.sl-input { border: 0; background: transparent; padding-inline: 0; box-shadow: none; }

@@ -1,3 +1,4 @@
+import {isPracticeOnly} from '../learning/activity-history.ts';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {distinctRecords} from './backup-planner.ts';
 import {calendarSegments,holidayOn} from './planner-calendar.ts';
@@ -60,7 +61,7 @@ export function studyPressureSignals(snapshot:LegacyStudySnapshot,data:PlannerDa
  const week=weekOf(today),reasons:string[]=[];
  const nights=weekDays(week).map(d=>nightlySleep(data,d)).filter((v):v is number=>v!==null);
  if(nights.length&&nights.reduce((n,v)=>n+v,0)/nights.length/60<6.5)reasons.push('Scheduled sleep averages less than 6.5 hours.');
- const history=rows(snapshot.studySessionLog).filter(s=>{const date=readDate(s.date);return !!date&&date<=today&&dayGap(date,today)<=14;});
+ const history=rows(snapshot.studySessionLog).filter(s=>!isPracticeOnly(s)).filter(s=>{const date=readDate(s.date);return !!date&&date<=today&&dayGap(date,today)<=14;});
  if(history.length>=3&&history.filter(s=>s.overallRating==='bad').length/history.length>0.5)reasons.push('More than half of recent guided study sessions were rated tough.');
  const ratio=completionRatio(data,week,today);
  if(ratio!==null&&ratio<0.4)reasons.push('Less than 40% of tracked recent self-study time was logged.');

@@ -1,12 +1,13 @@
 import type { ReviewSummary } from '../flashcards/review-summary.ts';
 import { workloadEstimate } from '../learning/review-workload.ts';
 import { daysTo } from '../exam-prep/prep-model.ts';
+import { studyToday, topSuggestions } from '../exam-prep/study-signals.ts';
 import { planStudy, type StudyCandidate } from '../../../design-system/subject-models/study-plan.ts';
 import { freeIntervals } from './planner-availability.ts';
 import { holidayOn } from './planner-calendar.ts';
 import { readDate, type PlannerData } from './planner-model.ts';
 
-type Candidate = StudyCandidate & { title:string; subjectId:string; actualMinutes:number; source:'task'|'exam'|'review'; date:string|null; dueCount?:number };
+type Candidate = StudyCandidate & { title:string; subjectId:string; actualMinutes:number; source:'task'|'exam'|'review'|'evidence'; date:string|null; dueCount?:number; why?:string[] };
 export type DailyStudyOptions={date:string;nowMinute:number;start:number;end:number;minutes:number;blockMinutes:number;breakMinutes:number;prioritySubject:string;includeExamRevision:boolean;includeDueReview?:boolean};
 function integer(n:number,min:number,max:number){return Number.isSafeInteger(n)&&n>=min&&n<=max;}
 export function dailyStudyWindows(data:PlannerData,date:string,nowMinute:number){
@@ -54,6 +55,15 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
     priority:Math.max(.7,priority(subjectId)),essential:false,daysUntilDeadline:null,evidenceNeed:deck.planning?.evidenceNeed??0});
   }
  }
+ // Marked answers and ticked topics: follow-ups first, then weak areas.
+ if(data.studySignals){
+  const active=new Set(data.subjects.map(s=>s.id));
+  for(const item of topSuggestions(studyToday(data.studySignals,date,active).filter(s=>s.kind!=='exam'),6)){
+   const weight=item.kind==='follow-up'?.9:item.kind==='weak'?.8:.45;
+   candidates.push({id:'evidence:'+item.id,title:item.title,subjectId:item.subjectId,subject:item.subject,kind:item.kind==='follow-up'?'mistake-review':item.kind==='weak'?'exam-practice':'diagnostic',
+    minutes:item.minutes,actualMinutes:item.minutes,source:'evidence',date:null,priority:Math.max(weight,priority(item.subjectId)),essential:false,daysUntilDeadline:item.days,evidenceNeed:weight,why:item.reasons});
+  }
+ }
  if(candidates.length>1000)throw Error('Too many activities for this preview. Review the open tasks first.');
  const limit=Math.min(minutes,end-start);
  const ranked=planStudy({minutes:limit,candidates,maxBlockMinutes:blockMinutes});
@@ -66,7 +76,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
   if(!candidate)continue;
   const length=Math.min(item.minutes,start+limit-cursor);
   if(length<=0)break;
-  const reasons=[...item.reasons,candidate.source==='task'?'Existing task time estimate':candidate.source==='review'?candidate.dueCount+' playable due questions in the saved schedule; '+candidate.actualMinutes+' minutes of estimated review work':'Upcoming personal exam; suggested 25-minute revision allowance'];
+  const reasons=candidate.why?[...candidate.why]:[...item.reasons,candidate.source==='task'?'Existing task time estimate':candidate.source==='review'?candidate.dueCount+' playable due questions in the saved schedule; '+candidate.actualMinutes+' minutes of estimated review work':'Upcoming personal exam; suggested 25-minute revision allowance'];
   blocks.push({id:item.activityId,title:candidate.title,subjectId:candidate.subjectId,subject:item.subject,source:candidate.source,start:cursor,end:cursor+length,minutes:length,reasons});
   allocated.set(item.activityId,(allocated.get(item.activityId)??0)+length);
   cursor+=length+breakMinutes;

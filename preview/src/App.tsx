@@ -1,6 +1,7 @@
 import {pagesBase,pagesDemo,pagesHref,localPath} from './pages-path';
 import type {SpotifyReturn} from './data/spotify-auth';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type MouseEvent,type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState, type MouseEvent,type CSSProperties } from 'react';
+import {PracticeStoreContext,PracticeStoreReportContext,type PracticeStore} from './features/practice/practice';
 import {useRetireLegacyRootWorker} from './mobile-install';
 
 
@@ -109,8 +110,8 @@ const BiologyDiagrams=lazy(()=>import('./features/tools/SubjectPracticeTools').t
 const MusicIntervals=lazy(()=>import('./features/tools/MusicPracticeTools').then(module=>({default:module.MusicIntervals})));
 const MusicChords=lazy(()=>import('./features/tools/MusicPracticeTools').then(module=>({default:module.MusicChords})));
 const MusicTheory=lazy(()=>import('./features/tools/MusicPracticeTools').then(module=>({default:module.MusicTheory})));
-const OralPractice=lazy(()=>import('./features/tools/LanguagePracticeTools').then(module=>({default:module.OralPractice})));
-const ListeningPractice=lazy(()=>import('./features/tools/LanguagePracticeTools').then(module=>({default:module.ListeningPractice})));
+const OralPractice=lazy(()=>import('./features/oral/OralPractice').then(module=>({default:module.OralPractice})));
+const ListeningPractice=lazy(()=>import('./features/listening/ListeningPractice').then(module=>({default:module.ListeningPractice})));
 const TranslationTool=lazy(()=>import('./features/tools/TranslationTool').then(module=>({default:module.TranslationTool})));
 const GradeExplorer=lazy(()=>import('./features/tools/GradeExplorer').then(module=>({default:module.GradeExplorer})));
 const EquationBalancer=lazy(()=>import('./features/tools/EquationBalancer').then(module=>({default:module.EquationBalancer})));
@@ -274,6 +275,12 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       if(active)setGuestAppearance(result.status==='ready'?readAccountAppearance(result.snapshot):null);
     });return()=>{active=false;};
   },[identity.status,planner,plannerVersion]);
+  // Practice is saved to whichever study record is open. While sign-in is still
+  // being checked there is none, so account work never lands in guest storage.
+  const [accountPractice,reportAccountPractice]=useState<PracticeStore|null>(null);
+  const guestPractice=useMemo<PracticeStore|null>(()=>planner&&identity.status==='guest'?{owner:'guest',repository:planner,saved:refreshGuestPlanner,
+    snapshot:async()=>{const read=await planner.readWorkspace();return read.status==='ready'?read.snapshot:null;}}:null,[planner,identity.status,refreshGuestPlanner]);
+  const practiceStore=accountPractice??guestPractice;
   useEffect(()=>{if(!parityAccount){setSettingsOpen(false);setSearchOpen(false);setSearchedSubject(null);}},[parityAccount]);
   const Calculator = tool ? calculators[tool] : null;
   const applyLocation=useCallback((target:WorkspaceRoute|null)=>{
@@ -385,6 +392,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const guestHello=variant==='lc'&&!mobile&&!parityAuth&&workspace==='chat-rooms'&&identity.status==='guest';
   const showBackup=!guestStudy&&(!!navigation.practiceSection||!route||route.kind==='backup')&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);
   return (
+   <PracticeStoreReportContext.Provider value={reportAccountPractice}><PracticeStoreContext.Provider value={practiceStore}>
    <ParityContext.Provider value={parityShell?{identity,reportIdentity,authMode,authVisible:parityAuth,settingsOpen:settingsOpen&&parityAccount,onCloseSettings:closeSettings,searchOpen:searchOpen&&parityAccount,onCloseSearch:closeSearch,onSearchAdmin:openSearchAdmin,onSearchSubject:searchSubject,searchedSubject,navigateSetupTour,reportSocialBadges,reportHelloUnread}:null}>
    <div className={'preview-shell sl-ui app-shell'+(parityShell?' parity-surface':'')} data-theme={activeTheme} data-study-focus={!!accountAppearance&&studyFocus} style={{...themeStyle,'--mascot-filter':appearance?.mascotFilter??'none'} as CSSProperties}>
     <a className="skip-link" href="#content">Skip to content</a>
@@ -441,5 +449,6 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     </div>
    </div>
    </ParityContext.Provider>
+   </PracticeStoreContext.Provider></PracticeStoreReportContext.Provider>
   );
 }

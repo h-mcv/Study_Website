@@ -63,7 +63,9 @@ for(const rel of html){
  // Match production route metadata while retaining noindex on the backup host.
  const route=rel==='index.html'?'/':rel==='mobile/index.html'?'/mobile/':rel.endsWith('/index.html')?'/'+rel.slice(0,-10):'/'+rel.slice(0,-5);
  if((catalogue.publicRoutes.has(route)||catalogue.privateRoutes.has(route))&&!source.includes('rel="canonical"'))source=candidateMetadata(source.replaceAll(base+'assets/','/assets/'),route,catalogue);
- const content=prefixHtml(source);
+ // This backup is noindex. A canonical to another host alongside noindex gives
+ // search engines contradictory instructions, so the copy names no canonical.
+ const content=prefixHtml(source.replace(/[ \t]*<link rel="canonical"[^>]*>\n?/g,'').replace(/[ \t]*<meta property="og:url"[^>]*>\n?/g,''));
  if(!content.includes('<meta name="robots" content="noindex, nofollow">')||!content.includes(base+'assets/'))throw Error('Invalid compiled Pages document: '+rel);
  await writeFile(file,content);
  if(!rel.endsWith('index.html')){

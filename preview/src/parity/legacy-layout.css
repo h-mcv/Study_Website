@@ -1971,3 +1971,6 @@
   min-height: 50px;
   text-align: left;
 }
+/* The insights page has no .sl-ui wrapper, so its checkboxes need their size. */
+.parity-surface .parity-insights .sl-choice{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding-block:10px}
+.parity-surface .parity-insights .sl-choice input{width:18px;height:18px;margin:2px 0;flex:none}

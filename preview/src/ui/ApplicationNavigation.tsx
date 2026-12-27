@@ -60,7 +60,9 @@ const originalTools=[
  ['trigonometry-solver','📏','Trigonometry Solver','Enter any 2 sides/angles of a right-angled triangle and the rest are solved for.'],
  ['chemistry-calculator','⚗️','Chemistry Calculator','pH, pOH, [H⁺] and [OH⁻] conversions, plus a quick molarity calculator.'],
  ['significant-figures-calculator','🔬','Significant Figures','Round any number to a chosen number of sig figs, with scientific notation.'],
- ['leaving-cert-grade-explorer','📈','Grade Explorer','Compare Leaving Certificate grade distributions by subject.']
+ ['leaving-cert-grade-explorer','📈','Grade Explorer','Compare Leaving Certificate grade distributions by subject.'],
+ ['oral-practice','🎙️','Oral Practice','Exam-style questions for Irish and modern languages. Record yourself and listen back.'],
+ ['listening-practice','🎧','Listening Practice','Real listening papers, with replay and repeat controls for your copy of the recording.']
 ] as const;
 export function ToolDirectory(){
  const parity=!!useContext(ParityContext);

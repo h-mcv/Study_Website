@@ -1,0 +1,15 @@
+.listening { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.listening-setup p { margin: 0; }
+.listening-file { position: relative; overflow: hidden; }
+.listening-file:focus-within { outline: 2px solid var(--sl-focus); outline-offset: 3px; }
+.listening-file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.listening-name { min-width: 0; overflow-wrap: anywhere; }
+/* Stays in reach while the student scrolls down the paper's answer boxes. */
+.sl-ui .listening-player { position: sticky; bottom: 0; z-index: 6; gap: 8px; padding: 10px; box-shadow: 0 -4px 12px rgb(0 0 0 / .12); max-height: 70vh; overflow-y: auto; }
+.listening-player audio { width: 100%; }
+.listening-controls { align-items: flex-start; }
+.listening-more { flex: 1 1 200px; min-width: 0; }
+.listening-more[open] { flex-basis: 100%; }
+.listening-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.sl-ui .listening-sections { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.listening-sections li { display: flex; gap: 4px; }

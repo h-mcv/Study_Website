@@ -60,5 +60,9 @@ export function previewToolPath(tool:PreviewTool){return (directPreviewTools.has
 
 export function toolAvailable(tool:PreviewTool,variant:string){return tool!=='cao-eligibility-checker'&&variant!=='hub'&&(variant==='lc'||!new Set<PreviewTool>(['cao-points-calculator',"coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","sraith-pictiur-randomiser","marks-needed-calculator","applied-maths-simulator","leaving-cert-grade-explorer"]).has(tool));}
 
+/** Exam practice shown on the Tools page at its existing /tools/ address. Junior
+ * Cycle oral work has no set exam structure, so only Leaving Cert lists it. */
+const listedPracticeTools=new Set<PreviewTool>(['oral-practice','listening-practice']);
+
 /** Keep additional tools implemented but out of the public directory and search for now. */
-export function toolVisible(tool:PreviewTool,variant:string){return directPreviewTools.has(tool)&&toolAvailable(tool,variant);}
+export function toolVisible(tool:PreviewTool,variant:string){return (directPreviewTools.has(tool)||listedPracticeTools.has(tool)&&(variant==='lc'||tool==='listening-practice'))&&toolAvailable(tool,variant);}

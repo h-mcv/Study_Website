@@ -4,7 +4,7 @@ import {cp,mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {build} from 'vite';
-import {releaseCatalogue} from './react-release-seo.mjs';
+import {releaseCatalogue,searchVerification} from './react-release-seo.mjs';
 import {releasePolicy,productionMetadata,productionRobots,productionLlms,hubMetadata} from './react-production-package-policy.mjs';
 const policy=releasePolicy(process.env),{variant,mode,origin}=policy;
 // The production package must carry the same presentation as the tested
@@ -18,7 +18,7 @@ if(variant==='hub'){
  process.env.STUDY_REACT_RELEASE_BUILD='1';process.env.STUDY_DESIGN_PREVIEW='0';
  await build({configFile:path.join(root,'vite.config.ts'),build:{outDir:out,emptyOutDir:true}});
  const file=path.join(out,'index.html');
- await writeFile(file,productionMetadata(hubMetadata(await readFile(file,'utf8'),policy,process.env.GOOGLE_SITE_VERIFICATION),true,origin,'/'));
+ await writeFile(file,productionMetadata(hubMetadata(await readFile(file,'utf8'),policy,process.env.GOOGLE_SITE_VERIFICATION||searchVerification),true,origin,'/'));
  for(const name of ['favicon.svg','favicon.png','icon.svg'])await cp(path.join(root,name),path.join(out,name));
  await writeFile(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+origin+'/</loc></url></urlset>\n');
  await writeFile(path.join(out,'llms.txt'),productionLlms(policy));

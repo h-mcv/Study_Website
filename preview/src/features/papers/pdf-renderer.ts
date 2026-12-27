@@ -7,10 +7,13 @@ import { documentUrl, type PaperDocument } from './paper-catalogue.ts';
  */
 export const pdfModuleUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs';
 export const pdfWorkerUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs';
+/** JavaScript image decoders (CCITT, JBIG2, JPEG 2000) live here. Without this
+ * address PDF.js silently drops those images, so black-and-white scans render blank. */
+export const pdfDecoderUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/wasm/';
 const maximumBytes=32*1024*1024;
 type Viewport={width:number;height:number};
 type Rendering={promise:Promise<unknown>;cancel():void};
-type PdfPage={getViewport(input:{scale:number}):Viewport;render(input:{canvas:HTMLCanvasElement;viewport:Viewport;annotationMode:number}):Rendering;cleanup():void;getTextContent():Promise<{items:unknown[]}>};
+type PdfPage={getViewport(input:{scale:number}):Viewport;render(input:{canvas:HTMLCanvasElement;viewport:Viewport;annotationMode:number;intent?:'display'|'print'}):Rendering;cleanup():void;getTextContent():Promise<{items:unknown[]}>};
 export type RenderedPdf={numPages:number;getPage(number:number):Promise<PdfPage>;destroy():Promise<void>};
 type PdfProxy=Omit<RenderedPdf,'destroy'>;
 export type LoadingTask={promise:Promise<PdfProxy>;destroy():Promise<void>};
@@ -19,7 +22,7 @@ export function bindPdfLifetime(task:LoadingTask,proxy:PdfProxy):RenderedPdf{
  let disposed:Promise<void>|undefined;
  return {numPages:proxy.numPages,getPage:number=>proxy.getPage(number),destroy:()=>disposed??=Promise.resolve().then(()=>task.destroy())};
 }
-type PdfLibrary={OPS?:Readonly<Record<string,number>>;GlobalWorkerOptions:{workerSrc:string};getDocument(input:{data:Uint8Array;enableXfa:boolean;isEvalSupported:boolean;useWasm:boolean}):LoadingTask};
+type PdfLibrary={OPS?:Readonly<Record<string,number>>;GlobalWorkerOptions:{workerSrc:string};getDocument(input:{data:Uint8Array;enableXfa:boolean;isEvalSupported:boolean;useWasm:boolean;wasmUrl:string}):LoadingTask};
 let loaded:Promise<PdfLibrary>|null=null;
 function library(){
  if(!loaded){
@@ -83,7 +86,7 @@ export async function openPdfData(data:Uint8Array,signal:AbortSignal):Promise<Re
  if(!data.length||data.length>maximumBytes)throw Error('Invalid PDF size.');
  const pdf=await library();
  if(signal.aborted)throw Error('PDF loading cancelled.');
- const task=pdf.getDocument({data,enableXfa:false,isEvalSupported:false,useWasm:false});
+ const task=pdf.getDocument({data,enableXfa:false,isEvalSupported:false,useWasm:false,wasmUrl:pdfDecoderUrl});
  let disposal:Promise<void>|undefined;
  const destroy=()=>disposal??=Promise.resolve().then(()=>task.destroy());
  const cancel=()=>{void destroy().catch(()=>{});};
@@ -100,4 +103,22 @@ export function pageRenderSize(viewport:Viewport){
  if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||width>20000||height>20000)throw Error('Unsupported PDF page dimensions.');
  const scale=Math.min(2,1500/width,1800/height,Math.sqrt(2_500_000/(width*height)));
  return {scale,width:Math.max(1,Math.floor(width*scale)),height:Math.max(1,Math.floor(height*scale))};
+}
+/** Draw a page into an off-screen canvas, including while the tab is hidden.
+ * PDF.js paces "display" drawing with animation frames, which a hidden tab never
+ * delivers. "print" drawing does not use them, so switch to it while hidden.
+ */
+export async function renderPageOffscreen(page:Pick<PdfPage,'render'>,canvas:HTMLCanvasElement,viewport:Viewport,signal:AbortSignal){
+ while(true){
+  if(signal.aborted)throw Error('Cancelled.');
+  const intent=document.visibilityState==='hidden'?'print':'display';
+  const task=page.render({canvas,viewport,annotationMode:1,intent});
+  let hidden=false;
+  const hide=()=>{if(intent==='display'&&document.visibilityState==='hidden'){hidden=true;task.cancel();}};
+  const cancel=()=>task.cancel();
+  document.addEventListener('visibilitychange',hide);signal.addEventListener('abort',cancel,{once:true});
+  try{await task.promise;return;}
+  catch(error){if(!hidden||signal.aborted)throw error;}
+  finally{document.removeEventListener('visibilitychange',hide);signal.removeEventListener('abort',cancel);}
+ }
 }

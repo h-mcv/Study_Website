@@ -117,9 +117,19 @@ export function assessmentPreset(subject:string, year:number, level:string):Asse
         if(known.schedule&&year>=known.schedule.year+2)return null;
     }
     if(level==='common')return null;
-    if (['spanish','french'].includes(subject) && year >= 2026 && year <= 2029) return {
-        written: 55, other: [['Oral', level === 'H' ? 25 : 20], ['Aural', level === 'H' ? 20 : 25]], source: subject === 'spanish' ? spanish : french
+    if (['spanish','french','german','italian','russian'].includes(subject) && year >= 2026 && year <= 2029) return {
+        written: 55, other: [['Oral', level === 'H' ? 25 : 20], ['Aural', level === 'H' ? 20 : 25]], source: subject === 'spanish' ? spanish : subject === 'french' ? french : known?.officialUrl ?? french
     };
+    // Weightings stated in the current syllabus or specification for each.
+    const stated:Record<string,[number,string,number,number]> = {
+        irish:[60,'Oral (Béaltriail)',40,2029],history:[80,'Research study',20,2028],dcg:[60,'Student assignment',40,2028],
+        technology:[50,'Project',50,2029],'religious-education':[80,'Coursework',20,2029],'politics-society':[80,'Citizenship project',20,2029],
+        'classical-studies':[80,'Research study',20,2029],'applied-maths':[80,'Modelling project',20,2029],'computer-science':[70,'Coursework',30,2028]
+    };
+    if (known && Object.hasOwn(stated,subject)) {
+        const [written,label,weight,last] = stated[subject]!;
+        return year >= 2026 && year <= last ? {written,other:[[label,weight]],source:known.officialUrl} : null;
+    }
     const fullWritten = ['english','maths','accounting'];
     if (fullWritten.includes(subject) && year >= 2026 && year <= (subject === 'accounting' ? 2027 : 2028)) {
         const slug = subject === 'maths' ? 'mathematics' : subject;

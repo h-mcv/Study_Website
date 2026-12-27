@@ -113,6 +113,7 @@ import { readLegacyReviewSessions } from '../flashcards/legacy-review-sessions';
 import { createStudyAiJson } from '../../data/study-ai-json';
 import MathsHelper from '../assistant/MathsHelper';
 import Sparky from '../assistant/Sparky';
+import {applyAssistantTool} from '../assistant/assistant-tools';
 import {SparkyDock} from '../assistant/SparkyDock';
 import { Closet, ClosetGuest } from '../rewards/Closet';
 import { applyClosetCommand } from '../rewards/closet-model';
@@ -126,6 +127,7 @@ import {applyPrepProjectCommand} from '../exam-prep/prep-projects';
 import {applyExamPrepCommand} from '../exam-prep/exam-prep-history.ts';
 import {applyMockCommand} from '../papers/mock-commands.ts';
 import { PastPapers } from '../papers/PastPapers';
+import {PracticeStoreReportContext} from '../practice/practice';
 import {createAiPaperCloud} from '../papers/generated-exam-cloud';
 import { createPaperAnswerService, type PaperAnswerClient } from '../../data/paper-answer-service';
 import { createStudyCommunity, type CommunityClient } from '../../data/study-community';
@@ -234,6 +236,15 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     }):[];
     reportIdentity({status,subjectNames,yearGroup:typeof cloud?.snapshot.settings.yearGroup==='string'?cloud.snapshot.settings.yearGroup:'',firstName:typeof cloud?.snapshot.settings.firstName==='string'?cloud.snapshot.settings.firstName:''});
   },[reportIdentity,snapshot.status,cloud]);
+  const reportPractice=useContext(PracticeStoreReportContext),practiceOwner=cloud?.ownerId;
+  useEffect(()=>{
+    if(!practiceOwner)return;
+    reportPractice({owner:practiceOwner,repository:planner,ai:mathsRequest,snapshot:async()=>{
+      const current=session.getSnapshot();
+      return current.status==='account'&&current.accountId===practiceOwner&&current.cloud.status==='ready'?current.cloud.snapshot:null;
+    }});
+    return()=>reportPractice(null);
+  },[reportPractice,practiceOwner,planner,mathsRequest,session]);
   const lastActivity=useRef<{owner:string;event:string}|null>(null);
   const recordView=useCallback((event:string|undefined)=>{
     const current=session.getSnapshot();if(!event||adminActive.current||current.status!=='account'||current.cloud.status!=='ready')return;
@@ -678,7 +689,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='requests'&&!busy&&<FeatureRequests key={'featurerequests:' + (account?.accountId??'guest')} service={requests} session={session}/>}
       {view==='chat'&&!busy&&(account?<ChatWorkspace key={'chatworkspace:' + (account.accountId)} service={chat} owner={account.accountId} unreadRooms={socialBadges.roomIds} ownName={[cloud?.snapshot.settings.firstName,cloud?.snapshot.settings.lastName].filter((value):value is string=>typeof value==='string'&&value.trim().length>0).join(' ')} onPendingChange={setChatPending} onRoomChange={setActiveChatRoom}/>:variant==='lc'&&snapshot.status==='guest'&&!mobile?null:<p>Sign in to open chat rooms.</p>)}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin} onPendingChange={setCommunityPending}/>}
-      {(!mobile||presentation)&&account&&!busy&&<SparkyDock key={'sparkydock:' + (account.accountId)} inline={view==='sparky'} legacyStyle={!!presentation} blocked={protectedPending||studyBusy||adminOpen||Boolean(studyStatus?.reload)} pending={sparkyPending} openRequest={setupPhotoRequest}><Sparky originalUrl={site.origin} onUsed={()=>record('ai_study_assistant_chat')} onPendingChange={setSparkyPending} {...(!otherPending?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud&&!otherPending?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/></SparkyDock>}
+      {(!mobile||presentation)&&account&&!busy&&<SparkyDock key={'sparkydock:' + (account.accountId)} inline={view==='sparky'} legacyStyle={!!presentation} blocked={protectedPending||studyBusy||adminOpen||Boolean(studyStatus?.reload)} pending={sparkyPending} openRequest={setupPhotoRequest}><Sparky originalUrl={site.origin} onUsed={()=>record('ai_study_assistant_chat')} onPendingChange={setSparkyPending} {...(!otherPending?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud&&!otherPending?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit,allowCao:variant!=='jc',commitTool:(revision,call,today)=>saveStudy(revision,current=>applyAssistantTool(current,call,today,variant!=='jc'))}}:{})}/></SparkyDock>}
       {view==='sparky'&&!account&&!busy&&<Sparky key="sparky:guest" originalUrl={site.origin}/>}
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {production&&!busy&&<>{account&&account.cloud.status!=='ready'&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}</>}

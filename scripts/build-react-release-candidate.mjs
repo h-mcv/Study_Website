@@ -3,7 +3,7 @@ import { cp,mkdir,readFile,readdir,writeFile,lstat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { referencePages } from '../study-prep/pages.js';
-import { releaseAliases,releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml,reactOpenKrillionHtml } from './react-release-seo.mjs';
+import { releaseRedirects,searchVerification,releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml,reactOpenKrillionHtml } from './react-release-seo.mjs';
 
 const variant=process.env.SITE_VARIANT;
 const catalogue=releaseCatalogue(variant);
@@ -30,7 +30,7 @@ for(const file of actual){
  const route=routeFor(file);
  if(!expected.delete(route))throw Error('Unexpected release HTML route: '+file);
  const destination=path.join(out,file);
- await writeFile(destination,candidateMetadata(await readFile(destination,'utf8'),route,catalogue,process.env.GOOGLE_SITE_VERIFICATION));
+ await writeFile(destination,candidateMetadata(await readFile(destination,'utf8'),route,catalogue,process.env.GOOGLE_SITE_VERIFICATION||searchVerification));
 }
 if(expected.size)throw Error('Missing release pages: '+[...expected].join(', '));
 const references=referencePages(variant,catalogue.brand,catalogue.origin);
@@ -47,7 +47,7 @@ for(const name of ['favicon.svg','favicon.png','icon.svg','study-prep/style.css'
 // Native game uses the same local game engine and storage contract.
 await mkdir(path.join(out,'openkrillion'),{recursive:true});
 await writeFile(path.join(out,'openkrillion/index.html'),reactOpenKrillionHtml(referenceShell,catalogue));
-const redirects=releaseAliases(variant).map(([source,destination])=>({source,destination,permanent:false}));
+const redirects=releaseRedirects(variant);
 await writeFile(path.join(out,'vercel.json'),JSON.stringify({cleanUrls:true,redirects,headers:[{source:'/(.*)',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]}]},null,2)+'\n');
 await writeFile(path.join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
 await writeFile(path.join(out,'sitemap.candidate.xml'),candidateSitemap(catalogue,references));

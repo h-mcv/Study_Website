@@ -278,7 +278,9 @@ try{
   }
   await guest.page.goto(origin+'/tools');
   const directory=guest.page.getByRole('region',{name:'Study tool directory',exact:true});
-  assert.equal(await directory.getByRole('link').count(),variant==='lc'?15:13);
+  assert.equal(await directory.getByRole('link').count(),variant==='lc'?17:14);
+  assert.equal(await directory.getByRole('link',{name:/Listening Practice/}).count(),1);
+  assert.equal(await directory.getByRole('link',{name:/Oral Practice/}).count(),variant==='lc'?1:0);
   assert.equal(await directory.getByRole('link',{name:/Graph plotter/}).count(),0);
   await guest.page.goto(origin+'/past-papers');
   const openGuestPaper=async()=>{

@@ -32,6 +32,15 @@ test('reopening refreshes untouched boxes only, keeping answers, manual placemen
  assert.equal(next.data.boxes.length,4);
  assert.equal(next.data.boxes[3].y,60);
 });
+test('a half-written page keeps room when the new scan finds one larger space',()=>{
+ const draft=createPaperDraft(1,1);
+ const line=(id,y,extra={})=>({id,type:'text',page:'pdf-1',x:10,y,w:80,h:3,auto:true,value:'',...extra});
+ draft.data.boxes=[line('first',20,{auto:false,value:'my answer'}),line('second',23),line('third',26)];
+ const sheet={type:'text',page:'pdf-1',x:10,y:20,w:80,h:9};
+ const {draft:next}=refreshPaperFields(draft,{fields:[sheet],scanned:[1],failed:[]},2);
+ assert.deepEqual(next.data.boxes.map(b=>[b.y,b.h,b.value]),[[20,3,'my answer'],[23,6,'']]);
+ assert.equal(next.data.boxes[0].id,'first');
+});
 test('thin diagonal artwork is excluded while an isolated dotted answer line is detected',()=>{
  const data=new Uint8ClampedArray(800*500*4).fill(255);
  for(let x=80;x<=720;x++)for(const y of [100,150])data[(y*800+x)*4]=40;

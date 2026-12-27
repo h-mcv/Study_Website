@@ -1,0 +1,14 @@
+.paper-marking{margin-top:16px;overflow-wrap:anywhere}
+.paper-marking h3,.paper-marking h4,.paper-marking h5{margin:0}
+.paper-marking p{margin:4px 0}
+.paper-marking-total{display:grid;gap:4px;border:1px solid var(--border,#d9d9de);border-radius:12px;padding:12px}
+.paper-marking-total strong{font-size:1.15rem}
+.paper-marking-section{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.paper-marking-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.paper-marking-question{border:1px solid var(--border,#d9d9de);border-radius:12px;padding:12px;min-width:0}
+.paper-marking-head{display:flex;gap:8px 12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.paper-marking-head p{margin:2px 0 0}
+.paper-marking-snippet{font-size:.85rem;opacity:.75;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.paper-marking-question details{margin-top:8px}
+.paper-marking-question details ul,.paper-marking-help ul{padding-left:20px}
+.paper-marking-help{border-left:3px solid var(--border,#d9d9de);padding-left:12px;margin-top:8px}

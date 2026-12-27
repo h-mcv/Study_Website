@@ -1,3 +1,4 @@
+import {SCRIPT,hasScripts,styledWidth} from './exam-notation.ts';
 import {isRecord} from '../../data/legacy-snapshot.ts';
 
 export type LayoutText={type:'text';x:number;y:number;width:number;height:number;size:number;text:string;font:'sans'|'serif'|'mono';bold?:boolean;italic?:boolean;align?:'left'|'center'|'right'};
@@ -107,18 +108,28 @@ export function readWholeExam(v:unknown):ExamRead{
 export function decodeWholeExam(v:unknown):WholeExam|undefined{return readWholeExam(v).value;}
 export function layoutTextRows(text:string,width:number,measure:(t:string)=>number,preserveSpaces=false){
  const result:string[]=[];
+ const size=(t:string)=>styledWidth(t,measure);
  for(const p of text.split(/\r?\n/)){
   let line='';
-  if(preserveSpaces){for(const char of p.replace(/\t/g,'    ')){if(line&&measure(line+char)>width){result.push(line);line='';}line+=char;}result.push(line);continue;}
+  if(preserveSpaces){for(const char of p.replace(/\t/g,'    ')){if(line&&size(line+char)>width){result.push(line);line='';}line+=char;}result.push(line);continue;}
   for(const word of p.split(/\s+/).filter(Boolean)){
-   if(measure(word)>width){if(line){result.push(line);line='';}for(const c of word){if(line&&measure(line+c)>width){result.push(line);line='';}line+=c;}}
-   else if(line&&measure(line+' '+word)>width){result.push(line);line=word;}else line+=(line?' ':'')+word;
+   // An over-long word (or a run of Japanese or Chinese) fills the current
+   // line first, so a bullet is not left alone above its text.
+   if(size(word)>width){if(line)line+=' ';for(const c of word){if(line&&size(line+c)>width){result.push(line.trimEnd());line='';}line+=c;}}
+   else if(line&&size(line+' '+word)>width){result.push(line);line=word;}else line+=(line?' ':'')+word;
   }
   result.push(line);
  }
- return result;
+ if(!hasScripts(text))return result;
+ // A raised or lowered run that wraps stays raised or lowered.
+ let open='';
+ return result.map(row=>{
+  let out=open+row;
+  for(const c of row)if(c===SCRIPT.end)open='';else if(c===SCRIPT.sup||c===SCRIPT.sub||c===SCRIPT.vec)open=c;
+  if(open)out+=SCRIPT.end;
+  return out;
+ });
 }
-
 export function layoutFont(b:LayoutText){
  return (b.italic?'italic ':'')+(b.bold?'bold ':'')+b.size+'px '+(b.font==='serif'?'Times New Roman, serif':b.font==='mono'?'Courier New, monospace':'Arial, sans-serif');
 }

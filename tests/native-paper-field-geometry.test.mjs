@@ -22,3 +22,32 @@ test('native detector rejects malformed operator coordinates, transforms and vie
  await assert.rejects(native(page([12],[[1,0,0,1,0]]),OPS,1),/Invalid PDF transform/);
  await assert.rejects(native(page([91],[[20,[new Float32Array([0,NaN,0])],null]]),OPS,1),/Invalid PDF coordinate/);
 });
+
+// Small printed-page fixtures for the answer-book, table and false-positive rules.
+const line=(x1,y1,x2,y2)=>[[91,20],[[[13,14],[x1,y1,x2,y2]],[]]];
+const printed=(str,x,y,width=str.length*6)=>({str,width,transform:[12,0,0,12,x,y]});
+const ruled=(lines,items=[])=>page(lines.flatMap(l=>l[0]),lines.flatMap(l=>l[1]),items);
+const rows=(x1,x2,from,pitch,count)=>Array.from({length:count},(_,i)=>line(x1,from+i*pitch,x2,from+i*pitch));
+test('a framed lined sheet with a margin column is one writing box',async()=>{
+ const sheet=ruled([...rows(60,540,100,30,21),...[60,100,540].map(x=>line(x,100,x,700))]);
+ const fields=await native(sheet,OPS,1);
+ assert.equal(fields.length,1);
+ assert.equal(fields[0].type,'text');
+ assert.ok(fields[0].x>16&&fields[0].w>70&&fields[0].h>70);
+});
+test('a matching table with a worked example boxes only the rows still to answer',async()=>{
+ const table=ruled([...rows(100,500,100,40,5),...[100,300,500].map(x=>line(x,100,x,260))],
+  [printed('Statement',110,125),printed('Answer',310,125),printed('Example one',110,165),printed('True',310,165),
+   printed('Second statement',110,205),printed('Third statement',110,245)]);
+ const fields=await native(table,OPS,1);
+ assert.equal(fields.length,2);
+ assert.ok(fields.every(f=>f.x>=50&&f.y>=22));
+});
+test('underlined words, blank pages and the cover are not answer fields',async()=>{
+ const underlined=ruled([line(130,203,200,203)],[printed('Seeking',60,192,66),printed('maidservant',130,192,70)]);
+ assert.deepEqual(await native(underlined,OPS,1),[]);
+ const frame=[...rows(60,540,300,80,2),...[60,540].map(x=>line(x,300,x,380))];
+ assert.deepEqual(await native(ruled(frame,[printed('There is no examination material on this page',150,345,300)]),OPS,1),[]);
+ assert.deepEqual(await native(ruled(frame,[printed('State Examinations Commission',150,100),printed('Examination Number',60,295)]),OPS,1),[]);
+ assert.equal((await native(ruled(frame),OPS,1)).length,1);
+});

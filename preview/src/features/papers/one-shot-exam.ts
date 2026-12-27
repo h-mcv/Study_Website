@@ -82,20 +82,26 @@ export async function renderOneShotResponse(response:unknown,signal:AbortSignal,
  if(!ctx)throw Error('Exam rendering unavailable.');
  const measure=(b:LayoutText,t:string)=>{ctx.font=layoutFont(b);return ctx.measureText(t).width;};
  const notice='Experimental AI draft - not independently reviewed.'+(split.ended?'':' The response did not include its final completion marker; check for missing material.')+'\n\n';
-  const compose=(text:string,isScheme:boolean):PdfLayoutPage[]=>{
+ const warnings:string[]=[];
+ const compose=(text:string,isScheme:boolean):PdfLayoutPage[]=>{
   if(!/<(?:article|section|div|h[1-4]|p|table|svg)\b/i.test(text))return composeOneShotText(notice+text,measure);
   const safe=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const audit=options?.audit;
-  const appendix=isScheme&&audit?'<div class="page-break"></div><h2>StudyLC quality checks</h2><p>Specification quotations matched: '+audit.matched+' of '+audit.checked+'. Matching a quotation does not establish that the question is appropriate.</p>'+(audit.warnings.length?'<h3>Items requiring review</h3><ul>'+audit.warnings.map(w=>'<li>'+safe(w)+'</li>').join('')+'</ul>':'<p>No structural or quotation-matching warning was detected. Educational accuracy has not been independently reviewed.</p>'):'';
-  const pages=composeRichExamHtml(text+appendix,measure,isScheme,options?.source);
+  // The paper is composed first, so its findings are known to the scheme.
+  const items=[...warnings,...(audit?.warnings??[])];
+  const list=items.length?'<h3>Items requiring review</h3><ul>'+items.map(w=>'<li>'+safe(w)+'</li>').join('')+'</ul>':'';
+  const appendix=isScheme&&(audit||items.length)?'<div class="page-break"></div><h2>StudyLC quality checks</h2>'+(audit?'<p>Specification quotations matched: '+audit.matched+' of '+audit.checked+'. Matching a quotation does not establish that the question is appropriate.</p>':'')+(list||'<p>No structural or quotation-matching warning was detected. Educational accuracy has not been independently reviewed.</p>'):'';
+  // The appendix is StudyLC's own, so it sits inside the model's article.
+  const pages=composeRichExamHtml(appendix?/<\/article>/i.test(text)?text.replace(/<\/article>(?![\s\S]*<\/article>)/i,()=>appendix+'</article>'):text+appendix:text,measure,isScheme,options?.source,warnings);
   const first=pages[0]!;
-  first.blocks.push({type:'text',x:44,y:24,width:first.width-88,height:21,size:9,font:'sans',align:'center',text:split.ended?'Experimental AI draft - not independently reviewed.':'Incomplete response marker - check for missing material before using this draft.'});
+  // The Economics cover has its own panel on the right.
+  first.blocks.push({type:'text',x:44,y:24,width:ownsEconomicsLayout(options?.source)&&!isScheme?340:first.width-88,height:21,size:9,font:'sans',align:'center',text:split.ended?'Experimental AI draft - not independently reviewed.':'Incomplete response marker - check for missing material before using this draft.'});
   return pages;
  };
  const paper=compose(split.paper,false),scheme=compose(split.scheme,true);
  canvas.width=1;canvas.height=1;
  const paperPdf=await renderWholeExamPdf(paper,false,signal),schemePdf=await renderWholeExamPdf(scheme,true,signal);
- return {paperPdf,schemePdf,ended:split.ended,paperPages:paper.length,schemePages:scheme.length};
+ return {paperPdf,schemePdf,ended:split.ended,paperPages:paper.length,schemePages:scheme.length,warnings};
 }
 export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;quality?:boolean;balanced?:boolean;compact?:boolean;onDraft?:(raw:string)=>void}){
  const {signal,progress,scope}=input;
@@ -146,6 +152,7 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;q
   return {...pair,complete:async()=>{if(scope)await discardOneShotDraft(scope,input.paper.id);}};
  }catch(error){
   if(signal.aborted)throw error;
-  throw Error((error instanceof Error?error.message:'PDF conversion failed.')+(scope?' The original AI response has been retained. Retry PDF conversion or download the response.':''));
+  const incomplete=typeof raw==='string'&&raw.startsWith('=== PROVIDER INCOMPLETE ===');
+  throw Error((error instanceof Error?error.message:'PDF conversion failed.')+(scope?' The original AI response has been retained. '+(incomplete?'Converting it again cannot complete it: discard the unfinished exam, then create it again.':'Retry PDF conversion or download the response.'):''));
  }
 }

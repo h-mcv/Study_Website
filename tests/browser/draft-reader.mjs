@@ -1227,6 +1227,10 @@ async function checkSparky(browser) {
     await page.route('https://drafts.example.test/fixture-ai-chat',async route=>{
       const payload=JSON.parse(route.request().postDataJSON().contents[0].parts[0].text);
       calls.push(payload);
+      if(payload.question.startsWith('Tool ')){
+        const tool=payload.question.startsWith('Tool vocabulary')?{name:'add_vocabulary',args:{subject:'s1',phrase:'hola',english:'hello'}}:payload.question.startsWith('Tool delete')?{name:'delete_task',args:{task:'t1'}}:{name:'create_event',args:{title:'Maths revision',type:'study',date:'',days:[0,2],start:'17:00',end:'18:00',subject:'s1',location:'',notes:'',inSchool:false,supervised:false}};
+        return route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify({reply:'Reply to '+payload.question,proposal:null,tool})}]}}]}});
+      }
       const proposal=payload.question.startsWith('Create')?task:payload.question.startsWith('Complete')?{kind:'complete-task',title:task.title,subject:task.subject,due:task.due}:payload.question.startsWith('Reschedule')?{kind:'reschedule-task',title:task.title,subject:task.subject,due:task.due,newDue:'2026-12-18'}:null;
       await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify({reply:'Reply to '+payload.question,proposal})}]}}]}});
     });
@@ -1302,6 +1306,33 @@ async function checkSparky(browser) {
     const rescheduled=await read();
     assert.equal(rescheduled.writes,4);
     assert.deepEqual(rescheduled.snapshot.tasks,[beforeReschedule.snapshot.tasks[0],{...beforeReschedule.snapshot.tasks[1],due:'2026-12-18'}]);
+    const action=sparky.getByRole('region',{name:'Proposed assistant action'});
+    const approve=action.getByRole('button',{name:'Confirm action'});
+    await send('Tool delete stale');
+    await action.getByText(/Delete task: Practise algebra/).waitFor();
+    await page.evaluate(async()=>(await import('/fixture.js')).revise());
+    await approve.and(page.locator(':disabled')).waitFor();
+    assert.equal((await read()).writes,4);
+    await action.getByRole('button',{name:'Discard proposal'}).click();
+    await send('Tool event');
+    await action.getByText('Mon, Wed',{exact:true}).waitFor();
+    assert.equal((await read()).writes,4);
+    await action.getByRole('button',{name:'Discard proposal'}).click();
+    assert.equal(await action.count(),0);
+    await send('Tool vocabulary for maths');
+    await sparky.getByText('Choose an available language subject. No changes were made.').waitFor();
+    assert.equal(await action.count(),0);
+    await send('Tool delete fresh');
+    await approve.click();
+    await sparky.getByText('Confirmed and saved to your study account.').waitFor();
+    const afterDelete=await read();
+    assert.equal(afterDelete.writes,5);
+    assert.deepEqual(afterDelete.snapshot.tasks,[rescheduled.snapshot.tasks[1]]);
+    await share.uncheck();
+    await send('Tool delete without sharing');
+    await sparky.getByText('This action needs current shared study context. Enable it and ask again.').waitFor();
+    assert.equal(await action.count(),0);
+    assert.equal((await read()).writes,5);
     await page.evaluate(async()=>(await import('/fixture.js')).signOut());
     await sparky.getByText(/AI requests require a verified study account/).waitFor();
     assert.equal(await sparky.getByRole('article').count(),0);

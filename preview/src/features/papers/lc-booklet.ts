@@ -7,7 +7,7 @@ type Group=[heading:string,count:number,credit:number,rule:string];
 type Plan={minutes:number;groups:Group[]};
 const plan=(minutes:number,...groups:Group[]):Plan=>({minutes,groups});
 const choose=(heading:string,count:number,take:number,marks:number):Group=>
- [heading,count,take*marks,'Answer '+take+' of '+count+' ('+marks+' marks each).'];
+ [heading,count,take*marks,(take===count?'Answer all '+count:'Answer '+take+' of '+count)+' ('+marks+' marks each).'];
 const all=(heading:string,marks:number):Group=>[heading,1,marks,'Answer all parts.'];
 const maths=plan(150,choose('A · Concepts and skills',6,5,30),choose('B · Contexts and applications',4,3,50));
 const plans:Record<string,Plan>={
@@ -61,7 +61,7 @@ export function lcBooklet(p:PaperDocument){
   if(p.subjectId==='french'&&p.language==='bilingual-version')return plan(150,['A · Reading',4,160,'Answer all four.'],['B · Writing',6,60,'Choose any two of 1a, 1b, 2a, 2b, 3a, 3b for 30 marks each.']);
   if(p.language!=='english-version')return;
   if(p.subjectId==='agricultural-science')return plans['agricultural-science'];
-  if(p.subjectId==='religious-education')return plan(120,...plans['religious-education']!.groups);
+  if(p.subjectId==='religious-education')return plan(120,choose('Unit one · Section A',3,1,80),choose('Unit two · Sections B–D',3,2,80),choose('Unit three · Sections E–H',4,1,80));
   if(p.subjectId==='economics')return plan(150,choose('A',10,8,12.5),choose('B',6,4,75));
   if(p.subjectId==='english'&&/paper one/i.test(p.label))return plans['english-1'];
   if(p.subjectId==='english'&&/paper two/i.test(p.label))return plan(200,['Single text',9,60,'Select one text A–I and answer two of four parts for 30 marks each.'],['Comparative study',1,70,'Choose one option.'],all('Unseen poetry',20),['Prescribed poetry',1,50,'Choose one option.']);
