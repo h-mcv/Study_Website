@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,stat} from 'node:fs/promises';
+import {readdir,readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
 const base='/Study_Website/';
@@ -22,6 +22,18 @@ const browser=await chromium.launch(process.env.STUDY_CHROME_BIN?{executablePath
 try{
  const manifest=JSON.parse(await readFile(path.join(root,'pages-build.json'),'utf8'));
  assert.equal(manifest.accountMode,'production');
+ // The backup host stays out of search results: noindex everywhere, with no
+ // conflicting canonical, while pages keep their production titles.
+ const documents=(await readdir(root,{recursive:true})).filter(file=>file.endsWith('.html'));
+ assert.ok(documents.length>60);
+ for(const file of documents){
+  const html=await readFile(path.join(root,file),'utf8');
+  assert.match(html,/<meta name="robots" content="noindex, nofollow">/,file);
+  assert.doesNotMatch(html,/<link[^>]+rel="canonical"|property="og:url"|google-site-verification/,file);
+ }
+ for(const [file,title] of [['index.html','StudyLC | Free Leaving Certificate Study Planner, Flashcards &amp; Exam Tools'],['tools/index.html','StudyLC Free Study Tools | Calculators, Converters &amp; Revision'],['quadratic-solver/index.html','Free Quadratic Equation Solver | StudyLC'],['cao-points-calculator/index.html','Free CAO Points Calculator | StudyLC']]){
+  assert.ok((await readFile(path.join(root,file),'utf8')).includes('<title>'+title+'</title>'),file+' title');
+ }
  const page=await browser.newPage();
  const failures=[];
  page.on('pageerror',error=>console.error('Browser error:',error.message));
