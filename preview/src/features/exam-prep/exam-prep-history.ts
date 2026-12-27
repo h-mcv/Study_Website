@@ -5,7 +5,10 @@ import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.t
 import {createExamMarkEvidence,readExamMarkEvidence,type MarkCapture,type ExamMarkEvidence} from '../learning/exam-evidence.ts';
 import {saveMistakeFlashcard} from './mistake-flashcard.ts';
 import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
-export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback;capture?:MarkCapture}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number;carry?:boolean}|{kind:'complete-prep-block';year:number;id:string};
+import type {Flashcard,QuestionResult} from '../papers/paper-marking.ts';
+import {followUpDue,scheduleFollowUp,withoutSchedule} from './follow-up.ts';
+import {maxMarkedPapers,storedResult} from './paper-marks.ts';
+export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback;capture?:MarkCapture}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'record-paper-marks';subjectId:string;year:number;paper:{id:string;label:string};results:{result:QuestionResult;question:string}[]}|{kind:'follow-up';id:string;got:boolean}|{kind:'suggested-cards';subjectId:string;source:string;cards:Flashcard[]}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number;carry?:boolean}|{kind:'complete-prep-block';year:number;id:string};
 export type ExamPrepSave=(command:ExamPrepCommand)=>Promise<boolean>;
 const sources=['flashcard','diagnostic','paper','marking','listening'] as const;
 const types=['recall','formula','calculation','reading','analysis','timing','other'] as const;
@@ -51,6 +54,33 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
   if(subjects.length!==1)return {error:'Choose an unambiguous active subject before saving the correction.'};
   return saveMistakeFlashcard(snapshot,command.id,subjects[0]!.id,text(row.prompt),text(row.answer),now);
  }
+ if(command.kind==='record-paper-marks')return recordPaperMarks(snapshot,command,now);
+ if(command.kind==='follow-up'){
+  if(!writableEvidence(prep))return {error:'Unreadable practice evidence needs recovery before adding records.'};
+  const rows=prep.mistakes.filter(row=>isRecord(row)&&row.id===command.id);
+  const row=rows[0];
+  if(rows.length!==1||!isRecord(row)||row.resolved!==false||typeof row.at!=='number'||typeof command.got!=='boolean'||!validTime(now))return {error:'The saved mistake is unavailable or ambiguous.'};
+  const today=dateKey(new Date(now));
+  // Retrying early is practice, but it does not stretch the spacing.
+  if(command.got&&followUpDue({due:row.due,at:row.at})>today)return {error:'This follow-up is not due yet.'};
+  const year=defaultPrepYear(snapshot);
+  const attempt={subject:text(row.subject),topic:text(row.topic),score:command.got?1:0,source:'flashcard',at:now,year};
+  const next={...row,...scheduleFollowUp(row,command.got,today),...(command.got?{}:{count:(typeof row.count==='number'?row.count:1)+1})};
+  return {snapshot:{...snapshot,examPrep:{...prep,attempts:[...prep.attempts,attempt].slice(-1500),mistakes:prep.mistakes.map(item=>item===row?next:item)}}};
+ }
+ if(command.kind==='suggested-cards'){
+  const subject=prepSubjects(snapshot).find(row=>row.id===command.subjectId);
+  if(!subject||!command.source||command.source.length>400||!Array.isArray(command.cards)||!command.cards.length||command.cards.length>60)return {error:'Choose flashcards for an active subject.'};
+  let next=snapshot,added=0;
+  for(const card of command.cards){
+   const front=text(card.front).trim().slice(0,300),back=text(card.back).trim().slice(0,500);
+   // Keyed by the question side, so adding twice never duplicates a card.
+   const saved=saveMistakeFlashcard(next,command.source+':'+topicKey(front).slice(0,120),subject.id,front,back,now);
+   if('snapshot' in saved){next=saved.snapshot;added++;}
+   else if(!saved.error.includes('already saved'))return saved;
+  }
+  return added?{snapshot:next}:{error:'These cards are already in your flashcards.'};
+ }
  if(command.kind==='add-mistake'||command.kind==='diagnostic'){
   if(!writableEvidence(prep))return {error:'Unreadable practice evidence needs recovery before adding records.'};
   const subject=prepSubjects(snapshot).find(row=>row.id===command.subjectId);
@@ -68,7 +98,7 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
   if(!command.id||typeof command.resolved!=='boolean')return {error:'Choose a valid mistake.'};
   const rows=prep.mistakes.filter(row=>isRecord(row)&&row.id===command.id);
   if(rows.length!==1||!isRecord(rows[0])||typeof rows[0].resolved!=='boolean')return {error:'The saved mistake is unavailable or ambiguous.'};
-  return {snapshot:{...snapshot,examPrep:{...prep,mistakes:prep.mistakes.map(row=>row===rows[0]?{...rows[0],resolved:command.resolved}:row)}}};
+  return {snapshot:{...snapshot,examPrep:{...prep,mistakes:prep.mistakes.map(row=>row===rows[0]?{...rows[0],resolved:command.resolved,...(command.resolved?{}:{step:0,due:dateKey(new Date(now))})}:row)}}};
  }
  const subject=prepSubjects(snapshot).find(s=>s.id===command.subjectId);
  const topic=text(command.topic).trim(),question=text(command.question).trim();
@@ -80,6 +110,50 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
  const learningMark=command.capture===undefined?null:createExamMarkEvidence(command.capture,result,subject.key);
  if(command.capture!==undefined&&!learningMark)return {error:'The practice marking provenance is inconsistent.'};
  return recordPrepEvidence(snapshot,{subject:subject.key,topic,score,source:'marking',year:command.year,prompt:question,answer:result.workedAnswer.slice(0,3000),type:result.mistakeType,maxMarks:result.max,...(learningMark?{learningMark}:{})},now);
+}
+/** Save checked question results. Saving the same work twice changes nothing,
+ * and marking a question again on the same day replaces that day's evidence. */
+function recordPaperMarks(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepCommand,{kind:'record-paper-marks'}>,now:number):{snapshot:LegacyStudySnapshot}|{error:string}{
+ const prep=readPrep(snapshot) as (ReturnType<typeof readPrep>&Record<string,unknown>)|null;
+ if(!prep)return {error:'Saved exam preparation records need recovery.'};
+ if(!writableEvidence(prep))return {error:'Unreadable practice evidence needs recovery before adding records.'};
+ if(prep.markings!==undefined&&!isRecord(prep.markings))return {error:'Saved paper marking needs recovery.'};
+ const subject=prepSubjects(snapshot).find(row=>row.id===command.subjectId);
+ const id=text(command.paper?.id),label=text(command.paper?.label).trim().slice(0,200);
+ if(!subject||!id||id.length>300||!label||!validYear(command.year)||!validTime(now)||!Array.isArray(command.results)||!command.results.length||command.results.length>60)return {error:'Choose an active subject, exam year and marked questions.'};
+ const markings=isRecord(prep.markings)?prep.markings:{};
+ const old=Object.hasOwn(markings,id)?markings[id]:undefined;
+ if(old!==undefined&&(!isRecord(old)||!isRecord(old.results)))return {error:'Saved marking for this paper needs recovery.'};
+ const results:Record<string,unknown>={...(isRecord(old)&&isRecord(old.results)?old.results:{})};
+ let attempts=prep.attempts,mistakes=prep.mistakes,changed=false;
+ for(const entry of command.results){
+  const result=storedResult(entry.result);
+  if(!result)return {error:'A mark breakdown is inconsistent.'};
+  const before=storedResult(results[result.key]);
+  if(before&&before.at===result.at&&before.hash===result.hash)continue;
+  changed=true;results[result.key]=result;
+  const markKey='paper:'+id+'#'+result.key,day=dateKey(new Date(result.at)),score=result.earned/result.max;
+  const topic=(result.topic||subject.name+' paper questions').slice(0,150);
+  const sameDay=(row:unknown)=>isRecord(row)&&row.markKey===markKey&&validTime(row.at)&&dateKey(new Date(row.at))===day;
+  attempts=[...attempts.filter(row=>!sameDay(row)),{subject:subject.key,topic,score,source:'marking',at:result.at,year:command.year,markKey}].slice(-1500);
+  const previous=mistakes.find(row=>isRecord(row)&&row.markKey===markKey&&row.subject===subject.key);
+  const lost=result.points.filter(point=>point.awarded<point.available);
+  if(score<.8&&lost.length){
+   const row={...(isRecord(previous)?withoutSchedule(previous):{}),id:isRecord(previous)?previous.id:crypto.randomUUID(),subject:subject.key,topic,
+    prompt:(label+', '+result.label+(entry.question?': '+text(entry.question).trim():'')).slice(0,1400),
+    answer:('To gain the lost marks:\n'+lost.map(point=>'- '+point.criterion+': '+point.feedback).join('\n')).slice(0,1500),
+    type:result.mistakeType,source:'marking',smartQuestionId:null,maxMarks:Number.isInteger(result.max)?result.max:null,at:result.at,
+    count:isRecord(previous)&&typeof previous.count==='number'?previous.count+(sameDay(previous)?0:1):1,resolved:false,markKey};
+   mistakes=[row,...mistakes.filter(item=>item!==previous)].slice(0,600);
+  }else if(isRecord(previous)&&previous.resolved===false&&!sameDay(previous)&&score>=.8){
+   // A later attempt that now earns the marks counts as a successful retry.
+   mistakes=mistakes.map(item=>item===previous?{...previous,...scheduleFollowUp(previous,true,day),at:result.at}:item);
+  }
+ }
+ if(!changed)return {error:'These results are already saved.'};
+ const papers=Object.entries({...markings,[id]:{label,subject:subject.key,at:now,results}})
+  .sort(([,a],[,b])=>(isRecord(b)&&typeof b.at==='number'?b.at:0)-(isRecord(a)&&typeof a.at==='number'?a.at:0)).slice(0,maxMarkedPapers);
+ return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,attempts,mistakes,markings:Object.fromEntries(papers)}}};
 }
 export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number];mistake?:boolean;smartQuestionId?:string;maxMarks?:number;learningMark?:ExamMarkEvidence};
 export function recordPrepEvidence(snapshot:LegacyStudySnapshot,evidence:PrepEvidence,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
@@ -97,7 +171,7 @@ export function recordPrepEvidence(snapshot:LegacyStudySnapshot,evidence:PrepEvi
   if(matches.length>1)return {error:'Multiple matching saved mistakes need review before recording.'};
   const old=matches[0];
   if(old!==undefined&&(!isRecord(old)||typeof old.id!=='string'||!old.id||typeof old.count!=='number'||!Number.isSafeInteger(old.count)||old.count<1||old.count>=Number.MAX_SAFE_INTEGER||mistakes.filter(row=>isRecord(row)&&row.id===old.id).length!==1))return {error:'The matching saved mistake needs recovery.'};
-  const row={...(isRecord(old)?old:{}),id:isRecord(old)?old.id:crypto.randomUUID(),subject,topic,prompt,answer:answer.slice(0,3000),type,source,smartQuestionId:source==='flashcard'?evidence.smartQuestionId??null:null,maxMarks:learningMark?.max??(typeof evidence.maxMarks==='number'&&Number.isInteger(evidence.maxMarks)&&evidence.maxMarks>0&&evidence.maxMarks<=400?evidence.maxMarks:null),at:now,count:isRecord(old)&&typeof old.count==='number'?old.count+1:1,resolved:false};
+  const row={...(isRecord(old)?withoutSchedule(old):{}),id:isRecord(old)?old.id:crypto.randomUUID(),subject,topic,prompt,answer:answer.slice(0,3000),type,source,smartQuestionId:source==='flashcard'?evidence.smartQuestionId??null:null,maxMarks:learningMark?.max??(typeof evidence.maxMarks==='number'&&Number.isInteger(evidence.maxMarks)&&evidence.maxMarks>0&&evidence.maxMarks<=400?evidence.maxMarks:null),at:now,count:isRecord(old)&&typeof old.count==='number'?old.count+1:1,resolved:false};
   mistakes=[row,...mistakes.filter(item=>item!==old)].slice(0,600);
  }
  return {snapshot:{...snapshot,examPrep:{...prep,year,attempts,mistakes}}};
@@ -113,7 +187,7 @@ export function readExamPrepHistory(snapshot:LegacyStudySnapshot,year:number){
  const estimates=[...pairs.values()].map(row=>({...row,...mastery(matching,row.subject,row.topic,year)})).sort((a,b)=>a.subject.localeCompare(b.subject)||a.topic.localeCompare(b.topic));
  const mistakes=prep.mistakes.flatMap(row=>{
   if(!isRecord(row)||!text(row.id)||!text(row.subject)||!text(row.topic)||!text(row.prompt)||!validTime(row.at)||!types.includes(row.type as typeof types[number])||typeof row.resolved!=='boolean'||typeof row.count!=='number'||!Number.isSafeInteger(row.count)||row.count<1||prep.mistakes.filter(r=>isRecord(r)&&r.id===row.id).length!==1)return [];
-  return [{id:text(row.id),subject:text(row.subject),topic:text(row.topic),prompt:text(row.prompt),answer:text(row.answer),at:row.at,type:text(row.type),count:row.count,resolved:row.resolved}];
+  return [{id:text(row.id),subject:text(row.subject),topic:text(row.topic),prompt:text(row.prompt),answer:text(row.answer),at:row.at,type:text(row.type),count:row.count,resolved:row.resolved,due:followUpDue({due:row.due,at:row.at})}];
  }).sort((a,b)=>b.at-a.at);
  const active=prepSubjects(snapshot);
  const coverage=new Map<string,Map<string,string>>();
@@ -169,7 +243,8 @@ function applyPrepPlan(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepComm
  for(const question of index.questions.values()){if(!question||typeof question.dueAt!=='number'||question.dueAt<=0||question.dueAt>now||!Array.isArray(question.sourceRefs))continue;for(const id of new Set(question.sourceRefs.flatMap(ref=>isRecord(ref)&&typeof ref.deckId==='string'?[ref.deckId]:[])))counts.set(id,(counts.get(id)??0)+1);}
  for(const deck of Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks:[]){if(!isRecord(deck)||typeof deck.id!=='string'||!counts.has(deck.id))continue;candidates.push({id:'deck/'+deck.id,deck:deck.id,label:text(deck.name)||text(deck.topic)||'Flashcards',kind:'Due flashcards',due:counts.get(deck.id)!,minutes:15,href:'/flashcards'});}
  for(const project of Array.isArray(prep.projects)?prep.projects:[]){if(!isRecord(project)||typeof project.id!=='string'||typeof project.deadline!=='string'||typeof project.title!=='string'||!Array.isArray(project.stages)||!(project.deadline.startsWith(String(command.year))||command.year===2027&&project.deadline.startsWith('2026-')))continue;const i=project.stages.findIndex(row=>isRecord(row)&&row.done===false);const stage=project.stages[i];if(i<0||!isRecord(stage)||typeof stage.name!=='string')continue;const day=typeof stage.date==='string'?daysTo(stage.date,today):daysTo(project.deadline,today);candidates.push({id:'project/'+project.id+'/'+i,label:project.title+' · '+stage.name,kind:'Coursework',minutes:25,...(Number.isFinite(day)?{days:Math.max(0,day)}:{}),href:'/tests-and-exams?section=coursework'});}
- const unresolved=history.mistakes.filter(row=>!row.resolved).length;if(unresolved)candidates.push({id:'mistakes',label:'Retry saved mistakes',kind:'Mistake practice',minutes:15,due:unresolved});
+ // Only mistakes whose retry has come round.
+ const unresolved=history.mistakes.filter(row=>!row.resolved&&row.due<=today).length;if(unresolved)candidates.push({id:'mistakes',label:'Retry saved mistakes',kind:'Mistake practice',minutes:15,due:unresolved});
  const unique=[...new Map(candidates.map(row=>[row.id,row])).values()];
  const prior=Object.entries(plans).filter(([date,row])=>date<today&&planRow(row)).sort(([a],[b])=>b.localeCompare(a))[0];
  const carry=new Set<string>();

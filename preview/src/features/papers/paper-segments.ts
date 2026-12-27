@@ -1,0 +1,273 @@
+/** Split an examination paper and its marking scheme into questions from the
+ * PDF text layer, and work out which saved answers belong to which question.
+ * Layouts differ between subjects, so everything here is a best effort that the
+ * student can override by choosing pages by hand. Positions are fractions of a
+ * page measured from the top left. */
+import type {PaperDraft} from './paper-workspace.ts';
+
+export type TextLine={page:number;x:number;y:number;text:string};
+export type Position={page:number;y:number};
+export type Region={start:Position;end:Position};
+export type QuestionBlock=Region&{id:string;number:number;section:string;label:string;max:number|null;text:string};
+export type PaperStructure={questions:QuestionBlock[];
+ /** Section letter to the number of questions a candidate must answer there. */
+ rules:Record<string,number>};
+export type SchemeBlock=Region&{number:number;text:string};
+
+type Item={str?:unknown;transform?:unknown;width?:unknown;height?:unknown};
+type View={width:number;height:number;transform?:number[]};
+
+/** Group PDF.js text items into reading lines. */
+export function linesFromItems(page:number,items:readonly unknown[],view:View):TextLine[]{
+ const t=view.transform??[1,0,0,-1,0,view.height];
+ const parts=items.flatMap(raw=>{
+  const item=raw as Item;
+  if(typeof item.str!=='string'||!item.str.trim()||!Array.isArray(item.transform)||item.transform.length<6)return [];
+  const e=Number(item.transform[4]),f=Number(item.transform[5]);
+  const x=t[0]!*e+t[2]!*f+t[4]!,y=t[1]!*e+t[3]!*f+t[5]!;
+  if(!Number.isFinite(x)||!Number.isFinite(y))return [];
+  return [{str:item.str,x,y,width:Number(item.width)||0,height:Math.abs(Number(item.height))||10}];
+ }).sort((a,b)=>a.y-b.y||a.x-b.x);
+ const rows:(typeof parts)[]=[];
+ for(const part of parts){
+  const row=rows[rows.length-1];
+  if(row&&Math.abs(part.y-row[0]!.y)<=Math.max(3,row[0]!.height*.5))row.push(part);else rows.push([part]);
+ }
+ return rows.map(row=>{
+  row.sort((a,b)=>a.x-b.x);
+  let text='',right=row[0]!.x;
+  for(const part of row){
+   if(text&&part.x-right>part.height*.18&&!/\s$/.test(text))text+=' ';
+   text+=part.str;right=part.x+part.width;
+  }
+  return {page,x:Math.max(0,row[0]!.x/view.width),y:Math.max(0,(row[0]!.y-row[0]!.height)/view.height),text:text.replace(/\s+/g,' ').trim()};
+ }).filter(line=>line.text);
+}
+
+type Candidate={index:number;number:number;x:number};
+type Style='word'|'dot'|'bare';
+function candidates(lines:readonly TextLine[],style:Style):Candidate[]{
+ const found=lines.flatMap((line,index):Candidate[]=>{
+  let match:RegExpExecArray|null=null;
+  // Page numbers and footers are not headings.
+  if(style!=='dot'&&line.y>.89)return [];
+  if(style==='word'){
+   // Scheme headings are often centred; only a bare heading counts there.
+   if(line.x>.25&&!(line.x<=.55&&/^question\s*\d\s?\d?(\s*\(continued\))?$/i.test(line.text)))return [];
+   // PDF text sometimes splits "12" into two runs.
+   const joined=line.text.replace(/^(question\s*)(\d) (\d)(?=$|\s*\(|\s+[A-Z])/i,'$1$2$3');
+   match=/^(?:[Qq]uestion|QUESTION|[Cc]eist|CEIST|Q\.?)\s*(\d{1,2})(?!\d|\.\d)(.*)$/.exec(joined);
+   // A sentence that merely mentions a question is not a heading.
+   if(match&&!/^\s*($|[.:(\-–—]|[A-ZÁÉÍÓÚ\d])/.test(match[2]!))return [];
+  }else if(style==='dot'){
+   if(line.x>.2)return [];
+   match=/^(\d{1,2})\s?\.(?!\d)/.exec(line.text);
+  }else{
+   if(line.x>.12)return [];
+   match=/^(\d{1,2})(?:$|\s+(?=[(A-Z]))/.exec(line.text);
+  }
+  const number=match?Number(match[1]):0;
+  return number>=1&&number<=40?[{index,number,x:line.x}]:[];
+ });
+ if(style==='word'||!found.length)return found;
+ // Numbered lists inside a question are indented further than question numbers.
+ const sorted=found.map(c=>c.x).sort((a,b)=>a-b);
+ const left=sorted.find(x=>found.filter(c=>Math.abs(c.x-x)<=.02).length>=3)??sorted[0]!;
+ return found.filter(c=>c.x<=left+.025);
+}
+
+/** Follow consecutive numbers from one starting point, allowing a heading or
+ * two to be unreadable. */
+function follow(list:readonly Candidate[],start:Candidate):Candidate[]{
+ const chain=[start];
+ let last=start;
+ for(;;){
+  let next:Candidate|undefined;
+  for(let step=1;step<=3&&!next;step++)next=list.find(c=>c.index>last.index&&c.number===last.number+step);
+  if(!next)return chain;
+  chain.push(next);last=next;
+ }
+}
+/** The longest run wins; of equal runs the later one, because instruction
+ * lists and contents pages come first. */
+function bestChain(list:readonly Candidate[],starts:(c:Candidate)=>boolean,score:(chain:Candidate[])=>number=chain=>chain.length):Candidate[]{
+ let best:Candidate[]=[],bestScore=0;
+ for(const start of list.filter(starts)){
+  const chain=follow(list,start),value=score(chain);
+  if(value>=bestScore&&value>0){best=chain;bestScore=value;}
+ }
+ return best;
+}
+
+const sectionPattern=/^(?:section|roinn)\s+([A-E]|[1-9]|IV|III|II|I)(?![A-Za-z0-9])/i;
+const sectionOf=(line:TextLine)=>line.text.length<=90?sectionPattern.exec(line.text)?.[1]?.toUpperCase()??'':'';
+const words:Record<string,number>={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+const before=(a:Position,b:Position)=>a.page<b.page||a.page===b.page&&a.y<b.y;
+const textBetween=(lines:readonly TextLine[],region:Region)=>lines.filter(line=>!before(line,region.start)&&before(line,region.end)).map(line=>line.text).join('\n');
+
+export type PaperPart={word:'paper'|'part';number:1|2};
+/** "Paper Two" or "Part 1" from a catalogue label. */
+export function paperPart(label:string):PaperPart|null{
+ const match=/\b(paper|part)[\s-]*(one|two|1|2)\b/i.exec(label);
+ return match?{word:match[1]!.toLowerCase() as 'paper'|'part',number:/^(one|1)$/i.test(match[2]!)?1:2}:null;
+}
+
+export function segmentPaper(input:readonly TextLine[],pageCount:number):PaperStructure{
+ const lines=[...input].sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
+ const styles=(['word','dot','bare'] as const).map(style=>candidates(lines,style));
+ // Explicit "Question N" headings are trusted when there are at least two.
+ let chain=bestChain(styles[0]!,()=>true);
+ if(chain.length<2){
+  const other=[bestChain(styles[1]!,()=>true),bestChain(styles[2]!,()=>true)].sort((a,b)=>b.length-a.length)[0]!;
+  if(other.length>chain.length)chain=other;
+ }
+ // Some papers restart at 1 in a later section.
+ const pool=styles.find(list=>chain.length&&list.includes(chain[0]!))??[];
+ for(let guard=0;guard<6&&chain.length;guard++){
+  const last=chain[chain.length-1]!;
+  const restart=bestChain(pool.filter(c=>c.index>last.index),c=>c.number===1&&lines.slice(last.index+1,c.index+1).some(line=>!!sectionOf(line)));
+  if(!restart.length)break;
+  chain=[...chain,...restart];
+ }
+ const sectionLines=lines.flatMap((line,index)=>sectionOf(line)?[{index,section:sectionOf(line)}]:[]);
+ const rules:Record<string,number>={},totals:Record<string,number>={};
+ let section='';
+ for(const line of lines){
+  if(sectionOf(line)){section=sectionOf(line);const total=/\((\d{2,3})\s*marks?\)/i.exec(line.text);if(total)totals[section]=Number(total[1]);}
+  const rule=/\banswer\s+(?:any\s+)?(one|two|three|four|five|six|seven|eight|nine|ten|\d)\s+(?:of the\s+)?questions?\b(.*)/i.exec(line.text);
+  // "three questions from Section A and five from Section B" is repeated
+  // under each section heading, where it is unambiguous.
+  if(rule&&section&&!/\bsection\s+[a-e1-9]\b/i.test(rule[2]!))rules[section]=words[rule[1]!.toLowerCase()]??Number(rule[1]);
+ }
+ const end:Position={page:pageCount+1,y:0};
+ const numbers=chain.map(c=>c.number);
+ const questions=chain.map((candidate,order):QuestionBlock=>{
+  const line=lines[candidate.index]!;
+  const own=[...sectionLines].reverse().find(s=>s.index<=candidate.index)?.section??'';
+  const nextQuestion=chain[order+1];
+  const limit=nextQuestion?nextQuestion.index:lines.length;
+  const heading=sectionLines.find(s=>s.index>candidate.index&&s.index<limit&&s.section!==own);
+  const stop=heading?lines[heading.index]!:nextQuestion?lines[nextQuestion.index]!:null;
+  const region={start:{page:line.page,y:Math.max(0,line.y-.008)},end:stop?{page:stop.page,y:Math.max(0,stop.y-.008)}:end};
+  const text=textBetween(lines,region);
+  const printed=/\((\d{1,3})\s*marks?\)/i.exec(text.split('\n').slice(0,3).join(' '));
+  const repeated=numbers.filter(n=>n===candidate.number).length>1;
+  return {...region,id:(repeated&&own?own+'-':'')+candidate.number+(repeated&&!own?'-'+order:''),number:candidate.number,section:own,
+   label:'Question '+candidate.number,max:printed?Number(printed[1]):null,text};
+ });
+ for(const question of questions){
+  const total=totals[question.section],choose=rules[question.section];
+  if(question.max===null&&total&&choose&&Number.isInteger(total/choose))question.max=total/choose;
+ }
+ return {questions,rules};
+}
+
+/** Find each paper question inside its scheme. `numbers` is the paper's
+ * question order, repeated numbers included. `whole` is all of the scheme that
+ * belongs to this paper, for schemes that cannot be divided. */
+export function segmentScheme(input:readonly TextLine[],pageCount:number,numbers:readonly number[],part:PaperPart|null):{blocks:(SchemeBlock|null)[];whole:string}{
+ let lines=[...input].sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
+ let end:Position={page:pageCount+1,y:0};
+ if(part){
+  // Combined schemes print divider pages or headers for each paper.
+  const divider=(line:TextLine)=>{
+   const m=(part.word==='paper'?/^(?:.*[–—-]\s*)?paper\s+(one|two|1|2)$/i:/^part\s+(one|two|1|2)(?:\s*[–—:-].*)?$/i).exec(line.text);
+   return m&&line.y<.89?/^(one|1)$/i.test(m[1]!)?1:2:null;
+  };
+  let from=lines.findIndex(line=>divider(line)===part.number);
+  let to=lines.findIndex((line,i)=>i>from&&divider(line)!==null&&divider(line)!==part.number);
+  if(part.word==='part'){
+   // Some schemes head Part One only; Part Two then starts at Section 1.
+   const one=lines.findIndex(line=>divider(line)===1);
+   const next=one<0?-1:lines.findIndex((line,i)=>i>one&&(divider(line)===2||/^section\s+(1|a)\b/i.test(line.text)));
+   if(one>=0&&next>=0){
+    if(part.number===1){from=one;to=next;}else if(from<0){from=next;to=-1;}
+   }
+  }
+  if(from>=0){
+   if(to>from)end={page:lines[to]!.page,y:lines[to]!.y};
+   lines=lines.slice(from,to>from?to:undefined);
+  }
+ }
+ const whole=lines.map(line=>line.text).join('\n');
+ const word=candidates(lines,'word'),dot=candidates(lines,'dot'),bare=candidates(lines,'bare');
+ const combined=[...word,...dot,...bare].sort((a,b)=>a.index-b.index);
+ const wanted=new Set(numbers),first=numbers[0];
+ const matched=(chain:Candidate[])=>new Set(chain.filter(c=>wanted.has(c.number)).map(c=>c.number)).size;
+ let chain:Candidate[]=[],score=0;
+ for(const list of [word,dot,bare,combined]){
+  const found=bestChain(list,c=>c.number===first,matched),value=matched(found);
+  if(value>score){chain=found;score=value;}
+ }
+ // Sections that restart at 1 continue after the first run.
+ for(let guard=0;guard<6&&chain.length;guard++){
+  if(numbers.filter(n=>n===1).length<=chain.filter(c=>c.number===1).length)break;
+  const last=chain[chain.length-1]!;
+  const restart=bestChain(combined.filter(c=>c.index>last.index),c=>c.number===1,matched);
+  if(!restart.length)break;
+  chain=[...chain,...restart];
+ }
+ const used=new Set<Candidate>();
+ const blocks=numbers.map(number=>{
+  const candidate=chain.find(c=>c.number===number&&!used.has(c));
+  if(!candidate)return null;
+  used.add(candidate);
+  const line=lines[candidate.index]!,next=chain[chain.indexOf(candidate)+1];
+  const region={start:{page:line.page,y:Math.max(0,line.y-.008)},end:next?{page:lines[next.index]!.page,y:Math.max(0,lines[next.index]!.y-.008)}:end};
+  return {...region,number,text:textBetween(lines,region)};
+ });
+ return {blocks,whole};
+}
+
+/** Page slices covered by a region, skipping slivers. */
+export function regionSlices(region:Region,pageCount:number){
+ const slices:{page:number;top:number;bottom:number}[]=[];
+ for(let page=Math.max(1,region.start.page);page<=Math.min(pageCount,region.end.page);page++){
+  const top=page===region.start.page?region.start.y:0,bottom=page===region.end.page?region.end.y:1;
+  if(bottom-top>.06)slices.push({page,top,bottom});
+ }
+ return slices;
+}
+
+export type AnswerSet={boxes:{page:string;x:number;y:number;value:string|boolean}[];strokes:{id:string;page:string;color:string;width:number;points:[number,number][]}[];
+ /** Writing that could not be tied to any question. */
+ unassigned:number};
+const num=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?v:0;
+
+/** Divide a saved draft between question regions. Added pages belong to the
+ * question at the foot of the page before them, unless their text names one. */
+export function assignAnswers(draft:PaperDraft,regions:readonly (Region&{number:number})[]):{byQuestion:AnswerSet[];unassigned:number}{
+ const byQuestion=regions.map(():AnswerSet=>({boxes:[],strokes:[],unassigned:0}));
+ let unassigned=0;
+ const at=(position:Position)=>regions.findIndex(r=>!before(position,{page:r.start.page,y:r.start.y})&&before(position,r.end));
+ const previous=new Map<string,number>();let last=0;
+ for(const id of draft.data.pageOrder){if(id.startsWith('pdf-'))last=Number(id.slice(4));else previous.set(id,last);}
+ function place(pageId:string,y:number,text:string):number{
+  if(pageId.startsWith('pdf-'))return at({page:Number(pageId.slice(4)),y:y/100+.012});
+  const named=/^\s*(?:q(?:uestion)?\.?\s*)(\d{1,2})\b/i.exec(text);
+  if(named){const index=regions.findIndex(r=>r.number===Number(named[1]));if(index>=0)return index;}
+  const page=previous.get(pageId);
+  return page?at({page,y:.985}):-1;
+ }
+ // A heading typed on an added page claims the other writing on that page.
+ const claimed=new Map<string,number>();
+ for(const box of draft.data.boxes){
+  if(typeof box.page!=='string'||box.page.startsWith('pdf-')||typeof box.value!=='string'||!/^\s*q/i.test(box.value))continue;
+  const index=place(box.page,0,box.value);if(index>=0&&!claimed.has(box.page))claimed.set(box.page,index);
+ }
+ for(const box of draft.data.boxes){
+  if(typeof box.page!=='string'||!(box.value===true||typeof box.value==='string'&&box.value.trim()))continue;
+  const value=box.value as string|true;
+  const index=claimed.get(box.page)??place(box.page,num(box.y),typeof value==='string'?value:'');
+  if(index<0)unassigned++;else byQuestion[index]!.boxes.push({page:box.page,x:num(box.x),y:num(box.y),value});
+ }
+ for(const raw of draft.data.strokes){
+  const stroke=raw as {id?:unknown;page?:unknown;color?:unknown;width?:unknown;points?:unknown};
+  if(!stroke||typeof stroke.page!=='string'||!Array.isArray(stroke.points)||!stroke.points.length)continue;
+  const points=stroke.points.filter((p):p is [number,number]=>Array.isArray(p)&&typeof p[0]==='number'&&typeof p[1]==='number'&&Number.isFinite(p[0])&&Number.isFinite(p[1]));
+  if(!points.length)continue;
+  const index=claimed.get(stroke.page)??place(stroke.page,points.reduce((sum,p)=>sum+p[1],0)/points.length,'');
+  if(index<0)unassigned++;else byQuestion[index]!.strokes.push({id:String(stroke.id??''),page:stroke.page,color:String(stroke.color??'#20202b'),width:num(stroke.width)||2,points});
+ }
+ return {byQuestion,unassigned};
+}

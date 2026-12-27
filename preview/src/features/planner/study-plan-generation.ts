@@ -5,6 +5,8 @@ import {addDays,readDate,weekday} from './planner-model.ts';
 import {readSavedStudyPlans} from './saved-study-plans.ts';
 import {readReviewSummary} from '../flashcards/review-summary.ts';
 import {studyActivityCandidates,chooseStudyActivity,type StudyActivity} from '../learning/study-activities.ts';
+import {studyToday} from '../exam-prep/study-signals.ts';
+import {topicKey} from '../exam-prep/prep-model.ts';
 
 type Row=Readonly<Record<string,unknown>>;
 export type PlanningMode='topics'|'subject'|'custom'|'none';
@@ -103,6 +105,15 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
    add({subjectId:str(task.subjectId),label:(task.type==='test'?'Prep: ':task.type==='homework'?'Homework: ':'Project: ')+task.title,minutes:Math.max(15,Math.round(bounded(task.minutes||45,1,1440))),kind:task.type==='homework'?'homework':'project',taskId:task.id,score:(task.type==='test'?6:4)+Math.max(0,5-dayGap(date,d))*2+(task.important===true?2:0)});
   }
   const withTopics=new Set<string>();
+  // Marked answers change the plan: retries fall due on their date and weak
+  // topics come back even when they were ticked as done.
+  const weak=new Map<string,number>();
+  for(const item of data.studySignals?.topics??[])if(item.status==='needs-work')weak.set(JSON.stringify([item.subjectId,topicKey(item.topic)]),item.score!);
+  for(const item of data.studySignals?studyToday(data.studySignals,date):[]){
+   if(item.kind==='follow-up')add({subjectId:item.subjectId,label:item.title,minutes:20,kind:'review',score:9+Math.min(3,(item.priority-100)/10),learningActivityId:item.id});
+   // A weak class topic is raised in its own place below.
+   else if(item.kind==='weak'&&!(mode==='topics'&&distinctRecords(snapshot.classTopics).some(t=>t.subjectId===item.subjectId&&['learning','done'].includes(str(t.status))&&item.title==='Practise: '+str(t.label))))add({subjectId:item.subjectId,label:item.title,minutes:30,kind:'balance',score:7,learningActivityId:item.id});
+  }
   if(mode==='topics'){
    for(const topic of distinctRecords(snapshot.topics)){
     const d=readDate(topic.nextReview),subject=byId.get(str(topic.subjectId));
@@ -115,7 +126,10 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
     withTopics.add(subject.id);
     const exam=examUrgency(snapshot,subject.id,date);
     let score=6,label=str(topic.label)+' (currently learning)';
-    if(topic.status==='done'){
+    const marked=weak.get(JSON.stringify([subject.id,topicKey(topic.label)]));
+    if(marked!==undefined){
+     score=8.5;label='Review: '+topic.label+' (recent marked work '+marked+'%)';
+    }else if(topic.status==='done'){
      if(!due(topic,date,exam.score))continue;
      score=topic.rating==='bad'?8:topic.rating==='good'?2:4.5;
      label=topic.rating==='bad'?'Review: '+topic.label+' (needs work)':topic.rating==='good'?'Quick review: '+topic.label:'Review: '+topic.label;

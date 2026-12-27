@@ -12,6 +12,8 @@ import type { PaperAnswerService } from '../../data/paper-answer-service';
 import { QuestionFinder } from './QuestionFinder';
 import {NativeSchemeViewer} from './NativeSchemeViewer';
 import { PaperAnswers } from './PaperAnswers';
+import {PaperMarking} from './PaperMarking';
+import type {PaperDraft} from './paper-workspace';
 import {ExamGenerator} from './ExamGenerator';
 import {subjectExamTemplates,unavailableExamReason} from './exam-generator';
 import type {AiPaperCloud} from './generated-exam-cloud.ts';
@@ -152,6 +154,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   setRecents(next);
   try{localStorage.setItem(recentKey,JSON.stringify(next));setRecentsMessage('Original recent papers restored. The original list is unchanged.');}catch{setRecentsMessage('Original recent papers restored for this visit only. Browser storage is unavailable.');}
  }
+ const [draft,setDraft]=useState<PaperDraft|null>(null);
  const canLeave=()=>!dirty||window.confirm('Leave this paper? Unexported answers will be lost.');
  const open=(doc:PaperDocument,pageNumber?:number)=>{
   if(paper?.id===doc.id){setPdfPage(pageNumber);return;}
@@ -160,7 +163,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   const next=touchRecent(recents,doc,allDocs,Date.now());
   setRecents(next);
   try{localStorage.setItem(recentKey,JSON.stringify(next));}catch{/* In-memory recents still work. */}
-  setPaper(doc);setScheme(null);setPdfFailed(false);setDirty(false);
+  setPaper(doc);setDraft(null);setScheme(null);setPdfFailed(false);setDirty(false);
  };
  // A link from Listening practice opens that paper once the archive has loaded.
  const followedLink=useRef(false);
@@ -177,14 +180,14 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const browseName=subjects.find(([id])=>id===subject)?.[1];
  const levelName=cycle==='lc'?'Leaving Certificate':'Junior Cycle';
  const displayName=(subject&&browseName?browseName:levelName)+' — Past Papers';
- const closeViewer=()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}};
+ const closeViewer=()=>{if(canLeave()){setPaper(null);setDraft(null);setScheme(null);setDirty(false);}};
  const subjectsShown=subjects.filter(([,label])=>label.toLocaleLowerCase().includes(subjectSearch.trim().toLocaleLowerCase()));
  const paperOptions=paper&&!paper.generated?<><SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...matches.map(match=>({id:match.document.id,label:match.document.label+' · '+match.document.language+' · '+(match.explicit?'archive-linked':match.part==='same-component'?'matching component':match.part==='unnumbered'?'unnumbered scheme':'component unconfirmed')+' · '+match.document.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?(matches[0]?.sameLanguage?'Matches prefer the same language and paper component.':'Only other language editions are available. ' )+' Check the printed paper number, component and SEC code before marking. An unnumbered scheme may cover multiple papers.':'No compatible scheme is identified. Browse marking schemes separately or open the SEC archive.'}</p>{parity&&paper&&<div className="row"><a href={documentUrl(paper)+(pdfPage?'#page='+pdfPage:'')} target="_blank" rel="noopener noreferrer">Open original PDF in a new tab</a><Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button></div>}</>:null;
  function savedAi(row:SavedAiPaper,synced:boolean,warnings:readonly string[]){
   setAiPapers(previous=>[row,...previous.filter(p=>p.id!==row.id)]);
   setAiMessage('New AI paper saved to '+row.paper.subjectName+(synced?' and synced to your account.':'. Browser copy retained; account sync will retry when you reopen Past Papers.')+(warnings.length?' '+(warnings.length===1?'1 item needs':warnings.length+' items need')+' checking: see the end of the marking scheme.':''));
   if(!canLeave())return;
-  setSubject(row.paper.subjectId);setPdfPage(undefined);setPaper(row.paper);setScheme(null);setPdfFailed(false);setDirty(false);
+  setSubject(row.paper.subjectId);setPdfPage(undefined);setDraft(null);setPaper(row.paper);setScheme(null);setPdfFailed(false);setDirty(false);
  }
  const generationPanel=subject&&(generatorTemplate?<><div className="sl-stack">{eligibleFormats.length>1&&<SelectField label="AI paper format" options={eligibleFormats.map(d=>({id:d.id,label:d.label+' · '+d.language+' · '+d.year+' reference'}))} value={generatorTemplate.id} onChange={setGenerationFormat}/>}<ExamGenerator key={aiScope+':'+generatorTemplate.id} paper={generatorTemplate} docs={docs} folder={folder} request={markingRequest} scope={aiScope} cloud={aiPaperCloud} onSaved={savedAi}/></div></>:<p className="sl-help">{unavailableExamReason(docs,subject,level)}</p>);
  const aiList=(subjectId:string)=><section className="sl-stack" aria-label="AI papers"><h3>AI papers</h3>{aiMessage&&<p role="status">{aiMessage}</p>}{aiPapers.filter(row=>!subjectId||row.paper.subjectId===subjectId).map(row=><div key={row.id} className="exam-paper-row"><span>{row.paper.subjectName} · {row.paper.label}</span><div className="row"><Button variant="outline" onClick={()=>open(row.scheme)}>Marking scheme</Button><Button onClick={()=>open(row.paper)}>Open AI paper</Button></div></div>)}{!aiPapers.some(row=>!subjectId||row.paper.subjectId===subjectId)&&<p className="sl-help">No AI papers saved yet. Create a new practice paper above.</p>}</section>;
@@ -243,12 +246,13 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
     {parity?<><NativeButton unstyled type="button" className="subject-page-back" onClick={closeViewer}>← Back to Past Papers</NativeButton><header className="page-header"><div><h1>{heading}</h1><p className="muted">{paper.cycle.toUpperCase()} · {paper.year}</p></div>{paperActions}</header></>:<div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={closeViewer}>Close document viewer</Button></div>}{!parity&&paperActions}{paper.generated&&aiMessage&&<p role="status">{aiMessage}</p>}
 
     <ListeningPanel paper={paper}>
-    {parity&&paper.kind==='paper'?<>{pdfFailed&&!paper.generated&&folderControl}<div className={'parity-paper-viewers'+(scheme?' parity-paper-viewers-split':'')}><div className="parity-paper-editor"><PaperAnswers key={(account?'account:':'guest:')+paper.id} document={paper} localFile={fileFor(paper)} onPdfFailed={setPdfFailed} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead&&!paper.generated?{legacyDeviceRead}:{})}/></div>{scheme&&<aside className="parity-paper-scheme"><NativeSchemeViewer document={scheme} title="Selected marking scheme" localFile={fileFor(scheme)}/></aside>}</div></>:parity?<NativeSchemeViewer document={paper} title="Marking scheme" localFile={fileFor(paper)}/>:<>
+    {parity&&paper.kind==='paper'?<>{pdfFailed&&!paper.generated&&folderControl}<div className={'parity-paper-viewers'+(scheme?' parity-paper-viewers-split':'')}><div className="parity-paper-editor"><PaperAnswers key={(account?'account:':'guest:')+paper.id} onDraft={setDraft} document={paper} localFile={fileFor(paper)} onPdfFailed={setPdfFailed} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead&&!paper.generated?{legacyDeviceRead}:{})}/></div>{scheme&&<aside className="parity-paper-scheme"><NativeSchemeViewer document={scheme} title="Selected marking scheme" localFile={fileFor(scheme)}/></aside>}</div></>:parity?<NativeSchemeViewer document={paper} title="Marking scheme" localFile={fileFor(paper)}/>:<>
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} localFile={fileFor(paper)} title={paper.kind==='paper'?'Exam paper':'Marking scheme'} {...(pdfPage?{page:pdfPage}:{})}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme" localFile={fileFor(scheme)}/>}</div>
     {paper.kind==='paper'&&!paper.generated&&<Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button>}
-    {paper.kind==='paper'&&<PaperAnswers key={(account?'account:':'guest:')+paper.id} document={paper} localFile={fileFor(paper)} onPdfFailed={setPdfFailed} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead&&!paper.generated?{legacyDeviceRead}:{})}/>}
+    {paper.kind==='paper'&&<PaperAnswers key={(account?'account:':'guest:')+paper.id} onDraft={setDraft} document={paper} localFile={fileFor(paper)} onPdfFailed={setPdfFailed} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead&&!paper.generated?{legacyDeviceRead}:{})}/>}
     </>}
     </ListeningPanel>
+    {paper.kind==='paper'&&<PaperMarking key={recentScope+':'+paper.id} paper={paper} schemes={candidates} suggested={scheme??suggestion} draft={draft} fileFor={fileFor} scope={(liveRelease?'live:':'preview:')+recentScope} request={markingRequest} snapshot={snapshot} save={savePracticeResult} onPendingChange={reportMarking}/>}
    </section>}
   </>}
   {paper?.generated?<p className="sl-help">{account?'Save answers to your verified account after checking the saved version. ':''}This is an AI practice paper, not a State Examinations Commission document. Check its questions and marking scheme before relying on them.</p>:(!parity||paper)&&<><p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Use the official marking scheme to calculate and record your grade.':parity?'Guest answers are saved in this browser only. Sign in to synchronise account work and record results.':'Sign in to synchronise answers and record manually marked results. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a></>}

@@ -4,6 +4,7 @@ import {readActivityTiming,readActivityRecency} from '../learning/activity-histo
 import {readRecallPilot} from '../learning/recall-pilot.ts';
 import {readStudyMaterials} from '../learning/study-materials.ts';
 import {readSavedPractice} from '../learning/saved-practice.ts';
+import {readStudySignals} from '../exam-prep/study-signals.ts';
 import {readAssessmentScopes} from '../learning/assessment-scope.ts';
 import {readClassCoverage} from '../learning/class-coverage.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
@@ -123,7 +124,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
     schoolPeriods:readSchoolPeriods(snapshot),
     schoolPresets:readSchoolPresets(snapshot),
     schoolSync:schoolSyncPreview(snapshot),
-    learningCoverage:readClassCoverage(snapshot),assessmentScopes:readAssessmentScopes(snapshot.settings),savedPractice:readSavedPractice(snapshot),studyMaterials:readStudyMaterials(snapshot),recallPilotEnabled:readRecallPilot(snapshot.settings)?.enabled===true,timelinePilotEnabled:readRecallPilot(snapshot.settings)?.timelineEnabled===true,typedPilotEnabled:readRecallPilot(snapshot.settings)?.typedEnabled===true,activityTiming:readActivityTiming(snapshot),activityRecency:readActivityRecency(snapshot),sessionReviewAnswers:readSessionReviewAnswers(snapshot),
+    learningCoverage:readClassCoverage(snapshot),assessmentScopes:readAssessmentScopes(snapshot.settings),savedPractice:readSavedPractice(snapshot),studySignals:readStudySignals(snapshot),studyMaterials:readStudyMaterials(snapshot),recallPilotEnabled:readRecallPilot(snapshot.settings)?.enabled===true,timelinePilotEnabled:readRecallPilot(snapshot.settings)?.timelineEnabled===true,typedPilotEnabled:readRecallPilot(snapshot.settings)?.typedEnabled===true,activityTiming:readActivityTiming(snapshot),activityRecency:readActivityRecency(snapshot),sessionReviewAnswers:readSessionReviewAnswers(snapshot),
     reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const id=string(t.subjectId);return activeSubjectIds.has(id)&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:id,label:t.label}]:[];}),
     studyDays: readSavedStudyPlans(snapshot.studyPlans), planningMode:readPlanningMode(snapshot.settings),
     subjects: [...subjects].map(([id, name]) => ({ id, name })), subjectProfiles:subjectRows.filter(s=>subjects.has(s.id)).map(readSubjectProfile), tasks, holidays,

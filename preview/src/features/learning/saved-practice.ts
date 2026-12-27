@@ -10,7 +10,7 @@ export function preferredAnswerMode(prompt:string,subject='',type=''):AnswerMode
  return /\b(maths|mathematics|applied maths|applied mathematics)\b/.test(s)?'paper':'online';
 }
 function timelineCorrection(answer:string){try{const rows:unknown=JSON.parse(answer);return Array.isArray(rows)&&rows.every(x=>typeof x==='string')?rows.join(' → '):answer;}catch{return answer;}}
-export type SavedPracticeItem={id:string;subjectId:string;prompt:string;correction:string;topic:string;priorCount:number;answerMode?:AnswerMode;smartQuestionId?:string;smartDeckId?:string;maxMarks?:number};
+export type SavedPracticeItem={id:string;subjectId:string;prompt:string;correction:string;topic:string;priorCount:number;answerMode?:AnswerMode;smartQuestionId?:string;smartDeckId?:string;maxMarks?:number;due?:string};
 export type MistakeCategory='not-attempted'|'incorrect'|'forgotten'|'slip'|'unknown';
 export type Assistance='none'|'cue'|'structural'|'worked-step'|'revealed';
 const assistanceOrder:readonly Assistance[]=['none','cue','structural','worked-step','revealed'];
@@ -40,7 +40,7 @@ export function readSavedPractice(snapshot:LegacyStudySnapshot):SavedPracticeIte
   const match=smart.length===1?smart[0]:undefined;
   if(!match&&!row.answer.trim())continue;
   const mode=preferredAnswerMode(row.prompt,typeof subject.name==='string'?subject.name:'',match&&typeof match.q.type==='string'?match.q.type:typeof row.type==='string'?row.type:'');
-  items.push({id:row.id,subjectId:subject.id,prompt:row.prompt,correction:row.answer,topic:row.topic,priorCount:row.count,answerMode:mode,...(match?{smartQuestionId:String(match.q.id),smartDeckId:match.deckId}:{}),...(typeof row.maxMarks==='number'&&Number.isInteger(row.maxMarks)&&row.maxMarks>0&&row.maxMarks<=400?{maxMarks:row.maxMarks}:{})});
+  items.push({id:row.id,...(typeof row.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row.due)?{due:row.due}:{}),subjectId:subject.id,prompt:row.prompt,correction:row.answer,topic:row.topic,priorCount:row.count,answerMode:mode,...(match?{smartQuestionId:String(match.q.id),smartDeckId:match.deckId}:{}),...(typeof row.maxMarks==='number'&&Number.isInteger(row.maxMarks)&&row.maxMarks>0&&row.maxMarks<=400?{maxMarks:row.maxMarks}:{})});
  }
  return items;
 }

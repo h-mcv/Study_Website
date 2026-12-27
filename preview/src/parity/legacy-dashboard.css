@@ -34,3 +34,10 @@
 .parity-surface .parity-dialog .dashboard-reminder-form label { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 650; }
 .parity-surface .parity-dialog .dashboard-reminder-form input[type=checkbox] { width: auto; margin: 0; }
 .parity-surface .dashboard-class-task-list { display: grid; gap: 8px; }
+
+.parity-dashboard .study-today{margin-bottom:16px}
+.parity-dashboard .study-today h2{margin:0}
+.study-today-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.study-today-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.study-today-list li>div{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.study-today-list p{margin:2px 0 0}

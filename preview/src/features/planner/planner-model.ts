@@ -37,6 +37,7 @@ export type PlannerData = {
   learningCoverage?:ClassCoverage|null;
   assessmentScopes?:import('../learning/assessment-scope.ts').AssessmentScope[]|null;
   savedPractice?:SavedPracticeItem[];
+  studySignals?:import('../exam-prep/study-signals.ts').StudySignals;
   studyMaterials?:StudyMaterials|null;
   recallPilotEnabled?:boolean;
   timelinePilotEnabled?:boolean;

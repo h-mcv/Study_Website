@@ -2,6 +2,7 @@ import type {PlannerData} from '../planner/planner-model.ts';
 import {classifySubject} from '../../data/subject-profile.ts';
 import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
+import {studyToday} from '../exam-prep/study-signals.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
 import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {materialQuestionEligible,materialSectionKey,materialAttemptCapacity} from './study-materials.ts';
@@ -134,7 +135,16 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   // Without an explicit reviewed question-to-section binding, never auto-select
   // an old question for a chapter-tracked subject.
   if(coverage===null||tracked.has(item.subjectId)||context.allowUntrackedDecks===false)continue;
+  // A spaced follow-up waits for its date.
+  if(item.due&&item.due>context.date)continue;
   add({id:'practice:'+item.id,kind:'saved-practice',subjectId:item.subjectId,title:'Reattempt a saved question',minutes:15,minimum:10,priority:66+Math.min(10,item.priorCount),essential:false,reason:'Selected from your saved practice history',instructions:'Try independently before revealing the previous correction. Skip if it contains material you have not covered.',practiceId:item.id});
+ }
+ // Marked answers: due follow-ups and weak topics change what comes next.
+ const retried=new Set(candidates.flatMap(a=>a.practiceId?[a.practiceId]:[]));
+ for(const item of data.studySignals?studyToday(data.studySignals,context.date):[]){
+  if(item.kind!=='follow-up'&&item.kind!=='weak'||retried.has(item.id.replace(/^follow-up:/,'')))continue;
+  const followUp=item.kind==='follow-up';
+  add({id:item.id,kind:'topic-review',subjectId:item.subjectId,title:item.title,minutes:followUp?15:25,minimum:10,priority:followUp?68:62,essential:false,reason:item.reasons.join(' · '),instructions:followUp?'Answer the question again without looking at your earlier attempt, then check it against the marking scheme. Record how it went under Study, Mistakes.':'Attempt a past exam question on this topic, then mark it to see whether the gap has closed.'});
  }
  const materialRecency=new Map((data.activityRecency??[]).filter(r=>r.kind==='material-question').map(r=>[JSON.stringify([r.id,r.subjectId]),r.materialCheck]));
  const materials=data.studyMaterials?.materials??[],attempts=data.studyMaterials?.attempts??[];
