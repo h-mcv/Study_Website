@@ -10,8 +10,8 @@ import {readPaperMarks,storedResult} from '../exam-prep/paper-marks.ts';
 import {topics as suggestedTopics} from '../exam-prep/reference-content.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
 import {openRenderedPdf,type RenderedPdf} from './pdf-renderer';
-import {assignAnswers,paperPart,segmentPaper,segmentScheme,type PaperStructure,type Region,type TextLine} from './paper-segments.ts';
-import {answerHash,hasAnswer,overallResult,requestHelp,runMarking,stopMessages,type MarkContext,type MarkUnit,type QuestionHelp,type QuestionResult} from './paper-marking.ts';
+import {assignAnswers,paperPart,segmentPaper,segmentScheme,schemeMismatch,type PaperStructure,type Region,type TextLine} from './paper-segments.ts';
+import {answerHash,hasAnswer,overallResult,requestHelp,runMarking,schemeBlock,stopMessages,subjectBlock,type MarkContext,type MarkUnit,type QuestionHelp,type QuestionResult} from './paper-marking.ts';
 import {createUnitImages,readPdfLines} from './paper-marking-render';
 import type {PaperDraft} from './paper-workspace.ts';
 import type {createStudyAiJson} from '../../data/study-ai-json.ts';
@@ -37,7 +37,7 @@ function readKept(key:string):Kept{
 /** Divide the loaded scheme between the paper's questions. */
 function schemeFor(structure:PaperStructure,lines:readonly TextLine[],pages:number,label:string){
  const part=paperPart(label);
- const {blocks,whole}=segmentScheme(lines,pages,structure.questions.map(q=>q.number),part);
+ const {blocks,whole}=segmentScheme(lines,pages,structure.questions,part);
  // A short scheme that cannot be divided is sent whole with each question.
  const sendWhole=blocks.some(b=>!b)&&whole.length<=wholeSchemeLimit;
  return blocks.map(block=>sendWhole?{text:whole,region:null}:{text:block?.text??'',region:block?{start:block.start,end:block.end}:null});
@@ -69,7 +69,8 @@ export function PaperMarking({paper,schemes,suggested,draft,fileFor,scope,reques
  const [wanted,setWanted]=useState(false);
  const [source,setSource]=useState<Source|null>(null),[loading,setLoading]=useState(''),[loadError,setLoadError]=useState('');
  const answered=!!draft&&(draft.data.strokes.length>0||draft.data.boxes.some(b=>b.value===true||typeof b.value==='string'&&b.value.trim()));
- const start=!!request&&!!scheme&&(wanted||answered||Object.keys(results).length>0);
+ const refused=subjectBlock(paper.subjectId);
+ const start=!refused&&!!request&&!!scheme&&(wanted||answered||Object.keys(results).length>0);
  const paperFile=fileFor(paper),schemeFile=scheme?fileFor(scheme):undefined;
  useEffect(()=>{
   if(!start||!scheme)return;
@@ -80,6 +81,8 @@ export function PaperMarking({paper,schemes,suggested,draft,fileFor,scope,reques
     const paperPdf=await openRenderedPdf(paper,controller.signal,paperFile);open.push(paperPdf);
     const schemePdf=await openRenderedPdf(scheme,controller.signal,schemeFile);open.push(schemePdf);
     const paperLines=await readPdfLines(paperPdf,controller.signal),schemeLines=await readPdfLines(schemePdf,controller.signal);
+    const wrong=schemeMismatch(schemeLines,paper);
+    if(wrong)throw new Error('This file does not look like the scheme for this paper: '+wrong+'. Nothing was marked.');
     const structure=segmentPaper(paperLines,paperPdf.numPages);
     if(active)setSource({scheme:scheme.id,paperPdf,schemePdf,paperLines,schemeLines,structure,schemeText:schemeFor(structure,schemeLines,schemePdf.numPages,paper.label)});
    }catch(error){
@@ -184,10 +187,13 @@ export function PaperMarking({paper,schemes,suggested,draft,fileFor,scope,reques
  }
 
  if(!schemes.length&&!suggested)return <section className="sl-ui sl-card sl-stack paper-marking" aria-label="Marking"><h3>Marking</h3><p>No marking scheme for this paper is in the archive, so it cannot be marked here.</p></section>;
+ if(refused)return <section className="sl-ui sl-card sl-stack paper-marking" aria-label="Marking"><h3>Marking</h3><p>{refused}</p></section>;
  if(!request)return <section className="sl-ui sl-card sl-stack paper-marking" aria-label="Marking"><h3>Marking</h3><p>Sign in to have your answers marked against the marking scheme.</p></section>;
 
  const changed=(unit:MarkUnit)=>!results[unit.key]||results[unit.key]!.hash!==answerHash(unit);
- const pending=units.filter(u=>hasAnswer(u)&&changed(u));
+ const markable=(u:MarkUnit)=>hasAnswer(u)&&!schemeBlock(u.scheme);
+ const pending=units.filter(u=>markable(u)&&changed(u));
+ const unmarkable=units.filter(u=>schemeBlock(u.scheme)).length;
  const sections=[...new Set(units.map(u=>u.section))];
  const overall=overallResult(units.map(u=>({key:u.key,section:u.section,max:u.max})),source?.structure.rules??{},
   Object.fromEntries(Object.entries(results).filter(([key])=>units.some(u=>u.key===key))));
@@ -205,30 +211,32 @@ export function PaperMarking({paper,schemes,suggested,draft,fileFor,scope,reques
    {overall.marked>0&&<div className="paper-marking-total" role="group" aria-label="Estimated result">
     <strong>Estimate: {overall.earned} of {overall.outOf} marks ({percent(overall.earned,overall.outOf)}%)</strong>
     <span>{overall.marked} question{overall.marked===1?'':'s'} marked · {Math.round((overall.outOf-overall.earned)*1000)/1000} marks lost</span>
-    {overall.paper&&<span>Whole paper, counting your best answers in each section: {overall.paper.earned} of {overall.paper.total} ({percent(overall.paper.earned,overall.paper.total)}%)</span>}
+    {overall.paper&&<span>If handed in as it is, counting your best answers in each section: {overall.paper.earned} of {overall.paper.total} ({percent(overall.paper.earned,overall.paper.total)}%)</span>}
    </div>}
    {!units.length&&<p>The questions on this paper could not be found automatically. Choose the pages for a question below.</p>}
    {units.length>0&&<div className="row">
-    <Button disabled={busy||!pending.length} onClick={()=>void mark(pending)}>{pending.length?'Mark whole paper ('+pending.length+' to mark)':units.some(hasAnswer)?'Everything answered is marked':'No answers to mark yet'}</Button>
+    <Button disabled={busy||!pending.length} onClick={()=>void mark(pending)}>{pending.length?'Mark whole paper ('+pending.length+' to mark)':units.some(markable)?'Everything answered is marked':'No answers to mark yet'}</Button>
     {busy&&<Button variant="outline" onClick={()=>abort.current?.abort()}>Stop</Button>}
    </div>}
+   {units.length>0&&unmarkable===units.length&&<p role="alert">This marking scheme cannot be divided question by question, so these answers cannot be marked automatically. Check them against the scheme, or choose the pages for a question below.</p>}
    {running&&<div role="status"><p>{running.text}</p><progress className="sl-progress" aria-label="Marking progress" value={running.done} max={running.total}/></div>}
    {message&&<p role="status">{message}</p>}
    {unassigned>0&&<p role="status">{unassigned} piece{unassigned===1?' of writing is':'s of writing are'} not next to a question and will not be marked. On an added page, start with the question number, for example “Q3”.</p>}
-   {sections.map(section=>{const own=units.filter(u=>u.section===section),todo=own.filter(u=>hasAnswer(u)&&changed(u));return <div key={section} className="sl-stack">
+   {sections.map(section=>{const own=units.filter(u=>u.section===section),todo=own.filter(u=>markable(u)&&changed(u));return <div key={section} className="sl-stack">
     {section&&<div className="paper-marking-section"><h4>Section {section}{source.structure.rules[section]?' · answer '+source.structure.rules[section]:''}</h4><Button variant="outline" disabled={busy||!todo.length} onClick={()=>void mark(todo)}>Mark section {section} ({todo.length})</Button></div>}
     <ul className="paper-marking-list">{own.map(unit=>{
-     const result=results[unit.key],entry=help[unit.key];
+     const result=results[unit.key],entry=help[unit.key],blocked=schemeBlock(unit.scheme);
      return <li key={unit.key} className="paper-marking-question" aria-label={unit.label}>
       <div className="paper-marking-head">
        <div><strong>{unit.label}</strong>{unit.max?<span className="muted"> · {unit.max} marks</span>:null}
-        <p className="paper-marking-state">{result?result.earned+' of '+result.max+' · '+Math.round((result.max-result.earned)*1000)/1000+' lost'+(source&&hasAnswer(unit)&&result.hash!==answerHash(unit)?' · your answer has changed':''):hasAnswer(unit)?'Answered, not marked':'No answer yet'}</p></div>
+        <p className="paper-marking-state">{result?result.earned+' of '+result.max+' · '+Math.round((result.max-result.earned)*1000)/1000+' lost'+(source&&hasAnswer(unit)&&result.hash!==answerHash(unit)?' · your answer has changed':''):blocked?'Cannot be marked here':hasAnswer(unit)?'Answered, not marked':'No answer yet'}</p></div>
        <div className="row">
-        <Button variant="outline" disabled={busy||!hasAnswer(unit)} aria-label={(result?'Mark again ':'Mark ')+unit.label} onClick={()=>void mark([unit])}>{result?'Mark again':'Mark'}</Button>
-        <Button variant="ghost" disabled={busy||typeof entry==='string'&&entry.startsWith('Reading')} aria-label={'Help with '+unit.label} onClick={()=>void askHelp(unit)}>Help</Button>
+        <Button variant="outline" disabled={busy||!hasAnswer(unit)||!!blocked} aria-label={(result?'Mark again ':'Mark ')+unit.label} onClick={()=>void mark([unit])}>{result?'Mark again':'Mark'}</Button>
+        <Button variant="ghost" disabled={busy||!!blocked||typeof entry==='string'&&entry.startsWith('Reading')} aria-label={'Help with '+unit.label} onClick={()=>void askHelp(unit)}>Help</Button>
        </div>
       </div>
       {snippets[unit.key]&&<p className="paper-marking-snippet">{snippets[unit.key]}</p>}
+      {blocked&&unmarkable<units.length&&<p className="sl-help">{blocked}</p>}
       {failures[unit.key]&&<p role="alert">{failures[unit.key]}</p>}
       {typeof entry==='string'&&<p role="status">{entry}</p>}
       {entry&&typeof entry!=='string'&&<div className="paper-marking-help" role="group" aria-label={'Help for '+unit.label}>

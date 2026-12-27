@@ -15,6 +15,9 @@ export type PaperStructure={questions:QuestionBlock[];
 export type SchemeBlock=Region&{number:number;text:string};
 
 type Item={str?:unknown;transform?:unknown;width?:unknown;height?:unknown};
+/** Maths fonts in some papers report each italic letter twice, and glyphs
+ * with no text mapping arrive as replacement characters. */
+const readable=(text:string)=>text.replace(/([\u{1D400}-\u{1D7FF}])\1/gu,'$1').replace(/\uFFFD/g,'').replace(/\s+/g,' ').trim();
 type View={width:number;height:number;transform?:number[]};
 
 /** Group PDF.js text items into reading lines. */
@@ -40,7 +43,7 @@ export function linesFromItems(page:number,items:readonly unknown[],view:View):T
    if(text&&part.x-right>part.height*.18&&!/\s$/.test(text))text+=' ';
    text+=part.str;right=part.x+part.width;
   }
-  return {page,x:Math.max(0,row[0]!.x/view.width),y:Math.max(0,(row[0]!.y-row[0]!.height)/view.height),text:text.replace(/\s+/g,' ').trim()};
+  return {page,x:Math.max(0,row[0]!.x/view.width),y:Math.max(0,(row[0]!.y-row[0]!.height)/view.height),text:readable(text)};
  }).filter(line=>line.text);
 }
 
@@ -103,7 +106,8 @@ const sectionPattern=/^(?:section|roinn)\s+([A-E]|[1-9]|IV|III|II|I)(?![A-Za-z0-
 const sectionOf=(line:TextLine)=>line.text.length<=90?sectionPattern.exec(line.text)?.[1]?.toUpperCase()??'':'';
 const words:Record<string,number>={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
 const before=(a:Position,b:Position)=>a.page<b.page||a.page===b.page&&a.y<b.y;
-const textBetween=(lines:readonly TextLine[],region:Region)=>lines.filter(line=>!before(line,region.start)&&before(line,region.end)).map(line=>line.text).join('\n');
+// Running footers are not part of a question or its scheme.
+const textBetween=(lines:readonly TextLine[],region:Region)=>lines.filter(line=>line.y<=.915&&!before(line,region.start)&&before(line,region.end)).map(line=>line.text).join('\n');
 
 export type PaperPart={word:'paper'|'part';number:1|2};
 /** "Paper Two" or "Part 1" from a catalogue label. */
@@ -162,10 +166,23 @@ export function segmentPaper(input:readonly TextLine[],pageCount:number):PaperSt
  return {questions,rules};
 }
 
-/** Find each paper question inside its scheme. `numbers` is the paper's
- * question order, repeated numbers included. `whole` is all of the scheme that
- * belongs to this paper, for schemes that cannot be divided. */
-export function segmentScheme(input:readonly TextLine[],pageCount:number,numbers:readonly number[],part:PaperPart|null):{blocks:(SchemeBlock|null)[];whole:string}{
+const common=new Set('about above answer answers award awarded before below between candidate candidates correct describe either example examination explain following information marking marks outline question questions section should state study their there these those using which would write written your'.split(' '));
+const terms=(text:string)=>new Set(text.toLowerCase().match(/\p{L}{5,}/gu)?.filter(word=>!common.has(word))??[]);
+/** How much of a question's own wording its scheme block repeats. */
+export function sharedWording(question:string,block:string):number{
+ const wanted=terms(question.slice(0,1500)),found=terms(block);
+ if(wanted.size<3)return 0;
+ let shared=0;for(const word of wanted)if(found.has(word))shared++;
+ return shared/wanted.size;
+}
+const largestBlock=30_000,expectedWording=.45;
+
+/** Find each paper question inside its scheme, in the paper's order. A block is
+ * returned only when the heading is explicit or the wording agrees; a wrong
+ * scheme is worse than none. `whole` is all of the scheme that belongs to this
+ * paper, for short schemes that cannot be divided. */
+export function segmentScheme(input:readonly TextLine[],pageCount:number,questions:readonly {number:number;text:string}[],part:PaperPart|null):{blocks:(SchemeBlock|null)[];whole:string}{
+ const numbers=questions.map(q=>q.number);
  let lines=[...input].sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
  let end:Position={page:pageCount+1,y:0};
  if(part){
@@ -193,17 +210,26 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,numbers
  const word=candidates(lines,'word'),dot=candidates(lines,'dot'),bare=candidates(lines,'bare');
  const combined=[...word,...dot,...bare].sort((a,b)=>a.index-b.index);
  const wanted=new Set(numbers),first=numbers[0];
- const matched=(chain:Candidate[])=>new Set(chain.filter(c=>wanted.has(c.number)).map(c=>c.number)).size;
- let chain:Candidate[]=[],score=0;
+ // The text a chain would give each paper question it names.
+ const blockText=(chain:readonly Candidate[],i:number)=>lines.slice(chain[i]!.index,Math.min(chain[i+1]?.index??lines.length,chain[i]!.index+400)).map(line=>line.text).join(' ');
+ const agreement=(chain:readonly Candidate[])=>{
+  const scores=chain.flatMap((c,i)=>{const question=questions.find(q=>q.number===c.number);return question&&terms(question.text).size>=3?[sharedWording(question.text,blockText(chain,i))]:[];});
+  return scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;
+ };
+ const matched=(chain:readonly Candidate[])=>new Set(chain.filter(c=>wanted.has(c.number)).map(c=>c.number)).size;
+ const value=(chain:readonly Candidate[])=>matched(chain)&&matched(chain)+numbers.length*agreement(chain);
+ let chain:Candidate[]=[],score=0,explicit=false;
  for(const list of [word,dot,bare,combined]){
-  const found=bestChain(list,c=>c.number===first,matched),value=matched(found);
-  if(value>score){chain=found;score=value;}
+  const found=bestChain(list,c=>c.number===first,value),next=value(found);
+  if(next>score){chain=found;score=next;explicit=list===word;}
  }
+ // Without "Question N" headings, numbered notes look like questions.
+ if(!explicit&&agreement(chain)<expectedWording)chain=[];
  // Sections that restart at 1 continue after the first run.
  for(let guard=0;guard<6&&chain.length;guard++){
   if(numbers.filter(n=>n===1).length<=chain.filter(c=>c.number===1).length)break;
   const last=chain[chain.length-1]!;
-  const restart=bestChain(combined.filter(c=>c.index>last.index),c=>c.number===1,matched);
+  const restart=bestChain(combined.filter(c=>c.index>last.index),c=>c.number===1,value);
   if(!restart.length)break;
   chain=[...chain,...restart];
  }
@@ -214,9 +240,26 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,numbers
   used.add(candidate);
   const line=lines[candidate.index]!,next=chain[chain.indexOf(candidate)+1];
   const region={start:{page:line.page,y:Math.max(0,line.y-.008)},end:next?{page:lines[next.index]!.page,y:Math.max(0,lines[next.index]!.y-.008)}:end};
-  return {...region,number,text:textBetween(lines,region)};
+  const text=textBetween(lines,region);
+  return text.length>largestBlock?null:{...region,number,text};
  });
  return {blocks,whole};
+}
+
+const flat=(text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+/** Some archive files are filed under the wrong subject, year or level. Read
+ * the scheme's cover and say so; a scanned cover with no text cannot be told. */
+export function schemeMismatch(lines:readonly TextLine[],paper:{subjectName:string;year:number;level:string;language:string}):string|null{
+ const cover=lines.filter(line=>line.page<=2).map(line=>line.text).join(' ');
+ const first=flat(lines.filter(line=>line.page===1).map(line=>line.text).join(' ')).replace(/(\d) (?=\d)/g,'$1');
+ const years:string[]=first.match(/\b20\d\d\b/g)??[];
+ if(years.length&&!years.includes(String(paper.year)))return 'its cover says '+years[0]+', not '+paper.year;
+ const has=(level:string)=>first.includes(level+' level');
+ const other=paper.level==='higher'?'ordinary':paper.level==='ordinary'?'higher':null;
+ if(other&&has(other)&&!has(paper.level))return 'its cover says '+(other==='higher'?'Higher':'Ordinary')+' Level';
+ const words=flat(paper.subjectName).split(' ').filter(word=>word.length>3&&word!=='studies');
+ if(paper.language==='english-version'&&words.length&&first.includes('marking scheme')&&!first.includes('marcala')&&!words.some(word=>flat(cover).replace(/ /g,'').includes(word)))return 'its cover does not mention '+paper.subjectName;
+ return null;
 }
 
 /** Page slices covered by a region, skipping slivers. */
