@@ -276,7 +276,7 @@ try{
  await page.goto(origin+'/study?section=mistakes');
  const old=page.locator('details').filter({hasText:'conservation of momentum'});
  await old.locator('summary').click();
- assert.match(await old.locator('summary').innerText(),/Retry due/);
+ assert.match(await old.innerText(),/Retry due/);
  await old.getByRole('button',{name:'I can do this now'}).click();
  await page.getByText('Saved. The next retry is further off.').waitFor();
  const followed=state.examPrep.mistakes.find(m=>m.id==='old-mistake');

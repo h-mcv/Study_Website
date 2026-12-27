@@ -65,7 +65,11 @@ export function PaperMarking({paper,schemes,suggested,draft,fileFor,scope,reques
   return merged;
  },[account,kept.results]);
  const [chosen,setChosen]=useState('');
- const scheme=schemes.find(s=>s.id===chosen)??suggested;
+ // Some years are filed twice under one label. Start with the copy taken from
+ // the Commission's own file; its cover is still checked before marking.
+ const official=schemes.filter(s=>s.id.includes('/sec-marking-schemes/'));
+ const fallback=suggested??(official.length===1?official[0]!:null);
+ const scheme=schemes.find(s=>s.id===chosen)??fallback;
  const [wanted,setWanted]=useState(false);
  const [source,setSource]=useState<Source|null>(null),[loading,setLoading]=useState(''),[loadError,setLoadError]=useState('');
  const answered=!!draft&&(draft.data.strokes.length>0||draft.data.boxes.some(b=>b.value===true||typeof b.value==='string'&&b.value.trim()));
@@ -186,7 +190,7 @@ export function PaperMarking({paper,schemes,suggested,draft,fileFor,scope,reques
   setManual({label:'',from:'',to:'',schemeFrom:'',schemeTo:'',max:''});setMessage('');
  }
 
- if(!schemes.length&&!suggested)return <section className="sl-ui sl-card sl-stack paper-marking" aria-label="Marking"><h3>Marking</h3><p>No marking scheme for this paper is in the archive, so it cannot be marked here.</p></section>;
+ if(!schemes.length&&!fallback)return <section className="sl-ui sl-card sl-stack paper-marking" aria-label="Marking"><h3>Marking</h3><p>No marking scheme for this paper is in the archive, so it cannot be marked here.</p></section>;
  if(refused)return <section className="sl-ui sl-card sl-stack paper-marking" aria-label="Marking"><h3>Marking</h3><p>{refused}</p></section>;
  if(!request)return <section className="sl-ui sl-card sl-stack paper-marking" aria-label="Marking"><h3>Marking</h3><p>Sign in to have your answers marked against the marking scheme.</p></section>;
 
@@ -203,7 +207,7 @@ export function PaperMarking({paper,schemes,suggested,draft,fileFor,scope,reques
  return <section className="sl-ui sl-card sl-stack paper-marking" aria-label="Marking">
   <h3>Marking</h3>
   <p className="sl-help">AI marks against the marking scheme. Every result is an estimate, not an official grade; check it against the scheme.</p>
-  {(!suggested||schemes.length>1)&&<SelectField label="Marking scheme to mark with" disabled={busy} options={[...(suggested?[]:[{id:'',label:'Choose a scheme'}]),...schemes.map(s=>({id:s.id,label:s.label+' · '+s.year+' · '+s.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={setChosen}/>}
+  {(!fallback||schemes.length>1)&&<SelectField label="Marking scheme to mark with" disabled={busy} options={[...(fallback?[]:[{id:'',label:'Choose a scheme'}]),...schemes.map(s=>({id:s.id,label:s.label+' · '+s.year+' · '+s.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={setChosen}/>}
   {!start&&<><p>Write your answers on the paper above, then mark them here.</p><Button variant="outline" disabled={!scheme} onClick={()=>setWanted(true)}>Show the questions</Button></>}
   {loading&&<p role="status">{loading}</p>}
   {loadError&&<p role="alert">{loadError}</p>}
