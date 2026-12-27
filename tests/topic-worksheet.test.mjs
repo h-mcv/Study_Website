@@ -62,3 +62,17 @@ test('a question with printed answer areas gets no extra writing box, and one fa
  assert.equal(fieldsForFile(questions[0]).length,expected);
  assert.equal(attempts,2);
 });
+
+test('a file the CDN refuses is fetched from the same revision on GitHub',async t=>{
+ const hosts=[];
+ t.mock.method(globalThis,'fetch',async url=>{
+  hosts.push(new URL(url).hostname);
+  if(url.includes('jsdelivr'))return new Response(null,{status:403});
+  assert.match(url,/\/5b02d6c3b9dd1aca4aca76f1a0b0e1bd57e7111b\/questions-v1\/aa\/a{24}\/question\.pdf$/);
+  return new Response('%PDF-1.7');
+ });
+ await snippet(entries[0],false,new AbortController().signal);
+ assert.deepEqual(hosts,['cdn.jsdelivr.net','raw.githubusercontent.com']);
+});
+
+import {snippet} from '../preview/src/features/papers/topic-data.ts';

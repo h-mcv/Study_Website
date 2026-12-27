@@ -1,5 +1,9 @@
 import {readPdfResponse} from './pdf-renderer.ts';
-const base='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@5b02d6c3b9dd1aca4aca76f1a0b0e1bd57e7111b/questions-v1/';
+const revision='5b02d6c3b9dd1aca4aca76f1a0b0e1bd57e7111b';
+const base='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@'+revision+'/questions-v1/';
+// The CDN sometimes refuses a file it has not cached yet. GitHub serves the same
+// pinned revision.
+const mirror='https://raw.githubusercontent.com/h-mcv/sec-exam-papers-public/'+revision+'/questions-v1/';
 export type Entry={id:string;cycle:'jc'|'lc';subject:string;level:string;year:number;key:string;topics:string[];paper:string};
 export function valid(row:unknown):row is Entry{
  if(!row||typeof row!=='object')return false;
@@ -25,7 +29,9 @@ export async function loadBank(signal:AbortSignal){
 }
 export async function snippet(r:Entry,scheme:boolean,signal:AbortSignal){
  if(!valid(r))throw Error('Unknown question');
- const response=await fetch(urlFor(r,scheme),{credentials:'omit',signal:AbortSignal.any([signal,AbortSignal.timeout(45000)])});
+ const load=(url:string)=>fetch(url,{credentials:'omit',signal:AbortSignal.any([signal,AbortSignal.timeout(45000)])});
+ let response=await load(urlFor(r,scheme));
+ if(!response.ok)response=await load(urlFor(r,scheme).replace(base,mirror));
  if(!response.ok)throw Error('Cannot load '+paperLabel(r));
  return readPdfResponse(response);
 }
