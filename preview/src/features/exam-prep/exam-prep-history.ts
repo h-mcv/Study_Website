@@ -8,7 +8,7 @@ import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
 import type {Flashcard,QuestionResult} from '../papers/paper-marking.ts';
 import {followUpDue,scheduleFollowUp,withoutSchedule} from './follow-up.ts';
 import {maxMarkedPapers,storedResult} from './paper-marks.ts';
-export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback;capture?:MarkCapture}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'record-paper-marks';subjectId:string;year:number;paper:{id:string;label:string};results:{result:QuestionResult;question:string}[]}|{kind:'follow-up';id:string;got:boolean}|{kind:'suggested-cards';subjectId:string;source:string;cards:Flashcard[]}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number;carry?:boolean}|{kind:'complete-prep-block';year:number;id:string};
+export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback;capture?:MarkCapture}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'record-paper-marks';subjectId:string;year:number;keepResults?:boolean;paper:{id:string;label:string};results:{result:QuestionResult;question:string}[]}|{kind:'follow-up';id:string;got:boolean}|{kind:'suggested-cards';subjectId:string;source:string;cards:Flashcard[]}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number;carry?:boolean}|{kind:'complete-prep-block';year:number;id:string};
 export type ExamPrepSave=(command:ExamPrepCommand)=>Promise<boolean>;
 const sources=['flashcard','diagnostic','paper','marking','listening'] as const;
 const types=['recall','formula','calculation','reading','analysis','timing','other'] as const;
@@ -121,6 +121,8 @@ function recordPaperMarks(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepC
  const subject=prepSubjects(snapshot).find(row=>row.id===command.subjectId);
  const id=text(command.paper?.id),label=text(command.paper?.label).trim().slice(0,200);
  if(!subject||!id||id.length>300||!label||!validYear(command.year)||!validTime(now)||!Array.isArray(command.results)||!command.results.length||command.results.length>60)return {error:'Choose an active subject, exam year and marked questions.'};
+ // Topic bank marks count as evidence without taking a marked-paper slot.
+ const keep=command.keepResults!==false;
  const markings=isRecord(prep.markings)?prep.markings:{};
  const old=Object.hasOwn(markings,id)?markings[id]:undefined;
  if(old!==undefined&&(!isRecord(old)||!isRecord(old.results)))return {error:'Saved marking for this paper needs recovery.'};
@@ -130,9 +132,10 @@ function recordPaperMarks(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepC
   const result=storedResult(entry.result);
   if(!result)return {error:'A mark breakdown is inconsistent.'};
   const before=storedResult(results[result.key]);
-  if(before&&before.at===result.at&&before.hash===result.hash)continue;
+  const markKey='paper:'+id+'#'+result.key;
+  if(keep?before&&before.at===result.at&&before.hash===result.hash:attempts.some(row=>isRecord(row)&&row.markKey===markKey&&row.at===result.at))continue;
   changed=true;results[result.key]=result;
-  const markKey='paper:'+id+'#'+result.key,day=dateKey(new Date(result.at)),score=result.earned/result.max;
+  const day=dateKey(new Date(result.at)),score=result.earned/result.max;
   const topic=(result.topic||subject.name+' paper questions').slice(0,150);
   const sameDay=(row:unknown)=>isRecord(row)&&row.markKey===markKey&&validTime(row.at)&&dateKey(new Date(row.at))===day;
   attempts=[...attempts.filter(row=>!sameDay(row)),{subject:subject.key,topic,score,source:'marking',at:result.at,year:command.year,markKey}].slice(-1500);
@@ -153,7 +156,7 @@ function recordPaperMarks(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepC
  if(!changed)return {error:'These results are already saved.'};
  const papers=Object.entries({...markings,[id]:{label,subject:subject.key,at:now,results}})
   .sort(([,a],[,b])=>(isRecord(b)&&typeof b.at==='number'?b.at:0)-(isRecord(a)&&typeof a.at==='number'?a.at:0)).slice(0,maxMarkedPapers);
- return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,attempts,mistakes,markings:Object.fromEntries(papers)}}};
+ return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,attempts,mistakes,...(keep?{markings:Object.fromEntries(papers)}:{})}}};
 }
 export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number];mistake?:boolean;smartQuestionId?:string;maxMarks?:number;learningMark?:ExamMarkEvidence};
 export function recordPrepEvidence(snapshot:LegacyStudySnapshot,evidence:PrepEvidence,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
