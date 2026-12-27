@@ -1,4 +1,5 @@
-import {generateSemanticWholeExam} from '../../../preview/src/features/papers/semantic-exam-generator.ts';
+import {lcBooklet} from '../../../preview/src/features/papers/lc-booklet.ts';
+import {ownsEconomicsLayout} from '../../../preview/src/features/papers/economics-exam-template.ts';
 import {generateOneShotExam} from '../../../preview/src/features/papers/one-shot-exam.ts';
 import {saveOneShotDraft,readOneShotDraft} from '../../../preview/src/features/papers/one-shot-draft-store.ts';
 import {composeInBrowser,readSemanticExam} from '../../../preview/src/features/papers/semantic-exam.ts';
@@ -34,11 +35,15 @@ export async function runLive(subjectId,scope){
  const response=await fetch('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json',{credentials:'omit'});
  if(!response.ok)throw Error('Official reference archive unavailable.');
  const {documents}=readPaperCatalogue(await response.json(),'lc');
- const source=subjectExamTemplates(documents,subjectId).find(d=>d.level==='higher');
+ const source=subjectExamTemplates(documents,subjectId).find(d=>d.level==='higher'||d.level==='common');
  if(!source)throw Error('No matching Higher Level written paper for '+subjectId);
  const started=Date.now();
- const result=await generateSemanticWholeExam({paper:source,docs:documents,scope,signal,loadCurriculum:async id=>Uint8Array.from(await window.examLoadCurriculum(id)),call:body=>window.examProviderCall(body),progress:message=>window.examProgress(message)});
- const pair=await renderAndStore(result.exam,source,scope,result);result.complete();
+ const result=await generateOneShotExam({quality:true,compact:ownsEconomicsLayout(source)||!!lcBooklet(source),balanced:!ownsEconomicsLayout(source),paper:source,docs:documents,scope,signal,loadCurriculum:async id=>Uint8Array.from(await window.examLoadCurriculum(id)),call:body=>window.examProviderCall(body),progress:message=>window.examProgress(message)});
+ const row=await saveAiPdfPair(scope,source,result.paperPdf,result.schemePdf,signal);
+ const restored=(await listAiPapers(scope)).find(item=>item.id===row.id);
+ if(!restored||!result.ended)throw Error('Missing local PDF pair or final completion marker.');
+ await result.complete();
+ const pair={id:row.id,metadata:{paper:row.paper,scheme:row.scheme,createdAt:row.createdAt},paper:await encode(restored.paperPdf),scheme:await encode(restored.schemePdf),paperPages:result.paperPages,schemePages:result.schemePages};
  return {...pair,source:{subjectId:source.subjectId,year:source.year,label:source.label},elapsedMs:Date.now()-started};
 }
 
@@ -78,4 +83,24 @@ export async function inspectPublicCompactSources(subjectId){
  const {identity,sources}=await loadWholeExamSources({paper:source,docs:documents,signal,loadCurriculum:async()=>{throw Error('Public archived specification required for this source-only test.');},call:async()=>{throw Error('Source-only test must never submit a generation request.');},progress:()=>{}},2);
  const selection=await prepareCompactExamSources(sources,signal,()=>{});
  return {identity:JSON.parse(identity),template:ownsEconomicsLayout(source),compact:selection.compact,reason:selection.reason??null,compactSourceLimit,originalBase64Chars:sources.reduce((sum,s)=>sum+s.data.length,0),textChars:selection.compact?selection.sources.reduce((sum,s)=>sum+s.data.length,0):0,sources:selection.sources.map((s,i)=>({label:s.label,characters:s.data.length,pages:selection.compact?(s.data.match(/\[Source page \d+ of \d+\]/g)??[]).length:0,unreadablePages:selection.compact?(s.data.match(/\[No extractable text on this page;/g)??[]).length:0,exactOriginal:!selection.compact&&s.data===sources[i].data&&s.data.startsWith('JVBERi0')}))};
+}
+
+export async function testBooklet(source){
+ const plan=lcBooklet(source);
+ if(!plan)throw Error('Missing local plan');
+ const count=plan.groups.reduce((n,g)=>n+g[1],0);
+ const article='<article>'+Array.from({length:count},(_,i)=>'<h3>Question '+(i+1)+'</h3><h4>Question '+(i+1)+'A</h4><p><em>Sample text <span class="marks">[8 marks: 3 + 3 + 2 marks]</span></p>').join('')+'</article>';
+ const raw='=== QUESTION PAPER ===\n'+article+'\n=== MARKING SCHEME ===\n'+article+'\n=== END ===';
+ const scope='synthetic-booklet';
+ const run=async value=>{
+  await saveOneShotDraft(scope,source.id,value,undefined,true);
+  return resumeOneShot(source,scope);
+ };
+ for(const invalid of [raw.replace('<h3>Question 1</h3>',''),raw.replace('=== END ===',''),raw.replace('<h3>Question 1</h3>','<div class="answer-lines"><h3>Question 1</h3></div>')]){
+  let rejected=false;
+  try{await run(invalid);}catch(e){rejected=/requires Questions|completion marker|could not be printed/.test(e.message);}
+  if(!rejected)throw Error('Invalid booklet passed or failed unexpectedly');
+ }
+ const result=await run(raw);
+ return result.paperPages>1&&result.schemePages>1;
 }

@@ -27,7 +27,10 @@ export function readPaperCatalogue(raw:unknown,cycle:ExamCycle){
   const kind=/marking.?scheme/i.test(item.label)||/marking.?scheme/i.test(item.file)?'scheme':'paper';
   const explicit=typeof item.markingSchemeFile==='string'?item.markingSchemeFile:typeof item.markingSchemeUrl==='string'&&item.markingSchemeUrl.startsWith(archiveRoot)?item.markingSchemeUrl.slice(archiveRoot.length):null;
   const schemeFile=kind==='paper'&&explicit&&validPath(explicit)&&explicit.startsWith(cycle+'/'+item.subjectId+'/'+item.year+'/')&&explicit!==item.file?explicit:null;
-  papers.push({id:item.file,cycle,subjectId:item.subjectId,subjectName:item.subjectName,year:item.year,label:item.label,language:item.language,kind,level,bytes:item.bytes,...(schemeFile?{schemeFile}:{})});
+  // The archive gives this edition only a level label. The actual cover
+  // identifies English Higher Level Paper 2 (2026.M.12).
+  const displayLabel=item.file==='lc/english/2026/paper-official-lc002alp200ev.pdf'?'Paper Two / Higher Level':item.file==='lc/english/2026/paper-official-lc002glp200ev.pdf'?'Paper Two / Ordinary Level':item.label;
+  papers.push({id:item.file,cycle,subjectId:item.subjectId,subjectName:item.subjectName,year:item.year,label:displayLabel,language:item.language,kind,level,bytes:item.bytes,...(schemeFile?{schemeFile}:{})});
  }
  return {documents:papers.sort((a,b)=>a.subjectName.localeCompare(b.subjectName)||b.year-a.year||a.label.localeCompare(b.label)||a.id.localeCompare(b.id)),skipped};
 }

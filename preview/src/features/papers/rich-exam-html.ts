@@ -1,3 +1,5 @@
+import {examNotation} from './exam-notation.ts';
+import {lcBooklet,bookletTotal,checkBookletIds} from './lc-booklet.ts';
 import type {LayoutText} from './whole-exam-layout.ts';
 import {layoutTextRows} from './whole-exam-layout.ts';
 import {examGraph} from './exam-graph.ts';
@@ -57,7 +59,7 @@ export function sanitizedExamSvg(source:Element){
  return {svg,ratio};
 }
 function inlineText(node:Node):string{
- if(node.nodeType===3)return node.textContent??'';
+ if(node.nodeType===3)return examNotation(node.textContent??'');
  if(node.nodeType!==1)return '';
  const el=node as Element,tag=upper(el);
  if(blocked.has(tag)||tag==='SVG'||el.classList.contains('exam-graph'))return '';
@@ -75,8 +77,28 @@ const directChildren=(el:Element,tags:string[])=>Array.from(el.children).filter(
 type Measure=(block:LayoutText,text:string)=>number;
 type Format={bold?:boolean;italic?:boolean;size?:number;align?:'left'|'center'|'right';indent?:number;font?:'sans'|'serif'|'mono';gap?:number};
 export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,source?:PaperDocument):PdfLayoutPage[]{
+ // Unmatched inline formatting is reconstructed by the HTML parser at
+ // each paragraph boundary. Strip that style before parsing to avoid an
+ // ever-deepening DOM while keeping the original words and block tags.
+ for(const tag of ['strong','em','b','i','u']){
+  const open=new RegExp('<'+tag+'>','gi'),close=new RegExp('</'+tag+'>','gi');
+  if((html.match(open)?.length??0)!==(html.match(close)?.length??0))html=html.replace(open,'').replace(close,'');
+ }
  const template=document.createElement('template');template.innerHTML=html.replace(/^\s*\x60\x60\x60(?:html)?\s*|\s*\x60\x60\x60\s*$/gi,'');
  const visual=ownsEconomicsLayout(source);
+ const booklet=source&&template.content.querySelector('article[data-lc-booklet]')?lcBooklet(source):undefined;
+ const starts=new Map<Element, [string,number,number,string]>();
+ const questionHeadings=new Set<Element>();
+ let printedQuestions=0;
+ if(booklet){
+  const headings=Array.from(template.content.querySelectorAll('article[data-lc-booklet] :is(h2,h3,h4)'))
+   .filter(h=>/^(?:question|q|ceist)\.?\s*\d+\b/i.test(cleanText(h)));
+  const ids=headings.map(h=>Number(/^(?:question|q|ceist)\.?\s*(\d+)\b/i.exec(cleanText(h))?.[1]));
+  checkBookletIds(booklet,ids,scheme);
+  for(const heading of headings)questionHeadings.add(heading);
+  let offset=0;
+  for(const group of booklet.groups){starts.set(headings[offset]!,group);offset+=group[1];}
+ }
  const width=595.28,height=841.89,margin=visual?economicsLayout.margin:44,bodyWidth=width-2*margin,bottom=visual?economicsLayout.bottom:height-58;
  if(visual){
   const ids=Array.from(template.content.querySelectorAll('h3')).map(h=>/^\s*Question\s+(\d+)\s*$/i.exec(cleanText(h))).filter(m=>m!==null).map(m=>Number(m![1]));
@@ -84,7 +106,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(!scheme){const sequence=Array.from(template.content.querySelectorAll('h2.section-heading,h3')).map(h=>upper(h)==='H2'?/^Section\s+([AB])\b/i.exec(cleanText(h))?.[1]?.toUpperCase():/^Question\s+(\d+)$/i.exec(cleanText(h))?.[1]).filter(Boolean);const expected=['A',...Array.from({length:10},(_,i)=>String(i+1)),'B',...Array.from({length:6},(_,i)=>String(i+11))];if(sequence.join(',')!==expected.join(','))throw Error('The Economics paper must contain Section A (Questions 1–10) then Section B (Questions 11–16).');}
  }
  const pages:PdfLayoutPage[]=[];let page:PdfLayoutPage={width,height,blocks:[]},y=margin;
- const blueprint=source?economicsTemplate(source):null;
+ const blueprint=source&&!booklet?economicsTemplate(source):null;
  let coverWritten=false;
  let blockCount=0,visited=0;
  const push=(b:PdfLayoutPage['blocks'][number])=>{if(++blockCount>30_000)throw Error('Examination layout is too large.');page.blocks.push(b);};
@@ -93,11 +115,13 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  function textBlock(text:string,x:number,top:number,w:number,h:number,format:Format={}){
   if(text.trim())push({type:'text',x,y:top,width:w,height:h,text,size:format.size??(visual?economicsLayout.bodySize:12),font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{}),...(format.align?{align:format.align}:{})});
  }
- function paragraph(text:string,format:Format={}){
+ function paragraph(text:string,format:Format={},reserve=0){
   if(!text.trim())return;
   const size=format.size??(visual?economicsLayout.bodySize:12),indent=format.indent??0,w=bodyWidth-indent;
   const proto:LayoutText={type:'text',x:0,y:0,width:w,height:0,size,text:'',font:format.font??'sans',...(format.bold?{bold:true}:{}),...(format.italic?{italic:true}:{})};
   const rows=layoutTextRows(text,w-2,t=>measure(proto,t),proto.font==='mono'),leading=size*1.16;
+  const group=rows.length*(leading+2)+(format.gap??5)+reserve;
+  if(reserve&&group<=bottom-margin)ensure(group);
   for(const row of rows){ensure(leading+3);textBlock(row,margin+indent,y,w,leading+2,format);y+=leading+2;}
   y+=format.gap??5;
  }
@@ -127,8 +151,29 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(grid){for(let x=margin+16+14;x<width-margin;x+=14)push({type:'line',x,y,x2:x,y2:y+h,weight:.25,gray:.8});for(let yy=y+14;yy<y+h;yy+=14)push({type:'line',x:margin+16,y:yy,x2:width-margin,y2:yy,weight:.25,gray:.8});}
   y+=h+9;
  }
+ let graphIndex=0;
  function dataGraph(el:Element){
-  const d=examGraph(JSON.parse(el.textContent??''));const w=Math.min(bodyWidth,470),h=w/d.ratio;
+  let d:ReturnType<typeof examGraph>;
+  try{
+   const prompt=el.previousElementSibling;
+   const task=prompt&&upper(prompt)==='P'?cleanText(prompt):'';
+   // If the drawing itself is assessed, supply writing space, never a
+   // worked answer. Leave supplied stimulus graphs intact.
+   if(!scheme&&/\b(?:(?:construct|draw|sketch) (?:a |an |the )?(?:clearly )?(?:labelled )?(?:diagram|graph)|with the aid of a (?:clearly )?labelled diagram)\b/i.test(task)&&!/\b(?:provided|given|below|above) (?:graph|diagram)|(?:graph|diagram) (?:provided|given|below|above)/i.test(task)){
+    workingBox(85,/graph/i.test(task));return;
+   }
+   const data=JSON.parse(el.textContent??'');
+   // On a candidate paper do not print solved coordinates in point labels.
+   if(!scheme&&Array.isArray(data?.markers))data.markers=data.markers.filter((m:unknown)=>
+    !m||typeof m!=='object'||!('label' in m)||typeof m.label!=='string'||!/[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d/.test(m.label));
+   d=examGraph(data,true);
+  }
+  catch(error){
+   const reason=error instanceof SyntaxError?'Invalid graph JSON.':error instanceof Error?error.message:'Invalid graph.';
+   throw Error((scheme?'Marking scheme':'Question paper')+' graph '+(graphIndex+1)+': '+reason);
+  }
+  graphIndex++;
+  const w=Math.min(bodyWidth,470),h=w/d.ratio;
   ensure(h+14);push({type:'figure',x:(width-w)/2,y,width:w,height:h,svg:d.svg});y+=h+9;
  }
  function diagram(el:Element){
@@ -200,7 +245,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(classes.contains('answer-lines')){answerLines(Math.floor(Number(el.getAttribute('data-lines'))||5));return;}
   if(classes.contains('working-box')||classes.contains('graph-grid')){workingBox(Number(el.getAttribute('data-mm'))||45,classes.contains('graph-grid'));return;}
   if(classes.contains('cover')){
-   if(blueprint&&coverWritten)return;
+   if((booklet||blueprint)&&coverWritten)return;
    coverWritten=true;next();
    if(visual){
     pages.push(economicsCover(scheme));
@@ -215,7 +260,18 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
     return;
    }
    y=90;
-   if(blueprint&&source){
+   if(booklet&&source){
+    paragraph('Leaving Certificate · AI practice',{size:19,bold:true,align:'center',gap:24});
+    paragraph(source.subjectName,{size:26,bold:true,align:'center',gap:15});
+    paragraph(scheme?'Marking scheme':'Question paper',{size:18,bold:true,align:'center',gap:12});
+    paragraph(source.subjectId==='maths'||source.subjectId==='english'||source.subjectId==='irish'?source.label:source.level==='ordinary'?'Ordinary Level':source.level==='foundation'?'Foundation Level':'Higher Level',{align:'center',gap:16});
+    paragraph(booklet.minutes+' minutes · '+(source.subjectId==='home-economics'?'280 or 320':bookletTotal(booklet))+' marks',{size:15,align:'center',gap:28});
+    rule();
+    for(const [heading,,credit,instructions] of booklet.groups){
+     paragraph(heading+' · '+credit+' marks',{bold:true,gap:3});
+     paragraph(instructions,{gap:12});
+    }
+   }else if(blueprint&&source){
     paragraph('Leaving Certificate Practice Examination',{size:22,bold:true,align:'center',gap:24});
     paragraph('Economics',{size:29,bold:true,align:'center',gap:18});
     paragraph(source.level==='higher'?'Higher Level':'Ordinary Level',{size:18,bold:true,align:'center',gap:28});
@@ -232,6 +288,12 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   if(tag==='TABLE'){table(el);return;}
   if(tag==='HR'){rule();return;}
   if(tag==='H1'||tag==='H2'||tag==='H3'||tag==='H4'){
+   if(questionHeadings.has(el))printedQuestions++;
+   const group=starts.get(el);
+   if(group){
+    if(y>margin+85)next();rule();paragraph(group[0],{size:16,bold:true,gap:9});
+    paragraph(group[3],{bold:true,gap:10});rule();
+   }
    if(visual&&!scheme&&tag==='H2'&&classes.contains('section-heading')){
     const section=/^Section\s+([AB])\b/i.exec(cleanText(el))?.[1]?.toUpperCase();
     if(section==='A'||section==='B'){next();for(const b of economicsSectionBar(section,y))push(b);y+=43;paragraph(section==='A'?'Answer 8 out of 10 questions.':'Answer 4 out of 6 questions.',{bold:true,gap:12});return;}
@@ -251,27 +313,48 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
    return;
   }
   if(tag==='P'||tag==='BLOCKQUOTE'||tag==='FIGCAPTION'||classes.contains('question')||classes.contains('prompt')||classes.contains('marking-note')||classes.contains('stimulus')){
+   // Keep the prompt with its writing space whenever both fit on a page.
+   const space=el.nextElementSibling;
+   let reserve=0;
+   if(!scheme&&space){
+    if(space.classList.contains('answer-lines')){
+     const count=Math.max(1,Math.min(60,Math.floor(Number(space.getAttribute('data-lines'))||5)));
+     reserve=count*(visual?economicsLayout.lineHeight:17)+10;
+    }else if(space.classList.contains('working-box')||space.classList.contains('graph-grid')){
+     reserve=Math.min(440,Math.max(28,(Number(space.getAttribute('data-mm'))||45)*2.8346))+9;
+    }
+   }
    const marks=Array.from(el.children).find(c=>c.classList.contains('marks'));
    if(marks){
     const markText=cleanText(marks),text=Array.from(el.childNodes).filter(n=>n!==marks).map(inlineText).join('').trim();
-    const size=12,markWidth=90,proto:LayoutText={type:'text',x:0,y:0,width:bodyWidth-markWidth,height:0,size,text:'',font:'sans',bold:classes.contains('question')};
+    const size=12,markWidth=Math.min(210,Math.max(90,Math.ceil(measure({type:"text",x:0,y:0,width:0,height:0,size:11,font:"sans",bold:true,text:markText},markText))+8)),proto:LayoutText={type:'text',x:0,y:0,width:bodyWidth-markWidth,height:0,size,text:'',font:'sans',bold:classes.contains('question')};
     const rows=layoutTextRows(text,bodyWidth-markWidth-8,t=>measure(proto,t));
-    ensure(32);textBlock(markText,margin+bodyWidth-markWidth,y,markWidth,16,{size:11,bold:true,align:'right'});
+    const group=rows.length*16+7+reserve;
+    ensure(group<=bottom-margin?Math.max(32,group):32);textBlock(markText,margin+bodyWidth-markWidth,y,markWidth,16,{size:11,bold:true,align:'right'});
     for(const row of rows){ensure(18);textBlock(row,margin,y,bodyWidth-markWidth-6,16,{size,bold:classes.contains('question')});y+=16;}
     y+=7;
     for(const child of Array.from(el.children))if(child!==marks&&(['SVG','FIGURE','TABLE'].includes(upper(child))||child.classList.contains('exam-graph')))visit(child,depth+1);
    }else if(!Array.from(el.children).some(c=>['TABLE','SVG','DIV','P','UL','OL','FIGURE','PRE'].includes(upper(c)))){
     if(classes.contains('stimulus'))rule(.6);
-    paragraph(cleanText(el),{size:tag==='FIGCAPTION'?10.5:classes.contains('marking-note')?11:12,bold:classes.contains('question')||classes.contains('prompt')||el.children.length===1&&['B','STRONG'].includes(upper(el.children[0]!)),italic:tag==='FIGCAPTION'||tag==='BLOCKQUOTE',align:classes.contains('center')?'center':'left',indent:tag==='BLOCKQUOTE'?15:0});
+    paragraph(cleanText(el),{size:tag==='FIGCAPTION'?10.5:classes.contains('marking-note')?11:12,bold:classes.contains('question')||classes.contains('prompt')||el.children.length===1&&['B','STRONG'].includes(upper(el.children[0]!)),italic:tag==='FIGCAPTION'||tag==='BLOCKQUOTE',align:classes.contains('center')?'center':'left',indent:tag==='BLOCKQUOTE'?15:0},reserve);
     if(classes.contains('stimulus'))rule(.6);
    }else for(const child of Array.from(el.childNodes))visit(child,depth+1);
    return;
   }
-  if(['SPAN','B','STRONG','I','EM','U','SMALL','SUP','SUB'].includes(tag)){paragraph(cleanText(el),{bold:['B','STRONG'].includes(tag),italic:['I','EM'].includes(tag)});return;}
+  // Browser error recovery can extend an unclosed emphasis tag around
+  // subsequent questions. Preserve the child blocks instead of flattening
+  // entire sections, tables and diagrams into one paragraph.
+  if(['SPAN','B','STRONG','I','EM','U','SMALL','SUP','SUB'].includes(tag)){
+   if(el.querySelector('h2,h3,h4,p,table,div,figure,svg,ul,ol,pre')){
+    for(const child of Array.from(el.childNodes))visit(child,depth+1);
+    return;
+   }
+   paragraph(cleanText(el),{bold:['B','STRONG'].includes(tag),italic:['I','EM'].includes(tag)});return;}
   for(const child of Array.from(el.childNodes))visit(child,depth+1);
  }
- if(blueprint){const cover=document.createElement('section');cover.className='cover';visit(cover);}
+ if(blueprint||booklet){const cover=document.createElement('section');cover.className='cover';visit(cover);}
  for(const node of Array.from(template.content.childNodes))visit(node);
+ if(printedQuestions!==questionHeadings.size)throw Error('Some numbered questions could not be printed. Check the original response.');
  if(page.blocks.length)pages.push(page);
  if(!pages.length)throw Error('The examination markup has no printable content.');
  pages.forEach((p,i)=>{

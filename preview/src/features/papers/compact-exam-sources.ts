@@ -75,3 +75,16 @@ export async function prepareCompactExamSources(sources:readonly WholeExamSource
   return {sources:[...sources],compact:false as const,reason:error.message};
  }
 }
+
+export async function loadBookletReferences(input:WholeExamInputs){
+ const result=await loadWholeExamSources(input,2,async source=>{
+  // The legacy engineering and construction syllabuses are scanned.
+  // Keep the PDF intact instead of asking the model to infer its contents.
+  if(source.label==='Official course specification'&&['engineering','construction-studies'].includes(input.paper.subjectId)&&source.data.length<=1_000_000)return source;
+  return extractExamSourceText(source,input.signal);
+ });
+ const texts=result.sources.filter(s=>!s.data.startsWith('JVBERi0'));
+ if(texts.some(s=>s.data.length>compactDocumentLimit)||texts.reduce((n,s)=>n+s.data.length,0)>compactSourceLimit)
+  throw new CompactExamSourceError('The complete booklet references exceed the request budget. No request was submitted.');
+ return result;
+}

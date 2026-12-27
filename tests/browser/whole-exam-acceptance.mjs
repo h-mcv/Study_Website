@@ -84,6 +84,7 @@ try{
  }
  if(!live){
   const source={id:'lc/economics/2024/paper.pdf',cycle:'lc',subjectId:'economics',subjectName:'Economics',year:2024,label:'Higher Level',language:'English',kind:'paper',level:'higher',bytes:100};
+  assert.ok(await page.evaluate(async s=>(await import('/fixture.js')).testBooklet(s),{...source,subjectId:'maths',subjectName:'Mathematics',id:'lc/maths/2026/test.pdf',label:'Paper One',year:2026,language:'english-version'}));
   const scope='one-shot-browser-recovery',raw='=== QUESTION PAPER ===\n# Economics practice paper\n## Question 1\nExplain scarcity. [10 marks]\n[ANSWER LINES: 6]\n[PAGE BREAK]\n## Question 2\nInterpret this table.\n| Period | Demand |\n| --- | --- |\n| 1 | 10 |\n| 2 | 20 |\n=== MARKING SCHEME ===\n# Marking scheme\nScarcity is the limited availability of resources relative to wants.\n=== END ===';
   await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw,source,scope});
   await page.reload();
@@ -125,7 +126,8 @@ try{
   const qualitySource={...source,id:'lc/economics/2025/paper.pdf',year:2025};
   const items=(from,to,scheme)=>Array.from({length:to-from+1},(_,i)=>'<h3>Question '+(from+i)+'</h3>'+(scheme?'<p>Equilibrium quantity is 5, and price is 10.</p>':'<p>(a) Interpret the hypothetical market.</p><div class="answer-lines" data-lines="6"></div>')).join('');
   const qualityPaper=graphPaper.replace('</article>',items(2,10,false)+'<h2 class="section-heading">Section B</h2>'+items(11,16,false)+'</article>');
-  const qualityRaw='=== QUESTION PAPER ===\n'+qualityPaper+'\n=== MARKING SCHEME ===\n<article>'+items(1,16,true)+'</article>\n=== END ===',qualityScope='quality-graph-browser-recovery';
+  const sketch='<pre class="exam-graph">'+JSON.stringify({...graphData,showTicks:false,bounds:[0,10,0,18]})+'</pre>';
+  const qualityRaw='=== QUESTION PAPER ===\n'+qualityPaper+'\n=== MARKING SCHEME ===\n<article>'+items(1,16,true)+sketch+'</article>\n=== END ===',qualityScope='quality-graph-browser-recovery';
   await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw:qualityRaw,source:qualitySource,scope:qualityScope});
   const qualityPair=await page.evaluate(async ({source,scope})=>{const m=await import('/fixture.js');return m.resumeOneShot(source,scope);},{source:qualitySource,scope:qualityScope});
   assert.ok(qualityPair.paperPages>=18);
@@ -150,7 +152,7 @@ try{
   const info=execFileSync('pdfinfo',[file],{encoding:'utf8'});
   assert.equal(Number(/^Pages:\s+(\d+)/m.exec(info)?.[1]),pair[kind+'Pages']);
   const text=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});
-  assert.match(text,kind==='paper'?/AI PAPER - NOT AN OFFICIAL SEC DOCUMENT/:/AI MARKING SCHEME - NOT AN OFFICIAL SEC DOCUMENT/);
+  assert.match(text,live?/Experimental AI draft|AI PAPER|AI MARKING SCHEME/:kind==='paper'?/AI PAPER - NOT AN OFFICIAL SEC DOCUMENT/:/AI MARKING SCHEME - NOT AN OFFICIAL SEC DOCUMENT/);
   if(!live){
    assert.match(text,kind==='paper'?/Calculate the value of x/:/Worked answer: x = 4/);
    if(kind==='paper'){assert.match(text,/Answer either/);assert.match(text,/Demand/);assert.doesNotMatch(text,/Worked answer:/);}

@@ -1,10 +1,11 @@
+import {bookletIdentity} from './lc-booklet.ts';
 import {layoutFont,layoutTextRows,type LayoutPage,type LayoutText} from './whole-exam-layout.ts';
 import {renderWholeExamPdf,type PdfLayoutPage} from './whole-exam-pdf.ts';
 import {composeRichExamHtml} from './rich-exam-html.ts';
 import {auditExamQuality,economicsTemplate,type ExamQualityAudit} from './exam-quality.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
 import {loadWholeExamSources,type WholeExamInputs} from './whole-exam-generator.ts';
-import {prepareCompactExamSources} from './compact-exam-sources.ts';
+import {loadBookletReferences,prepareCompactExamSources} from './compact-exam-sources.ts';
 import {ownsEconomicsLayout} from './economics-exam-template.ts';
 import {readOneShotDraft,saveOneShotDraft,discardOneShotDraft} from './one-shot-draft-store.ts';
 
@@ -68,9 +69,14 @@ export function composeOneShotText(text:string,measure:(block:LayoutText,text:st
  pages.forEach((p,i)=>p.blocks.push({type:'text',x:margin,y:height-margin-5,width:bodyWidth,height:16,size:9,font:'sans',align:'center',text:String(i+1)}));
  return pages;
 }
-export async function renderOneShotResponse(response:unknown,signal:AbortSignal,options?:{source:PaperDocument;audit?:ExamQualityAudit}){
+export async function renderOneShotResponse(response:unknown,signal:AbortSignal,options?:{source:PaperDocument;booklet?:boolean;audit?:ExamQualityAudit}){
  if(typeof response==='string'&&response.startsWith('=== PROVIDER INCOMPLETE ===\n'))throw Error('Gemini reached its generation limit before completing the exam. Its partial response is available for inspection.');
  const split=splitOneShotExam(response);
+ if(options?.booklet||[split.paper,split.scheme].some(t=>/<article\b[^>]*\bdata-lc-booklet\b/i.test(t))){
+  if(!split.ended||![split.paper,split.scheme].every(t=>/<article\b[^>]*>[\s\S]+<\/article>\s*(?:```)?\s*$/i.test(t)))throw Error('A complete booklet and marking scheme with a final completion marker are required.');
+  split.paper=split.paper.replace(/<article\b/i,'<article data-lc-booklet="1"');
+  split.scheme=split.scheme.replace(/<article\b/i,'<article data-lc-booklet="1"');
+ }
  if(ownsEconomicsLayout(options?.source)&&(!split.ended||!/<article\b/i.test(split.paper)||!/<article\b/i.test(split.scheme)))throw Error('The Economics template requires a complete question paper and marking scheme in the supported structured format.');
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)throw Error('Exam rendering unavailable.');
@@ -95,25 +101,29 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;q
  const {signal,progress,scope}=input;
  const saved=scope?await readOneShotDraft(scope,input.paper.id):null;
  if(signal.aborted)throw Error('Generation cancelled.');
+ const booklet=input.quality!==false&&input.compact?bookletIdentity(input.paper):undefined;
+ const requireBooklet=saved?saved.booklet===true:!!booklet;
  let raw:unknown=saved?.raw;
  let audit=saved?.audit;
  let captured=false;
  async function capture(response:unknown){
   if(typeof response!=='string'||!response.trim()||response.length>600_000)throw Error('The one-prompt response did not contain readable document text.');
   raw=response;
-  if(scope)await saveOneShotDraft(scope,input.paper.id,response);
+  if(scope)await saveOneShotDraft(scope,input.paper.id,response,undefined,requireBooklet);
   captured=true;input.onDraft?.(response);
  }
  if(saved){
   progress('Recovering the existing AI response; no new generation request…');
   input.onDraft?.(saved.raw);
  }else{
-  const original=await loadWholeExamSources(input,input.compact||input.balanced?2:3);
+
+  const original=booklet?await loadBookletReferences(input):await loadWholeExamSources(input,input.compact||input.balanced?2:3);
   const {identity}=original;
-  const {sources,compact}=input.compact?await prepareCompactExamSources(original.sources,signal,progress):{sources:original.sources,compact:false};
+  const {sources,compact}=booklet?{sources:original.sources,compact:true}:input.compact?await prepareCompactExamSources(original.sources,signal,progress):{sources:original.sources,compact:false};
   const quality=input.quality!==false,blueprint=quality?economicsTemplate(input.paper):null;
-  const requestIdentity=blueprint?JSON.stringify({...JSON.parse(identity),verifiedFormat:blueprint,...(ownsEconomicsLayout(input.paper)?{layoutTemplate:'lc-economics-hl-2025-v1'}:{})}):identity;
-  progress(compact?'Sending five locally extracted reference texts to Gemini…':'Sending multiple original papers, matching schemes and syllabus to Gemini…');
+
+  const requestIdentity=booklet?JSON.stringify({...JSON.parse(identity),booklet}):blueprint?JSON.stringify({...JSON.parse(identity),verifiedFormat:blueprint,...(ownsEconomicsLayout(input.paper)?{layoutTemplate:'lc-economics-hl-2025-v1'}:{})}):identity;
+  progress(input.paper.kind==='scheme'?'Sending language marking references to Gemini…':compact?'Sending the locally prepared paper references and syllabus to Gemini…':'Sending multiple original papers, matching schemes and syllabus to Gemini…');
   if(signal.aborted)throw Error('Generation cancelled.');
   const response=await input.call({stage:'generate',identity:requestIdentity,sources,format:compact?'one-shot-compact-v5':input.compact||input.balanced?'one-shot-balanced-v4':quality?'one-shot-quality-v3':'one-shot-html-v2'},signal,capture);
   // Mocks and alternative clients may not implement the early capture callback.
@@ -123,16 +133,16 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;q
    try{
     const split=splitOneShotExam(raw);
     if(/<article\b/i.test(split.scheme)&&typeof document.createElement('template').content!=='undefined'){
-     audit=await auditExamQuality(split.paper,split.scheme,input.paper,sources[sources.length-1]!.data,signal,compact);
-     if(scope)await saveOneShotDraft(scope,input.paper.id,raw,audit);
+     audit=sources.at(-1)?.label!=='Official course specification'?{warnings:['Practice based on marking schemes only. No question paper or specification was supplied.'],matched:0,checked:0,template:null}:await auditExamQuality(split.paper,split.scheme,input.paper,sources[sources.length-1]!.data,signal,compact&&!sources[sources.length-1]!.data.startsWith('JVBERi0'));
+     if(scope)await saveOneShotDraft(scope,input.paper.id,raw,audit,requireBooklet);
     }
-   }catch(error){if(signal.aborted)throw error;audit={warnings:['The curriculum check could not complete.'],checked:0,matched:0,template:blueprint?.name??null};if(scope)await saveOneShotDraft(scope,input.paper.id,raw,audit);}
+   }catch(error){if(signal.aborted)throw error;audit={warnings:['The curriculum check could not complete.'],checked:0,matched:0,template:blueprint?.name??null};if(scope)await saveOneShotDraft(scope,input.paper.id,raw,audit,requireBooklet);}
   }
  }
  if(signal.aborted)throw Error('Generation cancelled.');
  progress('Converting the saved AI response into two PDF files…');
  try{
-  const pair=await renderOneShotResponse(raw,signal,{source:input.paper,...(audit?{audit}:{})});
+  const pair=await renderOneShotResponse(raw,signal,{source:input.paper,booklet:requireBooklet,...(audit?{audit}:{})});
   return {...pair,complete:async()=>{if(scope)await discardOneShotDraft(scope,input.paper.id);}};
  }catch(error){
   if(signal.aborted)throw error;
