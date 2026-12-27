@@ -9,6 +9,7 @@ import {noExamJob,type AiPaperCloud} from './generated-exam-cloud.ts';
 import {saveAiPdfPair,type SavedAiPaper} from './generated-exam-store.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
 import {ownsEconomicsLayout} from './economics-exam-template.ts';
+import {newSpecificationNotice} from './exam-generator.ts';
 
 export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,onSaved}:{paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string|undefined;folder?:ReadonlyMap<string,File>|null|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;scope:string;cloud?:AiPaperCloud|undefined;onSaved:(row:SavedAiPaper,synced:boolean,warnings:readonly string[])=>void}){
  const [busy,setBusy]=useState(false),[finalizing,setFinalizing]=useState(false),[message,setMessage]=useState(''),[aiCalls,setAiCalls]=useState(0);
@@ -20,7 +21,7 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
  // attempt is picked up again without asking the provider for a new exam.
  const pendingKey='studylc:whole-exam-pending:'+scope+':'+paper.id;
  function pending(on:boolean){try{if(on)localStorage.setItem(pendingKey,String(Date.now()));else localStorage.removeItem(pendingKey);}catch{/* Storage is optional. */}}
- const ready=!!request&&!!cloud;
+ const ready=!!request&&!!cloud,newSpecification=newSpecificationNotice(paper);
  useEffect(()=>{
   let started=0;try{started=Number(localStorage.getItem(pendingKey))||0;}catch{/* Storage is optional. */}
   if(ready&&Date.now()-started<6*3600_000)void start(true);
@@ -56,6 +57,7 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
    {busy&&!finalizing&&<Button variant="outline" onClick={()=>{active.current?.abort('cancel-exam');active.current=null;pending(false);setBusy(false);setMessage('Generation cancelled.');}}>Cancel</Button>}
   </div>
   {request&&cloud&&<p className="sl-help">{paper.kind==='scheme'?'Language practice uses two marking schemes. No original question paper is available. Check the content and format before use.':ownsEconomicsLayout(paper)?'Economics uses the StudyLC booklet template and two reference years with the specification. AI-generated content requires review.':lcBooklet(paper)?'StudyLC uses the '+paper.year+' written format. Check generated questions and solutions before use.':'This subject does not yet have a verified booklet template. Its practice PDF may differ from the official layout.'}</p>}
+  {newSpecification&&<p className="sl-help">{newSpecification}</p>}
   {!request||!cloud?<p className="sl-help">Sign in to create an exam.</p>:message&&<p role="status">{message}{busy&&aiCalls>0?' · '+aiCalls+' AI '+(aiCalls===1?'request':'requests')+' this attempt':''}</p>}
  </div>;
 }

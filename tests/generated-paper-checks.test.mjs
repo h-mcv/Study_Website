@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {examNotation,typesetScripts,scriptRuns,styledWidth,SCRIPT} from '../preview/src/features/papers/exam-notation.ts';
-import {unavailableExamReason} from '../preview/src/features/papers/exam-generator.ts';
+import {unavailableExamReason,newSpecificationNotice} from '../preview/src/features/papers/exam-generator.ts';
 import {lcBooklet} from '../preview/src/features/papers/lc-booklet.ts';
 import {layoutTextRows} from '../preview/src/features/papers/whole-exam-layout.ts';
 import {missingReference,marksShortfall,officialBranding} from '../preview/src/features/papers/exam-checks.ts';
@@ -81,4 +81,13 @@ test('Ordinary Level Religious Education offers three questions in Unit One',()=
  const paper={id:'x',cycle:'lc',subjectId:'religious-education',subjectName:'Religious Education',kind:'paper',year:2026,level:'ordinary',language:'english-version',label:'Paper'};
  assert.equal(lcBooklet(paper).groups[0][1],3);
  assert.equal(lcBooklet({...paper,level:'higher'}).groups[0][1],2);
+});
+
+test('students are told when their sitting uses a newer specification',()=>{
+ const paper=(subjectName,year)=>({cycle:'lc',subjectName,year});
+ const december2026=new Date('2026-12-01');
+ assert.match(newSpecificationNotice(paper('Biology',2026),december2026),/new specification from 2027/);
+ assert.equal(newSpecificationNotice(paper('Biology',2027),december2026),'');
+ assert.equal(newSpecificationNotice(paper('Biology',2025),new Date('2026-03-01')),'');
+ assert.equal(newSpecificationNotice(paper('History',2026),december2026),'');
 });

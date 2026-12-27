@@ -130,6 +130,13 @@ export function subjectExamTemplates(docs:readonly PaperDocument[],subject:strin
  const priority=(p:PaperDocument)=>p.level==='higher'||p.level==='common'?0:p.level==='ordinary'?1:2;
  return [...groups.values()].sort((a,b)=>priority(a)-priority(b)||Number(!/english/i.test(a.language))-Number(!/english/i.test(b.language))||compatibleLabel(a.label).localeCompare(compatibleLabel(b.label))||b.year-a.year);
 }
+/** A warning when the next sitting uses a newer specification than the paper
+ * the practice format is copied from. */
+export function newSpecificationNotice(paper:Pick<PaperDocument,'cycle'|'subjectName'|'year'>,now=new Date()){
+ const sitting=now.getFullYear()+(now.getMonth()>5?1:0),subject=findCurriculumSubject(paper.cycle,paper.subjectName);
+ const first=subject&&resolveCurriculum(paper.cycle,subject.id,sitting).transition?.firstRevisedExamYear;
+ return first&&sitting>=first&&paper.year<first?paper.subjectName+' is examined on a new specification from '+first+'. This practice paper follows the '+paper.year+' paper and the earlier course.':'';
+}
 /** Why a subject or level has no generator. The archive, not the student,
  * decides this, so say what is missing. */
 export function unavailableExamReason(docs:readonly PaperDocument[],subject:string,level=''){
