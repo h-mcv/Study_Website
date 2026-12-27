@@ -287,7 +287,8 @@ async function getUser(db: ReturnType<typeof createClient>, userId: string) {
       db.from("study_state").select("state, updated_at").eq("user_id", userId).maybeSingle(),
       db.from("feature_events").select("event, meta, created_at").eq("user_id", userId).order("created_at", {
         ascending: false,
-      }).limit(100),
+      // The detailed report needs more than a day of activity; the live function already returns 1000.
+      }).limit(1000),
     ]);
   if (authErr) throw new Error(authErr.message);
   if (stateErr) throw new Error(stateErr.message);

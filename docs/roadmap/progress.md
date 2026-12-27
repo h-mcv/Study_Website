@@ -13,7 +13,7 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 
 - Brought in the uncommitted answer-field fix and LC exam builder rework. Fixed worksheet writing boxes and downloads, AI marking images, CDN refusals, printed LaTeX in AI exams and API key exposure in ai-chat network errors. Removed the unused whole-exam-generate function and three unimported modules.
 - `npm run typecheck`, `npm run lint`, `npm test` (1,202), lc/jc/hub builds, the Pages build and browser test, and whole-exam-acceptance passed. Converted 25 saved Gemini replies (24 succeeded, one reply was incomplete). Marking images fit for 284 of 300 sampled questions. No live provider request.
-- Not live until deployed: database migrations 0014_exam_paper_answers, 0027, 0028, 0029 and 0031 are missing from production; deployed admin-api and watch-schedule are older than main; ai-chat, whole-exam-background and exam-curriculum-pdf need redeploying with this change. Each needs owner approval. Next apply these, then run one signed-in exam generation and marking.
+- Not live until deployed: database migrations 0014_exam_paper_answers, 0027, 0028, 0029 and 0031 are missing from production; ai-chat, whole-exam-background and exam-curriculum-pdf need redeploying with this change, and admin-api is older than main (its live 1000-event limit is now in source). Do not deploy watch-schedule from source: the live function has subject, reminder and background views that are not in the repository. Each needs owner approval. Next apply these, then run one signed-in exam generation and marking.
 
 ## Source-paper answer fields
 
