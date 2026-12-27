@@ -49,7 +49,7 @@ test('references to material the paper does not contain are found',()=>{
  assert.equal(ask('Label Figure 2.'),'figure');
  assert.equal(ask('The diagram below shows a cell.',{drawing:true}),null);
  assert.equal(ask('The graph below shows the results.',{table:true}),null);
- for(const text of ['Draw a labelled diagram of the apparatus.','Sketch the graph in the space below.','Study the documents below.','He kept a photograph of his mother.'])
+ for(const text of ['Explain how settlement patterns appear on Ordnance Survey maps.','Draw a labelled diagram of the apparatus.','Sketch the graph in the space below.','Study the documents below.','He kept a photograph of his mother.'])
   assert.equal(ask(text),null,text);
 });
 

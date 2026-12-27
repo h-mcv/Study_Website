@@ -68,7 +68,11 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  }
  const template=document.createElement('template');template.innerHTML=html.replace(/^\s*\x60\x60\x60(?:html)?\s*|\s*\x60\x60\x60\s*$/gi,'');
  // Drop any official body or sitting date the model copied from its sources.
- for(const el of Array.from(template.content.querySelectorAll('h1,h2,h3,h4,p,th,td,div')))if(!el.querySelector('h1,h2,h3,h4,p,table,div,svg')&&officialBranding.test(el.textContent??''))el.textContent='';
+ for(const el of Array.from(template.content.querySelectorAll('h1,h2,h3,h4,p,th,td,div'))){
+  // Cover lines are short; a passage that only mentions the Commission stays.
+  const text=el.textContent??'';
+  if(text.length<160&&!el.querySelector('h1,h2,h3,h4,p,table,div,svg')&&officialBranding.test(text))el.textContent='';
+ }
  const visual=ownsEconomicsLayout(source);
  const notices=new Map<Element,string>();
  const booklet=source&&template.content.querySelector('article[data-lc-booklet]')?lcBooklet(source):undefined;

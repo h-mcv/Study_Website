@@ -8,7 +8,7 @@ const patterns=[
  new RegExp(String.raw`\b(?:shown|given)\s+(?:in|on)\s+the\s+(diagram|graph|figure|chart|map|photograph|picture|image)\b`,'gi'),
  new RegExp(String.raw`\baccompanying\s+(?:[\w:-]+\s+){0,2}?(${noun})`,'gi'),
  new RegExp(String.raw`(?:^|[.:]\s+)The\s+(diagram|graph|figure)\s+shows\b`,'g'),
- /\b(?:examine|study|refer to|using|on)\b[^.]{0,80}?\b(ordnance survey|OS map|aerial photograph|satellite image)/gi,
+ /\b(?:examine|study|refer to|using|on)\s+(?:the|this)\s+[^.]{0,60}?\b(ordnance survey|OS map|aerial photograph|satellite image)/gi,
  /\b(Fig(?:ure|\.))\s+[A-Z]?-?\d/g
 ];
 /** The kind of stimulus a question mentions but does not contain, or null. */
