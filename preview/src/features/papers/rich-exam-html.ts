@@ -235,7 +235,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  }
  function visit(node:Node,depth=0){
   if(depth>30||++visited>40_000)throw Error('Examination markup is too complex.');
-  if(node.nodeType===3){paragraph((node.textContent??'').trim());return;}
+  if(node.nodeType===3){paragraph(cleanText(node));return;}
   if(node.nodeType!==1)return;
   const el=node as Element,tag=upper(el),classes=el.classList;
   if(blocked.has(tag))return;
@@ -304,7 +304,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
    ensure(tag==='H1'?65:42);
    if(visual&&!scheme&&tag==='H3'){paragraph(cleanText(el),{size:12,bold:true,gap:13});return;}
    if(tag==='H2'&&classes.contains('section-heading')){rule();paragraph(cleanText(el),{size:16,bold:true,gap:10});rule();}
-   else paragraph(cleanText(el),{size:tag==='H1'?24:tag==='H2'?16:tag==='H3'?14:12,bold:true,align:classes.contains('center')||tag==='H1'?'center':'left',gap:tag==='H1'?16:8});
+   else paragraph(cleanText(el),{size:tag==='H1'?24:tag==='H2'?16:tag==='H3'?14:12,bold:true,align:classes.contains('center')||tag==='H1'?'center':'left',gap:tag==='H1'?16:8},80);
    return;
   }
   if(tag==='PRE'){paragraph(el.textContent??'',{font:'mono',size:10});return;}
