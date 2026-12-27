@@ -6,7 +6,10 @@ import type { PaperDocument } from './paper-catalogue.ts';
 import type { PaperDraft } from './paper-workspace.ts';
 export type { DetectedPaperField };
 export type PaperFieldScan={fields:DetectedPaperField[];scanned:number[];failed:number[];requested:number[]};
-export async function scanPaperAnswerFields(document:PaperDocument,pages:readonly number[],signal:AbortSignal,onProgress:(done:number,total:number)=>void=()=>{},localFile?:File):Promise<PaperFieldScan>{
+/** `next` picks which waiting page to read (the one being looked at); `onPage` hands each page's
+ * fields over as soon as it is read, so boxes do not wait for the whole paper. */
+export type PaperScanOptions={next?:(pending:readonly number[])=>number|undefined;onPage?:(page:number,fields:DetectedPaperField[])=>void};
+export async function scanPaperAnswerFields(document:PaperDocument,pages:readonly number[],signal:AbortSignal,onProgress:(done:number,total:number)=>void=()=>{},localFile?:File,options:PaperScanOptions={}):Promise<PaperFieldScan>{
  const requested=[...new Set(pages)];
  if(document.kind!=='paper'||!requested.length||requested.length>60||requested.some(p=>!Number.isInteger(p)||p<1||p>1000))throw Error('Choose up to 60 PDF pages.');
  signal.throwIfAborted();
@@ -23,8 +26,11 @@ export async function scanPaperAnswerFields(document:PaperDocument,pages:readonl
  const pdf=await openRenderedPdf(document,signal,localFile);
  const fields:DetectedPaperField[]=[],scanned:number[]=[],failed:number[]=[];
  try{
-  for(const number of requested){
+  const pending=[...requested];
+  while(pending.length){
    if(signal.aborted)throw Error('Detection cancelled.');
+   const wanted=options.next?.(pending);
+   const number=pending.splice(Math.max(0,wanted===undefined?0:pending.indexOf(wanted)),1)[0]!;
    try{
     if(number>pdf.numPages)throw Error('Page is not in this PDF.');
     const page=await pdf.getPage(number);
@@ -32,6 +38,7 @@ export async function scanPaperAnswerFields(document:PaperDocument,pages:readonl
     page.cleanup();
     if(fields.length+found.length>5000)throw Error('Too many detected fields.');
     fields.push(...found);scanned.push(number);
+    if(!signal.aborted)options.onPage?.(number,found);
    }catch{failed.push(number);}
    if(signal.aborted)throw Error('Detection cancelled.');
    onProgress(scanned.length+failed.length,requested.length);
@@ -75,10 +82,27 @@ export function clearUntouchedDetectedFields(draft:PaperDraft,now:number){
 }
 
 // Refresh only untouched suggestions on successfully read pages. Manual moves
-// and resizes clear auto, and a filled field always wins an overlap.
+// and resizes clear auto, and a filled field always wins an overlap. A suggestion
+// that is found again keeps its box, so a focused empty field stays focused.
 export function refreshPaperFields(draft:PaperDraft,scan:PaperFieldScan,now:number){
  const pages=new Set(scan.scanned.map(n=>'pdf-'+n));
- const boxes=draft.data.boxes.filter(box=>!pages.has(String(box.page))||!isUntouchedDetectedField(box));
+ const found=scan.fields.filter(f=>pages.has(f.page)),kept=new Set<DetectedPaperField>();
+ const boxes=draft.data.boxes.filter(box=>{
+  if(!pages.has(String(box.page))||!isUntouchedDetectedField(box))return true;
+  const match=found.find(f=>!kept.has(f)&&f.page===box.page&&f.type===box.type&&f.x===box.x&&f.y===box.y&&f.w===box.w&&f.h===box.h);
+  if(match)kept.add(match);
+  return !!match;
+ });
  const base=boxes.length===draft.data.boxes.length?draft:{...draft,data:{...draft.data,boxes}};
- return appendDetectedPaperFields(base,scan.fields.filter(f=>pages.has(f.page)),now);
+ // A writing space that now covers an answer cannot be placed, so offer what is left below it:
+ // a half-written page keeps room for the rest.
+ const answered=boxes.filter(box=>pages.has(String(box.page))&&!isUntouchedDetectedField(box));
+ const below=found.flatMap(f=>{
+  const covering=f.type==='text'?answered.filter(box=>overlaps(box,f)):[];
+  const bottom=Math.max(...covering.map(box=>bounded(box.y)?box.y+(bounded(box.h)&&box.h>0?box.h:3):100));
+  const h=f.y+f.h-bottom;
+  if(!covering.length||h<3||h<.3*f.h)return [];
+  return [{...f,y:bottom,h,...(f.lh===undefined?{}:{lh:Math.min(100,f.lh*f.h/h)})}];
+ });
+ return appendDetectedPaperFields(base,[...found.filter(f=>!kept.has(f)),...below],now);
 }

@@ -34,7 +34,9 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
  const fields:DetectedPaperField[]=[];
  // Saved answers are tied to page positions. Without printed answer areas the
  // pages match earlier worksheets, so those answers keep their identity.
- let layout='worksheet-v2';
+ // Which rows lose the writing box is part of the identity, so improved field
+ // data starts a new worksheet instead of moving answers on an old one.
+ const printed=rows.map(()=>0);
  // Keep online volumes within the editor's size and field detection limits.
  // Print output always includes every page in one file.
  async function volume(indices:number[]){
@@ -57,7 +59,7 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
    signal.throwIfAborted();
    const src=await PDFDocument.load(downloads.get(scheme+r.id)!);
    const mapped=scheme?[]:await sourceFields(r.id);
-   if(mapped.length)layout='worksheet-v3';
+   if(mapped.length)printed[index]=1;
    for(const [part,page] of src.getPages().entries()){
     const embedded=await output.embedPage(page);
     // Questions with printed answer areas already have fields. Only the rest
@@ -86,5 +88,6 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
   }
  }
  const combined=new File([new Uint8Array(await output.save(options))],'worksheet-with-schemes.pdf',{type:'application/pdf'});
+ const layout=printed.includes(1)?'worksheet-v3:'+printed.join(''):'worksheet-v2';
  return {combined,questions,layout};
 }

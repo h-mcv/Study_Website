@@ -74,7 +74,7 @@ test('saved answers get a new identity only when the page layout changed',async 
  t.mock.method(globalThis,'fetch',async()=>{const pdf=await PDFDocument.create();pdf.addPage([595,842]).drawText('page');return new Response(await pdf.save());});
  const signal=new AbortController().signal;
  assert.equal((await worksheet(entries,signal,()=>{})).layout,'worksheet-v2');
- assert.equal((await worksheet([{...entries[0],id:known}],signal,()=>{})).layout,'worksheet-v3');
+ assert.equal((await worksheet([{...entries[0],id:known}],signal,()=>{})).layout,'worksheet-v3:1');
 });
 
 test('a question with printed answer areas gets no extra writing box, and one failed download is retried',async t=>{
