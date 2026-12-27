@@ -15,7 +15,7 @@ try{
  const tab=await browser.newPage();
  const base='http://localhost/';
  const scripts=new Map();
- for(const name of ['scan-source-page.ts','paper-raster-fields.ts','paper-field-geometry.ts']){
+ for(const name of ['reviewed-fields.ts','scan-source-page.ts','paper-raster-fields.ts','paper-field-geometry.ts']){
   scripts.set(base+name,stripTypeScriptTypes(await readFile(new URL(name,src),'utf8')));
  }
  let path;
@@ -30,7 +30,7 @@ try{
  for(const [paper,pages] of Object.entries(papers)){
   if(!/^(lc|jc)\/[a-z0-9-]+\/\d{4}\/[a-z0-9-]+\.pdf$/.test(paper))throw Error(paper);
   path=join(root,paper);
-  result[paper]=await tab.evaluate(async({moduleUrl,workerUrl,pages})=>{
+  result[paper]=await tab.evaluate(async({moduleUrl,workerUrl,pages,paper})=>{
    const pdfjs=await import(moduleUrl);
    pdfjs.GlobalWorkerOptions.workerSrc=workerUrl;
    const {scanSourcePage}=await import('/scan-source-page.ts');
@@ -41,12 +41,12 @@ try{
     const pdf=await task.promise;
     for(const n of pages){
      const page=await pdf.getPage(n);
-     fields[n]=await scanSourcePage(page,pdfjs.OPS,n,new AbortController().signal);
+     fields[n]=await scanSourcePage(page,pdfjs.OPS,n,new AbortController().signal,paper);
      page.cleanup();
     }
    }finally{await task.destroy();}
    return fields;
-  },{moduleUrl,workerUrl,pages});
+  },{moduleUrl,workerUrl,pages,paper});
   console.log(Object.keys(result).length,paper);
  }
  await writeFile(out,JSON.stringify(result));
