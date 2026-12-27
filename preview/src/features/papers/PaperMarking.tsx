@@ -215,7 +215,7 @@ export function PaperMarking({paper,schemes,suggested,draft,fileFor,scope,reques
    </div>}
    {!units.length&&<p>The questions on this paper could not be found automatically. Choose the pages for a question below.</p>}
    {units.length>0&&<div className="row">
-    <Button disabled={busy||!pending.length} onClick={()=>void mark(pending)}>{pending.length?'Mark whole paper ('+pending.length+' to mark)':units.some(markable)?'Everything answered is marked':'No answers to mark yet'}</Button>
+    <Button disabled={busy||!pending.length} onClick={()=>void mark(pending)}>{pending.length?'Mark whole paper ('+pending.length+' to mark)':units.some(markable)?'Everything answered is marked':unmarkable===units.length?'Nothing here can be marked':'No answers to mark yet'}</Button>
     {busy&&<Button variant="outline" onClick={()=>abort.current?.abort()}>Stop</Button>}
    </div>}
    {units.length>0&&unmarkable===units.length&&<p role="alert">This marking scheme cannot be divided question by question, so these answers cannot be marked automatically. Check them against the scheme, or choose the pages for a question below.</p>}

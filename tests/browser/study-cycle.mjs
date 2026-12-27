@@ -17,7 +17,12 @@ if(shots)await mkdir(shots,{recursive:true});
 const project='https://qsvttqhjbrxoqynwvqwt.supabase.co';
 const archive='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
 const paperFile='lc/maths/2025/paper-paper-one-higher-level-ev.pdf';
-const schemeFile='lc/maths/2025/marking-scheme-higher-level.pdf';
+const schemeFile='lc/maths/2025/sec-marking-schemes/LC003ALP000EV.pdf';
+// Refusal cases, always synthetic: English, and a scheme of general notes that
+// cannot be divided between questions.
+const englishFile='lc/english/2025/paper-one.pdf',englishScheme='lc/english/2025/scheme.pdf';
+const physicsFile='lc/physics/2025/paper.pdf',physicsScheme='lc/physics/2025/scheme.pdf';
+const bankId='0123456789abcdef01234567',bankFile='lc/maths/2025/bank-'+bankId+'.pdf';
 const user={id:'88a77c20-9564-4a60-9127-c403a26f0bcb',aud:'authenticated',role:'authenticated',email:'synthetic@example.test',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
 const exp=Math.floor(Date.now()/1000)+3600;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
@@ -41,6 +46,11 @@ async function documents(){
   scheme:await syntheticPdf([['Model Solutions and Marking Notes','Q1','(a) f\'(x) = 3x^2 + 2  (20 marks)','(b) Power rule named  (10 marks)'],['Q2','(a) x = -3  (20 marks)','(b) Subtract 6 then halve  (10 marks)'],['Q3','(a) 16 pi  (20 marks)','(b) Area = pi r^2  (10 marks)'],['End of scheme']])};
 }
 const docs=await documents();
+const notes=await syntheticPdf(Array.from({length:6},()=>Array.from({length:30},(_,i)=>'General note '+(i+1)+': credit any reasonable response that is relevant.')));
+const plain=await syntheticPdf([['Question 1                 (50 marks)','Describe the experiment that you carried out.'],['Question 2                 (50 marks)','State the law and give one application.']]);
+const snippetPdf=await syntheticPdf([['Q4','Solve the equation 3x - 9 = 0.']]),snippetScheme=await syntheticPdf([['Q4 marking scheme','x = 3 (10 marks)']]);
+const extra={[englishFile]:plain,[englishScheme]:notes,[physicsFile]:plain,[physicsScheme]:notes};
+const typedRow=(file,pages,boxes,strokes=[])=>({user_id:user.id,exam_file:file,updated_at:'2026-01-01T10:00:00.000Z',answers:{pageOrder:Array.from({length:pages},(_,i)=>'pdf-'+(i+1)),boxes,strokes}});
 
 // A saved mistake already due, a ticked topic with no marked work, and an exam
 // in twelve days.
@@ -77,7 +87,9 @@ try{
  browser=await chromium.launch({executablePath:process.env.STUDY_CHROME_BIN});
 
  let state=fixture,revision='2026-01-01T10:00:00.123456+00:00',saves=0,failSaves=false;
- let answerRow={user_id:user.id,exam_file:paperFile,answers,updated_at:'2026-01-01T10:00:00.000Z'};
+ const box=(value)=>({id:'only',type:'text',page:'pdf-1',x:14,y:40,w:60,value,auto:false});
+ const rows=new Map([[paperFile,{user_id:user.id,exam_file:paperFile,answers,updated_at:'2026-01-01T10:00:00.000Z'}],
+  [physicsFile,typedRow(physicsFile,2,[box('The law of the lever.')])],[bankFile,typedRow(bankFile,1,[box('x = 2')])]]);
  const aiCalls=[];let aiMode='normal';const seen={};
  const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
  await ctx.route('**/*',async route=>{
@@ -86,8 +98,16 @@ try{
   const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PATCH,OPTIONS','content-type':'application/json'};
   if(url.href===archive+'manifest.json')return route.fulfill({headers:{'access-control-allow-origin':'*','content-type':'application/json'},json:[
    {level:'lc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Paper One / Higher Level',language:'english-version',file:paperFile,bytes:docs.paper.length},
-   {level:'lc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Marking Scheme - Higher Level',language:'english-version',file:schemeFile,bytes:docs.scheme.length}]});
-  if(url.href===archive+paperFile||url.href===archive+schemeFile)return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/pdf',body:url.href.endsWith('marking-scheme-higher-level.pdf')?docs.scheme:docs.paper});
+   {level:'lc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Marking Scheme - Higher Level',language:'english-version',file:schemeFile,bytes:docs.scheme.length},
+   ...[['english','English','Paper One / Higher Level',englishFile],['english','English','Marking Scheme - Higher Level',englishScheme],['physics','Physics','Higher Level',physicsFile],['physics','Physics','Marking Scheme - Higher Level',physicsScheme]].map(([subjectId,subjectName,label,file])=>({level:'lc',subjectId,subjectName,year:2025,label,language:'english-version',file,bytes:extra[file].length}))]});
+  if(url.href===archive+paperFile||url.href===archive+schemeFile)return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/pdf',body:url.href===archive+schemeFile?docs.scheme:docs.paper});
+  const other=Object.keys(extra).find(file=>url.href===archive+file);
+  if(other)return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/pdf',body:extra[other]});
+  if(url.pathname.includes('/questions-v1/')){
+   const headers={'access-control-allow-origin':'*'};
+   if(url.pathname.endsWith('/index.json'))return route.fulfill({headers,json:[{id:bankId,cycle:'lc',subject:'mathematics',level:'higher',year:2025,key:'Q4',topics:['Algebra'],paper:paperFile}]});
+   return route.fulfill({headers,contentType:'application/pdf',body:url.pathname.endsWith('/scheme.pdf')?snippetScheme:snippetPdf});
+  }
   if(url.href.startsWith('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/'))return route.continue();
   if(url.origin!==project)return route.abort();
   if(method==='OPTIONS')return route.fulfill({status:204,headers});
@@ -102,15 +122,17 @@ try{
    return route.fulfill({headers,json:revision});
   }
   if(url.pathname==='/rest/v1/exam_paper_answers'){
-   if(method==='GET')return route.fulfill({headers,json:answerRow&&url.searchParams.get('exam_file')==='eq.'+answerRow.exam_file?[answerRow]:[]});
-   const body=route.request().postDataJSON();answerRow={...answerRow,...body};
-   return route.fulfill({status:201,headers,json:[answerRow]});
+   const file=(url.searchParams.get('exam_file')??'').replace(/^eq\./,'');
+   if(method==='GET')return route.fulfill({headers,json:rows.has(file)?[rows.get(file)]:[]});
+   const body=route.request().postDataJSON();const row={...rows.get(body.exam_file??file),...body};rows.set(row.exam_file,row);
+   return route.fulfill({status:201,headers,json:[row]});
   }
   if(url.pathname==='/functions/v1/ai-chat'){
    const raw=route.request().postData()??'',payload=JSON.parse(raw);
    const system=payload.systemInstruction.parts[0].text,text=JSON.parse(payload.contents[0].parts[0].text);
    const images=payload.contents[0].parts.slice(1).map(p=>p.inlineData.data);
    aiCalls.push({system,text,images,size:raw.length,textSize:system.length+payload.contents[0].parts[0].text.length});
+   if(system.startsWith('Give provisional'))return route.fulfill({headers,json:reply({score:3,total:10,feedback:'The last step is wrong. Divide 9 by 3.'})});
    if(system.startsWith('You help'))return route.fulfill({headers,json:reply({approach:['Differentiate term by term.'],mistakes:['Leaving out the constant multiplier.'],techniques:['Write the rule beside the line.']})});
    const count=seen[text.question]=(seen[text.question]??0)+1;
    if(aiMode==='limit')return route.fulfill({status:429,headers,json:{error:'limit'}});
@@ -267,6 +289,42 @@ try{
  await today.getByRole('button',{name:'Plan a session'}).click();
  await page.getByRole('heading',{name:'What should I study today?'}).last().waitFor();
  await shot('10-plan-a-session');
+
+ // --- Topic bank: a checked score becomes study evidence once ----------------
+ await page.goto(origin+'/past-papers?section=questions&subject=maths&topic=Algebra');
+ await page.getByRole('button',{name:'Answer online'}).click();
+ const markBank=page.getByRole('button',{name:'Mark with AI'});
+ await page.getByRole('textbox',{name:/answer box 1/i}).first().waitFor({timeout:60000});
+ const slots=Object.keys(state.examPrep.markings).length,had=state.examPrep.attempts.length;
+ await markBank.click();
+ await page.getByText('3 / 10 — The last step is wrong. Divide 9 by 3.').waitFor({timeout:60000});
+ await page.getByText('Saved to your records.').waitFor();
+ assert.equal(state.examPrep.attempts.length,had+1);
+ assert.equal(state.examPrep.attempts.at(-1).score,.3);
+ assert.ok(state.examPrep.mistakes.some(m=>m.markKey==='paper:bank:'+bankId+'#'+bankId&&m.topic==='Algebra'));
+ assert.equal(Object.keys(state.examPrep.markings).length,slots,'bank marks take no marked-paper slot');
+ await markBank.click();
+ await page.getByText('Saved to your records.').waitFor({timeout:60000});
+ assert.equal(state.examPrep.attempts.length,had+1,'marking again the same day replaces');
+ await shot('11-bank');
+
+ // --- Cannot be marked: nothing is sent --------------------------------------
+ const asked=aiCalls.length;
+ const open=async(subject,label)=>{
+  await page.goto(origin+'/past-papers');
+  await page.getByRole('button',{name:new RegExp(subject)}).first().click();
+  await page.getByRole('button',{name:new RegExp('^Open '+subject+' 2025 '+label)}).click();
+ };
+ await open('English','Paper One');
+ await panel.getByText(/it is switched off for English/).waitFor();
+ assert.equal(await panel.getByRole('button').count(),0);
+ await shot('12-english',panel);
+ await open('Physics','Higher Level');
+ await panel.getByText(/cannot be divided question by question/).waitFor({timeout:60000});
+ assert.ok(await panel.getByRole('button',{name:'Mark Question 1'}).isDisabled());
+ assert.ok(await panel.getByRole('button',{name:'Help with Question 1'}).isDisabled());
+ assert.equal(aiCalls.length,asked);
+ await shot('13-unsplittable',panel);
 
  assert.deepEqual(errors,[]);
  console.log('study cycle browser test passed: '+aiCalls.length+' AI calls, '+saves+' account saves'+(realPages?', real papers':', synthetic papers'));
