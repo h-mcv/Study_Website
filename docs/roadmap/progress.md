@@ -9,6 +9,12 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Review of recent exam work · 2026-12-27
+
+- Brought in the uncommitted answer-field fix and LC exam builder rework. Fixed worksheet writing boxes and downloads, AI marking images, CDN refusals, printed LaTeX in AI exams and API key exposure in ai-chat network errors. Removed the unused whole-exam-generate function and three unimported modules.
+- `npm run typecheck`, `npm run lint`, `npm test` (1,202), lc/jc/hub builds, the Pages build and browser test, and whole-exam-acceptance passed. Converted 25 saved Gemini replies (24 succeeded, one reply was incomplete). Marking images fit for 284 of 300 sampled questions. No live provider request.
+- Not live until deployed: database migrations 0014_exam_paper_answers, 0027, 0028, 0029 and 0031 are missing from production; deployed admin-api and watch-schedule are older than main; ai-chat, whole-exam-background and exam-curriculum-pdf need redeploying with this change. Each needs owner approval. Next apply these, then run one signed-in exam generation and marking.
+
 ## Source-paper answer fields
 
 - Ran the three commands in scripts/exam-crops/README.md against bank01 and questions-v1. The shared full-paper scanner processed 1,406 original pages from 139 papers. All 2,953 snippet hashes matched. Mapped 4,128 fields into 1,327 questions. Other questions use writing space. No shared-context fields or scheme fields are imported.
