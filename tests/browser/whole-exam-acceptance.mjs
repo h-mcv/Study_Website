@@ -84,6 +84,8 @@ try{
  }
  if(!live){
   const source={id:'lc/economics/2024/paper.pdf',cycle:'lc',subjectId:'economics',subjectName:'Economics',year:2024,label:'Higher Level',language:'English',kind:'paper',level:'higher',bytes:100};
+  const booklet={...source,subjectId:'maths',subjectName:'Mathematics',id:'lc/maths/2026/test.pdf',label:'Paper One',year:2026,language:'english-version'};
+  assert.ok(await page.evaluate(async s=>(await import('/fixture.js')).testRichRegressions(s),booklet));
   assert.ok(await page.evaluate(async s=>(await import('/fixture.js')).testBooklet(s),{...source,subjectId:'maths',subjectName:'Mathematics',id:'lc/maths/2026/test.pdf',label:'Paper One',year:2026,language:'english-version'}));
   const scope='one-shot-browser-recovery',raw='=== QUESTION PAPER ===\n# Economics practice paper\n## Question 1\nExplain scarcity. [10 marks]\n[ANSWER LINES: 6]\n[PAGE BREAK]\n## Question 2\nInterpret this table.\n| Period | Demand |\n| --- | --- |\n| 1 | 10 |\n| 2 | 20 |\n=== MARKING SCHEME ===\n# Marking scheme\nScarcity is the limited availability of resources relative to wants.\n=== END ===';
   await page.evaluate(async ({raw,source,scope})=>{const m=await import('/fixture.js');await m.seedOneShot(raw,source,scope);},{raw,source,scope});

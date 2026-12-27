@@ -54,7 +54,9 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires specialist resources that cannot reliably be generated.');
  const language=extract&&paper.kind==='scheme'?languageReferences(input.docs,paper.subjectId):undefined;
  if(language&&(language.length!==2||language[0]?.id!==paper.id))throw Error('Two matching language schemes are required.');
- const pairs=language?[]:examReferencePairs(paper,input.docs,input.preferred,referenceCount===1||extract&&technologyBooklet(paper)?1:2).slice(0,referenceCount);
+ const pairs=language?[]:examReferencePairs(paper,input.docs,input.preferred,referenceCount===1||extract&&technologyBooklet(paper)?1:2)
+  // Technology booklets send one pair: the server accepts exactly three sources.
+  .slice(0,extract&&technologyBooklet(paper)?1:referenceCount);
  const sources:WholeExamSource[]=[];let totalBytes=0;
  async function add(label:string,data:Uint8Array){
   if(signal.aborted)throw Error('Generation cancelled.');

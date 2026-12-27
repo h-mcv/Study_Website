@@ -37,8 +37,10 @@ function linear(text:string){
 }
 // Models often leave these outside maths delimiters, where they can only be TeX.
 const bare=(text:string)=>text.replace(/\\vec\{([a-zA-Z]{1,2})\}/g,'$1\u20d7').replace(/\\Rightarrow(?![a-zA-Z])/g,'⇒');
+// A $ before a number opens no maths when the next $ follows a space or starts
+// another number: that is a list or range of amounts such as "$5, $10".
 export function examNotation(text:string){
- return bare(text).replace(/\$\$((?:\\\$|[^$])+)\$\$|(?<!\\)\$((?:\\\$|[^$\n])+)\$|\\\((.+?)\\\)|\\\[([\s\S]+?)\\\]/g,(raw,a,b,c,d)=>{
+ return bare(text).replace(/\$\$((?:\\\$|[^$])+)\$\$|(?<!\\)\$(?!\d[^$\n\\^_{}=]*(?:(?<=\s)\$|\$\d))((?:\\\$|[^$\n])+)\$|\\\((.+?)\\\)|\\\[([\s\S]+?)\\\]/g,(raw,a,b,c,d)=>{
   if(b&&/^\d[\d,.]*\s+[a-zA-Z]{2,}/.test(b))return raw;
   return linear(a??b??c??d);
  });

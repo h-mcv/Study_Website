@@ -20,3 +20,14 @@ test('fractions and degrees read naturally',()=>{
 test('plain dollar amounts are left alone',()=>{
  for(const text of ['It costs $5 and then $10 more',String.raw`Costs \$5 and \$10`])assert.equal(examNotation(text),text);
 });
+
+test('limits, powers of ten and degrees are converted',()=>{
+ assert.equal(examNotation(String.raw`$\int_0^1 x\,dx$, $3\times10^4$, $\log_2 8$, $90^{\circ}$`),'∫₀¹ x dx, 3×10⁴, log₂ 8, 90°');
+});
+
+test('lists and ranges of dollar amounts keep their currency signs',()=>{
+ for(const text of ['Prices rose: $5, $10 and $20','Between $5-$10','From $5/$10 to $3 (or $4)','$5 million, up from US$3 million'])
+  assert.equal(examNotation(text),text);
+ assert.equal(examNotation('Pay $5, then solve $x^2$'),'Pay $5, then solve x²');
+ assert.equal(examNotation(String.raw`$2, 4, 6$ and $3 \times 4$`),'2, 4, 6 and 3 × 4');
+});

@@ -74,6 +74,25 @@ function inlineText(node:Node):string{
 }
 const cleanText=(node:Node)=>inlineText(node).replace(/[ \t\f]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 const directChildren=(el:Element,tags:string[])=>Array.from(el.children).filter(c=>tags.includes(upper(c)));
+// A graph the question already refers to is stimulus, even when the candidate
+// is also asked to draw one: withholding it would make the question unanswerable.
+const supplied=/\b(?:graph|diagram|figure|function|curve)(?:\s+of\s+[^.?!,]{1,20}?|\s+[a-z])?\s+(?:is\s+)?(?:shown|graphed)\b|\b(?:graph|diagram|figure)\s+(?:provided|given|below|above|opposite)\b|\b(?:provided|given|below|above)\s+(?:graph|diagram|figure)\b/i;
+function drawingIsAssessed(task:string){
+ const command=/\b(?:(?:construct|draw|sketch) (?:a |an |the )?(?:clearly )?(?:labelled )?(?:diagram|graph)|with the aid of a (?:clearly )?labelled diagram)\b/i.exec(task);
+ if(!command||supplied.test(task))return false;
+ // "The diagram shows f. Sketch ..." mentions one before asking for another.
+ return !/\b(?:the|this|following)\s+(?:\w+\s+){0,2}?(?:graph|diagram|figure)\b/i.test(task.slice(0,command.index));
+}
+// Keep a named point on a candidate paper but not its solved coordinates.
+// Grouped numbers such as 1,200 are values rather than coordinate pairs.
+function withoutCoordinates(marker:unknown):unknown{
+ if(!marker||typeof marker!=='object'||!('label' in marker)||typeof marker.label!=='string')return marker;
+ const label=marker.label.replace(/([([]?)\s*[+-]?\d+(?:\.\d+)?\s*[,;]\s*[+-]?\d+(?:\.\d+)?\s*[)\]]?/g,
+  (pair:string,open:string)=>!open&&/^\s*[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(pair)?pair:'');
+ if(label===marker.label)return marker;
+ const name=label.replace(/[\s=:@,;-]+$/,'').trim();
+ return name?{...marker,label:name}:null;
+}
 type Measure=(block:LayoutText,text:string)=>number;
 type Format={bold?:boolean;italic?:boolean;size?:number;align?:'left'|'center'|'right';indent?:number;font?:'sans'|'serif'|'mono';gap?:number};
 export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,source?:PaperDocument):PdfLayoutPage[]{
@@ -81,7 +100,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  // each paragraph boundary. Strip that style before parsing to avoid an
  // ever-deepening DOM while keeping the original words and block tags.
  for(const tag of ['strong','em','b','i','u']){
-  const open=new RegExp('<'+tag+'>','gi'),close=new RegExp('</'+tag+'>','gi');
+  const open=new RegExp('<'+tag+'(?=[\\s/>])[^>]*>','gi'),close=new RegExp('</'+tag+'>','gi');
   if((html.match(open)?.length??0)!==(html.match(close)?.length??0))html=html.replace(open,'').replace(close,'');
  }
  const template=document.createElement('template');template.innerHTML=html.replace(/^\s*\x60\x60\x60(?:html)?\s*|\s*\x60\x60\x60\s*$/gi,'');
@@ -91,9 +110,12 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  const questionHeadings=new Set<Element>();
  let printedQuestions=0;
  if(booklet){
-  const headings=Array.from(template.content.querySelectorAll('article[data-lc-booklet] :is(h2,h3,h4)'))
-   .filter(h=>/^(?:question|q|ceist)\.?\s*\d+\b/i.test(cleanText(h)));
-  const ids=headings.map(h=>Number(/^(?:question|q|ceist)\.?\s*(\d+)\b/i.exec(cleanText(h))?.[1]));
+  const number=(h:Element)=>Number(/^(?:question|q|ceist)\.?\s*(\d+)\b/i.exec(cleanText(h))?.[1]);
+  const numbered=Array.from(template.content.querySelectorAll('article[data-lc-booklet] :is(h2,h3,h4)')).filter(h=>number(h)>0);
+  // "Question 1 (a)" subheadings repeat the number of their h3 question.
+  const main=new Set(numbered.filter(h=>upper(h)==='H3').map(number));
+  const headings=numbered.filter(h=>upper(h)==='H3'||!main.has(number(h)));
+  const ids=headings.map(number);
   checkBookletIds(booklet,ids,scheme);
   for(const heading of headings)questionHeadings.add(heading);
   let offset=0;
@@ -154,25 +176,24 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
  let graphIndex=0;
  function dataGraph(el:Element){
   let d:ReturnType<typeof examGraph>;
+  const position=++graphIndex;
   try{
    const prompt=el.previousElementSibling;
    const task=prompt&&upper(prompt)==='P'?cleanText(prompt):'';
    // If the drawing itself is assessed, supply writing space, never a
    // worked answer. Leave supplied stimulus graphs intact.
-   if(!scheme&&/\b(?:(?:construct|draw|sketch) (?:a |an |the )?(?:clearly )?(?:labelled )?(?:diagram|graph)|with the aid of a (?:clearly )?labelled diagram)\b/i.test(task)&&!/\b(?:provided|given|below|above) (?:graph|diagram)|(?:graph|diagram) (?:provided|given|below|above)/i.test(task)){
+   if(!scheme&&drawingIsAssessed(task)){
     workingBox(85,/graph/i.test(task));return;
    }
    const data=JSON.parse(el.textContent??'');
    // On a candidate paper do not print solved coordinates in point labels.
-   if(!scheme&&Array.isArray(data?.markers))data.markers=data.markers.filter((m:unknown)=>
-    !m||typeof m!=='object'||!('label' in m)||typeof m.label!=='string'||!/[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d/.test(m.label));
+   if(!scheme&&Array.isArray(data?.markers))data.markers=data.markers.map(withoutCoordinates).filter((m:unknown)=>m!==null);
    d=examGraph(data,true);
   }
   catch(error){
    const reason=error instanceof SyntaxError?'Invalid graph JSON.':error instanceof Error?error.message:'Invalid graph.';
-   throw Error((scheme?'Marking scheme':'Question paper')+' graph '+(graphIndex+1)+': '+reason);
+   throw Error((scheme?'Marking scheme':'Question paper')+' graph '+position+': '+reason);
   }
-  graphIndex++;
   const w=Math.min(bodyWidth,470),h=w/d.ratio;
   ensure(h+14);push({type:'figure',x:(width-w)/2,y,width:w,height:h,svg:d.svg});y+=h+9;
  }

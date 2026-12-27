@@ -49,6 +49,34 @@ test('source layout is bounded, file-specific and usable before any canvas is vi
  ]);
 });
 
+test('a failed download stops the others and reports no further progress',async t=>{
+ const rows=Array.from({length:8},(_,i)=>({...entries[0],id:String(i).repeat(24)}));
+ const pdf=await PDFDocument.create();pdf.addPage().drawText('page');const bytes=await pdf.save();
+ const late=[];
+ t.mock.method(globalThis,'fetch',(url,{signal})=>{
+  if(url.includes(rows[0].id))return Promise.resolve(new Response(null,{status:404}));
+  return new Promise((resolve,reject)=>{
+   late.push({signal,finish:()=>resolve(new Response(bytes))});
+   signal.addEventListener('abort',()=>reject(signal.reason));
+  });
+ });
+ let reports=0;
+ await assert.rejects(worksheet(rows,new AbortController().signal,()=>reports++),/Cannot load/);
+ assert.ok(late.length>0);
+ assert.ok(late.every(job=>job.signal.aborted));
+ for(const job of late)job.finish();
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.equal(reports,0);
+});
+
+test('saved answers get a new identity only when the page layout changed',async t=>{
+ const known=Object.entries(index).find(([,rows])=>rows.length)[0];
+ t.mock.method(globalThis,'fetch',async()=>{const pdf=await PDFDocument.create();pdf.addPage([595,842]).drawText('page');return new Response(await pdf.save());});
+ const signal=new AbortController().signal;
+ assert.equal((await worksheet(entries,signal,()=>{})).layout,'worksheet-v2');
+ assert.equal((await worksheet([{...entries[0],id:known}],signal,()=>{})).layout,'worksheet-v3');
+});
+
 test('a question with printed answer areas gets no extra writing box, and one failed download is retried',async t=>{
  const known=Object.entries(index).find(([,rows])=>rows.length)[0];
  let attempts=0;

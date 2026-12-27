@@ -12,15 +12,17 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
  const downloads=new Map<string,Uint8Array>();
  const queue=[false,true].flatMap(scheme=>rows.map(row=>({row,scheme})));
  let next=0,failed=false;
+ // The first failure stops the other downloads and their progress reports.
+ const stop=new AbortController(),active=AbortSignal.any([signal,stop.signal]);
  await Promise.all(Array.from({length:6},async()=>{
   for(let job=queue[next++];job&&!failed;job=queue[next++]){
    try{
-    signal.throwIfAborted();
-    const bytes=await snippet(job.row,job.scheme,signal).catch(()=>{signal.throwIfAborted();return snippet(job!.row,job!.scheme,signal);});
+    active.throwIfAborted();
+    const bytes=await snippet(job.row,job.scheme,active).catch(()=>{active.throwIfAborted();return snippet(job!.row,job!.scheme,active);});
     downloads.set(job.scheme+job.row.id,bytes);
-    progress(++done);
+    if(!failed)progress(++done);
    }catch(error){
-    failed=true;
+    failed=true;stop.abort();
     signal.throwIfAborted();
     if(!(error instanceof Error)||error.name!=='TimeoutError')throw error;
     throw new Error('Downloading '+paperLabel(job.row)+' took too long. Check your connection and try again.',{cause:error});
@@ -30,6 +32,9 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
  const options={updateFieldAppearances:false,useObjectStreams:true};
  const questions:File[]=[];
  const fields:DetectedPaperField[]=[];
+ // Saved answers are tied to page positions. Without printed answer areas the
+ // pages match earlier worksheets, so those answers keep their identity.
+ let layout='worksheet-v2';
  // Keep online volumes within the editor's size and field detection limits.
  // Print output always includes every page in one file.
  async function volume(indices:number[]){
@@ -52,6 +57,7 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
    signal.throwIfAborted();
    const src=await PDFDocument.load(downloads.get(scheme+r.id)!);
    const mapped=scheme?[]:await sourceFields(r.id);
+   if(mapped.length)layout='worksheet-v3';
    for(const [part,page] of src.getPages().entries()){
     const embedded=await output.embedPage(page);
     // Questions with printed answer areas already have fields. Only the rest
@@ -80,5 +86,5 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
   }
  }
  const combined=new File([new Uint8Array(await output.save(options))],'worksheet-with-schemes.pdf',{type:'application/pdf'});
- return {combined,questions};
+ return {combined,questions,layout};
 }

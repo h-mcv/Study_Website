@@ -73,10 +73,10 @@ export function TopicBank({cycle,subject='',topic='',services}:Props){
  }
  async function assemble(signal:AbortSignal){
   const {worksheet}=await import('./worksheet');
-  const {combined,questions}=await worksheet(matches,signal,n=>status('Downloading '+n+' of '+2*matches.length+' PDFs'));
+  const {combined,questions,layout}=await worksheet(matches,signal,n=>status('Downloading '+n+' of '+2*matches.length+' PDFs'));
   signal.throwIfAborted();
   const volumes=await Promise.all(questions.map(async (file,index)=>{
-   const identity='worksheet-v2:'+index+':'+matches.map(r=>r.id).join(',');
+   const identity=layout+':'+index+':'+matches.map(r=>r.id).join(',');
    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity));
    const id=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
    return workFor(matches[0]!,file,id,combined);
