@@ -118,18 +118,19 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: usesVision ? "No vision-capable provider configured." : "No AI provider configured." }, 500);
     }
 
-    let lastError = "All providers failed.";
     for (const attempt of attempts) {
       try {
         const result = await attempt();
         if (result) return jsonResponse(result, 200);
       } catch (err) {
-        lastError = err instanceof Error ? err.message : String(err);
+        // Provider details stay in the server log.
+        console.warn("ai-chat provider failed", err instanceof Error ? err.message : String(err));
       }
     }
-    return jsonResponse({ error: lastError }, 502);
+    return jsonResponse({ error: "The AI service is unavailable right now. Please try again later." }, 502);
   } catch (err) {
-    return jsonResponse({ error: err instanceof Error ? err.message : String(err) }, 500);
+    console.warn("ai-chat failed", err instanceof Error ? err.message : String(err));
+    return jsonResponse({ error: "The AI request could not be completed." }, 500);
   }
 });
 
@@ -148,10 +149,10 @@ function hasImage(contents: any[]): boolean {
 // ---- Gemini ----
 async function callGemini(model: string, contents: any[], systemInstruction: any, tools: any, apiKey: string, thinkingLevel?: string) {
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({ contents, systemInstruction, tools, ...(thinkingLevel ? { generationConfig: { thinkingConfig: { thinkingLevel } } } : {}) }),
     },
   );
