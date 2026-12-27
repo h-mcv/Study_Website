@@ -1,0 +1,488 @@
+{
+  "schema": 1,
+  "id": "lc-economics-hl-english-2026",
+  "status": "candidate-needs-review",
+  "cycle": "lc",
+  "subject": "economics",
+  "level": "higher",
+  "language": "english-version",
+  "archiveSnapshot": "821bce6237856a035ae141d846c0d57e348c2352",
+  "sources": {
+    "paper": {
+      "path": "lc/economics/2026/paper-higher-level-ev.pdf",
+      "sha256": "4a0fa7325192bf9bf70f4972b2826b554138cd0b520b9ae691f978a2597e6ab9",
+      "pages": 40
+    },
+    "scheme": {
+      "path": "lc/economics/2026/sec-marking-schemes/LC034ALP000EV.pdf",
+      "sha256": "4cb9c83eebeae537d128b1733fcdae101febeb5c526f6f160b5c537824bd5d68",
+      "pages": 88,
+      "writtenPages": [
+        5,
+        82
+      ]
+    },
+    "specification": {
+      "path": "LC Specs/LCEconomics_0219_EN (1).pdf",
+      "sha256": "e6e8970d8ce03283a2620170dfde6feef809ddf7b9d45c568ec5db4946b6d7cf",
+      "pages": 33
+    }
+  },
+  "assessment": {
+    "minutes": 150,
+    "printedTotal": 400,
+    "sections": [
+      {
+        "id": "A",
+        "printedMarks": 100,
+        "choose": 8,
+        "questionIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "observedRawMarksPerQuestion": 12,
+        "internalChoiceQuestions": [
+          2,
+          3,
+          4
+        ],
+        "internalChoice": {
+          "required": "a",
+          "chooseOne": [
+            "b",
+            "c"
+          ]
+        },
+        "adjustment": {
+          "status": "needs-current-year-verification",
+          "observedEarlierYears": [
+            2023,
+            2024
+          ],
+          "rule": "One extra mark for up to four fully correct answers is printed in the 2023 and 2024 schemes. It was not located in the 2025 or 2026 extracted text. Do not silently assume it applies.",
+          "publishedMaximum": 100,
+          "rawMaximum": 96
+        }
+      },
+      {
+        "id": "B",
+        "printedMarks": 300,
+        "choose": 4,
+        "questionIds": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "marksPerQuestion": 75
+      }
+    ],
+    "historical": [
+      {
+        "years": [
+          2021,
+          2022
+        ],
+        "printedTotal": 300,
+        "sectionA": {
+          "choose": 5,
+          "offered": 10,
+          "marks": 75
+        },
+        "sectionB": {
+          "choose": 3,
+          "offered": 6,
+          "marks": 225
+        }
+      },
+      {
+        "years": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "printedTotal": 400,
+        "sectionA": {
+          "choose": 8,
+          "offered": 10,
+          "marks": 100
+        },
+        "sectionB": {
+          "choose": 4,
+          "offered": 6,
+          "marks": 300
+        }
+      }
+    ]
+  },
+  "paper": {
+    "pageCount": 40,
+    "interior": {
+      "width": 595.22,
+      "height": 842,
+      "left": 56.7,
+      "right": 538.56,
+      "top": 59.1,
+      "bottom": 773.4,
+      "body": {
+        "sourceFamily": "Calibri",
+        "compatibleFamily": "Carlito",
+        "size": 12,
+        "lineHeight": 14.64
+      },
+      "heading": {
+        "sourceFamily": "Cambria",
+        "compatibleFamily": "Caladea",
+        "size": 13.98
+      },
+      "footer": {
+        "x": 56.7,
+        "y": 779.205,
+        "subjectY": 791.985,
+        "size": 10.018,
+        "pageNumberX": 297.61,
+        "pageNumberY": 777.72
+      },
+      "sectionBar": {
+        "x": 56.7,
+        "y": 56.76,
+        "right": 542.7,
+        "bottom": 86.04,
+        "gray": 0.8509,
+        "stroke": 0.48
+      },
+      "answerBox": {
+        "x": 56.22,
+        "right": 539.1,
+        "border": 1,
+        "lineStep": 25.5,
+        "lineWeight": 0.5
+      }
+    },
+    "cover": {
+      "width": 595.276,
+      "height": 841.89,
+      "titleY": 271.639,
+      "subjectY": 305.237,
+      "levelY": 348.435,
+      "durationY": 386.825,
+      "marksY": 421.632,
+      "fonts": [
+        22,
+        28,
+        22,
+        22,
+        16
+      ]
+    },
+    "pages": [
+      {
+        "page": 1,
+        "role": "cover"
+      },
+      {
+        "page": 2,
+        "role": "instructions"
+      },
+      {
+        "page": 3,
+        "role": "question",
+        "question": 1,
+        "part": 1
+      },
+      {
+        "page": 4,
+        "role": "question",
+        "question": 2,
+        "part": 1
+      },
+      {
+        "page": 5,
+        "role": "question",
+        "question": 3,
+        "part": 1
+      },
+      {
+        "page": 6,
+        "role": "question",
+        "question": 4,
+        "part": 1
+      },
+      {
+        "page": 7,
+        "role": "question",
+        "question": 4,
+        "part": 2
+      },
+      {
+        "page": 8,
+        "role": "question",
+        "question": 5,
+        "part": 1
+      },
+      {
+        "page": 9,
+        "role": "question",
+        "question": 6,
+        "part": 1
+      },
+      {
+        "page": 10,
+        "role": "question",
+        "question": 7,
+        "part": 1
+      },
+      {
+        "page": 11,
+        "role": "question",
+        "question": 8,
+        "part": 1
+      },
+      {
+        "page": 12,
+        "role": "question",
+        "question": 9,
+        "part": 1
+      },
+      {
+        "page": 13,
+        "role": "question",
+        "question": 10,
+        "part": 1
+      },
+      {
+        "page": 14,
+        "role": "question",
+        "question": 11,
+        "part": 1
+      },
+      {
+        "page": 15,
+        "role": "question",
+        "question": 11,
+        "part": 2
+      },
+      {
+        "page": 16,
+        "role": "question",
+        "question": 11,
+        "part": 3
+      },
+      {
+        "page": 17,
+        "role": "question",
+        "question": 11,
+        "part": 4
+      },
+      {
+        "page": 18,
+        "role": "question",
+        "question": 12,
+        "part": 1
+      },
+      {
+        "page": 19,
+        "role": "question",
+        "question": 12,
+        "part": 2
+      },
+      {
+        "page": 20,
+        "role": "question",
+        "question": 12,
+        "part": 3
+      },
+      {
+        "page": 21,
+        "role": "question",
+        "question": 12,
+        "part": 4
+      },
+      {
+        "page": 22,
+        "role": "question",
+        "question": 13,
+        "part": 1
+      },
+      {
+        "page": 23,
+        "role": "question",
+        "question": 13,
+        "part": 2
+      },
+      {
+        "page": 24,
+        "role": "question",
+        "question": 13,
+        "part": 3
+      },
+      {
+        "page": 25,
+        "role": "question",
+        "question": 13,
+        "part": 4
+      },
+      {
+        "page": 26,
+        "role": "question",
+        "question": 14,
+        "part": 1
+      },
+      {
+        "page": 27,
+        "role": "question",
+        "question": 14,
+        "part": 2
+      },
+      {
+        "page": 28,
+        "role": "question",
+        "question": 14,
+        "part": 3
+      },
+      {
+        "page": 29,
+        "role": "question",
+        "question": 14,
+        "part": 4
+      },
+      {
+        "page": 30,
+        "role": "question",
+        "question": 15,
+        "part": 1
+      },
+      {
+        "page": 31,
+        "role": "question",
+        "question": 15,
+        "part": 2
+      },
+      {
+        "page": 32,
+        "role": "question",
+        "question": 15,
+        "part": 3
+      },
+      {
+        "page": 33,
+        "role": "question",
+        "question": 15,
+        "part": 4
+      },
+      {
+        "page": 34,
+        "role": "question",
+        "question": 16,
+        "part": 1
+      },
+      {
+        "page": 35,
+        "role": "question",
+        "question": 16,
+        "part": 2
+      },
+      {
+        "page": 36,
+        "role": "question",
+        "question": 16,
+        "part": 3
+      },
+      {
+        "page": 37,
+        "role": "question",
+        "question": 16,
+        "part": 4
+      },
+      {
+        "page": 38,
+        "role": "extra"
+      },
+      {
+        "page": 39,
+        "role": "extra"
+      },
+      {
+        "page": 40,
+        "role": "back"
+      }
+    ],
+    "extraBox": {
+      "x": 69.18,
+      "y": 86.28,
+      "right": 523.68,
+      "bottom": 750.6,
+      "lineStep": 25.5
+    }
+  },
+  "scheme": {
+    "width": 595.276,
+    "height": 841.89,
+    "body": {
+      "sourceFamily": "Calibri",
+      "compatibleFamily": "Carlito",
+      "size": 12,
+      "lineHeight": 14.64
+    },
+    "footer": {
+      "x": 26.899,
+      "y": 777.455,
+      "right": 568.547
+    },
+    "sectionA": {
+      "columns": [
+        28.649,
+        55.048,
+        82.172,
+        522.009,
+        567.307
+      ],
+      "firstTableY": 99.553,
+      "bodyY": 129.377,
+      "headerLabels": [
+        "Q",
+        "",
+        "Possible Responses",
+        "Max Mark"
+      ]
+    },
+    "sectionB": {
+      "columns": [
+        28.649,
+        56.948,
+        85.372,
+        517.709,
+        567.307
+      ],
+      "firstTableY": 84.659,
+      "bodyY": 107.858,
+      "headerLabels": [
+        "Part",
+        "Subpart",
+        "Possible Responses",
+        "Marks"
+      ]
+    },
+    "excludeResearchStudy": true
+  },
+  "qualification": {
+    "releaseBlocked": true,
+    "requirements": [
+      "Verify the latest short-question adjustment against an official source.",
+      "Visually approve each page archetype, including answer-box and diagram classification.",
+      "Render three independent original papers and schemes using the actual provider, check educational correctness, layout, and saving.",
+      "Use licensed fonts; do not copy official seals, examination codes, barcodes, or original question artwork."
+    ]
+  }
+}
