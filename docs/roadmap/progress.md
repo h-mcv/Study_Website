@@ -9,6 +9,17 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Finishing the unfinished exam, study and search work · 2026-12-27
+
+- Answer boxes: detection runs by itself on papers, snippets, worksheets, practice and saved attempts. Across 8,922 pages, pages with overlapping boxes fell from 1,792 to 37; of 48 sampled pages, 41 were fully correct (was 22). Still missed: some answer grids, sketch areas and table rows.
+- Exam builder: diagram and maths rendering, checks on generated papers, resume after reload, scheme download, reasons for unavailable subjects, resumable live test (`tests/browser/live-free-exams.mjs`).
+- Study cycle: question, section and paper marking estimates, mistake follow-ups, suggested flashcards, daily recommendation, more marks-needed presets.
+- Oral practice, listening on real papers and subject-page lessons. Oral prompts were written by Claude and need a teacher's check.
+- Ported the fixes of #126 (stuck exam import, black-and-white scans) and #90 (reviewed Sparky actions). #88 not ported: needs migrations and its worker notes allow auto-merging work built from user text.
+- Search: restored titles, descriptions, redirects and verification tags lost at the 15 December Vercel cutover. Cause of the traffic drop unconfirmed.
+- Checks: typecheck, lint, `npm test` (1,265), lc/jc/hub and Pages builds, and the Pages, preview, parity-shell, paper-archive, production-account-candidate, study-cycle and exam browser checks passed. `setup-assistant` fails on a "Need Sparky?" button that main does not have either. No live AI, real account, Safari or phone check.
+- Next: owner review of visible changes, database scripts, function deploys, Vercel deploys, then one live exam and marking run.
+
 ## Review of recent exam work · 2026-12-27
 
 - Brought in the uncommitted answer-field fix and LC exam builder rework. Fixed worksheet writing boxes and downloads, AI marking images, CDN refusals, printed LaTeX in AI exams and API key exposure in ai-chat network errors. Removed the unused whole-exam-generate function and three unimported modules.
