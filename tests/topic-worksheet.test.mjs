@@ -48,3 +48,17 @@ test('source layout is bounded, file-specific and usable before any canvas is vi
   {...field,page:'pdf-5',x:8000/595,y:53000/842,w:18000/595,h:7000/842}
  ]);
 });
+
+test('a question with printed answer areas gets no extra writing box, and one failed download is retried',async t=>{
+ const known=Object.entries(index).find(([,rows])=>rows.length)[0];
+ let attempts=0;
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(url.endsWith('question.pdf')&&!attempts++)return new Response(null,{status:503});
+  const pdf=await PDFDocument.create();pdf.addPage([595,842]).drawText('page');
+  return new Response(await pdf.save());
+ });
+ const {questions}=await worksheet([{...entries[0],id:known}],new AbortController().signal,()=>{});
+ const expected=(await sourceFields(known)).filter(f=>f.page==='pdf-1').length;
+ assert.equal(fieldsForFile(questions[0]).length,expected);
+ assert.equal(attempts,2);
+});
