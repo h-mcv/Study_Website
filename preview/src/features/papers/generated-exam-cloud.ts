@@ -17,6 +17,7 @@ function decode(value:unknown){
  const data=Uint8Array.from(atob(value),c=>c.charCodeAt(0));
  return new Blob([data],{type:'application/pdf'});
 }
+export const noExamJob='There is no unfinished exam job to reconnect to.';
 export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():StudySessionState},owner:string){
  const current=(signal:AbortSignal)=>{const s=session.getSnapshot();if(signal.aborted||s.status!=='account'||s.accountId!==owner)throw Error('AI paper account changed.');};
  async function save(row:SavedAiPaper,signal:AbortSignal){
@@ -62,7 +63,7 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   if(error||!(data instanceof Blob)||data.size>12*1024*1024)throw Error('The official syllabus for this exam could not be loaded automatically.');
   return new Uint8Array(await data.arrayBuffer());
  }
- async function generateWhole(body:WholeExamRequest,signal:AbortSignal,onSubmitted?:()=>void,onStatus?:(message:string)=>void,onResult?:(result:unknown)=>Promise<void>):Promise<unknown>{
+ async function generateWhole(body:WholeExamRequest,signal:AbortSignal,onSubmitted?:()=>void,onStatus?:(message:string)=>void,onResult?:(result:unknown)=>Promise<void>,resumeOnly=false):Promise<unknown>{
   current(signal);
   type Reply={status?:string;ticket?:string;result?:unknown;error?:string;retryable?:boolean;pollAfterMs?:number;notice?:string};
   async function invoke(payload:(WholeExamRequest&{retryModel?:boolean})|{stage:'poll'|'cancel';ticket:string},cancellable=true):Promise<Reply>{
@@ -108,6 +109,8 @@ export function createAiPaperCloud(client:SupabaseClient,session:{getSnapshot():
   const remember=(value:string)=>{try{localStorage.setItem(cacheKey,JSON.stringify({ticket:value,retryModel}));}catch{/* Storage is optional. */}};
   async function submit():Promise<Reply>{
    current(signal);
+   // Reconnecting after a reload must never start a new generation by itself.
+   if(resumeOnly)throw Error(noExamJob);
    onSubmitted?.();
    const response=await invoke({...body,...(retryModel?{retryModel:true}:{})});
    if(response.status==='pending'){

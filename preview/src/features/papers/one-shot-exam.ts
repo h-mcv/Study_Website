@@ -152,6 +152,7 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;q
   return {...pair,complete:async()=>{if(scope)await discardOneShotDraft(scope,input.paper.id);}};
  }catch(error){
   if(signal.aborted)throw error;
-  throw Error((error instanceof Error?error.message:'PDF conversion failed.')+(scope?' The original AI response has been retained. Retry PDF conversion or download the response.':''));
+  const incomplete=typeof raw==='string'&&raw.startsWith('=== PROVIDER INCOMPLETE ===');
+  throw Error((error instanceof Error?error.message:'PDF conversion failed.')+(scope?' The original AI response has been retained. '+(incomplete?'Converting it again cannot complete it: discard the unfinished exam, then create it again.':'Retry PDF conversion or download the response.'):''));
  }
 }
