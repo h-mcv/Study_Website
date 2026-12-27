@@ -1,6 +1,7 @@
 import {applyPlannerCommand} from '../planner/planner-commands';
 import {folderSubjects} from '../flashcards/folder-commands';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {PracticeStoreContext,usePracticeStore} from '../practice/practice';
 import {variant} from '../../site';
 import type {StudyMutation} from '../../data/account-study-writer';
 import type {PracticeSection} from '../../workspace-navigation';
@@ -41,12 +42,14 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
  const [read,setRead]=useState<LocalWorkspaceRead|null>(null),[record,setRecord]=useState<StudySearchRecord|null>(null);
  const [busy,setBusy]=useState(false),[editing,setEditing]=useState(false),[language,setLanguage]=useState(false),[course,setCourse]=useState(false),[message,setMessage]=useState('');
  const writing=useRef(false),writeEpoch=useRef(0);
+ const practice=usePracticeStore(),[practiceSaves,setPracticeSaves]=useState(0);
+ const practiceStore=useMemo(()=>practice&&{...practice,saved:()=>{practice.saved?.();setPracticeSaves(value=>value+1);}},[practice]);
  useEffect(()=>{
   let active=true;
   const observed=writeEpoch.current;
   void repository.readWorkspace().then(next=>{if(active&&!writing.current&&observed===writeEpoch.current)setRead(next);});
   return()=>{active=false;};
- },[repository,request,workspace,searchOpen]);
+ },[repository,request,workspace,searchOpen,practiceSaves]);
  useEffect(()=>{onPendingChange(busy||editing||language||course||!!record);return()=>onPendingChange(false);},[busy,editing,language,course,record,onPendingChange]);
  const owns=['classes','tests-and-exams','cao-planner','university-tools','insights','flashcards','games','sparky-closet'].includes(workspace??'')||!!practiceSection;
  const snapshot=read?.status==='ready'?read.snapshot:null;
@@ -65,9 +68,9 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
  const deckRevision=version??'guest-new-workspace';
  return <>
   {message&&<p role="status">{message}</p>}
-  {workspace==='classes'&&!practiceSection&&<ClassesView snapshot={snapshot}
+  {workspace==='classes'&&!practiceSection&&<PracticeStoreContext.Provider value={practiceStore}><ClassesView snapshot={snapshot}
    saveTopic={command=>save(current=>applyTopicCommand(current,command))} saveNote={command=>save(current=>applyNoteCommand(current,command))}
-   saveWordbank={command=>save(current=>applyWordbankCommand(current,command))} onPendingChange={setEditing} onLanguagePendingChange={setLanguage}/>}
+   saveWordbank={command=>save(current=>applyWordbankCommand(current,command))} onPendingChange={setEditing} onLanguagePendingChange={setLanguage}/></PracticeStoreContext.Provider>}
   {workspace==='tests-and-exams'&&<AssessmentsView snapshot={snapshot} markedExamDemo={pagesDemo} saveHistoricalResults={input=>save(current=>applyHistoricalResults(current,input))} saveMarkedExam={input=>save(current=>applyMarkedExamImport(current,input))} saveEvent={command=>save(current=>applyPlannerCommand(current,command))} saveTest={command=>save(current=>applyTestCommand(current,command))}
    saveExamSetup={command=>save(current=>applyExamSetup(current,command))} saveResult={command=>save(current=>applyResultCommand(current,command))}
    saveCoursework={command=>save(current=>applyCourseworkCommand(current,command))} removeAssessment={id=>save(current=>deleteAssessment(current,id))}

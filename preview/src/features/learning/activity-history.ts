@@ -83,3 +83,13 @@ export function readActivityRecency(snapshot:LegacyStudySnapshot):ActivityRecenc
  }
  return [...latest.values()];
 }
+
+/** Oral, listening and lesson practice shares the study session log. It is not a
+ * rated guided session, so it must not dilute the planner's workload check-in. */
+export function isPracticeOnly(row:unknown){
+ const activities=(row as {learningActivitiesV1?:unknown}|null)?.learningActivitiesV1;
+ return Array.isArray(activities)&&activities.length>0&&activities.every((a:unknown)=>{
+  const activity=a as {kind?:unknown;id?:unknown}|null;
+  return activity?.kind==='manual'&&typeof activity.id==='string'&&/^(oral|listening|lesson):/.test(activity.id);
+ });
+}

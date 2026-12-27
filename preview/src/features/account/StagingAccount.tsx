@@ -126,6 +126,7 @@ import {applyPrepProjectCommand} from '../exam-prep/prep-projects';
 import {applyExamPrepCommand} from '../exam-prep/exam-prep-history.ts';
 import {applyMockCommand} from '../papers/mock-commands.ts';
 import { PastPapers } from '../papers/PastPapers';
+import {PracticeStoreReportContext} from '../practice/practice';
 import {createAiPaperCloud} from '../papers/generated-exam-cloud';
 import { createPaperAnswerService, type PaperAnswerClient } from '../../data/paper-answer-service';
 import { createStudyCommunity, type CommunityClient } from '../../data/study-community';
@@ -234,6 +235,15 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     }):[];
     reportIdentity({status,subjectNames,yearGroup:typeof cloud?.snapshot.settings.yearGroup==='string'?cloud.snapshot.settings.yearGroup:'',firstName:typeof cloud?.snapshot.settings.firstName==='string'?cloud.snapshot.settings.firstName:''});
   },[reportIdentity,snapshot.status,cloud]);
+  const reportPractice=useContext(PracticeStoreReportContext),practiceOwner=cloud?.ownerId;
+  useEffect(()=>{
+    if(!practiceOwner)return;
+    reportPractice({owner:practiceOwner,repository:planner,ai:mathsRequest,snapshot:async()=>{
+      const current=session.getSnapshot();
+      return current.status==='account'&&current.accountId===practiceOwner&&current.cloud.status==='ready'?current.cloud.snapshot:null;
+    }});
+    return()=>reportPractice(null);
+  },[reportPractice,practiceOwner,planner,mathsRequest,session]);
   const lastActivity=useRef<{owner:string;event:string}|null>(null);
   const recordView=useCallback((event:string|undefined)=>{
     const current=session.getSnapshot();if(!event||adminActive.current||current.status!=='account'||current.cloud.status!=='ready')return;

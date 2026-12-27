@@ -1,0 +1,10 @@
+.sl-ui.lesson-list, .sl-ui.lesson { background: transparent; }
+.sl-ui .lesson-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lesson-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lesson-list li > .sl-stack { gap: 2px; flex: 1 1 200px; }
+/* The reused trainers bring their own page heading; the lesson has one already. */
+.lesson-model h1 { display: none; }
+.sl-ui.lesson .lesson-model .study-panel { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+/* The surrounding page stretches every input; radios and checkboxes must not be. */
+.sl-ui.lesson .sl-choice input { width: 18px; height: 18px; flex: none; padding: 0; margin: 2px 0; }
+.sl-ui.lesson .sl-input-shell input.sl-input { border: 0; background: transparent; padding-inline: 0; }

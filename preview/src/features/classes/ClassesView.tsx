@@ -1,3 +1,4 @@
+import {lessonsFor} from '../lessons/lesson-catalogue';
 import {NativeButton} from '../../ui/native-controls';
 import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { type createStudyAiJson } from '../../data/study-ai-json';
@@ -27,6 +28,7 @@ import { SubjectOverview, SubjectPastPapers, SubjectTopics } from './SubjectPage
 const FormulaBook=lazy(()=>import('../formula/FormulaBook'));
 
 const categoryLabels:Record<string,string>={stem:'STEM / problem-solving',language:'Language',humanities:'Humanities / essay-based',practical:'Practical',other:'Other'};
+const SubjectLessons=lazy(()=>import('../lessons/SubjectLessons').then(module=>({default:module.SubjectLessons})));
 const formulaSubjects=new Set(['maths','applied-maths','physics','chemistry','physics-chemistry']);
 
 function CourseView({subject,snapshot,reader,importer,checkCoverage,onPendingChange,saveTopic}:{subject:ClassRecord;saveTopic?:TopicSave;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
@@ -119,7 +121,7 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplic
    </section>;
   }
   const subjectQuery=encodeURIComponent(subject.taxonomyId||subject.id);
-  const sections:readonly (readonly [string,string])[]=[['overview','Overview'],['topics','Topics'],['notes','Notes'],['past-papers','Past Papers'],['flashcards','Flashcards ↗'],...(subject.language?([['wordbank','Word Bank'],['essay','Essay Marking']] as const):[]),...(formulaSubjects.has(subject.taxonomyId)?([['formula','Formula Book']] as const):[])];
+  const sections:readonly (readonly [string,string])[]=[['overview','Overview'],['topics','Topics'],['notes','Notes'],['past-papers','Past Papers'],['flashcards','Flashcards ↗'],...(subject.language?([['wordbank','Word Bank'],['essay','Essay Marking']] as const):[]),...(formulaSubjects.has(subject.taxonomyId)?([['formula','Formula Book']] as const):[]),...(lessonsFor(subject.taxonomyId).length?([['lessons','Interactive Lessons']] as const):[])];
   return <section className="parity-landing parity-classes" aria-label="Saved classes">
    <NativeButton unstyled type="button" className="subject-page-back" disabled={locked} onClick={()=>setSelected('')}>← Back to Classes</NativeButton>
    <div className="page-header"><div><h1>{subject.name}</h1><p className="muted">{categoryLabels[subject.category]}{subject.exam?'':' · not an exam subject'}</p></div>
@@ -136,6 +138,7 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplic
      {tab==='past-papers'&&<SubjectPastPapers subject={subject} snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>}
      {tab==='wordbank'&&<Wordbank initialKind={wordbankKind} subject={subject} onPendingChange={reportLanguage} {...(saveWordbank?{save:saveWordbank}:{})} {...(wordbankRequest?{request:wordbankRequest}:{})}/>}
      {tab==='essay'&&<EssayMarking subject={subject} snapshot={snapshot} onPendingChange={reportLanguage} {...(wordbankRequest?{request:wordbankRequest}:{})} {...(saveEssay?{save:saveEssay}:{})}/>}
+     {tab==='lessons'&&<Suspense fallback={<p role="status">Loading lessons…</p>}><SubjectLessons subject={subject}/></Suspense>}
      {tab==='formula'&&<><p className="small subject-paper-intro">The Formulae and Tables booklet allowed in the exam for this subject — browse the contents on the left, or search for what you need below.</p><Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook embedded {...(wordbankRequest?{request:wordbankRequest}:{})}/></Suspense></>}
     </div>
    </div>

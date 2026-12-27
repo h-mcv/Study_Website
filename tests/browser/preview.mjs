@@ -856,17 +856,26 @@ async function checkSubjectPractice(page,site,origin,variant){
 }
 
 async function checkMusicLanguage(page,site,origin){
+ // Listening practice now lists real listening papers from a synthetic archive.
+ const manifest=(level,subjectId,subjectName,label)=>({level,subjectId,subjectName,year:2025,label,language:'english',bytes:1000,file:level+'/'+subjectId+'/2025/'+label.replace(/\W+/g,'-').toLowerCase()+'.pdf'});
+ const archive='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json';
+ await page.route(archive,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([
+  manifest('lc','french','French','Aural Paper / Higher Level'),manifest('lc','french','French','Higher Level'),manifest('jc','french','French','Common Level')])}));
  for(const [slug,title] of [["music-interval-trainer","Music interval trainer"],["music-chord-trainer","Music chord trainer"],["music-theory-trainer","Music theory trainer"],["oral-practice","Oral practice"],["listening-practice","Listening practice"]]){
   assert.equal((await page.goto(origin+'/tools/'+slug)).status(),200);
   assert.equal(await page.title(),title+' | '+site.brand+' Preview');
   await page.getByRole('heading',{name:title,exact:true}).waitFor();
  }
- await page.goto(origin+'/tools/listening-practice');
- await page.getByLabel('Your answer',{exact:true}).fill('five');
- await page.getByRole('button',{name:'Check answer',exact:true}).click();
- await page.getByText('Correct!',{exact:true}).waitFor();
- await page.getByRole('button',{name:'Reveal transcript',exact:true}).click();
- await page.getByText('The library opens at nine and closes at five.',{exact:true}).waitFor();
+ await page.goto(origin+'/tools/listening-practice?subject=french');
+ await page.getByRole('link',{name:/^Open French 2025/}).waitFor();
+ assert.equal(await page.getByRole('link',{name:/^Open French 2025/}).count(),1);
+ await page.unroute(archive);
+ await page.goto(origin+'/tools/oral-practice?subject=irish');
+ if(!site.brand.includes('JC')){
+  await page.getByRole('group',{name:'Practice question',exact:true}).getByText('Question 1 of',{exact:false}).waitFor();
+  await page.getByRole('button',{name:'Show English',exact:true}).click();
+  await page.getByText('Tell me about yourself.',{exact:true}).waitFor();
+ }else await page.getByText('Junior Cycle language oral work',{exact:false}).waitFor();
  await page.goto(origin+'/tools/music-interval-trainer');
  await page.getByLabel('Your answer',{exact:true}).selectOption('P1');
  await page.getByRole('button',{name:'Check answer',exact:true}).click();

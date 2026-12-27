@@ -1,6 +1,8 @@
 import {TopicBank,ArchiveSearch} from './TopicBank';
 import {paperSectionFor} from '../../workspace-navigation';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {ListeningPanel} from '../listening/ListeningPanel';
+import {linkedPaper} from '../listening/listening-papers';
 import {ParityContext} from '../../parity/presentation';
 import {NativeButton,NativeInput} from '../../ui/native-controls';
 import { Button, SelectField, TextInput, Segmented } from '../../ui/controls';
@@ -160,6 +162,14 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   try{localStorage.setItem(recentKey,JSON.stringify(next));}catch{/* In-memory recents still work. */}
   setPaper(doc);setScheme(null);setPdfFailed(false);setDirty(false);
  };
+ // A link from Listening practice opens that paper once the archive has loaded.
+ const followedLink=useRef(false);
+ useEffect(()=>{
+  if(followedLink.current||state.status!=='ready')return;
+  followedLink.current=true;
+  const linked=linkedPaper(location.search,state.documents);
+  if(linked){setSubject(linked.subjectId);open(linked);}
+ },[state]);
  const section=new URLSearchParams(location.search).get('section');
  function chooseSubject(next:string){setGenerationFormat('');setSubject(next);setYear('');setLevel('');setLanguage('');setKind('paper');setQuery('');clearPage();}
  const archiveYears=[...new Set(results.map(doc=>doc.year))].sort((a,b)=>b-a);
@@ -232,11 +242,13 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
    {paper&&<section className={parity?'archive-viewer':'sl-card sl-stack'} aria-label="Selected exam document">
     {parity?<><NativeButton unstyled type="button" className="subject-page-back" onClick={closeViewer}>← Back to Past Papers</NativeButton><header className="page-header"><div><h1>{heading}</h1><p className="muted">{paper.cycle.toUpperCase()} · {paper.year}</p></div>{paperActions}</header></>:<div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={closeViewer}>Close document viewer</Button></div>}{!parity&&paperActions}
 
+    <ListeningPanel paper={paper}>
     {parity&&paper.kind==='paper'?<>{pdfFailed&&!paper.generated&&folderControl}<div className={'parity-paper-viewers'+(scheme?' parity-paper-viewers-split':'')}><div className="parity-paper-editor"><PaperAnswers key={(account?'account:':'guest:')+paper.id} document={paper} localFile={fileFor(paper)} onPdfFailed={setPdfFailed} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead&&!paper.generated?{legacyDeviceRead}:{})}/></div>{scheme&&<aside className="parity-paper-scheme"><NativeSchemeViewer document={scheme} title="Selected marking scheme" localFile={fileFor(scheme)}/></aside>}</div></>:parity?<NativeSchemeViewer document={paper} title="Marking scheme" localFile={fileFor(paper)}/>:<>
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} localFile={fileFor(paper)} title={paper.kind==='paper'?'Exam paper':'Marking scheme'} {...(pdfPage?{page:pdfPage}:{})}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme" localFile={fileFor(scheme)}/>}</div>
     {paper.kind==='paper'&&!paper.generated&&<Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button>}
     {paper.kind==='paper'&&<PaperAnswers key={(account?'account:':'guest:')+paper.id} document={paper} localFile={fileFor(paper)} onPdfFailed={setPdfFailed} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead&&!paper.generated?{legacyDeviceRead}:{})}/>}
     </>}
+    </ListeningPanel>
    </section>}
   </>}
   {(!parity||paper)&&<><p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Use the official marking scheme to calculate and record your grade.':parity?'Guest answers are saved in this browser only. Sign in to synchronise account work and record results.':'Sign in to synchronise answers and record manually marked results. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a></>}
