@@ -18,7 +18,8 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 - Ported the fixes of #126 (stuck exam import, black-and-white scans) and #90 (reviewed Sparky actions). #88 not ported: needs migrations and its worker notes allow auto-merging work built from user text.
 - Search: restored titles, descriptions, redirects and verification tags lost at the 15 December Vercel cutover. Cause of the traffic drop unconfirmed.
 - Checks: typecheck, lint, `npm test` (1,265), lc/jc/hub and Pages builds, and the Pages, preview, parity-shell, paper-archive, production-account-candidate, study-cycle and exam browser checks passed. `setup-assistant` fails on a "Need Sparky?" button that main does not have either. No live AI, real account, Safari or phone check.
-- Next: owner review of visible changes, database scripts, function deploys, Vercel deploys, then one live exam and marking run.
+- 27 December, with owner approval: applied 0014, 0028, 0029 and 0031 to production and deployed ai-chat, whole-exam-background, exam-curriculum-pdf and admin-api. 0027 not applied. One stored leaderboard score is higher than its owner's saved progress, so republishing that one is refused until progress catches up.
+- Next: owner review of visible changes, merge, Vercel deploys, then one live exam and marking run.
 
 ## Review of recent exam work · 2026-12-27
 
