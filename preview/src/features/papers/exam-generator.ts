@@ -130,6 +130,21 @@ export function subjectExamTemplates(docs:readonly PaperDocument[],subject:strin
  const priority=(p:PaperDocument)=>p.level==='higher'||p.level==='common'?0:p.level==='ordinary'?1:2;
  return [...groups.values()].sort((a,b)=>priority(a)-priority(b)||Number(!/english/i.test(a.language))-Number(!/english/i.test(b.language))||compatibleLabel(a.label).localeCompare(compatibleLabel(b.label))||b.year-a.year);
 }
+/** Why a subject or level has no generator. The archive, not the student,
+ * decides this, so say what is missing. */
+export function unavailableExamReason(docs:readonly PaperDocument[],subject:string,level=''){
+ const own=docs.filter(d=>d.subjectId===subject&&!d.generated);
+ const name=(own[0]?.subjectName??'This subject').replace(/\s+/g,' ');
+ // Marking schemes for these two are filed apart from their question papers.
+ const home=subject==='history----later-modern'?'history':subject==='mandarin-chinese'?'mandarin':'';
+ if(home&&docs.some(d=>d.subjectId===home&&d.kind==='paper'))return 'These are marking schemes only. Create the practice paper under '+(home==='history'?'History':'Mandarin Chinese (the entry with question papers)')+'.';
+ const papers=own.filter(d=>d.kind==='paper');
+ if(!papers.length)return 'No practice paper can be created for '+name+': the archive has its marking schemes but no written question paper to copy the format from.';
+ const atLevel=papers.filter(d=>!level||d.level===level);
+ if(!atLevel.length)return 'The archive has no written question paper for '+name+' at this level.';
+ if(new Set(atLevel.map(d=>d.year)).size<2)return 'No practice paper can be created for '+name+' at this level yet: it needs two years of question papers with marking schemes and the archive has one.';
+ return 'No matching written examination format is available for '+name+' at the selected level and language.';
+}
 async function extract(pdf:RenderedPdf,signal:AbortSignal){
  let text='';
  try{

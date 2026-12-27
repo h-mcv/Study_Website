@@ -1,13 +1,13 @@
 import {lcBooklet} from '../../../preview/src/features/papers/lc-booklet.ts';
 import {ownsEconomicsLayout} from '../../../preview/src/features/papers/economics-exam-template.ts';
-import {generateOneShotExam} from '../../../preview/src/features/papers/one-shot-exam.ts';
+import {generateOneShotExam,renderOneShotResponse} from '../../../preview/src/features/papers/one-shot-exam.ts';
 import {saveOneShotDraft,readOneShotDraft} from '../../../preview/src/features/papers/one-shot-draft-store.ts';
 import {composeInBrowser,readSemanticExam} from '../../../preview/src/features/papers/semantic-exam.ts';
 import {browserLayoutIssues,readWholeExam} from '../../../preview/src/features/papers/whole-exam-layout.ts';
 import {renderWholeExamPair} from '../../../preview/src/features/papers/whole-exam-pdf.ts';
 import {saveAiPdfPair,listAiPapers} from '../../../preview/src/features/papers/generated-exam-store.ts';
 import {readPaperCatalogue} from '../../../preview/src/features/papers/paper-catalogue.ts';
-import {subjectExamTemplates} from '../../../preview/src/features/papers/exam-generator.ts';
+import {subjectExamTemplates,unavailableExamReason} from '../../../preview/src/features/papers/exam-generator.ts';
 
 const signal=new AbortController().signal;
 const encode=async blob=>{
@@ -31,20 +31,47 @@ export async function renderSemanticAndStore(raw,source,scope){
  const decoded=readSemanticExam(raw);if(!decoded.value)throw Error(decoded.issues.join('; '));
  return renderAndStore(composeInBrowser(decoded.value),source,scope);
 }
-export async function runLive(subjectId,scope){
+async function archive(){
  const response=await fetch('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json',{credentials:'omit'});
  if(!response.ok)throw Error('Official reference archive unavailable.');
- const {documents}=readPaperCatalogue(await response.json(),'lc');
- const source=subjectExamTemplates(documents,subjectId).find(d=>d.level==='higher'||d.level==='common');
- if(!source)throw Error('No matching Higher Level written paper for '+subjectId);
+ return readPaperCatalogue(await response.json(),'lc').documents;
+}
+const slug=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+/** Every Higher Level written format the app offers, keyed for the local test
+ * tool. The first format of a subject keeps the plain subject ID. */
+export async function listFormats(allPapers){
+ const documents=await archive(),out=[];
+ for(const subjectId of [...new Set(documents.map(d=>d.subjectId))].sort()){
+  const formats=subjectExamTemplates(documents,subjectId).filter(d=>d.level==='higher'||d.level==='common');
+  if(!formats.length){out.push({key:subjectId,subjectId,unavailable:unavailableExamReason(documents,subjectId)});continue;}
+  for(const [i,d] of (allPapers?formats:formats.slice(0,1)).entries())
+   out.push({key:i?subjectId+'-'+slug(d.label.split('/')[0]):subjectId,subjectId,id:d.id,subject:d.subjectName,label:d.label,year:d.year});
+ }
+ return out;
+}
+async function template(subjectId,id){
+ const documents=await archive();
+ const formats=subjectExamTemplates(documents,subjectId);
+ const source=id?formats.find(d=>d.id===id):formats.find(d=>d.level==='higher'||d.level==='common');
+ if(!source)throw Error(unavailableExamReason(documents,subjectId));
+ return {documents,source};
+}
+export async function runLive(subjectId,scope,id){
+ const {documents,source}=await template(subjectId,id);
  const started=Date.now();
  const result=await generateOneShotExam({quality:true,compact:ownsEconomicsLayout(source)||!!lcBooklet(source),balanced:!ownsEconomicsLayout(source),paper:source,docs:documents,scope,signal,loadCurriculum:async id=>Uint8Array.from(await window.examLoadCurriculum(id)),call:body=>window.examProviderCall(body),progress:message=>window.examProgress(message)});
  const row=await saveAiPdfPair(scope,source,result.paperPdf,result.schemePdf,signal);
  const restored=(await listAiPapers(scope)).find(item=>item.id===row.id);
  if(!restored||!result.ended)throw Error('Missing local PDF pair or final completion marker.');
  await result.complete();
- const pair={id:row.id,metadata:{paper:row.paper,scheme:row.scheme,createdAt:row.createdAt},paper:await encode(restored.paperPdf),scheme:await encode(restored.schemePdf),paperPages:result.paperPages,schemePages:result.schemePages};
+ const pair={id:row.id,metadata:{paper:row.paper,scheme:row.scheme,createdAt:row.createdAt},paper:await encode(restored.paperPdf),scheme:await encode(restored.schemePdf),paperPages:result.paperPages,schemePages:result.schemePages,warnings:result.warnings??[]};
  return {...pair,source:{subjectId:source.subjectId,year:source.year,label:source.label},elapsedMs:Date.now()-started};
+}
+/** Convert a reply saved by an earlier run. No provider request. */
+export async function convertSaved(raw,subjectId,id){
+ const {source}=await template(subjectId,id);
+ const result=await renderOneShotResponse(raw,signal,{source,booklet:/<article\b[^>]*\bdata-lc-booklet\b/i.test(raw)});
+ return {paper:await encode(result.paperPdf),scheme:await encode(result.schemePdf),paperPages:result.paperPages,schemePages:result.schemePages,warnings:result.warnings??[],ended:result.ended};
 }
 
 export async function seedOneShot(raw,source,scope){

@@ -1,3 +1,4 @@
+import {hasScripts,plainText,scriptRuns,scriptScale,styledWidth} from './exam-notation.ts';
 import {layoutFont,layoutTextRows,type LayoutPage,type LayoutBlock,type LayoutText,type WholeExam} from './whole-exam-layout.ts';
 const ascii=(s:string)=>new TextEncoder().encode(s);
 const n=(v:number)=>v.toFixed(3);
@@ -53,20 +54,44 @@ export async function renderWholeExamPdf(pages:PdfLayoutPage[],scheme:boolean,si
      }finally{URL.revokeObjectURL(url);}
     }else if(b.type==='text'){
      ctx.font=layoutFont(b);
-     const measure=(s:string)=>ctx.measureText(s).width;
+     const measure=(s:string)=>styledWidth(s,t=>ctx.measureText(t).width);
      const rows=layoutTextRows(b.text,b.width,measure,b.font==='mono'),leading=b.size*1.16;
      if(rows.length*leading>b.height+1||rows.some(row=>measure(row)>b.width+.1))throw Error('Generated text does not fit its page area ('+(scheme?'scheme':'paper')+' page '+(i+1)+', block '+(blocks.indexOf(b)+1)+', '+rows.length+' lines at '+b.size+' pt, '+b.width.toFixed(1)+' × '+b.height.toFixed(1)+' pt). No clipped examination was saved.');
      for(const [j,row] of rows.entries()){
       if(!row)continue;
       ctx.font=layoutFont(b);const width=measure(row),x=b.x+(b.align==='center'?(b.width-width)/2:b.align==='right'?b.width-width:0),top=b.y+j*leading;
-      if(ansi(row)){commands.push('0 g BT /F'+fontId(b)+' '+n(b.size)+' Tf 1 0 0 1 '+n(x)+' '+y(top+b.size*.9)+' Tm <'+hex(row)+'> Tj ET');continue;}
+      const styled=hasScripts(row),baseline=top+b.size*.9;
+      if(ansi(plainText(row))){
+       if(!styled){commands.push('0 g BT /F'+fontId(b)+' '+n(b.size)+' Tf 1 0 0 1 '+n(x)+' '+y(baseline)+' Tm <'+hex(row)+'> Tj ET');continue;}
+       let at=x;
+       for(const run of scriptRuns(row)){
+        const small=run.style==='sup'||run.style==='sub',size=small?b.size*scriptScale:b.size;
+        ctx.font=layoutFont(b);const w=ctx.measureText(run.text).width*(small?scriptScale:1);
+        commands.push('0 g BT /F'+fontId(b)+' '+n(size)+' Tf 1 0 0 1 '+n(at)+' '+y(baseline-(run.style==='sup'?b.size*.36:run.style==='sub'?-b.size*.16:0))+' Tm <'+hex(run.text)+'> Tj ET');
+        if(run.style==='vec'){const line=baseline-b.size*.88,end=at+w;commands.push('q .6 w 0 G '+n(at)+' '+y(line)+' m '+n(end)+' '+y(line)+' l '+n(end-2.4)+' '+y(line-1.6)+' m '+n(end)+' '+y(line)+' l '+n(end-2.4)+' '+y(line+1.6)+' l S Q');}
+        at+=w;
+       }
+       continue;
+      }
       // Preserve unsupported Unicode visually, but ordinary text, rules and answer fields remain vector PDF content.
-      const scale=3,w=Math.ceil(width+4),h=Math.ceil(b.size*1.4);
-      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#000';ctx.font=layoutFont(b);ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(row,1,0);
+      const scale=3,w=Math.ceil(width+4),h=Math.ceil(b.size*(styled?1.6:1.4)),lift=styled?b.size*.15:0;
+      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#000';ctx.font=layoutFont(b);ctx.textBaseline='top';ctx.textAlign='left';
+      if(!styled)ctx.fillText(row,1,0);
+      else{
+       ctx.textBaseline='alphabetic';let at=1;
+       for(const run of scriptRuns(row)){
+        const small=run.style==='sup'||run.style==='sub',base=lift+b.size*.9;
+        ctx.font=layoutFont(small?{...b,size:b.size*scriptScale}:b);
+        ctx.fillText(run.text,at,base-(run.style==='sup'?b.size*.36:run.style==='sub'?-b.size*.16:0));
+        const used=ctx.measureText(run.text).width;
+        if(run.style==='vec'){const line=base-b.size*.88;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(at,line);ctx.lineTo(at+used,line);ctx.moveTo(at+used-2.4,line-1.6);ctx.lineTo(at+used,line);ctx.lineTo(at+used-2.4,line+1.6);ctx.stroke();}
+        at+=used;
+       }
+      }
       const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('Unicode text rendering failed.')),'image/jpeg',.95));
       const data=new Uint8Array(await blob.arrayBuffer());rasterBytes+=data.length;if(rasterBytes>8_000_000)throw Error('Generated examination exceeds the account storage limit.');
       const name='Im'+(images.length+1),id=add('<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>',data);images.push('/'+name+' '+id+' 0 R');
-      commands.push('q '+n(w)+' 0 0 '+n(h)+' '+n(x-1)+' '+y(top+h)+' cm /'+name+' Do Q');
+      commands.push('q '+n(w)+' 0 0 '+n(h)+' '+n(x-1)+' '+y(top-lift+h)+' cm /'+name+' Do Q');
      }
     }else{
      const path=b.type==='line'?n(b.x)+' '+y(b.y)+' m '+n(b.x2)+' '+y(b.y2)+' l':b.type==='rect'?n(b.x)+' '+y(b.y+b.height)+' '+n(b.width)+' '+n(b.height)+' re':(()=>{
