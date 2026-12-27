@@ -48,3 +48,59 @@ test('source layout is bounded, file-specific and usable before any canvas is vi
   {...field,page:'pdf-5',x:8000/595,y:53000/842,w:18000/595,h:7000/842}
  ]);
 });
+
+test('a failed download stops the others and reports no further progress',async t=>{
+ const rows=Array.from({length:8},(_,i)=>({...entries[0],id:String(i).repeat(24)}));
+ const pdf=await PDFDocument.create();pdf.addPage().drawText('page');const bytes=await pdf.save();
+ const late=[];
+ t.mock.method(globalThis,'fetch',(url,{signal})=>{
+  if(url.includes(rows[0].id))return Promise.resolve(new Response(null,{status:404}));
+  return new Promise((resolve,reject)=>{
+   late.push({signal,finish:()=>resolve(new Response(bytes))});
+   signal.addEventListener('abort',()=>reject(signal.reason));
+  });
+ });
+ let reports=0;
+ await assert.rejects(worksheet(rows,new AbortController().signal,()=>reports++),/Cannot load/);
+ assert.ok(late.length>0);
+ assert.ok(late.every(job=>job.signal.aborted));
+ for(const job of late)job.finish();
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.equal(reports,0);
+});
+
+test('saved answers get a new identity only when the page layout changed',async t=>{
+ const known=Object.entries(index).find(([,rows])=>rows.length)[0];
+ t.mock.method(globalThis,'fetch',async()=>{const pdf=await PDFDocument.create();pdf.addPage([595,842]).drawText('page');return new Response(await pdf.save());});
+ const signal=new AbortController().signal;
+ assert.equal((await worksheet(entries,signal,()=>{})).layout,'worksheet-v2');
+ assert.equal((await worksheet([{...entries[0],id:known}],signal,()=>{})).layout,'worksheet-v3');
+});
+
+test('a question with printed answer areas gets no extra writing box, and one failed download is retried',async t=>{
+ const known=Object.entries(index).find(([,rows])=>rows.length)[0];
+ let attempts=0;
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(url.endsWith('question.pdf')&&!attempts++)return new Response(null,{status:503});
+  const pdf=await PDFDocument.create();pdf.addPage([595,842]).drawText('page');
+  return new Response(await pdf.save());
+ });
+ const {questions}=await worksheet([{...entries[0],id:known}],new AbortController().signal,()=>{});
+ const expected=(await sourceFields(known)).filter(f=>f.page==='pdf-1').length;
+ assert.equal(fieldsForFile(questions[0]).length,expected);
+ assert.equal(attempts,2);
+});
+
+test('a file the CDN refuses is fetched from the same revision on GitHub',async t=>{
+ const hosts=[];
+ t.mock.method(globalThis,'fetch',async url=>{
+  hosts.push(new URL(url).hostname);
+  if(url.includes('jsdelivr'))return new Response(null,{status:403});
+  assert.match(url,/\/5b02d6c3b9dd1aca4aca76f1a0b0e1bd57e7111b\/questions-v1\/aa\/a{24}\/question\.pdf$/);
+  return new Response('%PDF-1.7');
+ });
+ await snippet(entries[0],false,new AbortController().signal);
+ assert.deepEqual(hosts,['cdn.jsdelivr.net','raw.githubusercontent.com']);
+});
+
+import {snippet} from '../preview/src/features/papers/topic-data.ts';

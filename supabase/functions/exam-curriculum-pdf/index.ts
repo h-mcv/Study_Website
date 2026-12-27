@@ -1,5 +1,14 @@
 import {createClient} from 'npm:@supabase/supabase-js@2';
 const sources:Record<string,string>={
+  "lc-arabic": "https://curriculumonline.ie/getmedia/5244872c-9437-476e-879a-eff40a41795c/SCSEC05_Arabic_Syllabus_English.pdf",
+  "lc-geography": "https://curriculumonline.ie/getmedia/9da21be1-3f99-4f50-88ee-ba7ce6638e1a/SCSEC17_Geography_syllabus_eng.pdf",
+  "lc-construction-technology": "https://curriculumonline.ie/getmedia/01cd4efc-abf5-4adb-b3da-2b85b4be3611/SCSEC11_Construction_syllabus_Eng.pdf",
+  "lc-engineering": "https://curriculumonline.ie/getmedia/a2934262-1866-46d6-a156-bbfb629f6306/SCSEC13_Engineering_syllabus_Eng.pdf",
+  "lc-physical-education": "https://curriculumonline.ie/getmedia/41817053-8f40-4365-8893-dba1a68508f3/LCPE_Specification_en.pdf",
+  "lc-japanese": "https://curriculumonline.ie/getmedia/6aaec8af-748f-4cdf-9e72-e0348297e42f/SCSEC23_Japanese_Syllabus_eng.pdf",
+  "lc-ancient-greek": "https://curriculumonline.ie/getmedia/ea4356e5-c4da-4fc3-958d-257552d72f15/SCSEC03_Ancient-Greek_Syllabus_English.pdf",
+  "lc-latin": "https://curriculumonline.ie/getmedia/632b5943-aa68-4758-b2b8-d6390a6636de/SCSEC24_Latin_syllabus_Eng.pdf",
+  "lc-accounting": "https://curriculumonline.ie/getmedia/1cc50fb4-90da-428c-83d4-df53c8f49dd9/SCSEC01_Accounting_syllabus_English.pdf",
   "lc-physics": "https://curriculumonline.ie/getmedia/fe400d39-9ea0-46ee-927b-ce570bddad76/SCSEC27_Physics_syllabus_eng.pdf",
   "lc-biology": "https://curriculumonline.ie/getmedia/0cc3a7ac-fd8c-4612-8e4d-81cd82482abc/SCSEC07_Biology_Syllabus_Eng.pdf",
   "lc-business": "https://www.curriculumonline.ie/getmedia/dfd94b38-bff4-410d-8691-c91af2c295a9/SCSEC08_Business_syllabus_Eng.pdf",

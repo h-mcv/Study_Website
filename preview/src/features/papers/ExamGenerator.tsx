@@ -1,3 +1,4 @@
+import {lcBooklet} from './lc-booklet.ts';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '../../ui/controls';
 import type {createStudyAiJson} from '../../data/study-ai-json.ts';
@@ -20,7 +21,7 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
   const controller=new AbortController();active.current=controller;setBusy(true);setAiCalls(0);setMessage('Preparing sources…');
   try{
    const inputs={paper,docs,scope,signal:controller.signal,loadCurriculum:cloud.loadCurriculum,call:(body:Parameters<AiPaperCloud['generateWhole']>[0],signal:AbortSignal,onResult?:(result:unknown)=>Promise<void>)=>cloud.generateWhole(body,signal,()=>{if(active.current===controller)setAiCalls(n=>n+1);},m=>{if(active.current===controller)setMessage(m);},onResult),progress:(m:string)=>{if(active.current===controller)setMessage(m);},...(preferred?{preferred}:{}),...(folder?{folder}:{})};
-   const result=await generateOneShotExam({...inputs,quality:true,balanced:!ownsEconomicsLayout(paper),compact:ownsEconomicsLayout(paper),onDraft:raw=>{if(active.current===controller)setRawDraft(raw);}});
+   const result=await generateOneShotExam({...inputs,quality:true,balanced:!ownsEconomicsLayout(paper),compact:ownsEconomicsLayout(paper)||!!lcBooklet(paper),onDraft:raw=>{if(active.current===controller)setRawDraft(raw);}});
    if(active.current!==controller||controller.signal.aborted)return;
    setFinalizing(true);setMessage('Saving the examination and marking scheme…');
    const row=await saveAiPdfPair(scope,paper,result.paperPdf,result.schemePdf,controller.signal);
@@ -39,7 +40,7 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
    {!busy&&(rawDraft||message&&message!=='Generation cancelled.')&&<Button variant="outline" onClick={()=>{void Promise.all([discardSemanticDraft(scope,paper.id),discardOneShotDraft(scope,paper.id)]).then(()=>{setRawDraft(null);setMessage('Unfinished draft discarded.');});}}>Discard unfinished exam</Button>}
    {busy&&!finalizing&&<Button variant="outline" onClick={()=>{active.current?.abort('cancel-exam');active.current=null;setBusy(false);setMessage('Generation cancelled.');}}>Cancel</Button>}
   </div>
-  {request&&cloud&&<p className="sl-help">{ownsEconomicsLayout(paper)?'Economics uses the StudyLC booklet template and two reference years with the specification. AI-generated content requires review.':'This subject does not yet have a verified booklet template. Its practice PDF may differ from the official layout.'}</p>}
+  {request&&cloud&&<p className="sl-help">{paper.kind==='scheme'?'Language practice uses two marking schemes. No original question paper is available. Check the content and format before use.':ownsEconomicsLayout(paper)?'Economics uses the StudyLC booklet template and two reference years with the specification. AI-generated content requires review.':lcBooklet(paper)?'StudyLC uses the '+paper.year+' written format. Check generated questions and solutions before use.':'This subject does not yet have a verified booklet template. Its practice PDF may differ from the official layout.'}</p>}
   {!request||!cloud?<p className="sl-help">Sign in to create an exam.</p>:message&&<p role="status">{message}{busy&&aiCalls>0?' · '+aiCalls+' AI requests this attempt':''}</p>}
  </div>;
 }

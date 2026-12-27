@@ -1,4 +1,5 @@
-import {generateSemanticWholeExam} from '../../../preview/src/features/papers/semantic-exam-generator.ts';
+import {lcBooklet} from '../../../preview/src/features/papers/lc-booklet.ts';
+import {ownsEconomicsLayout} from '../../../preview/src/features/papers/economics-exam-template.ts';
 import {generateOneShotExam} from '../../../preview/src/features/papers/one-shot-exam.ts';
 import {saveOneShotDraft,readOneShotDraft} from '../../../preview/src/features/papers/one-shot-draft-store.ts';
 import {composeInBrowser,readSemanticExam} from '../../../preview/src/features/papers/semantic-exam.ts';
@@ -34,11 +35,15 @@ export async function runLive(subjectId,scope){
  const response=await fetch('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json',{credentials:'omit'});
  if(!response.ok)throw Error('Official reference archive unavailable.');
  const {documents}=readPaperCatalogue(await response.json(),'lc');
- const source=subjectExamTemplates(documents,subjectId).find(d=>d.level==='higher');
+ const source=subjectExamTemplates(documents,subjectId).find(d=>d.level==='higher'||d.level==='common');
  if(!source)throw Error('No matching Higher Level written paper for '+subjectId);
  const started=Date.now();
- const result=await generateSemanticWholeExam({paper:source,docs:documents,scope,signal,loadCurriculum:async id=>Uint8Array.from(await window.examLoadCurriculum(id)),call:body=>window.examProviderCall(body),progress:message=>window.examProgress(message)});
- const pair=await renderAndStore(result.exam,source,scope,result);result.complete();
+ const result=await generateOneShotExam({quality:true,compact:ownsEconomicsLayout(source)||!!lcBooklet(source),balanced:!ownsEconomicsLayout(source),paper:source,docs:documents,scope,signal,loadCurriculum:async id=>Uint8Array.from(await window.examLoadCurriculum(id)),call:body=>window.examProviderCall(body),progress:message=>window.examProgress(message)});
+ const row=await saveAiPdfPair(scope,source,result.paperPdf,result.schemePdf,signal);
+ const restored=(await listAiPapers(scope)).find(item=>item.id===row.id);
+ if(!restored||!result.ended)throw Error('Missing local PDF pair or final completion marker.');
+ await result.complete();
+ const pair={id:row.id,metadata:{paper:row.paper,scheme:row.scheme,createdAt:row.createdAt},paper:await encode(restored.paperPdf),scheme:await encode(restored.schemePdf),paperPages:result.paperPages,schemePages:result.schemePages};
  return {...pair,source:{subjectId:source.subjectId,year:source.year,label:source.label},elapsedMs:Date.now()-started};
 }
 
@@ -78,4 +83,54 @@ export async function inspectPublicCompactSources(subjectId){
  const {identity,sources}=await loadWholeExamSources({paper:source,docs:documents,signal,loadCurriculum:async()=>{throw Error('Public archived specification required for this source-only test.');},call:async()=>{throw Error('Source-only test must never submit a generation request.');},progress:()=>{}},2);
  const selection=await prepareCompactExamSources(sources,signal,()=>{});
  return {identity:JSON.parse(identity),template:ownsEconomicsLayout(source),compact:selection.compact,reason:selection.reason??null,compactSourceLimit,originalBase64Chars:sources.reduce((sum,s)=>sum+s.data.length,0),textChars:selection.compact?selection.sources.reduce((sum,s)=>sum+s.data.length,0):0,sources:selection.sources.map((s,i)=>({label:s.label,characters:s.data.length,pages:selection.compact?(s.data.match(/\[Source page \d+ of \d+\]/g)??[]).length:0,unreadablePages:selection.compact?(s.data.match(/\[No extractable text on this page;/g)??[]).length:0,exactOriginal:!selection.compact&&s.data===sources[i].data&&s.data.startsWith('JVBERi0')}))};
+}
+
+/** Cases found in code review: graphs, point labels, headings and inline tags. */
+export async function testRichRegressions(source){
+ const {composeRichExamHtml}=await import('../../../preview/src/features/papers/rich-exam-html.ts');
+ const compose=(html,scheme=false,from)=>composeRichExamHtml(html,(b,t)=>t.length*b.size*.5,scheme,from).flatMap(p=>p.blocks);
+ const graph={xLabel:'x',yLabel:'y',bounds:[0,10,0,10],series:[{id:'f',label:'f',points:[[0,0],[10,10]]}]};
+ const pre=data=>'<pre class="exam-graph">'+JSON.stringify(data)+'</pre>';
+ const figures=prompt=>compose('<p>'+prompt+'</p>'+pre(graph)).filter(b=>b.type==='figure').length;
+ const failures=[];
+ const check=(ok,name)=>{if(!ok)failures.push(name);};
+ for(const prompt of ['The graph of f is shown. Sketch the graph of f′.','The diagram shows f. Sketch the graph of f′.','Sketch the graph of the derivative of the function shown.','Using the graph below, sketch the graph of g.','On the diagram, draw a graph of the tangent.','Draw a graph of the tangent on the diagram provided.','Draw a graph of the tangent on the above diagram.'])
+  check(figures(prompt)===1,'stimulus graph kept: '+prompt);
+ for(const prompt of ['Sketch the graph of y = 2x.','With the aid of a labelled diagram, explain the effect.','Draw a diagram showing the area below the curve.','Draw a labelled diagram. Using the diagram, explain the change.','Draw a diagram to show the effect. Label the equilibrium on the diagram.'])
+  check(figures(prompt)===0,'answer graph withheld: '+prompt);
+ const svg=compose('<p>Find the slope at A.</p>'+pre({...graph,markers:[{label:'A(2,5)',series:'f',x:2},{label:'(4, 4)',series:'f',x:4},{label:'€1,200',series:'f',x:6},{label:'TP: 8, 8',series:'f',x:8}]})).find(b=>b.type==='figure').svg;
+ check(/>A</.test(svg)&&/>€1,200</.test(svg)&&/>TP</.test(svg),'named points kept');
+ check(!/>[^<]*(?:2,5|4, 4|8, 8)[^<]*</.test(svg),'solved coordinates removed');
+ let message='';
+ try{compose('<p>Sketch the graph of y = x.</p>'+pre(graph)+'<p>Study this.</p><pre class="exam-graph">nope</pre>');}catch(e){message=e.message;}
+ check(/graph 2:/.test(message),'graph number in error: '+message);
+ const words=compose('<p><strong class="x">Alpha</strong> then plain</p><p><strong>Beta</p><p>Gamma</p>').filter(b=>b.type==='text');
+ check(words.find(b=>b.text.startsWith('Gamma'))&&!words.find(b=>b.text.startsWith('Gamma')).bold,'tags with attributes stay balanced');
+ const next=compose('<p><strong class="x">Alpha</strong></p><p>Gamma</p>').find(b=>b.type==='text'&&b.text==='Gamma');
+ check(next&&!next.bold,'closing tag of an attributed element survives');
+ const plan=lcBooklet(source),count=plan.groups.reduce((n,g)=>n+g[1],0);
+ const article='<article data-lc-booklet="1">'+Array.from({length:count},(_,i)=>'<h3>Question '+(i+1)+'</h3><h4>Question '+(i+1)+' (a)</h4><p>Text</p>').join('')+'</article>';
+ try{compose(article,false,source);}catch(e){check(false,'part subheadings accepted: '+e.message);}
+ if(failures.length)throw Error('Rich exam regressions:\n'+failures.join('\n'));
+ return true;
+}
+
+export async function testBooklet(source){
+ const plan=lcBooklet(source);
+ if(!plan)throw Error('Missing local plan');
+ const count=plan.groups.reduce((n,g)=>n+g[1],0);
+ const article='<article>'+Array.from({length:count},(_,i)=>'<h3>Question '+(i+1)+'</h3><h4>Question '+(i+1)+'A</h4><p><em>Sample text <span class="marks">[8 marks: 3 + 3 + 2 marks]</span></p>').join('')+'</article>';
+ const raw='=== QUESTION PAPER ===\n'+article+'\n=== MARKING SCHEME ===\n'+article+'\n=== END ===';
+ const scope='synthetic-booklet';
+ const run=async value=>{
+  await saveOneShotDraft(scope,source.id,value,undefined,true);
+  return resumeOneShot(source,scope);
+ };
+ for(const invalid of [raw.replace('<h3>Question 1</h3>',''),raw.replace('=== END ===',''),raw.replace('<h3>Question 1</h3>','<div class="answer-lines"><h3>Question 1</h3></div>')]){
+  let rejected=false;
+  try{await run(invalid);}catch(e){rejected=/requires Questions|completion marker|could not be printed/.test(e.message);}
+  if(!rejected)throw Error('Invalid booklet passed or failed unexpectedly');
+ }
+ const result=await run(raw);
+ return result.paperPages>1&&result.schemePages>1;
 }

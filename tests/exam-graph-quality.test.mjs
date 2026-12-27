@@ -41,3 +41,19 @@ test('curriculum evidence must occur in the actual official text',()=>{
  const audit=verifyCurriculumQuotes([{id:'1',quote:'analyse the factors that influence demand for goods and services'},{id:'2',quote:'derive the first order condition for a utility maximisation problem'}],source);
  assert.equal(audit.checked,2);assert.equal(audit.matched,1);assert.equal(audit.warnings.length,1);assert.match(audit.warnings[0],/Question 2/);
 });
+test('unticked sketches expand for overshooting endpoints without changing the data or equilibrium',()=>{
+ const sketch={...market,showTicks:false,bounds:[0,10,0,10],series:[
+  {id:'D',label:'Demand',points:[[0,9],[9,0]]},
+  {id:'S',label:'Supply',points:[[0,3],[9,12]]}
+ ]};
+ const graph=examGraph(sketch);
+ assert.deepEqual(graph.markers[0].point,{x:3,y:6});
+ assert.match(graph.svg,/70,217.5 457,30/);
+ assert.deepEqual(sketch.bounds,[0,10,0,10]);
+ assert.throws(()=>examGraph({...sketch,showTicks:true}),/within the axes/);
+ assert.throws(()=>examGraph({...sketch,series:[{...sketch.series[0],points:[[0,1],[0,2]]}]}),/ordered/);
+});
+test('paired quotation marks around evidence do not defeat exact matching',()=>{
+ const text='identify a change in the quantity demanded';
+ assert.equal(verifyCurriculumQuotes([{id:'1',quote:'“'+text+'”'},{id:'2',quote:'"'+text+'"'},{id:'3',quote:'"'+text+' today"'}],text).matched,2);
+});

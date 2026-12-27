@@ -12,12 +12,12 @@ function valueAt(points:Point[],x:number):number|undefined{
  for(let i=1;i<points.length;i++){const a=points[i-1]!,b=points[i]!;if(x>=a.x&&x<=b.x)return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);}
  return undefined;
 }
-export function examGraph(raw:unknown){
+export function examGraph(raw:unknown,fitData=false){
  if(!record(raw))throw Error('Graph needs a data object.');
  const xLabel=label(raw.xLabel),yLabel=label(raw.yLabel);
  const bounds=raw.bounds;
  if(!xLabel||!yLabel||!Array.isArray(bounds)||bounds.length!==4||!bounds.every(finite))throw Error('Graph requires axis labels and four numeric bounds.');
- const [xmin,xmax,ymin,ymax]=bounds as [number,number,number,number];
+ let [xmin,xmax,ymin,ymax]=bounds as [number,number,number,number];
  if(xmax<=xmin||ymax<=ymin)throw Error('Graph axis ranges must be increasing.');
  if(!Array.isArray(raw.series)||!raw.series.length||raw.series.length>6)throw Error('Graph requires one to six curves.');
  const inside=(p:Point)=>p.x>=xmin&&p.x<=xmax&&p.y>=ymin&&p.y<=ymax;
@@ -26,6 +26,14 @@ export function examGraph(raw:unknown){
   const id=label(s.id),name=label(s.label);
   if(!id||!name||name.length>32||!Array.isArray(s.points)||s.points.length<2||s.points.length>120)throw Error('Each curve needs a unique ID, label and ordered numeric points.');
   const points=s.points.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(finite))throw Error('Invalid plotted coordinate.');return {x:p[0]!,y:p[1]!};});
+  // In an unticked sketch the bounds are framing hints. Expand the frame,
+  // never clamp data or move an equilibrium. Numbered plots require explicit auto-fit.
+  if(raw.showTicks===false||fitData){
+   for(const {x,y} of points){
+    xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);
+    ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+   }
+  }
   if(points.some((p,i)=>!inside(p)||(i>0&&p.x<=points[i-1]!.x)))throw Error('Curve coordinates must be within the axes and strictly ordered by x.');
   return {id,label:name,points};
  });

@@ -108,6 +108,31 @@ test('whole exam edge handler: authentication, request body, status, signed rece
   assert.equal(calls.slice(quotaStart).filter(c=>c.method==='POST').length,1);
   providerHttp=200;providerStatus='in_progress';providerOutput='';
   const compact={...balanced,format:'one-shot-compact-v5',sources:balanced.sources.map(s=>({label:s.label,data:'[Source page 1 of 1]\n'+('Actual readable specification or question text. '.repeat(8))}))};
+  const full=Array.from({length:80},(_,i)=>'[Source page '+(i+1)+' of 80]\n'+('Example row. '.repeat(95))+'end of page\n').join('');
+  const booklet=await send({...compact,sources:compact.sources.map(s=>({...s,data:full})),identity:JSON.stringify({layoutTemplate:'lc-economics-hl-2025-v1'})});
+  assert.equal(booklet.data.status,'pending');
+  const parts=calls.at(-1).body.input;
+  for(const [i,s] of compact.sources.entries()){
+   const text=parts[2*i+2].text;
+   if(!s.label.endsWith('marking scheme')){assert.equal(text,full);continue;}
+   assert.ok(text.length<=36000);
+   assert.match(text,/Selected marking examples/);
+   assert.match(text,/Source page 1 of 80/);
+   assert.match(text,/Source page 6\d of 80/);
+   assert.equal(text.match(/end of page/g).length,text.match(/Source page/g).length);
+  }
+  const prompt=parts.at(-1).text;
+  assert.match(prompt,/ALL sixteen/);
+  assert.match(prompt,/exam-graph/);
+  assert.match(prompt,/curriculum-evidence/);
+  assert.doesNotMatch(prompt,/Both documents need distinct covers/);
+  assert.ok(prompt.length<6000);
+  const language={...compact,identity:JSON.stringify({cycle:'lc',level:'higher',references:'language-schemes',booklet:{groups:[['Reading',1,30,'All']]}}),sources:[compact.sources[1],compact.sources[3]]};
+  assert.equal((await send({...language,sources:language.sources.slice(1)})).http,400);
+  assert.equal((await send({...language,sources:[...language.sources].reverse()})).http,400);
+  assert.equal((await send(language)).data.status,'pending');
+  assert.match(calls.at(-1).body.input.at(-1).text,/no reference question papers/);
+  assert.doesNotMatch(calls.at(-1).body.input.at(-1).text,/Section C as Question 16/);
   const compactStart=calls.length;
   assert.equal((await send({...compact,sources:balanced.sources})).http,400);
   assert.equal((await send({...compact,sources:compact.sources.slice(1)})).http,400);

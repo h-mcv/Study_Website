@@ -41,3 +41,14 @@ test('thin diagonal artwork is excluded while an isolated dotted answer line is 
  assert.equal(fields.length,1);
  assert.ok(fields[0].y>55);
 });
+
+import {reviewedFields} from '../preview/src/features/papers/reviewed-fields.ts';
+test('reviewed fields only supplement the exact original paper and page',()=>{
+ const paper='lc/maths/2026/paper-paper-one-higher-level-ev.pdf';
+ const fields=reviewedFields(paper,23);
+ assert.equal(fields.length,5);
+ assert.ok(fields.slice(1).every(f=>f.y>fields[0].y+fields[0].h));
+ assert.deepEqual(reviewedFields(paper,22),[]);
+ assert.deepEqual(reviewedFields(paper.replace('higher','ordinary'),23),[]);
+ assert.equal(reviewedFields('lc/agricultural-science/2026/paper-higher-level-ev.pdf',24).filter(f=>f.type==='checkbox').length,3);
+});

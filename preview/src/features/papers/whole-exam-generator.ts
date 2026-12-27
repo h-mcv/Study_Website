@@ -1,3 +1,4 @@
+import {languageReferences,technologyBooklet} from './lc-booklet.ts';
 import {archivedSpec,examReferencePairs,officialExamCurriculumId} from './exam-generator.ts';
 import {courseSpecUrl} from '../classes/course-catalogue.ts';
 import {documentUrl,type PaperDocument} from './paper-catalogue.ts';
@@ -45,15 +46,23 @@ export function applyExamRepair(draft:unknown,patch:unknown):unknown{
 }
 
 export type WholeExamInputs={paper:PaperDocument;docs:readonly PaperDocument[];preferred?:string;folder?:ReadonlyMap<string,File>|null;loadCurriculum:(id:string,signal:AbortSignal)=>Promise<Uint8Array>;call:WholeExamCall;signal:AbortSignal;progress:(message:string)=>void};
-export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:1|2|3=2){
+export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:1|2|3=2,extract?:(source:WholeExamSource)=>Promise<WholeExamSource>){
+ // Compact booklets are decoded one PDF at a time, before the transport
+ // limit. Each original is still checked by the archive reader.
+ const decodedLimit=extract?96_000_000:12_000_000;
  const {paper,signal,progress}=input;
  if(/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(paper.label))throw Error('This component requires specialist resources that cannot reliably be generated.');
- const pairs=examReferencePairs(paper,input.docs,input.preferred,referenceCount===1?1:2).slice(0,referenceCount);
+ const language=extract&&paper.kind==='scheme'?languageReferences(input.docs,paper.subjectId):undefined;
+ if(language&&(language.length!==2||language[0]?.id!==paper.id))throw Error('Two matching language schemes are required.');
+ const pairs=language?[]:examReferencePairs(paper,input.docs,input.preferred,referenceCount===1||extract&&technologyBooklet(paper)?1:2)
+  // Technology booklets send one pair: the server accepts exactly three sources.
+  .slice(0,extract&&technologyBooklet(paper)?1:referenceCount);
  const sources:WholeExamSource[]=[];let totalBytes=0;
- function add(label:string,data:Uint8Array){
+ async function add(label:string,data:Uint8Array){
   if(signal.aborted)throw Error('Generation cancelled.');
-  totalBytes+=data.length;if(totalBytes>12_000_000)throw Error('The reference PDFs exceed the 12 MB combined limit. No partial examination was generated.');
-  sources.push({label,data:base64(data)});
+  totalBytes+=data.length;if(totalBytes>decodedLimit)throw Error('The reference PDFs exceed the combined limit. No partial examination was generated.');
+  const source={label,data:base64(data)};
+  sources.push(extract?await extract(source):source);
  }
  async function load(p:PaperDocument){
   try{return await fetchArchivePdf(documentUrl(p),signal);}
@@ -61,6 +70,15 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
  }
  // Reserve the entire official specification and both required pairs before
  // considering a third pair. Never silently omit the syllabus or a scheme.
+ if(language){
+  progress('Reading two official marking schemes for language practice…');
+  for(const [i,d] of language.entries())await add(i?'Second marking scheme':'Primary marking scheme',await load(d));
+  const spec=archivedSpec(paper);
+  if(paper.subjectId==='arabic')await add('Official course specification',await input.loadCurriculum('lc-arabic',signal));
+  else if(spec)await add('Official course specification',await fetchArchivePdf(courseSpecUrl(spec),signal));
+  const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,referenceYears:language.map(d=>d.year),references:'language-schemes'});
+  return {sources,identity};
+ }
  progress('Loading the official course specification PDF…');
  const spec=archivedSpec(paper);
  let specBytes:Uint8Array;
@@ -74,15 +92,31 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
   // A third year is useful but optional under the provider's request limit.
   try{
    const paperBytes=await load(pair.paper),schemeBytes=await load(pair.scheme);
-   if(totalBytes+paperBytes.length+schemeBytes.length+specBytes.length>12_000_000){
+   if(totalBytes+paperBytes.length+schemeBytes.length+specBytes.length>decodedLimit){
     if(i===2)break;
     throw Error('The two reference pairs and official specification exceed the 12 MB combined limit.');
    }
-   add(label+' question paper',paperBytes);add(label+' marking scheme',schemeBytes);years.push(pair.paper.year);
+   await add(label+' question paper',paperBytes);
+   if(extract){
+    const companion:Record<string,string>={technology:'paper-official-lc065alp039ev.pdf',biology:'paper-section-c-higher-level-ev.pdf','computer-science':'paper-section-c-higher-level-ev.pdf',geography:'paper-part-2-higher-level-ev.pdf',dcg:'paper-section-b-c-higher-level-ev.pdf',business:'paper-official-lc033alp041ev.pdf'};
+    const file=companion[paper.subjectId];
+    if(file){
+     const id='lc/'+paper.subjectId+'/'+pair.paper.year+'/'+file;
+     const other=input.docs.find(d=>d.id===id&&d.kind==='paper'&&!d.generated&&d.language===paper.language&&d.level===paper.level);
+     if(other){
+      const bytes=await load(other);
+      totalBytes+=bytes.length;
+      if(totalBytes>decodedLimit)throw Error('Combined booklets exceed the local reading budget.');
+      const supplement=await extract({label,data:base64(bytes)});
+      sources[sources.length-1]!.data+='\n[Companion booklet]\n'+supplement.data;
+     }else if(!i)throw Error('The required companion booklet is missing from this year.');
+    }
+   }
+   await add(label+' marking scheme',schemeBytes);years.push(pair.paper.year);
   }catch(error){if(i===2&&!signal.aborted)break;throw error;}
  }
- add('Official course specification',specBytes);
- const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label,referenceYears:years});
+ await add('Official course specification',specBytes);
+ const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label,referenceYears:years,...(technologyBooklet(paper)?{references:"technology-2026"}:{})});
  return {sources,identity};
 }
 export async function generateWholeExam(input:WholeExamInputs):Promise<WholeExam>{

@@ -6,7 +6,8 @@ const normalized=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/
 export function verifyCurriculumQuotes(quotes:readonly {id:string;quote:string}[],spec:string){
  const source=normalized(spec),warnings:string[]=[];let matched=0;
  for(const {id,quote} of quotes){
-  const needle=normalized(quote);
+  // Models often wrap verbatim evidence in quotation marks.
+  const needle=normalized(quote).replace(/^"(.+)"$|^“(.+)”$/u,'$1$2').trim();
   if(needle.length<25||needle.length>180||!source.includes(needle))warnings.push('Question '+id+': specification quotation could not be matched.');
   else matched++;
  }

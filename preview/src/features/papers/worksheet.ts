@@ -7,9 +7,34 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
  const output=await PDFDocument.create();
  const font=await output.embedFont(StandardFonts.HelveticaBold);
  let done=0;
+ // Download several PDFs at once. A large topic has hundreds, and one slow
+ // response should be retried rather than losing the whole worksheet.
+ const downloads=new Map<string,Uint8Array>();
+ const queue=[false,true].flatMap(scheme=>rows.map(row=>({row,scheme})));
+ let next=0,failed=false;
+ // The first failure stops the other downloads and their progress reports.
+ const stop=new AbortController(),active=AbortSignal.any([signal,stop.signal]);
+ await Promise.all(Array.from({length:6},async()=>{
+  for(let job=queue[next++];job&&!failed;job=queue[next++]){
+   try{
+    active.throwIfAborted();
+    const bytes=await snippet(job.row,job.scheme,active).catch(()=>{active.throwIfAborted();return snippet(job!.row,job!.scheme,active);});
+    downloads.set(job.scheme+job.row.id,bytes);
+    if(!failed)progress(++done);
+   }catch(error){
+    failed=true;stop.abort();
+    signal.throwIfAborted();
+    if(!(error instanceof Error)||error.name!=='TimeoutError')throw error;
+    throw new Error('Downloading '+paperLabel(job.row)+' took too long. Check your connection and try again.',{cause:error});
+   }
+  }
+ }));
  const options={updateFieldAppearances:false,useObjectStreams:true};
  const questions:File[]=[];
  const fields:DetectedPaperField[]=[];
+ // Saved answers are tied to page positions. Without printed answer areas the
+ // pages match earlier worksheets, so those answers keep their identity.
+ let layout='worksheet-v2';
  // Keep online volumes within the editor's size and field detection limits.
  // Print output always includes every page in one file.
  async function volume(indices:number[]){
@@ -30,12 +55,14 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
   let sheet=output.addPage([595,842]),top=800;
   for(const [index,r] of rows.entries()){
    signal.throwIfAborted();
-   const bytes=await snippet(r,scheme,signal);
-   const src=await PDFDocument.load(bytes);
+   const src=await PDFDocument.load(downloads.get(scheme+r.id)!);
    const mapped=scheme?[]:await sourceFields(r.id);
+   if(mapped.length)layout='worksheet-v3';
    for(const [part,page] of src.getPages().entries()){
     const embedded=await output.embedPage(page);
-    const answer=!scheme&&part===src.getPageCount()-1?66:0;
+    // Questions with printed answer areas already have fields. Only the rest
+    // (essays and the like) need an added writing box.
+    const answer=!scheme&&!mapped.length&&part===src.getPageCount()-1?66:0;
     const scale=Math.min(515/embedded.width,(708-answer)/embedded.height);
     const height=embedded.height*scale;
     if(top-height-answer<75){sheet=output.addPage([595,842]);top=800;}
@@ -51,7 +78,6 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
     }
     top-=26;
    }
-   progress(++done);
   }
   if(!scheme){
    await output.flush();
@@ -60,5 +86,5 @@ export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:numb
   }
  }
  const combined=new File([new Uint8Array(await output.save(options))],'worksheet-with-schemes.pdf',{type:'application/pdf'});
- return {combined,questions};
+ return {combined,questions,layout};
 }
