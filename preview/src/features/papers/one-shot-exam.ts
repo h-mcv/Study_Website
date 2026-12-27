@@ -94,7 +94,8 @@ export async function renderOneShotResponse(response:unknown,signal:AbortSignal,
   // The appendix is StudyLC's own, so it sits inside the model's article.
   const pages=composeRichExamHtml(appendix?/<\/article>/i.test(text)?text.replace(/<\/article>(?![\s\S]*<\/article>)/i,()=>appendix+'</article>'):text+appendix:text,measure,isScheme,options?.source,warnings);
   const first=pages[0]!;
-  first.blocks.push({type:'text',x:44,y:24,width:first.width-88,height:21,size:9,font:'sans',align:'center',text:split.ended?'Experimental AI draft - not independently reviewed.':'Incomplete response marker - check for missing material before using this draft.'});
+  // The Economics cover has its own panel on the right.
+  first.blocks.push({type:'text',x:44,y:24,width:ownsEconomicsLayout(options?.source)&&!isScheme?340:first.width-88,height:21,size:9,font:'sans',align:'center',text:split.ended?'Experimental AI draft - not independently reviewed.':'Incomplete response marker - check for missing material before using this draft.'});
   return pages;
  };
  const paper=compose(split.paper,false),scheme=compose(split.scheme,true);

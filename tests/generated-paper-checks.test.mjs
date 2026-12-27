@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {examNotation,typesetScripts,scriptRuns,styledWidth,SCRIPT} from '../preview/src/features/papers/exam-notation.ts';
+import {unavailableExamReason} from '../preview/src/features/papers/exam-generator.ts';
+import {lcBooklet} from '../preview/src/features/papers/lc-booklet.ts';
 import {layoutTextRows} from '../preview/src/features/papers/whole-exam-layout.ts';
 import {missingReference,marksShortfall,officialBranding} from '../preview/src/features/papers/exam-checks.ts';
 
@@ -64,4 +66,19 @@ test('copied official branding is recognised',()=>{
  for(const text of ['Coimisiún na Scrúduithe StáitState Examinations Commission','LEAVING CERTIFICATE EXAMINATION 2026','Tuesday 23 June — Morning 9:30 – 12:00','Centre Stamp:'])
   assert.ok(officialBranding.test(text),text);
  for(const text of ['Leaving Certificate · AI practice','On Tuesday the committee met.'])assert.ok(!officialBranding.test(text),text);
+});
+
+test('a subject without a generator says what the archive is missing',()=>{
+ const doc=(subjectId,kind,year,level='higher')=>({id:subjectId+kind+year+level,cycle:'lc',subjectId,subjectName:subjectId,kind,year,level,language:'english-version',label:'Paper'});
+ const docs=[doc('history','paper',2026),doc('history----later-modern','scheme',2026),doc('link-modules','scheme',2026),doc('geography','paper',2026,'ordinary')];
+ assert.match(unavailableExamReason(docs,'history----later-modern'),/marking schemes only.*under History/);
+ assert.match(unavailableExamReason(docs,'link-modules'),/no written question paper/);
+ assert.match(unavailableExamReason(docs,'geography','ordinary'),/needs two years/);
+ assert.match(unavailableExamReason(docs,'geography','higher'),/no written question paper for geography at this level/);
+});
+
+test('Ordinary Level Religious Education offers three questions in Unit One',()=>{
+ const paper={id:'x',cycle:'lc',subjectId:'religious-education',subjectName:'Religious Education',kind:'paper',year:2026,level:'ordinary',language:'english-version',label:'Paper'};
+ assert.equal(lcBooklet(paper).groups[0][1],3);
+ assert.equal(lcBooklet({...paper,level:'higher'}).groups[0][1],2);
 });
