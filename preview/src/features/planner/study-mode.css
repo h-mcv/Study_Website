@@ -4,6 +4,8 @@
 
 /* Keep the compact study clock clear of the original floating assistant. */
 .parity-surface .sl-guided-study-compact{inset-block-end:90px;z-index:65;}
+/* Both sit in the bottom corner elsewhere too, and the assistant would take the tap. */
+:root:has(.sparky-dock-launch) .sl-guided-study-compact{inset-block-end:90px;}
 
 .sl-study-rating{min-inline-size:0;margin:0;padding:0;border:0;}
 .sl-study-rating legend{font-weight:600;margin-block-end:8px;}
