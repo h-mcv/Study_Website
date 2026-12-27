@@ -7,6 +7,9 @@ import { documentUrl, type PaperDocument } from './paper-catalogue.ts';
  */
 export const pdfModuleUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs';
 export const pdfWorkerUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs';
+/** JavaScript image decoders (CCITT, JBIG2, JPEG 2000) live here. Without this
+ * address PDF.js silently drops those images, so black-and-white scans render blank. */
+export const pdfDecoderUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/wasm/';
 const maximumBytes=32*1024*1024;
 type Viewport={width:number;height:number};
 type Rendering={promise:Promise<unknown>;cancel():void};
@@ -19,7 +22,7 @@ export function bindPdfLifetime(task:LoadingTask,proxy:PdfProxy):RenderedPdf{
  let disposed:Promise<void>|undefined;
  return {numPages:proxy.numPages,getPage:number=>proxy.getPage(number),destroy:()=>disposed??=Promise.resolve().then(()=>task.destroy())};
 }
-type PdfLibrary={OPS?:Readonly<Record<string,number>>;GlobalWorkerOptions:{workerSrc:string};getDocument(input:{data:Uint8Array;enableXfa:boolean;isEvalSupported:boolean;useWasm:boolean}):LoadingTask};
+type PdfLibrary={OPS?:Readonly<Record<string,number>>;GlobalWorkerOptions:{workerSrc:string};getDocument(input:{data:Uint8Array;enableXfa:boolean;isEvalSupported:boolean;useWasm:boolean;wasmUrl:string}):LoadingTask};
 let loaded:Promise<PdfLibrary>|null=null;
 function library(){
  if(!loaded){
@@ -83,7 +86,7 @@ export async function openPdfData(data:Uint8Array,signal:AbortSignal):Promise<Re
  if(!data.length||data.length>maximumBytes)throw Error('Invalid PDF size.');
  const pdf=await library();
  if(signal.aborted)throw Error('PDF loading cancelled.');
- const task=pdf.getDocument({data,enableXfa:false,isEvalSupported:false,useWasm:false});
+ const task=pdf.getDocument({data,enableXfa:false,isEvalSupported:false,useWasm:false,wasmUrl:pdfDecoderUrl});
  let disposal:Promise<void>|undefined;
  const destroy=()=>disposal??=Promise.resolve().then(()=>task.destroy());
  const cancel=()=>{void destroy().catch(()=>{});};
