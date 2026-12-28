@@ -25,3 +25,5 @@
 .parity-surface .legacy-sparky-send { background: var(--primary); color: white; }
 .parity-surface :is(.legacy-sparky-attach,.legacy-sparky-send):disabled { opacity: .6; cursor: default; }
 .parity-surface .legacy-sparky-import { max-height: 200px; overflow: auto; margin: 4px; }
+/* Phones: leave room to scroll the last row's buttons above the floating Sparky button. */
+@media (max-width: 700px) { .parity-surface:has(.sparky-dock-launch) .preview-content { padding-bottom: 100px; } }

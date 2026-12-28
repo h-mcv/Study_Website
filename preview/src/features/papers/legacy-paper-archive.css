@@ -54,10 +54,12 @@
 .parity-surface .parity-papers .parity-paper-toolbar {
   top: 10px; justify-content: space-between; padding: 10px 14px; margin-bottom: 16px; border-color: var(--line); box-shadow: var(--shadow);
 }
-.parity-surface .parity-papers .archive-tool-group { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface-2); }
+.parity-surface .parity-papers .archive-tool-group { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface-2); }
 .parity-surface .parity-papers .archive-tool-group button {
   padding: 7px 10px; border-radius: 8px; border: 0; background: transparent; color: var(--text);
   font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  /* On a phone a whole button moves to the next row; its label is never split. */
+  white-space: nowrap;
 }
 .parity-surface .parity-papers .archive-tool-group button[aria-pressed=true] { background: var(--primary); color: #fff; }
 .parity-surface .parity-papers .archive-tool-group .archive-pen-swatch { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
