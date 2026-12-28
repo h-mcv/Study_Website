@@ -67,7 +67,7 @@ function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null
   if(style!=='dot'&&line.y>.89)return [];
   if(style==='word'){
    // Scheme headings are often centred; only a bare heading counts there.
-   if(line.x>.25&&!(line.x<=.55&&/^question\s*\d\s?\d?(\s*\(continued\))?$/i.test(line.text)))return [];
+   if(line.x>.25&&!(line.x<=.55&&/^(?:question|ceist)\s*\d\s?\d?(\s*\(continued\))?$/i.test(line.text)))return [];
    // PDF text sometimes splits "12" into two runs.
    // "Question 1 6 marks" is Question 1 worth 6 marks, so only a bare pair or
    // one followed by a title or a mark total is joined.
@@ -129,11 +129,14 @@ const before=(a:Position,b:Position)=>a.page<b.page||a.page===b.page&&a.y<b.y;
 // Running footers are not part of a question or its scheme.
 const textBetween=(lines:readonly TextLine[],region:Region)=>lines.filter(line=>line.y<=.915&&!before(line,region.start)&&before(line,region.end)).map(line=>line.text).join('\n');
 
-export type PaperPart={word:'paper'|'part';number:1|2};
-/** "Paper Two" or "Part 1" from a catalogue label. */
+export type PaperPart={word:'paper'|'part';number:1|2}|{word:'section';name:string};
+/** "Paper Two", "Part 1" or a later "Section 2" or "Section B & C" from a
+ * catalogue label. */
 export function paperPart(label:string):PaperPart|null{
  const match=/\b(paper|part)[\s-]*(one|two|1|2)\b/i.exec(label);
- return match?{word:match[1]!.toLowerCase() as 'paper'|'part',number:/^(one|1)$/i.test(match[2]!)?1:2}:null;
+ if(match)return {word:match[1]!.toLowerCase() as 'paper'|'part',number:/^(one|1)$/i.test(match[2]!)?1:2};
+ const section=/\bsection\s*([b-e2-9])(?![a-z0-9])/i.exec(label)?.[1];
+ return section?{word:'section',name:section.toUpperCase()}:null;
 }
 
 export function segmentPaper(input:readonly TextLine[],pageCount:number):PaperStructure{
@@ -224,7 +227,7 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
  const numbers=questions.map(q=>q.number);
  let lines=[...input].sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
  let end:Position={page:pageCount+1,y:0};
- if(part){
+ if(part&&part.word!=='section'){
   // Combined schemes print divider pages or headers for each paper.
   const divider=(line:TextLine)=>{
    const m=(part.word==='paper'?/^(?:.*[–—-]\s*)?paper\s+(one|two|1|2)(?:\s*:\s*marking scheme)?$/i:/^part\s+(one|two|1|2)(?:\s*[–—:-].*)?$/i).exec(line.text);
@@ -257,10 +260,25 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
  };
  const matched=(chain:readonly Candidate[])=>new Set(chain.filter(c=>wanted.has(c.number)).map(c=>c.number)).size;
  const value=(chain:readonly Candidate[])=>matched(chain)&&matched(chain)+numbers.length*agreement(chain);
+ // A later section that numbers from 1 again must be looked for after its own
+ // heading; before it are another section's answers. Summaries repeat the
+ // heading, so each occurrence is tried.
+ // Each run ends where the scheme goes back to an earlier section.
+ const headed=(line:TextLine)=>/^(?:section|roinn)\s+([A-E1-9])(?![a-z0-9])/i.exec(line.text)?.[1]?.toUpperCase();
+ const spans:[number,number][]=part?.word==='section'&&first===1
+  ?lines.flatMap((line,index):[number,number][]=>{
+    if(headed(line)!==part.name)return [];
+    const back=lines.findIndex((other,i)=>i>index&&(headed(other)??part.name)<part.name);
+    return [[index,back<0?lines.length:back]];
+   }):[[-1,lines.length]];
  let chain:Candidate[]=[],score=0,explicit=false;
- for(const list of [word,dot,bare,combined]){
-  const found=bestChain(list,c=>c.number===first,value),next=value(found);
-  if(next>score){chain=found;score=next;explicit=list===word;}
+ // Summaries come first, so the last run holding most of the paper is used.
+ for(const [start,stop] of [...spans].reverse()){
+  for(const list of [word,dot,bare,combined]){
+   const found=bestChain(list.filter(c=>c.index>start&&c.index<stop),c=>c.number===first,value),next=value(found);
+   if(next>score){chain=found;score=next;explicit=list===word;}
+  }
+  if(matched(chain)*2>numbers.length)break;
  }
  // Without "Question N" headings, numbered notes look like questions. Notes are
  // not headed "1 (a)", so a long opening run mostly headed that way is accepted

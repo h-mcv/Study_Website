@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {linesFromItems,segmentPaper,segmentScheme,schemeMismatch,assignAnswers} from '../preview/src/features/papers/paper-segments.ts';
+import {linesFromItems,segmentPaper,segmentScheme,schemeMismatch,assignAnswers,paperPart} from '../preview/src/features/papers/paper-segments.ts';
 import {decodeQuestionMark,markQuestion,overallResult,requestHelp,runMarking,schemeBlock,schemeChunks,subjectBlock} from '../preview/src/features/papers/paper-marking.ts';
 import {applyExamPrepCommand,readExamPrepHistory} from '../preview/src/features/exam-prep/exam-prep-history.ts';
 import {readPaperMarks} from '../preview/src/features/exam-prep/paper-marks.ts';
@@ -70,6 +70,15 @@ test('the last question stops at the next section, an appendix or numbering that
   const {blocks}=segmentScheme([...scheme,line(4,.1,heading),line(4,.2,'Material from somewhere else.')],4,questions,null);
   assert.doesNotMatch(blocks[2].text,/somewhere else/,heading);
  }
+});
+test('a later section that numbers from 1 again is looked for after its own heading',()=>{
+ const block=(page,section,heading)=>[line(page,.05,section),line(page,.1,heading),line(page,.3,'Differentiate polynomial marbles circumcircle.')];
+ // A summary table comes first, then the answers for each section.
+ const summary=[line(1,.1,'SECTION 1 100 marks'),line(1,.3,'SECTION 2 – 300 MARKS'),line(1,.4,'Question 1'),line(1,.5,'Question 2'),line(1,.6,'Question 3')];
+ const scheme=[...summary,...[1,2,3].flatMap(n=>block(n+1,'SECTION 1','Question '+n)),...[1,2,3].flatMap(n=>block(n+4,'SECTION 2','QUESTION '+n))];
+ assert.deepEqual(paperPart('Section 2 / Ordinary Level'),{word:'section',name:'2'});
+ assert.deepEqual(segmentScheme(scheme,7,questions,paperPart('Section 2 / Ordinary Level')).blocks.map(b=>b?.start.page),[5,6,7]);
+ assert.deepEqual(segmentScheme(scheme.filter(l=>l.text!=='SECTION 2 – 300 MARKS'&&l.text!=='SECTION 2'),7,questions,paperPart('Section 2')).blocks,[null,null,null]);
 });
 test('a scheme filed under the wrong year, level or subject is refused',()=>{
  const paper={subjectName:'Mathematics',year:2025,level:'higher',language:'english-version'};
