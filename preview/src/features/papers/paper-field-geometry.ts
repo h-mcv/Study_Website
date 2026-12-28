@@ -644,7 +644,9 @@ function examPaperClassifyFrame(f:Rect, ctx:FrameContext):FrameResult {
     if (leftNums >= 3 || botNums >= 3) return { kind: 'container', drawing: true };
 
     // "( , )" style coordinate/answer slots: brackets and commas are not text to type around
-    const lines = examPaperTextLinesIn(f, textRects).filter(l => !/^[\s()[\]{}.,;:\-\u2212|/]+$/.test(l.text));
+    // Word leaves a stray hidden "(e)" in the middle of some one-line answer frames
+    const lines = examPaperTextLinesIn(f, textRects).filter(l => !/^[\s()[\]{}.,;:\-\u2212|/]+$/.test(l.text) &&
+        !(fh < 60 && l.left - f.x0 > fw * .3 && f.x1 - l.right > fw * .3 && /^\([a-h]\)$/.test(l.text.trim())));
 
     // tick box: small, empty, roughly square
     if (fw <= 58 && fh <= 58 && fw >= 9 && fh >= 9 && Math.max(fw, fh) / Math.min(fw, fh) <= 1.9 && lines.length === 0) {
