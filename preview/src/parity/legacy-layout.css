@@ -1928,6 +1928,7 @@
 .parity-surface .guided-study-screen output[role="timer"]{font-variant-numeric:tabular-nums;font-size:clamp(36px,8vw,56px);font-weight:800;line-height:1.15;display:block;}
 .parity-surface .guided-study-screen .sl-card[aria-label="Study break games"]{text-align:start;margin-inline:auto;width:100%;box-sizing:border-box;}
 
+.parity-surface .parity-settings-connections { display:grid; gap:8px; }
 .parity-surface .parity-settings-connections .settings-row > div:first-child { display:grid; gap:4px; }
 .parity-surface .parity-settings-connections .garmin-pairing { flex-direction:column; align-items:stretch; gap:8px; }
 .parity-surface .garmin-pairing-code { font-size:28px; font-weight:800; letter-spacing:4px; text-align:center; }
@@ -1984,3 +1985,5 @@
 /* The insights page has no .sl-ui wrapper, so its checkboxes need their size. */
 .parity-surface .parity-insights .sl-choice{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding-block:10px}
 .parity-surface .parity-insights .sl-choice input{width:18px;height:18px;margin:2px 0;flex:none}
+.parity-surface .settings-dialog-body .settings-row.parity-planning-mode { align-items: stretch; }
+.parity-surface .settings-dialog-body .parity-settings-connections .garmin-pairing { align-items: stretch; }
