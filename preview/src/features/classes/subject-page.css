@@ -45,7 +45,7 @@
   border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 10px; color: var(--text); font: inherit;
 }
 .parity-surface .subject-page-content .topic-row input { flex: 1; min-width: 0; }
-.parity-surface .subject-topic-form .button { justify-content: flex-start; }
+.parity-surface .subject-topic-form .button { justify-content: flex-start; grid-column: 1/-1; }
 .parity-surface .subject-topic-group { margin-top: 20px; }
 .parity-surface .subject-paper-intro { margin-bottom: 12px; }
 .parity-surface .past-paper-row { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin-bottom: 6px; cursor: pointer; color: var(--text); font: inherit; }
