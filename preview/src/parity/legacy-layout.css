@@ -1175,6 +1175,11 @@
             font-size: 11px;
             color: var(--muted);
         }
+.parity-surface .parity-dashboard .legend span{
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
 .parity-surface .parity-dashboard .legend i{
             width: 10px;
             height: 10px;
