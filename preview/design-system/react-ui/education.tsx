@@ -6,7 +6,7 @@ import { linearMarket } from '../subject-models/economics';
 import { binomialDistribution } from '../subject-models/probability';
 import { BarChart, LineChart } from './charts';
 
-const fmt=(n:number)=>new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(n);
+const fmt=(n:number)=>new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(Math.abs(n)<.005?0:n);
 const radians=(n:number)=>n*Math.PI/180;
 const between=(n:number,a:number,b:number)=>Number.isFinite(n)&&n>=a&&n<=b;
 export type Quadratic={a:number;b:number;c:number};
