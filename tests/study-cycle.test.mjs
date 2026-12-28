@@ -80,6 +80,21 @@ test('a later section that numbers from 1 again is looked for after its own head
  assert.deepEqual(segmentScheme(scheme,7,questions,paperPart('Section 2 / Ordinary Level')).blocks.map(b=>b?.start.page),[5,6,7]);
  assert.deepEqual(segmentScheme(scheme.filter(l=>l.text!=='SECTION 2 – 300 MARKS'&&l.text!=='SECTION 2'),7,questions,paperPart('Section 2')).blocks,[null,null,null]);
 });
+test('sections that each number from 1 are matched under their own headings',()=>{
+ const asked=['A','A','B','B'].map((section,i)=>({number:i%2+1,section,text:'Question about the interview',max:null}));
+ const block=(page,heading,answer)=>[line(page,.1,heading),line(page,.3,answer)];
+ const scheme=[line(1,.05,'Section A (25 Marks)'),...block(1,'1. (a)','Vilnius'),...block(2,'2. (a)','Amber'),line(3,.05,'Section B (27 Marks)'),...block(3,'1. (a)','Piano'),...block(4,'2. (a)','Nine'),line(5,.1,'CD Script'),line(5,.3,'1. Spoken words')];
+ const {blocks}=segmentScheme(scheme,5,asked,null);
+ assert.deepEqual(blocks.map(b=>b?.start.page),[1,2,3,4]);
+ assert.doesNotMatch(blocks[3].text,/Spoken/);
+});
+test('program line numbers, lone titles and essay mark splits are not used',()=>{
+ const code=[line(4,.14,'Question 16'),line(4,.2,'Open the program.'),...['1 # setup','2','3','4'].map((text,i)=>({page:4,x:.1,y:.3+i*.05,text}))];
+ assert.deepEqual(segmentPaper(code,4).questions.map(q=>q.number),[16]);
+ const titles=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n),line(n,.2,'Differentiate polynomial marbles')]);
+ assert.deepEqual(segmentScheme(titles.map(l=>({...l,text:l.text.startsWith('Question')?l.text:'polynomial marbles'})),3,questions.map(q=>({...q,text:'Question '+q.number+'\npolynomial marbles'})),null).blocks,[null,null,null]);
+ assert.match(schemeBlock('1. Max. CM = 60 Max. OE = 40'),/mark split/);
+});
 test('a scheme filed under the wrong year, level or subject is refused',()=>{
  const paper={subjectName:'Mathematics',year:2025,level:'higher',language:'english-version'};
  const cover=(...text)=>text.map((t,i)=>line(1,.1+i*.05,t));

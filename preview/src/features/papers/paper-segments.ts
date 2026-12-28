@@ -221,7 +221,7 @@ const statedMarks=(text:string)=>{
 
 /** The letter or number a scheme section heading opens, or ''. */
 const schemeSection=(text:string)=>
- /^(?:SECTION|Section|ROINN|Roinn)\s+([A-E])(?![A-Za-z0-9])\s*(?:$|[:–—-]|\(?\d{2,3}\s*(?:marks|Marks|MARKS|marc|Marc|MARC)|[A-ZÁÉÍÓÚ]{4}|.{0,60}\s\d{2,3}\s*(?:marks|marc)$)/.exec(text)?.[1]
+ /^(?:SECTION|Section|ROINN|Roinn)\s+([A-E])(?![A-Za-z0-9])\s*(?:$|[:–—-]|\(?\d{2,3}\s*(?:marks|Marks|MARKS|marc|Marc|MARC)|[A-ZÁÉÍÓÚ]{4}|.{0,60}\s\(?\d{2,3}\s*(?:marks|marc)\)?$)/.exec(text)?.[1]
  ??/^(?:Cuid|Part)\s+([B-E])\s*\(\s*\d{1,3}\s*(?:mharc|marc|marks)/.exec(text)?.[1]
  ??/^(?:SECTION|ROINN)\s+([1-9])\s*(?:$|[:–—-])/.exec(text)?.[1]??'';
 /** The words of a listening test, printed after the answers. */
@@ -229,10 +229,12 @@ const transcript=(text:string)=>/^(?:(?:cd|tape|listening)\s*)?(?:transcript|scr
 
 /** A later section, an appendix or the Irish bonus tables: nothing from there
  * on belongs to the question above, which sits in section `own`. */
-const closes=(text:string,own:string)=>{
- if(/^(appendix\b|aguisín\b|marcanna breise|(?:listening|aural) comprehension\s*\()/i.test(text)||transcript(text))return true;
+const closes=(text:string,own:string,last:boolean)=>{
+ if(/^(appendix\b|aguisín\b|marcanna breise|(?:section\s+[a-e]\s+)?(?:reading|listening|aural) comprehension\s*\(\s*\d{2,3}\s*marks?\)|schriftliche produktion|triail chluastuisceana|léamhthuiscint\b.*\d marc)/i.test(text)||transcript(text))return true;
  const next=schemeSection(text);
  if(!next)return false;
+ // After the last question, an earlier letter starts something else too.
+ if(last&&/[B-E]/.test(own)&&/[A-E]/.test(next)&&next<own)return true;
  return /\d/.test(next)?!own||/\d/.test(own)&&next>own:next>(/\d/.test(own)?'A':own||'A');
 };
 
@@ -342,7 +344,7 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
     for(const list of [word,dot,bare,combined]){
      const run=bestChain(list.filter(c=>c.index>from&&c.index<to),c=>c.number===own[0]!.number).filter(c=>own.some(q=>q.number===c.number));
      const wording=run.reduce((sum,c,i)=>sum+sharedWording(own.find(q=>q.number===c.number)!.text,
-      lines.slice(c.index,Math.min(run[i+1]?.index??to,c.index+400)).map(l=>l.text).join(' ')),0);
+      lines.slice(c.index,Math.min(run[i+1]?.index??to,c.index+40)).map(l=>l.text).join(' ')),0);
      const worth=run.length&&run.length+wording/run.length;
      if(worth>=most&&worth>0){most=worth;found.set(section,run);}
     }
@@ -363,7 +365,7 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
   // Nothing follows the last question in the run, so numbering that starts
   // again (another paper section, or notes per question) also ends it.
   const restart=next?undefined:word.find(c=>c.index>candidate.index&&c.number<number&&Math.abs(c.x-candidate.x)<=.03&&word.some(o=>o.index===candidate.index));
-  const closing=lines.findIndex((other,i)=>i>candidate.index&&i<(next?.index??lines.length)&&closes(other.text,section));
+  const closing=lines.findIndex((other,i)=>i>candidate.index&&i<(next?.index??lines.length)&&closes(other.text,section,!next));
   const until=restart&&(closing<0||restart.index<closing)?restart.index:closing;
   const stop=until>=0?lines[until]:next&&lines[next.index];
   const region={start:{page:line.page,y:Math.max(0,line.y-.008)},end:stop?{page:stop.page,y:Math.max(0,stop.y-.008)}:end};
