@@ -7,12 +7,14 @@ type Series={label:string;color:string;points:Point[]};
 type Insights=ReturnType<typeof readLegacyInsights>;
 
 function ResultsChart({label,series,height,maximum=100,scatter=false}:{label:string;series:Series[];height:number;maximum?:number;scatter?:boolean}){
- const left=scatter?38:34, right=628, top=10, bottom=height-(scatter?30:22);
+ // A narrower drawing on phones keeps the labels readable: a 640-wide one shrinks its 10px text to about 4px.
+ const width=globalThis.matchMedia?.('(max-width:620px)').matches?320:640;
+ const left=scatter?38:34, right=width-12, top=10, bottom=height-(scatter?30:22);
  const points=series.flatMap(row=>row.points);
  const xMax=Math.max(scatter?30:1,...points.map(point=>point.x))*(scatter?1.1:1);
  const x=(value:number)=>left+value/xMax*(right-left);
  const y=(value:number)=>bottom-value/maximum*(bottom-top);
- return <svg viewBox={'0 0 640 '+height} role="img" aria-label={label} style={{width:'100%',height:'auto',display:'block',font:'10px sans-serif'}}>
+ return <svg viewBox={'0 0 '+width+' '+height} role="img" aria-label={label} style={{width:'100%',height:'auto',display:'block',font:'10px sans-serif'}}>
   {[0,1,2,3,4].map(tick=>{
    const value=maximum*tick/4;
    return <g key={tick}><line x1={left} x2={right} y1={y(value)} y2={y(value)} stroke="var(--line)"/>
@@ -22,7 +24,7 @@ function ResultsChart({label,series,height,maximum=100,scatter=false}:{label:str
    {!scatter&&row.points.length>1&&<polyline points={row.points.map(point=>x(point.x)+','+y(point.y)).join(' ')} fill="none" stroke={row.color} strokeWidth={2}/>}
    {row.points.map((point,index)=><circle cx={x(point.x)} cy={y(point.y)} r={scatter?4:3} opacity={scatter?.7:1} key={index}>{point.label&&<title>{point.label}</title>}</circle>)}
   </g>)}
-  {scatter&&<text x={320} y={height-4} textAnchor="middle" fill="var(--muted)">Minutes studied (3 weeks before)</text>}
+  {scatter&&<text x={width/2} y={height-4} textAnchor="middle" fill="var(--muted)">Minutes studied (3 weeks before)</text>}
  </svg>;
 }
 
