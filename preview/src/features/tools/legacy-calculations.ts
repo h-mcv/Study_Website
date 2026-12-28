@@ -102,13 +102,14 @@ export function solveMotion(values:MotionInput):MotionValues[]{
  if(!checked.length)throw Error('No consistent finite solution with non-negative time.');
  return checked.map(r=>({...r,t:Math.max(0,r.t)}));
 }
+// Exact defined factors: rounded ones showed 36 km/h as 10.000008 m/s.
 export const UNIT_CATEGORIES = {
                 length: { label: 'Length', units: { mm: 0.001, cm: 0.01, m: 1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 } },
-                mass: { label: 'Mass', units: { mg: 0.000001, g: 0.001, kg: 1, tonne: 1000, oz: 0.0283495, lb: 0.453592, stone: 6.35029 } },
-                volume: { label: 'Volume', units: { mL: 0.001, L: 1, 'm³': 1000, ukPint: 0.568261, ukGallon: 4.54609, ukFlOz: 0.0284131 } },
+                mass: { label: 'Mass', units: { mg: 0.000001, g: 0.001, kg: 1, tonne: 1000, oz: 0.028349523125, lb: 0.45359237, stone: 6.35029318 } },
+                volume: { label: 'Volume', units: { mL: 0.001, L: 1, 'm³': 1000, ukPint: 0.56826125, ukGallon: 4.54609, ukFlOz: 0.0284130625 } },
                 temperature: { label: 'Temperature', special: true },
                 time: { label: 'Time', units: { s: 1, min: 60, hr: 3600, day: 86400, week: 604800 } },
-                speed: { label: 'Speed', units: { 'm/s': 1, 'km/h': 0.277778, mph: 0.44704, knot: 0.514444 } },
+                speed: { label: 'Speed', units: { 'm/s': 1, 'km/h': 1 / 3.6, mph: 0.44704, knot: 1852 / 3600 } },
             };
             export const UNITS_DEFAULT_PAIR = { length: ['m', 'ft'], mass: ['kg', 'lb'], volume: ['L', 'ukPint'], temperature: ['C', 'F'], time: ['min', 'hr'], speed: ['km/h', 'mph'] };
 export type UnitCategory=keyof typeof UNIT_CATEGORIES;

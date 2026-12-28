@@ -25,6 +25,8 @@ test('motion and triangle calculations reject invalid solutions',()=>{
 });
 test('unit conversion, significant figures and chemistry preserve basic cases',()=>{
  assert.equal(convertUnits(100,'length','cm','m'),1);
+ assert.equal(convertUnits(36,'speed','km/h','m/s'),10);
+ assert.equal(convertUnits(1,'mass','stone','lb').toFixed(9),'14.000000000');
  assert.equal(convertUnits(0,'temperature','C','F'),32);
  assert.throws(()=>convertUnits(-1,'temperature','K','C'));
  assert.equal(significantFigures('12345.6',3).mantissa,'1.23');
