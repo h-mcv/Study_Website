@@ -55,6 +55,11 @@ const tableHeading=(text:string,paper:number|null)=>{
  const match=/^P\s?([12])\s+(?=Q\s?\d{1,2}\s+Model Solution)/.exec(text);
  return match&&(paper===null||Number(match[1])===paper)?text.slice(match[0].length):text;
 };
+/** "3(a)", "3. (ii)", "Question 1b", "Qu. 1A" or "(continued)": a heading for
+ * one part of a question. A lower-case "(a)" is not the word "A". */
+const partHeading=(text:string)=>/^(?:\D{0,12}?)\d{1,2}(?:\s*\.?\s*\((?:[a-h]|i{1,3}|iv|vi{0,3})\)|[a-hA-H](?![A-Za-z]))|continued|contd/.test(text);
+/** Only the first of a run of headings for one question starts it. */
+const starts=(found:Candidate[],lines:readonly TextLine[])=>found.filter((c,i)=>found[i-1]?.number!==c.number||!partHeading(lines[c.index]!.text));
 function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null):Candidate[]{
  const found=lines.flatMap((line,index):Candidate[]=>{
   let match:RegExpExecArray|null=null;
@@ -67,7 +72,7 @@ function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null
    // "Question 1 6 marks" is Question 1 worth 6 marks, so only a bare pair or
    // one followed by a title or a mark total is joined.
    const joined=tableHeading(line.text,paper).replace(/^([Qq]uestion\s*|QUESTION\s*)(\d) (\d)(?=$|\s*\((?:\d{1,3}\s*marks?|continued)|\s+[A-Z])/,'$1$2$3');
-   match=/^(?:[Qq]uestion|QUESTION|[Cc]eist|CEIST|Q\.?)\s*(\d{1,2})(?!\d|\.\d)(.*)$/.exec(joined);
+   match=/^(?:[Qq]uestion|QUESTION|[Cc]eist|CEIST|Qu?\.?)\s*(\d{1,2})(?!\d|\.\d)(.*)$/.exec(joined);
    // A sentence that merely mentions a question is not a heading.
    // "Question 1b" heads one part of Question 1.
    if(match&&!/^\s*($|[.:(\-–—]|[A-ZÁÉÍÓÚ\d])|^[a-h](?![A-Za-z])/.test(match[2]!))return [];
@@ -76,7 +81,7 @@ function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null
    match=/^(\d{1,2})\s?\.(?!\d)/.exec(line.text);
   }else{
    if(line.x>.12)return [];
-   match=/^(\d{1,2})(?:$|\s+(?=[(A-Z]))/.exec(line.text);
+   match=/^(\d{1,2})(?:$|\s+(?=[(A-Z])|\s*(?=\((?:[a-h]|i)\)))/.exec(line.text);
   }
   const number=match?Number(match[1]):0;
   return number>=1&&number<=40?[{index,number,x:line.x}]:[];
@@ -85,13 +90,13 @@ function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null
   // Table headings repeat on every page of a question, so the first is its start.
   // Where a scheme has them, "Q1:" for a quartile and the like are not headings.
   const headed=found.filter(c=>/^Q\s?\d{1,2}\s+Model Solution/.test(tableHeading(lines[c.index]!.text,paper)));
-  return headed.length<2?found:headed.filter((c,i)=>headed[i-1]?.number!==c.number);
+  return headed.length<2?starts(found,lines):headed.filter((c,i)=>headed[i-1]?.number!==c.number);
  }
  if(!found.length)return found;
  // Numbered lists inside a question are indented further than question numbers.
  const sorted=found.map(c=>c.x).sort((a,b)=>a-b);
  const left=sorted.find(x=>found.filter(c=>Math.abs(c.x-x)<=.02).length>=3)??sorted[0]!;
- return found.filter(c=>c.x<=left+.025);
+ return starts(found.filter(c=>c.x<=left+.035),lines);
 }
 
 /** Follow consecutive numbers from one starting point, allowing a heading or
@@ -197,11 +202,25 @@ const statedMarks=(text:string)=>{
  return found?Number(found[1]):null;
 };
 
+/** The letter or number a scheme section heading opens, or ''. */
+const schemeSection=(text:string)=>
+ /^(?:SECTION|Section|ROINN|Roinn)\s+([A-E])(?![A-Za-z0-9])\s*(?:$|[:–—-]|\(?\d{2,3}\s*(?:marks|MARKS)|[A-ZÁÉÍÓÚ]{4}|.{0,60}\s\d{2,3}\s*(?:marks|marc)$)/.exec(text)?.[1]
+ ??/^(?:Cuid|Part)\s+([B-E])\s*\(\s*\d{1,3}\s*(?:mharc|marc|marks)/.exec(text)?.[1]
+ ??/^(?:SECTION|ROINN)\s+([1-9])\s*(?:$|[:–—-])/.exec(text)?.[1]??'';
+/** A later section, an appendix or the Irish bonus tables: nothing from there
+ * on belongs to the question above, which sits in section `own`. */
+const closes=(text:string,own:string)=>{
+ if(/^(appendix\b|APPENDIX\b|marcanna breise)/i.test(text))return true;
+ const next=schemeSection(text);
+ if(!next)return false;
+ return /\d/.test(next)?!own||/\d/.test(own)&&next>own:next>(/\d/.test(own)?'A':own||'A');
+};
+
 /** Find each paper question inside its scheme, in the paper's order. A block is
  * returned only when the heading is explicit or the wording agrees; a wrong
  * scheme is worse than none. `whole` is all of the scheme that belongs to this
  * paper, for short schemes that cannot be divided. */
-export function segmentScheme(input:readonly TextLine[],pageCount:number,questions:readonly {number:number;text:string;max?:number|null}[],part:PaperPart|null):{blocks:(SchemeBlock|null)[];whole:string}{
+export function segmentScheme(input:readonly TextLine[],pageCount:number,questions:readonly {number:number;text:string;max?:number|null;section?:string}[],part:PaperPart|null):{blocks:(SchemeBlock|null)[];whole:string}{
  const numbers=questions.map(q=>q.number);
  let lines=[...input].sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
  let end:Position={page:pageCount+1,y:0};
@@ -243,8 +262,16 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
   const found=bestChain(list,c=>c.number===first,value),next=value(found);
   if(next>score){chain=found;score=next;explicit=list===word;}
  }
- // Without "Question N" headings, numbered notes look like questions.
- if(!explicit&&agreement(chain)<expectedWording)chain=[];
+ // Without "Question N" headings, numbered notes look like questions. Notes are
+ // not headed "1 (a)", so a long opening run mostly headed that way is accepted
+ // when the scheme numbers from 1 only once. Language schemes, which restart for
+ // each section, stay with the wording check.
+ const section=questions[0]?.section??'',opening=new Set(questions.filter(q=>(q.section??'')===section).map(q=>q.number));
+ const lettered=chain.filter(c=>partHeading(lines[c.index]!.text));
+ const runs=combined.filter(c=>partHeading(lines[c.index]!.text));
+ const everyPart=(section===''||section==='A')&&opening.size>=8&&[...opening].every(n=>chain.some(c=>c.number===n))&&lettered.length*2>=chain.length
+  &&runs.filter((c,i)=>c.number===first&&(!i||runs[i-1]!.number!==first&&runs[i-1]!.index!==c.index)).length===1;
+ if(!explicit&&!everyPart&&agreement(chain)<expectedWording)chain=[];
  // Sections that restart at 1 continue after the first run.
  for(let guard=0;guard<6&&chain.length;guard++){
   if(numbers.filter(n=>n===1).length<=chain.filter(c=>c.number===1).length)break;
@@ -262,12 +289,20 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
  });
  if(totals.filter(same=>!same).length*2>totals.length)chain=[];
  const used=new Set<Candidate>();
- const blocks=numbers.map(number=>{
+ const blocks=numbers.map((number,order)=>{
   const candidate=chain.find(c=>c.number===number&&!used.has(c));
   if(!candidate)return null;
   used.add(candidate);
   const line=lines[candidate.index]!,next=chain[chain.indexOf(candidate)+1];
-  const region={start:{page:line.page,y:Math.max(0,line.y-.008)},end:next?{page:lines[next.index]!.page,y:Math.max(0,lines[next.index]!.y-.008)}:end};
+  let section='';
+  for(let i=candidate.index;i>=0&&!section;i--)section=schemeSection(lines[i]!.text);
+  // Nothing follows the last question in the run, so numbering that starts
+  // again (another paper section, or notes per question) also ends it.
+  const restart=next?undefined:word.find(c=>c.index>candidate.index&&c.number<number&&Math.abs(c.x-candidate.x)<=.03&&word.some(o=>o.index===candidate.index));
+  const closing=lines.findIndex((other,i)=>i>candidate.index&&i<(next?.index??lines.length)&&closes(other.text,section));
+  const until=restart&&(closing<0||restart.index<closing)?restart.index:closing;
+  const stop=until>=0?lines[until]:next&&lines[next.index];
+  const region={start:{page:line.page,y:Math.max(0,line.y-.008)},end:stop?{page:stop.page,y:Math.max(0,stop.y-.008)}:end};
   const text=textBetween(lines,region);
   return text.length>largestBlock?null:{...region,number,text};
  });

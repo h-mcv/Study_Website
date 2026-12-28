@@ -55,6 +55,22 @@ test('headings from another section with different mark totals are not used',()=
  const typo=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n+' ('+(n===2?40:30)+' marks)'),line(n,.2,'Answer.')]);
  assert.ok(segmentScheme(typo,3,questions,null).blocks.every(Boolean));
 });
+test('a long answers-only scheme headed by part, like "3(a) (i)", is split at the first part',()=>{
+ const asked=Array.from({length:8},(_,i)=>({number:i+1,text:'Question about pulleys and inclined planes',max:null,section:''}));
+ const scheme=asked.flatMap(q=>[line(q.number,.1,q.number+'(a) (i)'),line(q.number,.3,'v = 5'),line(q.number,.5,q.number+'(a) (ii)'),line(q.number,.7,'t = 2')]);
+ const {blocks}=segmentScheme(scheme,8,asked,null);
+ assert.deepEqual(blocks.map(b=>[b.start.page,b.start.y<.2]),asked.map(q=>[q.number,true]));
+ // A scheme that numbers from 1 again for another section is left to the wording check.
+ const twice=[...scheme,line(9,.1,'1(a) (i)'),line(9,.3,'oui')];
+ assert.ok(segmentScheme(twice,9,asked,null).blocks.every(b=>!b));
+});
+test('the last question stops at the next section, an appendix or numbering that starts again',()=>{
+ const scheme=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n),line(n,.2,'Differentiate polynomial marbles circumcircle.')]);
+ for(const heading of ['Section B Europe and the wider world 50 marks','APPENDIX 1','Question 1']){
+  const {blocks}=segmentScheme([...scheme,line(4,.1,heading),line(4,.2,'Material from somewhere else.')],4,questions,null);
+  assert.doesNotMatch(blocks[2].text,/somewhere else/,heading);
+ }
+});
 test('a scheme filed under the wrong year, level or subject is refused',()=>{
  const paper={subjectName:'Mathematics',year:2025,level:'higher',language:'english-version'};
  const cover=(...text)=>text.map((t,i)=>line(1,.1+i*.05,t));
