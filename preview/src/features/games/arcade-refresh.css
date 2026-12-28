@@ -123,3 +123,5 @@
 .arcade-refresh .react-mine-grid button.sl-button[data-variant=ghost]{background:var(--sl-surface,var(--surface,#fff))}
 /* Disabled buttons that are really headings or pile labels stay readable. */
 .arcade-refresh .assoc-react-category button.sl-button:disabled,.arcade-refresh [aria-label="Foundations"] button.sl-button:disabled{opacity:.9}
+/* Board squares follow their column width, so they do not overlap on a phone. */
+.arcade-refresh .react-game-grid button.react-game-cell{min-height:0}

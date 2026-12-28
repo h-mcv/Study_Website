@@ -11,3 +11,4 @@
 .assoc-react-word{display:grid;gap:4px;justify-items:center;overflow-wrap:anywhere}
 .assoc-react-word small{font-size:11px;font-weight:400}
 @media(max-width:620px){.assoc-react-categories,.assoc-react-piles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.assoc-react-landed>span:only-child{font-size:12px}
