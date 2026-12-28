@@ -17,6 +17,27 @@ export function valid(row:unknown):row is Entry{
   &&Array.isArray(r.topics)&&r.topics.length>0&&r.topics.length<=12
   &&r.topics.every(t=>typeof t==='string'&&t.length>0&&t.length<150);
 }
+/** Rows that may supply a filter's choices: only what the earlier choices allow,
+ * so no dropdown offers a value that can never match. */
+export function filterPool<T extends {cycle:string;subject:string}>(rows:readonly T[],filters:{cycle:string;subject:string},key:string){
+ return rows.filter(r=>key==='cycle'||(!filters.cycle||r.cycle===filters.cycle)&&(key==='subject'||!filters.subject||r.subject===filters.subject));
+}
+/** The filters for a link or a subject page. Subjects use the archive's or the
+ * account's IDs; a topic may name a subtopic. A subject with no questions for
+ * this exam is reported, so the list does not look as if it belongs to it. */
+export function openingFilters(rows:readonly (Entry&{chapters:Record<string,string>})[],cycle:string,subject:string,topic:string){
+ const wanted=({maths:'mathematics','physics-chemistry':'physics and chemistry','irish-t1':'irish'} as Record<string,string>)[subject]??subject.replace(/-{2,}.*$/,'').replaceAll('-',' ');
+ const known=rows.some(r=>r.cycle===cycle&&r.subject===wanted);
+ const pool=rows.filter(r=>r.cycle===cycle&&(!known||r.subject===wanted));
+ const filters={cycle,subject:known?wanted:'',topic:'',detail:'',level:'',year:''};
+ if(topic&&(known||!wanted)){
+  const sub=pool.flatMap(r=>Object.entries(r.chapters)).find(([,detail])=>detail===topic);
+  if(pool.some(r=>Object.hasOwn(r.chapters,topic)))filters.topic=topic;
+  else if(sub){filters.topic=sub[0];filters.detail=topic;}
+  else filters.topic=Object.keys(pool.find(r=>r.topics.includes(topic))?.chapters??{})[0]??'';
+ }
+ return {filters,missing:known?'':wanted};
+}
 export const urlFor=(entry:Entry,scheme=false)=>base+entry.id.slice(0,2)+'/'+entry.id+'/'+(scheme?'scheme':'question')+'.pdf';
 export const paperLabel=(r:Entry)=>r.year+(r.paper.includes('paper-one')?' · Paper 1':r.paper.includes('paper-two')?' · Paper 2':'')+' · '+r.key;
 export const title=(v:string)=>v==='lc'?'Leaving Certificate':v==='jc'?'Junior Cycle':v.charAt(0).toUpperCase()+v.slice(1);
