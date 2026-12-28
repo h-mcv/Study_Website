@@ -562,8 +562,13 @@ function examPaperTables(geo:Geometry, textRects:TextRect[], pageW:number, pageH
         // ...as is one that runs the width of the table with only a short name at the left
         const banner = (c:Cell) => c.x1 - c.x0 > .9 * (region.x1 - region.x0) && c.x1 - Math.max(...c.words.map(t => t.x + t.w)) >= 250 && c.words.map(t => t.str).join(' ').trim().length <= 28 &&
             Math.min(...c.words.map(t => t.x)) - c.x0 < 20 && !c.words.some(t => t.str.includes('@'));
-        const labelled = (c:Cell) => !c.art && c.words.length > 0 && c.x1 - c.x0 >= 80 && (banner(c) || /^[^:]{0,27}:$|^\(?([0-9]{1,2}|[ivx]{1,4}|[a-z])[.)]$/i.test(c.words.map(t => t.str).join(' ').trim())) &&
+        const labelled = (c:Cell) => !c.art && c.words.length > 0 && c.x1 - c.x0 >= 80 && (banner(c) || /^[^:]{0,27}:$|^\(?([0-9]{1,2}|[ivx]{1,4}|[a-z])[.)]$|^([^:]{1,27}:\s*){2,4}$|^[A-H]$/i.test(c.words.map(t => t.str).join(' ').trim())) &&
             (c.y1 - Math.max(...c.words.map(t => t.y + t.h)) >= 24 || c.x1 - Math.max(...c.words.map(t => t.x + t.w)) >= 60) &&
+            // a letter names a row only at the left of its cell; centred, it is an answer already given
+            (!/^[A-H]$/i.test(c.words.map(t => t.str).join(' ').trim()) || Math.min(...c.words.map(t => t.x)) - c.x0 < 20) &&
+            // a cramped label beside an empty cell names that cell, which is where the answer goes
+            !((/^[A-H]$/i.test(c.words.map(t => t.str).join(' ').trim()) || (/:\s*$/.test(c.words.map(t => t.str).join(' ')) || c.y1 - Math.max(...c.words.map(t => t.y + t.h)) < 24) && c.x1 - Math.max(...c.words.map(t => t.x + t.w)) < 150) &&
+                body.some(o => o !== c && Math.abs(o.y0 - c.y0) < 8 && o.x0 > c.x1 - 6 && o.x0 < c.x1 + 10 && !has(o))) &&
             // a heading beside a printed value names it; there is nothing to write
             !(/:\s*$/.test(c.words.map(t => t.str).join(' ')) && body.some(o => o !== c && Math.abs(o.y0 - c.y0) < 8 && o.x0 > c.x1 - 6 && o.x0 < c.x1 + 10 &&
                 o.words.length > 0 && !/:\s*$/.test(o.words.map(t => t.str).join(' '))));
@@ -579,7 +584,8 @@ function examPaperTables(geo:Geometry, textRects:TextRect[], pageW:number, pageH
             if (!has(c)) { answers.push(c); continue; }
             if (!labelled(c)) continue;
             const right = Math.max(...c.words.map(t => t.x + t.w)), low = Math.max(...c.words.map(t => t.y + t.h));
-            if (c.y1 - low >= 24) out.boxes.push({ x0: c.x0 + 2.5, y0: low + 1, x1: c.x1 - 2.5, y1: c.y1 - 2 });
+            // several labels stacked in one cell are answered beside them
+            if (c.y1 - low >= 24 && !/:[^:]+:/.test(c.words.map(t => t.str).join(' '))) out.boxes.push({ x0: c.x0 + 2.5, y0: low + 1, x1: c.x1 - 2.5, y1: c.y1 - 2 });
             else out.boxes.push({ x0: right + 4, y0: c.y0 + 2, x1: c.x1 - 2.5, y1: c.y1 - 2 });
         }
         // ticks or writing is decided by the heading and the lines just above this table
@@ -604,7 +610,7 @@ function examPaperTables(geo:Geometry, textRects:TextRect[], pageW:number, pageH
             group.forEach(o => used.add(o));
             const x0 = c.x0 + 2.5, x1 = c.x1 - 2.5, y0 = c.y0 + 2, y1 = group[group.length - 1]!.y1 - 2;
             const w = x1 - x0, h = y1 - y0;
-            if (ticked && group.length === 1 && h <= 75 && (w <= 105 || w <= 170 && tickTable)) {
+            if (group.length === 1 && (ticked && h <= 75 && (w <= 105 || w <= 170 && tickTable) || !written && w <= 42 && h <= 42 && !answers.some(o => o !== c && Math.abs(o.y0 - c.y0) < 8))) {
                 const side = Math.min(w, h, 26), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
                 out.checks.push({ x0: cx - side / 2, y0: cy - side / 2, x1: cx + side / 2, y1: cy + side / 2 });
             } else out.boxes.push({ x0, y0, x1, y1, ...(group.length > 1 ? { rowH: (y1 - y0 + 4) / group.length } : {}) });
@@ -686,7 +692,8 @@ function examPaperClassifyFrame(f:Rect, ctx:FrameContext):FrameResult {
         blocks.push({ top: Math.max(f.y0, im.y0), bottom: Math.min(f.y1, im.y1), left: im.x0, right: im.x1, chars: 99, text: '' });
     }
     if (drawBox) blocks.push({ top: Math.max(f.y0, drawBox.y0), bottom: Math.min(f.y1, drawBox.y1), left: drawBox.x0, right: drawBox.x1, chars: 99, text: '' });
-    if (blocks.length > 6) return { kind: 'container' };
+    // numbered lines of a program listing are something to read
+    if (blocks.length > 6 || lines.filter(l => /^\s*\d{1,2}\s+\S/.test(l.text)).length >= 5) return { kind: 'container' };
     const blockArea = blocks.reduce((s, b) => s + (Math.min(b.right, f.x1) - Math.max(b.left, f.x0)) * (b.bottom - b.top), 0);
     if (blockArea > fw * fh * 0.3) return { kind: 'container' };
 
@@ -953,6 +960,12 @@ function examPaperGraphs(geo:Geometry, textRects:TextRect[]):Rect[] {
         const level = near.filter(t => h.at.some(p => Math.abs(p - t.y - t.h / 2) < 4));
         const upright = near.filter(t => v.at.some(p => Math.abs(p - t.x - t.w / 2) < 4));
         if (lined(level, t => t.x + t.w) && lined(upright, t => t.y + t.h / 2)) out.push(r);
+    }
+    // a bar or line chart: only the value lines, numbered down the left and rising upwards
+    for (const h of rows) {
+        const scale = numbers.filter(t => t.x + t.w > h.a1 - 45 && t.x + t.w < h.a1 + 6 && h.at.some(p => Math.abs(p - t.y - t.h / 2) < 4)).sort((a, b) => a.y - b.y);
+        const value = (t:TextRect) => parseFloat(t.str.trim().replace(',', '.'));
+        if (scale.length >= 4 && scale.every((t, i) => !i || value(t) < value(scale[i - 1]!))) out.push({ x0: h.a1, x1: h.a2, y0: h.from, y1: h.to });
     }
     return out;
 }
