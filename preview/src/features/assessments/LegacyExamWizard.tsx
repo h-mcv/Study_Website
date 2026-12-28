@@ -5,7 +5,7 @@ import {readDate,readTime} from '../planner/planner-model';
 import {AssessmentDialog,WizardStep} from './AssessmentDialog';
 import {AssessmentTopicPicker,assignableTopics,wizardSubjects} from './AssessmentTopicPicker';
 import {assessmentDate,assessmentSubjectColor} from './legacy-assessment-display';
-import {appendSupervisedDates,examKinds,supervisedDateChoices,type ExamKind,type ExamSetupCommand,type ExamSittingDraft,type SupervisedDraft} from './exam-setup-model';
+import {appendSupervisedDates,clashingSitting,examKinds,supervisedDateChoices,type ExamKind,type ExamSetupCommand,type ExamSittingDraft,type SupervisedDraft} from './exam-setup-model';
 
 type Batch={key:number;dates:string[];start:string;end:string};
 type Step='kind'|'dates'|'subject'|'confirm'|'custom'|'study';
@@ -43,6 +43,10 @@ export function LegacyExamWizard({snapshot,save,close,back,exam,imported,studyOn
    if(!readDate(sitting.date)||sitting.date<start||sitting.date>end||from===null||to===null||from>=to||(!sitting.subjectId&&!sitting.customName.trim())){
     setError('Choose a name, date within the period and times in order.');return;
    }
+   // Subjects still waiting their turn are checked when they are reached.
+   const clash=clashingSitting(sitting,step==='custom'?sittings:sittings.filter(row=>!entries.slice(index).includes(row)));
+   if(clash){setError('That time overlaps '+(subjects.find(s=>s.id===clash.subjectId)?.label??(clash.customName||'another subject'))+' ('+clash.start+'–'+clash.end+'). Choose a different time.');return;}
+   setError('');
    setSittings(previous=>{
     const rowIndex=entries[index]?previous.indexOf(entries[index]!):-1;
     return step==='custom'||rowIndex===-1?[...previous,sitting]:previous.map((row,i)=>i===rowIndex?sitting:row);
