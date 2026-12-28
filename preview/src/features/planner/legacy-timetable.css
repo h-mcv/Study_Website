@@ -120,3 +120,5 @@
 .parity-surface .legacy-task-form .tt-check[hidden] { display: none; }
 .parity-surface .legacy-task-form .tt-check .sl-native-choice { width: 18px; height: 18px; flex: none; }
 .parity-surface .legacy-task-form .tt-picker-field span:first-child { font: inherit; }
+/* On a phone the explanation goes under its checkbox instead of squeezing the label. */
+@media(max-width:620px){.parity-surface label.tt-check:has(>span){flex-wrap:wrap}.parity-surface label.tt-check>span{flex-basis:100%}}
