@@ -206,22 +206,28 @@ try{
  await shot(page,'candidate-adaptive-feedback');
  assert.equal(state.flashcardLearning.reviewHistory.length,1);
  const id=state.flashcardLearning.savedSessions[0].id;
- await page.getByRole('button',{name:'Pause and save session',exact:true}).click();
- const resume=page.getByRole('region',{name:'Continue studying'});
- await resume.getByRole('button',{name:'Resume',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Close Smart Test',exact:true}).click();
+ const closed=async(view)=>{
+  await view.locator('.fc-deck').getByText('Fixture Arithmetic',{exact:true}).waitFor();
+  assert.equal(await view.getByRole('button',{name:'Resume',exact:true}).count(),0,'A closed Smart Test is not listed');
+ };
+ const reopen=async(view,mode)=>{
+  await view.locator('.fc-deck').getByText('Fixture Arithmetic',{exact:true}).click();
+  await view.getByRole('button',{name:/Test yourself/}).click();
+  await view.getByRole('button',{name:mode}).click();
+ };
+ await closed(page);
  assert.equal(state.flashcardLearning.savedSessions[0].id,id);
  assert.equal(state.flashcardLearning.savedSessions[0].status,'paused');
  await page.reload();
- await resume.getByRole('button',{name:'Resume',exact:true}).click();
+ await reopen(page,/Multiple choice only/);
+ // The only question is already answered, so the same result is still showing.
  await page.getByText('100%',{exact:true}).waitFor();
+ assert.equal(state.flashcardLearning.savedSessions.length,1);
+ assert.equal(state.flashcardLearning.savedSessions[0].id,id);
  assert.equal(state.flashcardLearning.reviewHistory.length,1);
- await page.getByRole('button',{name:'Pause and save session',exact:true}).click();
- page.once('dialog',dialog=>void dialog.accept());
- await resume.getByRole('button',{name:'Discard',exact:true}).click();
- await resume.waitFor({state:'detached'});
- assert.equal(state.flashcardLearning.savedSessions.length,0);
- assert.equal(state.flashcardLearning.sessions[0].status,'discarded');
- assert.equal(state.flashcardLearning.reviewHistory.length,1);
+ await page.getByRole('button',{name:'Close Smart Test',exact:true}).click();
+ await closed(page);
  assert.deepEqual(errors,[]);
  await context.close();
 
@@ -233,7 +239,7 @@ try{
  state.flashcardLearning.savedSessions=[{...legacySession,typeMode:'mixed'}];
  const restored=await configure(origin);
  await restored.page.goto(origin+entry);
- await restored.page.getByRole('region',{name:'Continue studying'}).getByRole('button',{name:'Resume',exact:true}).click();
+ await reopen(restored.page,/Mixed adaptive practice/);
  await restored.page.getByRole('button',{name:'Four',exact:true}).click();
  await restored.page.getByRole('button',{name:/Next question/}).click();
  await restored.page.getByRole('heading',{name:timeline.question,exact:true}).waitFor();
@@ -242,12 +248,12 @@ try{
  const before=await sequence();
  await timelineList.getByRole('button',{name:'Move '+before[1]+' up',exact:true}).click();
  assert.deepEqual(await sequence(),[before[1],before[0],before[2]]);
- await restored.page.getByRole('button',{name:'Pause and save session',exact:true}).click();
- await restored.page.getByRole('region',{name:'Continue studying'}).getByRole('button',{name:'Resume',exact:true}).waitFor();
+ await restored.page.getByRole('button',{name:'Close Smart Test',exact:true}).click();
+ await closed(restored.page);
  assert.equal(state.flashcardLearning.savedSessions[0].id,legacySession.id);
  assert.deepEqual(state.flashcardLearning.savedSessions[0].timelineOrder,[before[1],before[0],before[2]]);
  await restored.page.reload();
- await restored.page.getByRole('region',{name:'Continue studying'}).getByRole('button',{name:'Resume',exact:true}).click();
+ await reopen(restored.page,/Mixed adaptive practice/);
  await timelineList.waitFor();
  assert.deepEqual(await sequence(),[before[1],before[0],before[2]]);
  await restored.context.close();
@@ -271,16 +277,16 @@ try{
  await board.waitFor({state:'detached'});
  assert.equal(state.flashcardLearning.savedSessions[0].diagramAnswerBoard.shapes.length,2);
  assert.deepEqual(state.flashcardDecks[0].cards[0].data.board.shapes,[modelLine]);
- await drawing.page.getByRole('button',{name:'Pause and save session',exact:true}).click();
+ await drawing.page.getByRole('button',{name:'Close Smart Test',exact:true}).click();
  await drawing.page.reload();
- await drawing.page.getByRole('region',{name:'Continue studying'}).getByRole('button',{name:'Resume',exact:true}).click();
+ await reopen(drawing.page,/Diagram focus/);
  await drawing.page.getByRole('button',{name:/Edit drawing/}).click();
  await board.getByRole('button',{name:'Add axes',exact:true}).click();
  await board.getByRole('button',{name:'Cancel',exact:true}).click();
  await board.waitFor({state:'detached'});
  assert.equal(state.flashcardLearning.savedSessions[0].diagramAnswerBoard.shapes.length,2);
  await drawing.context.close();
- console.log(suit.toUpperCase()+' '+(mobile?'mobile':'desktop')+' adaptive flashcards verified with synthetic transport. Launch, grading, pause, reload, resume, discard, legacy continuation, timeline order and drawing checkpoint passed.');
+ console.log(suit.toUpperCase()+' '+(mobile?'mobile':'desktop')+' adaptive flashcards verified with synthetic transport. Launch, grading, close, reload, reopen from the deck, legacy continuation, timeline order and drawing checkpoint passed.');
 }finally{
  await browser?.close();
  await server.close();

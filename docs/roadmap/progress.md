@@ -9,6 +9,11 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Smart Test resumes in the background · 2026-12-28
+- Owner request: a closed Smart Test is no longer listed. Removed the desktop "Continue studying" cards and adaptive rows in "Saved study sessions"; the test screen button is now "Close". Starting the same scope and mode reopens the saved session (typed answer, drawing and order kept; a marked answer is stepped past). Study Mode guided sessions and fixed saved tests are unchanged.
+- Older copies of the same test are cleared on reopening or replacing, and the oldest hidden reviews are retired at the 20-session limit. Review history and schedules are untouched.
+- Passed: typecheck, lint, npm test (1,295), tests/browser/desktop-flashcard-adaptive.mjs desktop and mobile, tests/browser/draft-reader.mjs. Not tested: a signed-in live account. Next: owner approval to merge and release.
+
 ## Past paper archive update · 2026-12-28
 
 - The public archive added 67 papers (none removed or renamed). Kept marking scheme suggestions for subjects that now have a second booklet, using SEC whole-subject (000) schemes; listening, aural and elective booklets are left to the student. One name and tile per subject.

@@ -228,6 +228,8 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
   const current = entries.find(entry => entry.id === selected);
   const studying=!!current;
+  // Closed Smart Tests stay hidden; the Smart Test button reopens them.
+  const listed = entries.filter(entry => !isAdaptiveReview(entry.raw, entry.queue));
   useLayoutEffect(()=>{onStudyActiveChange?.(studying);return ()=>onStudyActiveChange?.(false);},[studying,onStudyActiveChange]);
   const learning = isRecord(snapshot.flashcardLearning) ? snapshot.flashcardLearning : {};
   const history: unknown[] = Array.isArray(learning.reviewHistory) ? learning.reviewHistory : [];
@@ -249,7 +251,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
     <section>
       {selected && completed.some(row => isRecord(row) && row.id === selected) && <p role="status">Saved test complete.</p>}
       <h3>Saved study sessions</h3>
-      {entries.length ? <ul>{entries.map(entry => <li key={entry.id}>
+      {listed.length ? <ul>{listed.map(entry => <li key={entry.id}>
         <NativeButton type="button" onClick={() => select(entry.id)}>Resume {entry.label}</NativeButton>
       </li>)}</ul> : <p>No tests waiting to resume.</p>}
       {completed.length > 0 && <>

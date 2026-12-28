@@ -84,8 +84,9 @@ import { AccountFlashcardEditor } from '../flashcards/AccountFlashcardEditor.tsx
 import { MobileFlashcardWorkspace } from '../mobile/MobileFlashcardWorkspace';
 import { useMobileDraftGuard } from '../mobile/use-mobile-draft-guard';
 import { AccountStudySessions } from '../flashcards/AccountStudySessions.tsx';
-import { applyStoredStudyCommand } from '../flashcards/stored-study-commands.ts';
-import { createStudyRecovery } from '../../data/study-recovery.ts';
+import { applyStoredStudyCommand,backgroundReview } from '../flashcards/stored-study-commands.ts';
+import {reviewScopeKind} from '../flashcards/background-review.ts';
+import { createStudyRecovery,sameStudyData } from '../../data/study-recovery.ts';
 import { createDeckBackupRecovery } from '../../data/study-deck-backup-recovery.ts';
 import { GuidedAccountSetup } from './GuidedAccountSetup';
 import {LegacySetupAssistant} from './LegacySetupAssistant';
@@ -508,10 +509,21 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 return !error && data.path === path && session.getSnapshot() === account
                   ? { audioPath: path, audioName: file.name.slice(0, 200), durationSeconds: duration } : null;
               } : undefined} />:null;
+  /** Continue the hidden saved review behind a Smart Test button. */
+  async function reopenReview(sessionId:string){
+    if(!cloud||!activeOwner)return false;
+    const next=applyStoredStudyCommand(cloud.snapshot,{kind:'reopen-bank',sessionId});
+    if('error' in next)return false;
+    const unchanged=sameStudyData(next.snapshot,cloud.snapshot);
+    if(!unchanged&&!await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{kind:'reopen-bank',sessionId})))return false;
+    setSelection({owner:activeOwner,id:sessionId});
+    setView('review');
+    return true;
+  }
   const flashcardPanels=activeOwner&&displayedDecks&&deckRevision?{
     recovery:cloud?<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>:undefined,
     editor:renderFlashcardEditor(),
-    study:<FlashcardStudy mobile={mobile} importedDeck={importedDeck?.owner===activeOwner?importedDeck:null} onImportedDeckOpened={()=>setImportedDeck(null)} snapshot={displayedDecks} initialSubject={initialFlashcardSubject} speechEnabled={!!cloud&&cloud.snapshot.settings.flashcardTtsEnabled!==false} visible={originalFlashcards||!mobile||mobileTool==='study'} onStudyActiveChange={focusCallback} onTutorPendingChange={setTutorPending} {...(cloud ? {tutorRequest:mathsRequest,...(presentation?{openSavedReview:(id:string)=>{if(canLeaveAccountWork()){setSelection({owner:activeOwner,id});setView('review');}}}:{}), readRecording: async (path, signal) => {
+    study:<FlashcardStudy mobile={mobile} importedDeck={importedDeck?.owner===activeOwner?importedDeck:null} onImportedDeckOpened={()=>setImportedDeck(null)} snapshot={displayedDecks} initialSubject={initialFlashcardSubject} speechEnabled={!!cloud&&cloud.snapshot.settings.flashcardTtsEnabled!==false} visible={originalFlashcards||!mobile||mobileTool==='study'} onStudyActiveChange={focusCallback} onTutorPendingChange={setTutorPending} {...(cloud ? {tutorRequest:mathsRequest,readRecording: async (path, signal) => {
               if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
               const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
               return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
@@ -535,6 +547,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               }
             }, startBankReview: async (deckIds,mode,subjectId,localRecall) => {
               if(!canLeaveAccountWork())return;
+              const open=backgroundReview(cloud.snapshot,{deckIds,mode,scopeKind:reviewScopeKind(deckIds,subjectId)},false);
+              if(open){await reopenReview(open.id);return;}
               const sessionId=crypto.randomUUID();
               if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
                 kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{}),...(localRecall===true?{localRecall:true}:{})
@@ -555,6 +569,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               return saved?'Saved '+added+' new AI questions to your question bank.':'Questions were not confirmed saved. Review the account status.';
             }, startSmartReview:async(deckIds,mode,subjectId,signal,scopeKind)=>{
               if(!canLeaveAccountWork())return 'Save or discard the open flashcard work first.';
+              const open=backgroundReview(cloud.snapshot,{deckIds,mode,scopeKind:reviewScopeKind(deckIds,subjectId,scopeKind)},true);
+              if(open)return await reopenReview(open.id)?'Smart Test started.':'The Smart Test could not be opened. Review the account status.';
               const existing=bankSelection(cloud.snapshot,{deckIds,mode},Date.now()).length>0;
               const batch=existing?null:await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
               if(batch?.status==='error')return batch.message;

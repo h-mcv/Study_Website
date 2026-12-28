@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {bankSelection,unseenRecallCards} from '../preview/src/features/flashcards/adaptive-bank.ts';
-import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
+import {applyStoredStudyCommand,backgroundReview} from '../preview/src/features/flashcards/stored-study-commands.ts';
 import {readLegacyReviewSessions} from '../preview/src/features/flashcards/legacy-review-sessions.ts';
 const now=Date.now();
 const mk=(id,subject,n)=>({id,subjectId:subject,topic:id,cards:Array.from({length:n},(_,i)=>({id:'c'+i,front:'Prompt '+i,back:'Answer '+i})),aiQuiz:{questions:Array.from({length:n},(_,i)=>({id:id+'-q'+i,question:'Question '+i,type:'short',answer:'Answer '+i,sourceRefs:[{deckId:id,cardId:'c'+i}],...(i===0?{dueAt:now-1000,struggling:true}:{} )}))}});
@@ -90,4 +90,49 @@ test('local recall does not overwrite unknown or malformed bank sources',()=>{
  const s=fixture();s.flashcardDecks[0].aiQuiz.questions=[{id:'unknown',question:'Historical record'}];s.flashcardDecks[1].aiQuiz.questions=[];
  assert.ok(unseenRecallCards(s,['a','b'],80).every(({deck})=>deck.id==='b'));
  assert.deepEqual(unseenRecallCards(s,['a','missing']),[]);
+});
+
+const uuid=n=>'22222222-2222-4222-8222-'+String(n).padStart(12,'0');
+const run=(state,command)=>{const result=applyStoredStudyCommand(state,command);assert.ok(result.snapshot,result.error);return result.snapshot;};
+const deckScope={deckIds:['a'],mode:'mixed',scopeKind:'deck'};
+const entries=state=>readLegacyReviewSessions(state).entries;
+
+test('a closed Smart Test is reopened for the same deck and mode, past the last marked answer',()=>{
+ let state=run(fixture(),{kind:'start-bank',sessionId:uuid(1),deckIds:['a'],mode:'mixed',aiFeed:true});
+ const first=entries(state)[0].current;
+ assert.equal(backgroundReview(state,deckScope,true).id,uuid(1));
+ assert.equal(backgroundReview(state,{...deckScope,mode:'mcq'},true),null);
+ assert.equal(backgroundReview(state,{...deckScope,deckIds:['b']},true),null);
+ state=run(state,{kind:'pause-bank',sessionId:uuid(1),questionId:first.id,answer:{kind:'text',value:'half typed'}});
+ state=run(state,{kind:'reopen-bank',sessionId:uuid(1)});
+ assert.equal(entries(state)[0].pendingAnswer,'half typed');
+ state=run(state,{kind:'grade',sessionId:uuid(1),questionId:first.id,answer:{kind:'text',value:first.answer,selfScore:1}});
+ state=run(state,{kind:'reopen-bank',sessionId:uuid(1)});
+ assert.notEqual(entries(state)[0].current.id,first.id);
+ assert.equal(entries(state)[0].pendingAnswer,'');
+ assert.equal(state.flashcardLearning.reviewHistory.length,1);
+});
+
+test('older copies of a Smart Test are cleared and hidden ones never fill the saved limit',()=>{
+ let state=run(fixture(),{kind:'start-bank',sessionId:uuid(1),deckIds:['a'],mode:'mixed',aiFeed:true});
+ const row=state.flashcardLearning.savedSessions[0];
+ const copies=(count,extra)=>Array.from({length:count},(_,i)=>({...row,id:uuid(10+i),reviewSessionId:uuid(10+i),updatedAt:i,...extra}));
+ const piled={...state,flashcardLearning:{...state.flashcardLearning,savedSessions:[...copies(3),row]}};
+ assert.deepEqual(run(piled,{kind:'reopen-bank',sessionId:uuid(1)}).flashcardLearning.savedSessions.map(r=>r.id),[uuid(1)]);
+ const full={...state,flashcardLearning:{...state.flashcardLearning,savedSessions:copies(20,{typeMode:'short'})}};
+ const saved=run(full,{kind:'start-bank',sessionId:uuid(2),deckIds:['b'],mode:'mixed',aiFeed:true}).flashcardLearning.savedSessions;
+ assert.equal(saved.length,20);
+ assert.ok(!saved.some(r=>r.id===uuid(10))&&saved.some(r=>r.id===uuid(2)));
+ const guided={...state,flashcardLearning:{...state.flashcardLearning,savedSessions:copies(1,{nativeGuidedFeed:true})}};
+ assert.equal(backgroundReview(guided,deckScope,true),null);
+ assert.equal(run(guided,{kind:'start-bank',sessionId:uuid(2),deckIds:['a'],mode:'mixed'}).flashcardLearning.savedSessions.length,2);
+});
+
+test('a Smart Test with nothing left to ask is replaced instead of reopened',()=>{
+ const snapshot=fixture();
+ snapshot.flashcardDecks[0].aiQuiz.questions.length=1;
+ let state=run(snapshot,{kind:'start-bank',sessionId:uuid(1),deckIds:['a'],mode:'mixed'});
+ const {current}=entries(state)[0];
+ state=run(state,{kind:'grade',sessionId:uuid(1),questionId:current.id,answer:{kind:'text',value:current.answer,selfScore:1}});
+ assert.equal(backgroundReview(state,deckScope,false),null);
 });

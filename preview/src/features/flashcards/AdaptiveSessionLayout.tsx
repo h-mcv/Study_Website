@@ -25,7 +25,7 @@ export function AdaptiveSessionLayout({entry,snapshot,children,onPause,busy=fals
  const result=isRecord(entry.raw.currentResult);
  return <section className="fc-adaptive-shell" aria-label="Continuous flashcard practice">
   <div className="fc-adaptive-topbar"><div><div className="fc-adaptive-eyebrow">FLASHCARD PRACTICE</div><strong>{label}</strong></div>
-   <NativeButton unstyled type="button" className="button ghost fc-adaptive-pause" aria-label="Pause and save session" disabled={busy} onClick={onPause}>Ⅱ <span>Pause &amp; save</span></NativeButton>
+   <NativeButton unstyled type="button" className="button ghost fc-adaptive-pause" aria-label="Close Smart Test" disabled={busy} onClick={onPause}>✕ <span>Close</span></NativeButton>
   </div>
   {working?<div className="fc-adaptive-panel fc-adaptive-loading" role="status"><div className="fc-adaptive-spinner"/><h2>{result?'Preparing your next questions…':'Marking your answer against the flashcards…'}</h2><p>New questions and due reviews are mixed into one continuous feed. Your answers are saved as you go.</p>{children}</div>:<>
    <div className="fc-adaptive-progress-wrap"><div className="fc-adaptive-progress-label"><span>Continuous practice</span><span>Question {Math.max(1,answered+(result?0:1))}</span></div></div>
@@ -36,7 +36,7 @@ export function AdaptiveSessionLayout({entry,snapshot,children,onPause,busy=fals
     {children}
     <div className="fc-adaptive-footer"><span>{answered} answers recorded</span><span>Progress syncs across your signed-in devices</span></div>
    </div>
-   <p className="fc-adaptive-guidance">Each learning objective has its own review schedule. Definitions, structured recall and targeted diagram skills are tracked separately. Pause and save whenever you like.</p>
+   <p className="fc-adaptive-guidance">Each learning objective has its own review schedule. Definitions, structured recall and targeted diagram skills are tracked separately. Close whenever you like and it will carry on next time.</p>
   </>}
  </section>;
 }
