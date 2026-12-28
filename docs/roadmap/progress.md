@@ -9,6 +9,11 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Past paper archive update · 2026-12-28
+
+- The public archive added 67 papers (none removed or renamed). Kept marking scheme suggestions for subjects that now have a second booklet, using SEC whole-subject (000) schemes; listening, aural and elective booklets are left to the student. One name and tile per subject.
+- Checked: all 1,511 entries read with none skipped; no earlier suggestion lost; 58 exam formats find their references; a new Irish Paper Two opened on a local release build. Splits were checked by page range, not question by question. English marking remains off.
+
 ## Overnight testing and fixes · 2026-12-28
 
 - Answer boxes: tables read cell by cell, dotted form lines found, ticks no longer cost writing areas, charts and code listings skipped. By script over 9,835 pages against the live rules: 169 pages gained their first boxes, 133 lost all, pages with overlapping boxes 77 to 18. Most changed pages were not looked at. Known worse: LC geography 2023 part one higher p10, LC music manuscript pages, JC science 2022 p24 graph grid, JC technology 2024 p15.
