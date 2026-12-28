@@ -901,18 +901,22 @@ function examPaperUnderscoreBlanks(textRects:TextRect[], claimedBoxes:Rect[], pa
     const heading = /^\s*(topic\s*\d|section\s|group\s|cuid\s|part\s|comhr\u00e1|an ch\u00e9ad mh\u00edr|an dara m\u00edr)/i;
     for (const t of textRects) {
         if (!t.size) continue;
-        for(const m of t.str.matchAll(/_{4,}/g)){
-            const per = t.w / Math.max(1, t.str.length);
-            const x0 = t.x + per * m.index, w = per * m[0].length;
-            if (w < 28) continue;
+        for(const m of t.str.matchAll(/_{4,}|[.\u2026]{6,}/g)){
+            // dots are narrow and an ellipsis is wide, so a dotted line is placed by character widths
+            const dotted = m[0][0] !== '_';
+            const em = (c:string) => /[ .,:;'!ijlI|]/.test(c) ? .24 : /[frt()[\]-]/.test(c) ? .33 : /[mwMW]/.test(c) ? .76 : c === '\u2026' ? .72 : /[A-Z\u00c0-\u00de]/.test(c) ? .58 : .48;
+            const size_ = (s:string) => dotted ? [...s].reduce((n, c) => n + em(c), 0) : s.length;
+            const per = t.w / Math.max(1, size_(t.str));
+            const x0 = t.x + per * size_(t.str.slice(0, m.index)), w = per * size_(m[0]);
+            if (w < (dotted ? 50 : 28)) continue;
             // Clip the lead-in to the preceding working grid. Even a few pixels
             // of overlap would otherwise discard this entire answer at insertion.
             const above=claimedBoxes.filter(b=>b.x1>x0&&b.x0<x0+w&&b.y1<=t.y+1);
             // a page-wide rule just before a new heading separates questions; nothing is written on it
-            if (w > pageW * .6 && !t.str.replace(/[_\s]/g,'') && textRects.some(o => o.y > t.y + 2 && o.y < t.y + 90 && heading.test(o.str))) continue;
+            if (w > pageW * .6 && !t.str.replace(/[_.\u2026\s]/g,'') && textRects.some(o => o.y > t.y + 2 && o.y < t.y + 90 && heading.test(o.str))) continue;
             // start below the words printed on the line above, keeping enough height to write in
             const size=t.size!;
-            const printed=textRects.filter(o=>o!==t&&/[^\s_]/.test(o.str)&&o.x+o.w>x0+4&&o.x<x0+w-4&&o.y<t.y-size*.4&&o.y>t.y-size*2.2);
+            const printed=textRects.filter(o=>o!==t&&/[^\s_.\u2026]/.test(o.str)&&o.x+o.w>x0+4&&o.x<x0+w-4&&o.y<t.y-size*.4&&o.y>t.y-size*2.2);
             const y1=t.y+t.size*1.2;
             const top=Math.min(y1-t.size*.95,Math.max(t.y-t.size*.45,...printed.map(o=>o.y+(o.size??o.h)*1.1)));
             const box = { x0, y0:Math.max(top,...above.map(b=>b.y1+1)), x1:x0+w, y1 };
@@ -1236,6 +1240,7 @@ function examPaperAnalysePage(page:Geometry, textRects:TextRect[], pageW:number,
 function examPaperJoinLines(texts:AnswerRect[], words:TextRect[]) {
     const out:AnswerRect[] = [], line = (r:AnswerRect) => r.y1 - r.y0 <= 50, lines = new Map<AnswerRect,number>();
     // words printed level with a box, to either side, make it a table row of its own
+    words = words.filter(w => !/^[_.\u2026\s]*$/.test(w.str));
     const beside = (r:Rect) => words.some(w => w.str.trim() && (w.x + w.w <= r.x0 + 2 || w.x >= r.x1 - 2) && w.y + w.h / 2 > r.y0 && w.y + w.h / 2 < r.y1);
     for (const t of [...texts].sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0)) {
         const up = !t.indent && !t.rowH && line(t) && !beside(t) && out.find(o => lines.has(o) && !beside({ x0: o.x0, x1: o.x1, y0: o.y1 - (o.y1 - o.y0) / lines.get(o)!, y1: o.y1 }) && Math.abs(o.x0 - t.x0) < 3 && Math.abs(o.x1 - t.x1) < 3 && t.y0 - o.y1 > -2 && t.y0 - o.y1 <= 8 &&
