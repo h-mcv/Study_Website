@@ -41,7 +41,7 @@ export function LegacyAssessmentResult({examId,sitting,save,close,onSaved,snapsh
   {r&&<NativeButton type="button" className="button danger" disabled={busy||attachmentOpen} onClick={()=>clearing?void submit(true):setClearing(true)}>{clearing?'Confirm clear result':'Clear result'}</NativeButton>}
   <NativeButton type="submit" className="button primary" form={prefix+'form'} disabled={busy||clearing||attachmentOpen}>Save result</NativeButton>
  </>}><form id={prefix+'form'} className="form-grid" onSubmit={e=>{e.preventDefault();void submit();}}>
-  <div className="field span-2"><label htmlFor={prefix+'kind'}>How is this graded?</label><NativeSelect id={prefix+'kind'} value={kind} onChange={e=>setKind(e.target.value)} disabled={busy}>
+  <div className="field span-2"><label htmlFor={prefix+'kind'}>How is this graded?</label><NativeSelect id={prefix+'kind'} value={kind} onChange={e=>{setKind(e.target.value);setError('');}} disabled={busy}>
    <option value="">Choose one...</option><option value="percent">Percentage only</option><option value="letter">Letter grade</option><option value="lc">Leaving Cert (H/O)</option><option value="jc">Junior Cycle</option>
   </NativeSelect></div>
   {kind==='letter'&&<div className="field span-2"><label htmlFor={prefix+'letter'}>Grade</label><NativeSelect id={prefix+'letter'} value={letter} onChange={e=>setLetter(e.target.value)} disabled={busy}>{['A','B','C','D','E','F'].map(grade=><option key={grade}>{grade}</option>)}</NativeSelect></div>}

@@ -75,6 +75,7 @@
 .parity-surface .assessment-dialog .event-block {left:4px;width:calc(100% - 8px);}
 .parity-surface .assessment-dialog .assessment-supervised {margin-top:10px;padding:12px;}
 .parity-surface .assessment-dialog .assessment-supervised>.small {margin:8px 0 5px;text-align:left;}
+.parity-surface .assessment-dialog .card.section {padding:16px;}
 .parity-surface .assessment-dialog .assessment-study-dates .switch-row {padding:5px 8px;}
 @media(max-width:620px){
  .parity-surface .assessment-dialog .modal-head,.parity-surface .assessment-dialog .modal-foot,.parity-surface .assessment-dialog .modal-body {padding-left:15px;padding-right:15px;}
