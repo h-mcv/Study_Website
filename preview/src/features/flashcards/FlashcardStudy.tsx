@@ -27,7 +27,6 @@ import type {createStudyAiJson} from '../../data/study-ai-json';
 
 import {AdaptivePracticeControls,type GenerateBank,type StartSmartReview,type StartBankReview} from './AdaptivePracticeControls';
 import {AdaptivePracticeChoice} from './AdaptivePracticeChoice';
-import {DesktopSavedReviews} from './DesktopSavedReviews';
 
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
@@ -235,8 +234,8 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true,onStudyActiveChange,initialSubject='',openSavedReview,importedDeck,onImportedDeckOpened }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;onStudyActiveChange?:((active:boolean)=>void)|undefined;initialSubject?:string;openSavedReview?:(id:string)=>void;importedDeck?:{id:string;subjectId:string}|null;onImportedDeckOpened?:()=>void;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true,onStudyActiveChange,initialSubject='',importedDeck,onImportedDeckOpened }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;onStudyActiveChange?:((active:boolean)=>void)|undefined;initialSubject?:string;importedDeck?:{id:string;subjectId:string}|null;onImportedDeckOpened?:()=>void;
 }) {
   const parity=!!useContext(ParityContext),[mixedOpen,setMixedOpen]=useState(false),[reviewOpen,setReviewOpen]=useState(false);
   const originalWorkspace=!!useContext(DesktopFlashcardContext);
@@ -299,7 +298,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
       </section>;
   if (originalWorkspace && !selected) return <>
     <DesktopDeckLibrary mobile={mobile} snapshot={snapshot} decks={backup.decks} subjectId={librarySubject} onSubjectChange={id=>{setLibrarySubject(id);setMixedSubject(id);}} search={search} onSearch={setSearch} onOpen={setSelectedId} onWordBank={openWordBank}
-      onStudy={()=>setMixedOpen(true)} continuation={openSavedReview?<DesktopSavedReviews snapshot={snapshot} decks={backup.decks} subjectId={librarySubject} open={openSavedReview}/>:undefined} insightContent={<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}/>
+      onStudy={()=>setMixedOpen(true)} insightContent={<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}/>
     {mixedOpen&&<AdaptivePracticeChoice snapshot={snapshot} deckIds={scoped.filter(deck=>deck.cards.length).map(deck=>deck.id)}
         label={scopeLabel} scopeKind={scopeId?'subject':'all'} subjectId={scopeId} close={()=>setMixedOpen(false)} visible={visible} startBankReview={startBankReview} startSmartReview={startSmartReview}
         {...(!startSmartReview&&!startBankReview&&testableCount?{offlinePractice:()=>{

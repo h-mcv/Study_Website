@@ -18,6 +18,8 @@ import { bankMode,bankSelection,guidedBankSelection,guidedGenerationAllowed,repl
 
 import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './adaptive-grading.ts';
 
+import { reviewScopeKind,sameReviewScope,type ReviewScope } from './background-review.ts';
+
 import { validStudentBoard,readDiagramTask } from './stored-diagram-task.ts';
 
 type Cursor = { sessionId: string; questionId: string; responseMs?:number };
@@ -32,6 +34,7 @@ export type StoredStudyCommand =
   | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;scopeKind?:AdaptiveScopeKind;aiFeed?:boolean;guidedReview?:boolean;localRecall?:boolean }
   | (Cursor & {kind:'pause-bank';answer?:StudyAnswer})
   | {kind:'discard-bank';sessionId:string}
+  | {kind:'reopen-bank';sessionId:string}
   | (Cursor & { kind: 'advance' })
   | (Cursor & { kind: 'finish-bank' });
 
@@ -87,6 +90,60 @@ function readLearning(snapshot: LegacyStudySnapshot) {
   return saved && history && sessions ? { learning, saved, history, sessions } : null;
 }
 
+const maxSaved=20;
+const activity=(row:Readonly<Record<string,unknown>>)=>typeof row.updatedAt==='number'?row.updatedAt:typeof row.startedAt==='number'?row.startedAt:0;
+
+/** Every adaptive review that can be reopened, newest first. */
+function hiddenReviews(snapshot:LegacyStudySnapshot){
+  const read=readLegacyReviewSessions(snapshot);
+  if(read.status!=='ready')return [];
+  return read.entries.flatMap(entry=>entry.status==='ready'&&isAdaptiveReview(entry.raw,entry.queue)?[entry]:[])
+    .sort((a,b)=>activity(b.raw)-activity(a.raw));
+}
+
+/** Answered to the end with nothing further to ask. */
+function spent(snapshot:LegacyStudySnapshot,entry:ReturnType<typeof hiddenReviews>[number]){
+  if(entry.raw.currentResult==null)return false;
+  const next=applyStoredStudyCommand(snapshot,{kind:'advance',sessionId:entry.id,questionId:entry.current.id});
+  const read='snapshot' in next?readLegacyReviewSessions(next.snapshot):null;
+  return read?.status==='ready'&&!read.entries.some(row=>'id' in row&&row.id===entry.id);
+}
+
+/** The saved review that pressing this test again should continue. */
+export function backgroundReview(snapshot:LegacyStudySnapshot,scope:ReviewScope,aiFeed:boolean){
+  return hiddenReviews(snapshot).find(entry=>sameReviewScope(entry.raw,scope)&&(!aiFeed||isAiAdaptiveReview(entry.raw,entry.queue))
+    &&!spent(snapshot,entry))??null;
+}
+
+/** Remove hidden reviews nobody can reach any more. Only the saved position
+ * goes; graded answers and review schedules live elsewhere. */
+function retireReviews(snapshot:LegacyStudySnapshot,retired:ReadonlySet<unknown>,now:number):LegacyStudySnapshot{
+  const existing=readLearning(snapshot);
+  if(!existing||!retired.size)return snapshot;
+  const {learning,saved,history,sessions}=existing;
+  const active=learning.activeSession;
+  return {...snapshot,flashcardLearning:{...learning,reviewHistory:history,
+    activeSession:isRecord(active)&&retired.has(active.id)?null:active??null,
+    savedSessions:saved.filter(row=>!isRecord(row)||!retired.has(row.id)),
+    sessions:sessions.map(row=>isRecord(row)&&retired.has(row.id)&&row.status!=='completed'?{...row,status:'discarded',lastActivityAt:now}:row)}};
+}
+
+/** A new review replaces any older one for the same test. Because nothing is
+ * listed for the student to discard, the oldest also make way at the limit. */
+function makeRoom(snapshot:LegacyStudySnapshot,saved:readonly unknown[],scope:ReviewScope|null,now:number){
+  const retired=new Set<unknown>();
+  const reachable=new Set<unknown>(hiddenReviews(snapshot).map(entry=>entry.raw));
+  const adaptive=(row:Readonly<Record<string,unknown>>)=>row.nativeBankFeed===true||reachable.has(row);
+  if(scope)for(const row of saved)if(sameReviewScope(row,scope)&&adaptive(row))retired.add(row.id);
+  let excess=saved.filter(row=>!isRecord(row)||!retired.has(row.id)).length-(maxSaved-1);
+  if(excess>0){
+    const oldest=saved.filter(isRecord).filter(row=>!retired.has(row.id)&&row.nativeGuidedFeed!==true&&adaptive(row))
+      .sort((a,b)=>activity(a)-activity(b));
+    for(const row of oldest.slice(0,excess))retired.add(row.id);
+  }
+  return retireReviews(snapshot,retired,now);
+}
+
 function savedAnswer(question: StoredQuestion, answer: StudyAnswer,snapshot:LegacyStudySnapshot) {
   const model = studyQuestion(question,snapshot);
   if (answer.kind === 'text' && (model?.kind === 'text' || model?.kind === 'list'||model?.kind==='identify'||model?.kind==='describe')
@@ -115,15 +172,31 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     const session={id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:[command.deckId],scopeKind:'deck',scopeLabel:deck.topic||'Saved question',typeMode:'mixed',status:'paused',stage:'first-pass',round:1,nativeSingleReattempt:true,nativeBankFeed:false,startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,queueIds:[q.id],retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null};
     return {snapshot:{...snapshot,flashcardLearning:{...learning,savedSessions:[...saved,session],reviewHistory:history,sessions:[...sessions.slice(-99),session]}}};
   }
+  if(command.kind==='reopen-bank'){
+    const review=hiddenReviews(snapshot).find(entry=>entry.id===command.sessionId);
+    if(!review||review.raw.nativeGuidedFeed===true)return {error:'This Smart Test is unavailable.'};
+    const scope={deckIds:review.raw.scopeDeckIds as string[],mode:review.raw.typeMode as BankMode,
+      scopeKind:(review.raw.scopeKind??'deck') as AdaptiveScopeKind};
+    const older=new Set<unknown>(saved.filter(row=>sameReviewScope(row,scope)&&row.id!==review.id
+      &&row.nativeBankFeed===true).map(row=>(row as Record<string,unknown>).id));
+    const tidied=retireReviews(snapshot,older,now);
+    // Closed on a marked answer: carry on from the next question. At the end of
+    // a batch the screen itself asks for more, so leave it where it is.
+    if(review.raw.currentResult!=null){
+      const advanced=applyStoredStudyCommand(tidied,{kind:'advance',sessionId:review.id,questionId:review.current.id});
+      if('snapshot' in advanced)return advanced;
+    }
+    return {snapshot:tidied};
+  }
   if(command.kind==='start-bank'){
-    if(command.localRecall===true&&(command.mode!=='mixed'||command.aiFeed===true||command.guidedReview===true)||!/^[a-f0-9-]{36}$/.test(command.sessionId)||!bankMode(command.mode)||!Array.isArray(command.deckIds)||!command.deckIds.length||saved.length>=20||
+    if(command.localRecall===true&&(command.mode!=='mixed'||command.aiFeed===true||command.guidedReview===true)||!/^[a-f0-9-]{36}$/.test(command.sessionId)||!bankMode(command.mode)||!Array.isArray(command.deckIds)||!command.deckIds.length||
       [learning.activeSession,...saved,...sessions].some(row=>isRecord(row)&&row.id===command.sessionId))return {error:'Cannot start this saved review.'};
     const library=readStudyDecks(snapshot);
     if(library.status!=='ready')return {error:'The deck library needs recovery.'};
     const selected=library.decks.filter(deck=>command.deckIds.includes(deck.id));
     if(selected.length!==command.deckIds.length||command.subjectId!==undefined&&selected.some(deck=>deck.subjectId!==command.subjectId))return {error:'Invalid review scope.'};
     const scope={deckIds:command.deckIds,mode:command.mode};
-    const scopeKind=command.scopeKind??(command.deckIds.length===1?'deck':command.subjectId!==undefined?'subject':'all');
+    const scopeKind=reviewScopeKind(command.deckIds,command.subjectId,command.scopeKind);
     if(scopeKind==='deck'&&selected.length!==1||scopeKind==='subject'&&command.subjectId===undefined)
       return {error:'Invalid review scope.'};
     const scopeLabel=scopeKind==='deck'?selected[0]?.topic||'Deck':scopeKind==='subject'?selected[0]?.subject||'Subject':'All subjects';
@@ -137,7 +210,10 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
       queueIds:queue.map(q=>q.id),retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null
     };
-    return {snapshot:{...seeded,flashcardLearning:{...learning,savedSessions:[...saved,session],reviewHistory:history,sessions:[...sessions.slice(-99),session]}}};
+    const roomy=makeRoom(seeded,saved,command.guidedReview===true?null:{deckIds:command.deckIds,mode:command.mode,scopeKind},now);
+    const room=readLearning(roomy)!;
+    if(room.saved.length>=maxSaved)return {error:'Cannot start this saved review.'};
+    return {snapshot:{...roomy,flashcardLearning:{...room.learning,savedSessions:[...room.saved,session],reviewHistory:history,sessions:[...room.sessions.slice(-99),session]}}};
   }
 
   if (command.kind === 'start'||command.kind==='start-mixed') {
