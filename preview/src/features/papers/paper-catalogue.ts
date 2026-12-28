@@ -11,6 +11,9 @@ export function documentUrl(document:PaperDocument){
  if(!validPath(document.id))throw Error('Invalid archive path.');
  return archiveRoot+document.id;
 }
+/** The archive files Mandarin Chinese schemes under a second slug. Browsing
+ * shows one subject; document IDs and scheme matching keep the archive's slug. */
+export const browseSubjectId=(subjectId:string)=>subjectId==='mandarin-chinese'?'mandarin':subjectId;
 export function readPaperCatalogue(raw:unknown,cycle:ExamCycle){
  if(!Array.isArray(raw)||raw.length>20000)throw Error('The exam archive manifest is unavailable or too large.');
  const papers:PaperDocument[]=[],seen=new Set<string>();
