@@ -1876,8 +1876,10 @@
 .parity-surface .cao-grid-tile { display:flex; flex-direction:column; gap:5px; min-height:80px; white-space:normal; padding:8px; }
 .parity-surface .cao-grid-tile strong { font-size:20px; }
 .parity-surface .cao-subjects-row { display:flex; flex-wrap:wrap; gap:8px; min-height:50px; }
-.parity-surface .cao-subject-chip { display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--border); border-radius:12px; opacity:.65; }
-.parity-surface .cao-subject-chip.counted { opacity:1; border-color:var(--primary); }
+.parity-surface .cao-subject-chip { display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--border); border-radius:12px; }
+/* Only the CAO calculator dims subjects outside the best six; calculator answers use the same chip. */
+.parity-surface .cao-calc .cao-subject-chip:not(.counted) { opacity:.65; }
+.parity-surface .cao-subject-chip.counted { border-color:var(--primary); }
 .parity-surface .cao-bonus-badge { border-radius:6px; background:var(--primary); color:white; padding:2px 6px; font-size:11px; }
 .parity-surface .cao-chip-remove { min-height:26px; padding:2px 7px; }
 @media(max-width:850px){.parity-surface .mh-calculator-layout{grid-template-columns:minmax(0,1fr);}.parity-surface .mh-calculator{max-width:520px;}}
