@@ -49,10 +49,11 @@ export function linesFromItems(page:number,items:readonly unknown[],view:View):T
 
 type Candidate={index:number;number:number;x:number};
 type Style='word'|'dot'|'bare';
-/** Some schemes head each page of a table "P1 Q4 Model Solution". A heading for
+/** Some schemes head each page of a table "P1 Q4 Model Solution", or in Irish
+ * "P1 C4 Réiteach Samplach". A heading for
  * the other paper is left as it is, so it is not read as a heading. */
 const tableHeading=(text:string,paper:number|null)=>{
- const match=/^P\s?([12])\s+(?=Q\s?\d{1,2}\s+Model Solution)/.exec(text);
+ const match=/^P\s?([12])\s+(?=(?:Q\s?\d{1,2}\s+Model Solution|C\s?\d{1,2}\s+Réiteach))/.exec(text);
  return match&&(paper===null||Number(match[1])===paper)?text.slice(match[0].length):text;
 };
 /** "3(a)", "3. (ii)", "Question 1b", "Qu. 1A" or "(continued)": a heading for
@@ -72,7 +73,7 @@ function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null
    // "Question 1 6 marks" is Question 1 worth 6 marks, so only a bare pair or
    // one followed by a title or a mark total is joined.
    const joined=tableHeading(line.text,paper).replace(/^([Qq]uestion\s*|QUESTION\s*)(\d) (\d)(?=$|\s*\((?:\d{1,3}\s*marks?|continued)|\s+[A-Z])/,'$1$2$3');
-   match=/^(?:[Qq]uestion|QUESTION|[Cc]eist|CEIST|Qu?\.?)\s*(\d{1,2})(?!\d|\.\d)(.*)$/.exec(joined);
+   match=/^(?:[Qq]uestion|QUESTION|[Cc]eist|CEIST|Qu?\.?|C(?=\s?\d{1,2}\s+Réiteach))\s*(\d{1,2})(?!\d|\.\d)(.*)$/.exec(joined);
    // A sentence that merely mentions a question is not a heading.
    // "Question 1b" heads one part of Question 1.
    if(match&&!/^\s*($|[.:(\-–—]|[A-ZÁÉÍÓÚ\d])|^[a-h](?![A-Za-z])/.test(match[2]!))return [];
@@ -89,7 +90,7 @@ function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null
  if(style==='word'){
   // Table headings repeat on every page of a question, so the first is its start.
   // Where a scheme has them, "Q1:" for a quartile and the like are not headings.
-  const headed=found.filter(c=>/^Q\s?\d{1,2}\s+Model Solution/.test(tableHeading(lines[c.index]!.text,paper)));
+  const headed=found.filter(c=>/^(?:Q\s?\d{1,2}\s+Model Solution|C\s?\d{1,2}\s+Réiteach)/.test(tableHeading(lines[c.index]!.text,paper)));
   return headed.length<2?starts(found,lines):headed.filter((c,i)=>headed[i-1]?.number!==c.number);
  }
  if(!found.length)return found;
