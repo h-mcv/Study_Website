@@ -665,15 +665,21 @@ function examPaperClassifyFrame(f:Rect, ctx:FrameContext):FrameResult {
         if (uniq.length >= 3) return { kind: 'composite', kids: uniq };
     }
 
+    // the same goes for a sheet of ruled lines, which carry on under the margin of the picture
+    const rules = (ctx.H || []).filter(h => h.p > f.y0 + 4 && h.p < f.y1 - 4 && h.a1 <= f.x0 + 4 && h.a2 >= f.x1 - 4);
+    // (writing lines, not the close ruling of squared paper)
+    const ys = rules.map(h => h.p).sort((a, b) => a - b);
+    const ruledSheet = fw >= 150 && rules.length >= 2 && ys[ys.length - 1]! - ys[0]! >= 26 * (ys.length - 1);
+    // a wide picture with the answer lines running across it is blank padding, not artwork
+    const pictures = images.filter(im => !(ruledSheet && im.x1 - im.x0 >= fw * .9 && rules.some(h => h.p > im.y0 + 4 && h.p < im.y1 - 4)));
+
     // pre-drawn artwork inside the frame (a diagram/graph with a picture or curves)
-    const imgArea = images.reduce((s, im) => {
+    const imgArea = pictures.reduce((s, im) => {
         const ix = Math.min(im.x1, f.x1) - Math.max(im.x0, f.x0), iy = Math.min(im.y1, f.y1) - Math.max(im.y0, f.y0);
         return s + (ix > 0 && iy > 0 ? ix * iy : 0);
     }, 0);
     // a picture's blank margin often laps over the end of a one-line answer frame
     const oneLine = fh >= 28 && fh < 60 && fw >= 150;
-    // the same goes for a sheet of ruled lines, which carry on under the margin of the picture
-    const ruledSheet = fw >= 150 && (ctx.H || []).filter(h => h.p > f.y0 + 4 && h.p < f.y1 - 4 && h.a1 <= f.x0 + 4 && h.a2 >= f.x1 - 4).length >= 2;
     const lapping = oneLine || ruledSheet;
     if (imgArea > fw * fh * (lapping ? 0.3 : 0.12)) return { kind: 'container' };
     // Sloped lines and big curves are drawn artwork. Artwork covering much of the frame = a graph/diagram
@@ -697,7 +703,7 @@ function examPaperClassifyFrame(f:Rect, ctx:FrameContext):FrameResult {
         if (ln.chars <= 28 && wid <= fw * 0.34 && (nearLeft || nearRight) && !/_{3,}/.test(ln.text)) labels.push({ ...ln, side: nearLeft ? 'L' : 'R' });
         else blocks.push(ln);
     }
-    for (const im of images) {
+    for (const im of pictures) {
         if (im.x1 < f.x0 + 2 || im.x0 > f.x1 - 2 || im.y1 < f.y0 + 2 || im.y0 > f.y1 - 2) continue;
         if (lapping && (im.x0 > f.x0 + fw * .6 || im.x1 < f.x0 + fw * .1)) continue;
         blocks.push({ top: Math.max(f.y0, im.y0), bottom: Math.min(f.y1, im.y1), left: im.x0, right: im.x1, chars: 99, text: '' });
@@ -1205,7 +1211,8 @@ function examPaperAnalysePage(page:Geometry, textRects:TextRect[], pageW:number,
     // on a stave only a drawn box round it, or a whole frame of blank manuscript, takes an answer
     const offStave=(b:Rect)=>!staves.some(t=>touches(t,b) && !(b.y0<=t.y0+1 && b.y1>=t.y1-1 && (b.x1-b.x0<=60 || b.y1-b.y0>=150)));
     const lapped=(a:Rect,b:AnswerRect)=>b.y1-b.y0>=24 && (b.y1-b.y0<50 || !!b.rowH) && b.x1-b.x0>=150 && shared(a,b) < .3*(b.x1-b.x0)*(b.y1-b.y0) && (a.x0 > b.x0+(b.x1-b.x0)*.6 || a.x1 < b.x0+(b.x1-b.x0)*.1);
-    const outside=(b:AnswerRect)=>!artwork.some(a=>touches(a,b) && !(geo.images.includes(a) && lapped(a,b))) && offStave(b);
+    const padding=(a:Rect,b:AnswerRect)=>!!b.rowH && a.x1-a.x0>=(b.x1-b.x0)*.9 && geo.H.some(h=>h.a1<=b.x0+6 && h.a2>=b.x1-6 && h.p>a.y0+4 && h.p<a.y1-4 && h.p>b.y0+4 && h.p<b.y1-4) && b.rowH>=26;
+    const outside=(b:AnswerRect)=>!artwork.some(a=>touches(a,b) && !(geo.images.includes(a) && (lapped(a,b) || padding(a,b)))) && offStave(b);
     // a tick box often sits right against the picture it is for: only one mostly inside is part of it
     const clear=(c:Rect)=>!geo.images.some(a=>!slots.includes(a) && shared(a,c) > .5*(c.x1-c.x0)*(c.y1-c.y0)) && !drawings.some(a=>touches(a,c)) && offStave(c);
     // a small lone box in the bottom margin is a mark or page-number stamp
