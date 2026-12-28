@@ -1187,6 +1187,22 @@ function examPaperAnalysePage(page:Geometry, textRects:TextRect[], pageW:number,
 
 /** Return ordinary legacy-compatible field geometry, without generating IDs or
  * modifying any draft. Any unsupported/oversized page fails independently. */
+// Only one of two overlapping suggestions is ever placed, so make room for both: a small
+// tick inside a writing area goes, and writing areas are trimmed until they clear each other.
+function examPaperSeparate(checks:Rect[], texts:AnswerRect[]) {
+    const area = (r:Rect) => Math.max(0, r.x1 - r.x0) * Math.max(0, r.y1 - r.y0);
+    const meet = (a:Rect, b:Rect) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0;
+    const out = texts.map(t => ({ ...t })).sort((a, b) => a.y0 - b.y0);
+    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+        const a = out[i]!, b = out[j]!;
+        if (!meet(a, b)) continue;
+        const shared = Math.min(a.y1, b.y1) - b.y0, low = Math.min(a.y1 - a.y0, b.y1 - b.y0);
+        // neighbouring lines that just touch, or a small answer slot set into the foot of a bigger area
+        if (shared <= low * .45 || area(b) < area(a) * .25 && b.y0 - a.y0 > (a.y1 - a.y0) * .5) a.y1 = b.y0 - 1;
+    }
+    return { texts: out, checks: checks.filter(c => !out.some(t => area(c) < area(t) * .08 && meet(c, t))) };
+}
+
 export async function detectPageFields(rawPage:unknown, OPS:Operators, pageNumber:number, policy?:{allowRaster:boolean}):Promise<DetectedPaperField[]> {
     if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 1000 || !OPS || !Number.isInteger(OPS.constructPath)) throw Error('PDF detection is unavailable.');
     const page=pagePort(rawPage);
@@ -1231,8 +1247,9 @@ export async function detectPageFields(rawPage:unknown, OPS:Operators, pageNumbe
         if (type === 'text' && finite(rect.rowH) && rect.rowH > 0) field.lh = Math.min(100, round2(rect.rowH / (y1 - y0) * 100));
         fields.push(field);
     };
-    for (const rect of found.checks) add('checkbox', rect);
-    for (const rect of found.texts) add('text', rect);
+    const separated = examPaperSeparate(found.checks, found.texts);
+    for (const rect of separated.checks) add('checkbox', rect);
+    for (const rect of separated.texts) add('text', rect);
     if (fields.length > 500) throw Error('Too many candidate answer fields.');
     return fields;
 }
