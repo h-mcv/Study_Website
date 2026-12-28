@@ -230,7 +230,7 @@ const transcript=(text:string)=>/^(?:(?:cd|tape|listening)\s*)?(?:transcript|scr
 /** A later section, an appendix or the Irish bonus tables: nothing from there
  * on belongs to the question above, which sits in section `own`. */
 const closes=(text:string,own:string,last:boolean)=>{
- if(/^(appendix\b|aguisín\b|marcanna breise|(?:section\s+[a-e]\s+)?(?:reading|listening|aural) comprehension\s*\(\s*\d{2,3}\s*marks?\)|schriftliche produktion|triail chluastuisceana|léamhthuiscint\b.*\d marc)/i.test(text)||transcript(text))return true;
+ if(/^(appendix\b|aguisín\b|marcanna breise|(?:section\s+[a-e]\s+)?(?:reading|listening|aural) comprehension\s*[-–—(]\s*\d{2,3}\s*marks?\b|schriftliche produktion|triail chluastuisceana|léamhthuiscint\b.*\d marc)/i.test(text)||transcript(text))return true;
  const next=schemeSection(text);
  if(!next)return false;
  // After the last question, an earlier letter starts something else too.
@@ -286,7 +286,7 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
  // heading; before it are another section's answers. Summaries repeat the
  // heading, so each occurrence is tried.
  // Each run ends where the scheme goes back to an earlier section.
- const headed=(line:TextLine)=>/^(?:section|roinn)\s+([A-E1-9]|IV|III|II|I)(?![a-z0-9])/i.exec(line.text)?.[1]?.toUpperCase();
+ const headed=(line:TextLine)=>/^(?:(?:section|roinn)\s+([A-E1-9]|IV|III|II|I)|cuid\s+(IV|III|II|I))(?![a-z0-9])/i.exec(line.text)?.slice(1).find(Boolean)?.toUpperCase();
  const spans:[number,number][]=part?.word==='section'&&first===1
   ?lines.flatMap((line,index):[number,number][]=>{
     if(headed(line)!==part.name)return [];
