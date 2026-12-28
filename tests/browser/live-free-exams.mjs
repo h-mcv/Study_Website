@@ -10,6 +10,8 @@
 //
 //   --redo           request a new paper even if one passed or a reply is saved
 //   --all-papers     also English, Irish and Maths second papers
+//   --all-levels     every paper at every level, including Ordinary and Foundation
+//   --junior         Junior Cycle subjects instead of Leaving Certificate
 //   --sources-only   check the reference papers load; no key, no AI request
 //   --replay <dir>   convert saved replies (<subject>.txt); no key, no AI request
 //   --list           show the subject IDs
@@ -30,7 +32,7 @@ import {setTimeout as wait} from 'node:timers/promises';
 
 const args=process.argv.slice(2);
 const flag=name=>{const i=args.indexOf(name);if(i<0)return false;args.splice(i,1);return true;};
-const dry=flag('--sources-only'),redo=flag('--redo'),allPapers=flag('--all-papers'),list=flag('--list');
+const dry=flag('--sources-only'),redo=flag('--redo'),allPapers=flag('--all-papers'),allLevels=flag('--all-levels'),junior=flag('--junior'),list=flag('--list');
 let replay;
 {const i=args.indexOf('--replay');if(i>=0){replay=args[i+1];if(!replay)throw Error('--replay needs a folder.');args.splice(i,2);}}
 const chosen=args;
@@ -67,7 +69,7 @@ try{
  });
  await page.goto(origin);
  const call=(name,...values)=>page.evaluate(async([name,values])=>(await import('/fixture.js'))[name](...values),[name,values]);
- const formats=await call('listFormats',allPapers);
+ const formats=await call('listFormats',allPapers,allLevels,junior?'jc':'lc');
  if(list){for(const f of formats)console.log(f.key.padEnd(28),f.unavailable?'not offered: '+f.unavailable:f.subject+' · '+f.year+' '+f.label);process.exitCode=0;}
  else{
   const unknown=chosen.filter(s=>!formats.some(f=>f.key===s||f.subjectId===s));
@@ -99,7 +101,7 @@ try{
   await page.exposeFunction('examProgress',m=>console.log(' ',m));
   await page.exposeFunction('examLoadCurriculum',async id=>{
    const src=await readFile(join(root,'supabase/functions/exam-curriculum-pdf/index.ts'),'utf8');
-   if(!/^lc-[a-z-]+$/.test(id))throw Error('Missing specification');
+   if(!/^(lc|jc)-[a-z-]+$/.test(id))throw Error('Missing specification');
    const url=src.match(new RegExp('"'+id+'": "(https://(?:www[.])?curriculumonline[.]ie/[^"]+)"'))?.[1];
    if(!url)throw Error('No verified syllabus for '+id);
    const r=await fetch(url);if(!r.ok)throw Error('Syllabus unavailable');

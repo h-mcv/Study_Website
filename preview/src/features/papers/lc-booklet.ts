@@ -51,7 +51,7 @@ export function lcBooklet(p:PaperDocument){
  if(p.cycle!=='lc'||p.kind!=='paper'||p.generated)return;
  if(p.level==='foundation'){
   if(p.subjectId==='maths'&&p.year===2026&&p.language==='english-version')return plan(150,choose('A',8,7,30),choose('B',3,2,45));
-  if(p.subjectId==='irish'&&p.year===2025&&p.language==='irish-version')return plan(140,all('An Chluastuiscint · Include teacher scripts in the scheme',120),['An Léamhthuiscint',3,150,'Freagair na trí cheist.'],choose('An Scríbhneoireacht',4,2,45));
+  if(p.subjectId==='irish'&&(p.year===2025||p.year===2026)&&p.language==='irish-version')return plan(140,all('An Chluastuiscint · Include teacher scripts in the scheme',120),['An Léamhthuiscint',3,150,'Freagair na trí cheist.'],choose('An Scríbhneoireacht',4,2,45));
   return;
  }
  if(p.level==='ordinary'){
@@ -88,6 +88,16 @@ export function bookletIdentity(p:PaperDocument){
  const b=lcBooklet(p);
  if(!b)return;
  return {minutes:b.minutes,maximum:bookletTotal(b),groups:b.groups};
+}
+
+/** True when a heading in the reply names the section the booklet is about to
+ * head, so the two are printed as one. */
+export function repeatsSection(heading:string,title:string){
+ const label=/^\s*(?:section|secci[oó]n|cuid)\s+([a-c]|[1-3]|i{1,3}|iv)(?![\p{L}\p{N}])/iu.exec(heading)?.[1];
+ const own=/^\s*(?:text\s+)?([a-c]|[1-3]|i{1,3}|iv)(?:\s*·|\s*$)/i.exec(title)?.[1];
+ if(label&&own)return label.toLowerCase()===own.toLowerCase();
+ const plain=(text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ return !!plain(heading)&&plain(heading)===plain(title);
 }
 
 // Only numbered top-level questions occupy slots. Never silently renumber a
