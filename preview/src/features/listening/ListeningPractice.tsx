@@ -1,10 +1,11 @@
 import {useEffect,useState} from 'react';
 import {Button,SelectField} from '../../ui/controls';
-import {variant} from '../../site';
+import {site,variant} from '../../site';
 import {manifestUrl,readPaperCatalogue,type PaperDocument} from '../papers/paper-catalogue';
 import {usePracticeHistory} from '../practice/practice';
 import {describeListeningKey,listeningPapers,paperLink} from './listening-papers';
 import '../../ui/tokens.css';
+import './listening.css';
 
 const title=(id:string)=>id.replaceAll('-',' ').replace(/^./,c=>c.toUpperCase());
 const cycle=variant==='jc'?'jc':'lc';
@@ -32,10 +33,10 @@ export function ListeningPractice(){
  return <section className="study-panel sl-ui sl-stack">
   <h2>Listening practice</h2>
   <p>Practise on the real listening papers. Open one, choose your copy of the recording, and answer on the paper.</p>
-  <p className="sl-help">StudyLC does not have the recordings, transcripts or listening marking schemes. Get the recordings from the <a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a> or your school.</p>
+  <p className="sl-help">{site.brand} does not have the recordings, transcripts or listening marking schemes. Get the recordings from the <a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a> or your school.</p>
   {state.status==='loading'?<p role="status">Loading listening papers…</p>:state.status==='error'?<div className="sl-stack"><p role="alert">The exam archive could not be loaded.</p><div className="sl-row"><Button variant="outline" onClick={()=>setAttempt(n=>n+1)}>Retry</Button></div></div>:<>
    <SelectField label="Subject" value={chosen} onChange={setSubject} options={subjects.map(([id,label])=>({id,label}))}/>
-   {shown.length?<div className="exam-year-list" aria-label="Listening papers">{shown.map(doc=><div key={doc.id} className="exam-paper-row">
+   {shown.length?<div className="exam-year-list listening-papers" aria-label="Listening papers">{shown.map(doc=><div key={doc.id} className="exam-paper-row">
      <span>{doc.year} · {doc.label}{doc.language!=='english'?' · '+title(doc.language):''}</span>
      <a className="button primary" href={paperLink(doc)} aria-label={'Open '+doc.subjectName+' '+doc.year+' '+doc.label}>Open</a>
     </div>)}</div>:<p>The archive has no listening paper for this subject.</p>}

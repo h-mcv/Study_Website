@@ -29,7 +29,10 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
   const parity=useContext(ParityContext)!==null;
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
-  const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
+  const [busy, setBusy] = useState(false);
+  // Our own save replaces the source before it resolves. Keep the (disabled) view
+  // mounted meanwhile, or the chosen week, filters and scroll position are lost.
+  const read = loaded?.repository === repository && (loaded.source === source || busy) ? loaded.result : null;
   const [view, setView] = useState<(typeof views)[number]>(initialView);
   const [openStudyEvent,setOpenStudyEvent]=useState(false);
   const [calendarDate,setCalendarDate]=useState<string|undefined>(undefined);
@@ -43,7 +46,6 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
     onViewActivity?.(view);
   },[view,viewRequest,read?.status,repository,onViewActivity]);
   const [loadVersion, setLoadVersion] = useState(0);
-  const [busy, setBusy] = useState(false);
   const [draftPending,setDraftPending]=useState(false);
   const pending=busy||draftPending;
   useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);

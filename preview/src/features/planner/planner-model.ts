@@ -71,6 +71,12 @@ export function readDate(value: unknown): string | null {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null;
 }
 
+/** A regular time can repeat on several days, so name every day that deleting it removes. */
+export function deleteTimeQuestion(title:string,time:string,days:readonly number[],hasMany:boolean){
+  const named=[...days].sort((a,b)=>a-b).map(day=>weekdays[day]).join(', ');
+  return 'Delete the '+time+' time for '+title+(named?' ('+named+')':'')+'?'+(hasMany?'':' It is the only time, so this removes the whole entry.');
+}
+
 export function addDays(date: string, days: number) {
   const utc = new Date(date + 'T00:00:00Z');
   utc.setUTCDate(utc.getUTCDate() + days);

@@ -40,7 +40,8 @@ export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,check
  if(tab==='learning')return <section className={panelClass} aria-label="Saved study insights">{tabs}<LearningEvidence snapshot={snapshot}/><ExamLearningEvidence snapshot={snapshot}/><MaterialLearningEvidence snapshot={snapshot}/></section>;
  if(tab==='practice')return <section className={panelClass} aria-label="Saved study insights">{tabs}<ExamPrepHistory snapshot={snapshot} onPendingChange={reportPending} {...(saveExamPrep?{save:saveExamPrep}:{})}/></section>;
  if(variant==='lc'&&tab==='curriculum')return <section className={panelClass} aria-label="Saved study insights"><h3>Course specification insights</h3>{tabs}{current?<><SelectField label="Curriculum subject" options={specs.map(({subject})=>({id:subject.id,label:subject.name}))} value={current.subject.id} disabled={coursePending} onChange={setCurriculumSubject}/><CourseSpecView onPendingChange={reportCourse} key={current.subject.id} spec={current.spec} subjectId={current.subject.id} snapshot={snapshot} {...(courseSpecReader?{reader:courseSpecReader}:{})} {...(courseSpecImporter?{importer:courseSpecImporter}:{})} {...(checkCoverage?{checkCoverage}:{})}/></>:<p>No archived specification matches your active subjects.</p>}</section>;
- if(parity)return <><LegacyResultsInsights result={result} snapshot={snapshot}/><ClassroomGradeSummary snapshot={snapshot}/></>;
+ // Reached from a practice section, Results keeps the switcher so the other tabs stay one click away.
+ if(parity)return <>{practiceSection&&<div className={panelClass}>{tabs}</div>}<LegacyResultsInsights result={result} snapshot={snapshot}/><ClassroomGradeSummary snapshot={snapshot}/></>;
  if(!result)return <section>{tabs}<p role="status">Saved results could not be read safely.</p></section>;
  const subjects=[...new Map(result.observations.map(row=>[row.subjectId,row.subject]))];
  const subject=subjects.some(([id])=>id===selected)?selected:'';

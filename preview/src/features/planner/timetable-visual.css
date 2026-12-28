@@ -4,14 +4,15 @@
 .sl-planner-visual-head{position:sticky;top:0;z-index:3;padding:8px;background:var(--sl-raised);border-bottom:1px solid var(--sl-border);font-weight:600;min-height:44px;text-align:center}
 .sl-planner-time-track,.sl-planner-vertical-track{position:relative;background:repeating-linear-gradient(to bottom,var(--sl-border) 0 1px,transparent 1px 48px);border-inline-end:1px solid var(--sl-border)}
 .sl-planner-time-track span{font-size:11px;padding-inline:5px;color:var(--sl-secondary)}
-.sl-planner-visual .sl-planner-event-chip{min-height:0;min-width:0;max-width:100%;padding:2px 5px;border:1px solid var(--planner-event-color);background:color-mix(in srgb,var(--planner-event-color) 20%,var(--sl-raised));color:var(--sl-text);font-size:11px;line-height:1.15;justify-content:flex-start;align-items:flex-start;text-align:start;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
-.sl-planner-visual .sl-planner-event-chip[data-layout="outline"]{background:var(--sl-raised)}
-.sl-planner-visual .sl-planner-event-chip[data-skipped="true"]{opacity:.5;text-decoration:line-through;border-style:dashed}
-.sl-planner-visual .sl-planner-event-chip:focus-visible{z-index:5;outline-offset:0}
+/* Specific enough to beat the shared outline button, which greyed out every category colour. */
+.sl-planner-visual.sl-ui .sl-button.sl-planner-event-chip{min-height:0;min-width:0;max-width:100%;padding:2px 5px;border:1px solid var(--planner-event-color);background:color-mix(in srgb,var(--planner-event-color) 20%,var(--sl-raised));color:var(--sl-text);font-size:11px;line-height:1.15;justify-content:flex-start;align-items:flex-start;text-align:start;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
+.sl-planner-visual.sl-ui .sl-button.sl-planner-event-chip[data-layout="outline"]{background:var(--sl-raised)}
+.sl-planner-visual.sl-ui .sl-button.sl-planner-event-chip[data-skipped="true"]{opacity:.5;text-decoration:line-through;border-style:dashed}
+.sl-planner-visual.sl-ui .sl-button.sl-planner-event-chip:focus-visible{z-index:5;outline-offset:0}
 .sl-planner-visual-table{border-collapse:collapse;min-width:max-content;width:100%;font-size:12px}
 .sl-planner-visual-table th,.sl-planner-visual-table td{border:1px solid var(--sl-border);padding:4px;vertical-align:top;min-width:100px}
 .sl-planner-visual-table th{background:var(--sl-surface);text-align:start}
-.sl-planner-visual-table td .sl-planner-event-chip{display:flex;width:100%;min-height:30px}
+.sl-planner-visual.sl-ui .sl-planner-visual-table td .sl-button.sl-planner-event-chip{display:flex;width:100%;min-height:30px}
 .sl-planner-continuation{display:block;color:var(--sl-secondary);border-inline-start:3px solid var(--planner-event-color);padding-inline:6px;min-height:18px}
 .sl-planner-gantt{min-width:880px;padding:8px}
 .sl-planner-gantt-row{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-block:4px}
@@ -20,3 +21,9 @@
 .sl-planner-clock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 .sl-planner-clock-face{width:100%;max-width:200px;align-self:center}
 .sl-planner-clock-grid .sl-planner-event-chip{min-height:32px}
+/* The dashboard and timetable cards have no padding of their own. */
+.parity-surface .timeline-card>.sl-planner-visual{padding-inline:16px}
+
+/* Lists have room for a comfortable target; the positioned views size chips by duration. */
+.sl-planner-visual.sl-ui article .sl-button.sl-planner-event-chip{min-height:36px;align-items:center}
+.sl-planner-visual.sl-ui .sl-button.sl-planner-event-chip[data-layout="gantt"]{display:block;padding-inline:4px;white-space:nowrap;text-overflow:ellipsis;line-height:28px}

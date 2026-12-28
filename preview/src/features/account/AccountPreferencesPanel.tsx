@@ -97,7 +97,7 @@ export function AccountPlanningModePanel({snapshot,revision,writer,disabled=fals
    setMessage(result.status==='saved'?'Study planning mode saved. Existing logged work is unchanged.':'message' in result?result.message:'The change could not be confirmed. Refresh and review the current setting.');
   }finally{pending.current=false;setBusy(false);}
  }
- return <section className="settings-row parity-planning-mode" aria-label="Study planning preference">
+ return <section className="settings-row card parity-planning-mode" aria-label="Study planning preference">
   <div className="settings-title"><strong>What should study blocks plan?</strong><SettingsHelp label="Study planning mode"><span className="settings-help-options" role="list">{planningChoices.map(choice=><span className="settings-help-option" role="listitem" key={choice.id}><strong>{choice.label}</strong><span>{choice.description}</span></span>)}</span>Homework due soon is included in automatic modes.</SettingsHelp></div>
   {mode===null?<p role="status">The saved planning setting is not recognized. Review the saved data before changing it.</p>:<NativeSelect className="settings-planning-select" aria-label="Study planning mode" value={mode} disabled={disabled||busy} onChange={event=>{const next=planningChoices.find(choice=>choice.id===event.currentTarget.value);if(next)void choose(next.id);}}>
    {planningChoices.map(choice=><option key={choice.id} value={choice.id}>{choice.label}</option>)}

@@ -54,20 +54,20 @@ export function AccountConnectionsPanel({connections,disabled=false,spotifyManag
     'Removal could not be confirmed. Review the current connection status.');
  }
  if(parity)return <section aria-label="Connected devices" className="parity-settings-connections">
-  <div className="settings-row">
+  <div className="settings-row card">
    <div><div className="settings-title"><strong>Spotify</strong><SettingsHelp label="Spotify">Connect to use playlists during study if playback is available. Spotify Premium is required. Disconnect removes the saved connection.</SettingsHelp></div><span className="small">{status?.spotify?'Connected':spotifyManaged?'Not connected':'Playback unavailable'}</span></div>
    {status?.spotify&&!spotifyManaged&&<NativeButton type="button" className="button danger" disabled={disabled||busy} onClick={()=>void perform(()=>remove('spotify'))}>Disconnect Spotify</NativeButton>}
   </div>
-  {pairing?<div className="settings-row garmin-pairing">
+  {pairing?<div className="settings-row card garmin-pairing">
    <div><strong>Garmin Watch</strong><span className="small">On your watch: Garmin Connect app &gt; My Watch &gt; Simple Study &gt; App Settings, and enter this code. Expires {new Date(pairing.expiresAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}.</span></div>
    <strong className="garmin-pairing-code" aria-label="Watch pairing code">{pairing.code}</strong>
    <NativeButton type="button" className="button" disabled={disabled||busy} onClick={()=>void perform(pair)}>Generate a new code</NativeButton>
-  </div>:<div className="settings-row">
+  </div>:<div className="settings-row card">
    <div><div className="settings-title"><strong>Garmin Watch</strong><SettingsHelp label="Garmin Watch">Pair a compatible watch to see your class schedule. Disconnect removes paired watches from this account.</SettingsHelp></div><span className="small">{status?.watches?'Paired':'Not paired'}</span></div>
    {status?.watches?<NativeButton type="button" className="button danger" disabled={disabled||busy} onClick={()=>void perform(()=>remove('watch'))}>Disconnect</NativeButton>:
     <NativeButton type="button" className="button" disabled={disabled||busy} onClick={()=>void perform(pair)}>Pair a watch</NativeButton>}
   </div>}
-  {message&&<div className="settings-row"><span role="status">{message}</span><NativeButton type="button" className="button ghost" disabled={disabled||busy} onClick={()=>void perform(refresh)}>Check connected devices</NativeButton></div>}
+  {message&&<div className="settings-row card"><span role="status">{message}</span><NativeButton type="button" className="button ghost" disabled={disabled||busy} onClick={()=>void perform(refresh)}>Check connected devices</NativeButton></div>}
  </section>;
  return <section className="planner-form" aria-label="Connected devices">
   <div className="settings-title"><h3>Connected devices</h3></div>

@@ -186,3 +186,8 @@ test('marks-needed presets use stated weightings and stop at revised courses',()
  }
  assert.equal(assessmentPreset('music',2027,'H'),null);
 });
+test('an exam suggestion names its subject even with no class topics',()=>{
+ const snapshot={...base(),classTopics:[],exams:[{sittings:[{subjectId:'m',date:'2027-03-20'}]}]};
+ const found=studyToday(readStudySignals(snapshot,now,'lc'),'2027-03-01').find(s=>s.kind==='exam');
+ assert.equal(found.title,'Try a past paper question in Mathematics');
+});

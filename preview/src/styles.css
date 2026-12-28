@@ -120,7 +120,7 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .planner-form { display: grid; gap: 0.75rem; margin-block: 0.75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.5rem; }
 .planner-form h4,.planner-form p { margin: 0; }
 .planner-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.study-panel .planner-check { display: flex; align-items: center; gap: 0.5rem; }
+.study-panel .planner-check,.planner-form .planner-check { display: flex; align-items: center; gap: 0.5rem; }
 .planner-weekdays { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .planner-workspace .planner-list button { justify-self: start; }
 
