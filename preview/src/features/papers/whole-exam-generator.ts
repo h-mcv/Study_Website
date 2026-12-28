@@ -8,6 +8,8 @@ import {browserLayoutIssues,readWholeExam,type WholeExam} from './whole-exam-lay
 import {isRecord} from '../../data/legacy-snapshot.ts';
 
 export type WholeExamSource={label:string;data:string};
+/** The original PDFs are too large to send. Their text may still fit. */
+export class ReferenceLimitError extends Error {}
 export type WholeExamRequest={stage:'generate'|'review'|'repair';identity:string;sources:WholeExamSource[];draft?:string;issues?:string;repairMode?:'patch'|'semantic-patch';format?:'semantic-v1'|'one-shot-v1'|'one-shot-html-v2'|'one-shot-quality-v3'|'one-shot-balanced-v4'|'one-shot-compact-v5';template?:string;rendered?:{paper:string;scheme:string}};
 export type WholeExamCall=(body:WholeExamRequest,signal:AbortSignal,onResult?:(result:unknown)=>Promise<void>)=>Promise<unknown>;
 function base64(data:Uint8Array){
@@ -60,7 +62,7 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
  const sources:WholeExamSource[]=[];let totalBytes=0;
  async function add(label:string,data:Uint8Array){
   if(signal.aborted)throw Error('Generation cancelled.');
-  totalBytes+=data.length;if(totalBytes>decodedLimit)throw Error('The reference PDFs exceed the combined limit. No partial examination was generated.');
+  totalBytes+=data.length;if(totalBytes>decodedLimit)throw new ReferenceLimitError('The reference PDFs exceed the combined limit. No partial examination was generated.');
   const source={label,data:base64(data)};
   sources.push(extract?await extract(source):source);
  }
@@ -84,7 +86,7 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
  let specBytes:Uint8Array;
  if(spec)specBytes=await fetchArchivePdf(courseSpecUrl(spec),signal);
  else{const id=officialExamCurriculumId(paper);if(!id)throw Error('No matching official course specification is available.');specBytes=await input.loadCurriculum(id,signal);}
- if(specBytes.length>=12_000_000)throw Error('The official course specification exceeds the combined reference limit.');
+ if(specBytes.length>=12_000_000)throw new ReferenceLimitError('The official course specification exceeds the combined reference limit.');
  const years:number[]=[];
  for(const [i,pair] of pairs.entries()){
   const label=['Primary','Second','Third'][i]!;
@@ -94,7 +96,7 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
    const paperBytes=await load(pair.paper),schemeBytes=await load(pair.scheme);
    if(totalBytes+paperBytes.length+schemeBytes.length+specBytes.length>decodedLimit){
     if(i===2)break;
-    throw Error('The two reference pairs and official specification exceed the 12 MB combined limit.');
+    throw new ReferenceLimitError('The two reference pairs and official specification exceed the 12 MB combined limit.');
    }
    await add(label+' question paper',paperBytes);
    if(extract){

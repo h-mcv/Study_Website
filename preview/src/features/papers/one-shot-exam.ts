@@ -4,7 +4,7 @@ import {renderWholeExamPdf,type PdfLayoutPage} from './whole-exam-pdf.ts';
 import {composeRichExamHtml} from './rich-exam-html.ts';
 import {auditExamQuality,economicsTemplate,type ExamQualityAudit} from './exam-quality.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
-import {loadWholeExamSources,type WholeExamInputs} from './whole-exam-generator.ts';
+import {loadWholeExamSources,ReferenceLimitError,type WholeExamInputs} from './whole-exam-generator.ts';
 import {loadBookletReferences,prepareCompactExamSources} from './compact-exam-sources.ts';
 import {ownsEconomicsLayout} from './economics-exam-template.ts';
 import {readOneShotDraft,saveOneShotDraft,discardOneShotDraft} from './one-shot-draft-store.ts';
@@ -123,9 +123,15 @@ export async function generateOneShotExam(input:WholeExamInputs&{scope?:string;q
   input.onDraft?.(saved.raw);
  }else{
 
-  const original=booklet?await loadBookletReferences(input):await loadWholeExamSources(input,input.compact||input.balanced?2:3);
+  // Some papers without a booklet format are too large to send as PDFs.
+  let text=!!booklet;
+  const original=booklet?await loadBookletReferences(input):await loadWholeExamSources(input,input.compact||input.balanced?2:3).catch(error=>{
+   if(signal.aborted||!(error instanceof ReferenceLimitError))throw error;
+   progress('The original PDFs are too large to send. Reading their text locally…');
+   text=true;return loadBookletReferences(input);
+  });
   const {identity}=original;
-  const {sources,compact}=booklet?{sources:original.sources,compact:true}:input.compact?await prepareCompactExamSources(original.sources,signal,progress):{sources:original.sources,compact:false};
+  const {sources,compact}=text?{sources:original.sources,compact:true}:input.compact?await prepareCompactExamSources(original.sources,signal,progress):{sources:original.sources,compact:false};
   const quality=input.quality!==false,blueprint=quality?economicsTemplate(input.paper):null;
 
   const requestIdentity=booklet?JSON.stringify({...JSON.parse(identity),booklet}):blueprint?JSON.stringify({...JSON.parse(identity),verifiedFormat:blueprint,...(ownsEconomicsLayout(input.paper)?{layoutTemplate:'lc-economics-hl-2025-v1'}:{})}):identity;
