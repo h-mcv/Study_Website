@@ -582,7 +582,7 @@
             display: grid;
             gap: 5px;
         }
-.parity-surface .parity-landing input,
+.parity-surface .parity-landing input:where(:not([type=checkbox], [type=radio])),
 .parity-surface .parity-landing select,
 .parity-surface .parity-landing textarea{
             width: 100%;
