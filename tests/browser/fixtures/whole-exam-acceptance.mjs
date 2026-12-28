@@ -37,15 +37,19 @@ async function archive(){
  return readPaperCatalogue(await response.json(),'lc').documents;
 }
 const slug=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-/** Every Higher Level written format the app offers, keyed for the local test
- * tool. The first format of a subject keeps the plain subject ID. */
-export async function listFormats(allPapers){
+/** Every written format the app offers, keyed for the local test tool: Higher
+ * Level unless all levels are asked for. The first format of a subject keeps
+ * the plain subject ID. */
+export async function listFormats(allPapers,allLevels){
  const documents=await archive(),out=[];
  for(const subjectId of [...new Set(documents.map(d=>d.subjectId))].sort()){
-  const formats=subjectExamTemplates(documents,subjectId).filter(d=>d.level==='higher'||d.level==='common');
+  const offered=subjectExamTemplates(documents,subjectId);
+  const formats=allLevels?offered:offered.filter(d=>d.level==='higher'||d.level==='common');
   if(!formats.length){out.push({key:subjectId,subjectId,unavailable:unavailableExamReason(documents,subjectId)});continue;}
-  for(const [i,d] of (allPapers?formats:formats.slice(0,1)).entries())
-   out.push({key:i?subjectId+'-'+slug(d.label.split('/')[0]):subjectId,subjectId,id:d.id,subject:d.subjectName,label:d.label,year:d.year});
+  for(const [i,d] of (allPapers||allLevels?formats:formats.slice(0,1)).entries()){
+   const level=d.level==='higher'||d.level==='common'?'':'-'+d.level,part=slug(d.label.split('/')[0]);
+   out.push({key:i?subjectId+'-'+part+(part.includes(level.slice(1))?'':level):subjectId+level,subjectId,id:d.id,subject:d.subjectName,label:d.label,year:d.year});
+  }
  }
  return out;
 }

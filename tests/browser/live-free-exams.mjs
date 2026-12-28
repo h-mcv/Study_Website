@@ -10,6 +10,7 @@
 //
 //   --redo           request a new paper even if one passed or a reply is saved
 //   --all-papers     also English, Irish and Maths second papers
+//   --all-levels     every paper at every level, including Ordinary and Foundation
 //   --sources-only   check the reference papers load; no key, no AI request
 //   --replay <dir>   convert saved replies (<subject>.txt); no key, no AI request
 //   --list           show the subject IDs
@@ -30,7 +31,7 @@ import {setTimeout as wait} from 'node:timers/promises';
 
 const args=process.argv.slice(2);
 const flag=name=>{const i=args.indexOf(name);if(i<0)return false;args.splice(i,1);return true;};
-const dry=flag('--sources-only'),redo=flag('--redo'),allPapers=flag('--all-papers'),list=flag('--list');
+const dry=flag('--sources-only'),redo=flag('--redo'),allPapers=flag('--all-papers'),allLevels=flag('--all-levels'),list=flag('--list');
 let replay;
 {const i=args.indexOf('--replay');if(i>=0){replay=args[i+1];if(!replay)throw Error('--replay needs a folder.');args.splice(i,2);}}
 const chosen=args;
@@ -67,7 +68,7 @@ try{
  });
  await page.goto(origin);
  const call=(name,...values)=>page.evaluate(async([name,values])=>(await import('/fixture.js'))[name](...values),[name,values]);
- const formats=await call('listFormats',allPapers);
+ const formats=await call('listFormats',allPapers,allLevels);
  if(list){for(const f of formats)console.log(f.key.padEnd(28),f.unavailable?'not offered: '+f.unavailable:f.subject+' · '+f.year+' '+f.label);process.exitCode=0;}
  else{
   const unknown=chosen.filter(s=>!formats.some(f=>f.key===s||f.subjectId===s));

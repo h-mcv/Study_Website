@@ -108,13 +108,22 @@ export function examReferencePairs(paper:PaperDocument,docs:readonly PaperDocume
  return result;
 }
 
+// The syllabuses the exam-curriculum-pdf function can supply. Keep in step with it.
+export const onlineCurricula:ReadonlySet<string>=new Set(['lc-accounting','lc-ancient-greek','lc-arabic','lc-biology','lc-business','lc-chemistry','lc-construction-technology','lc-engineering','lc-geography','lc-japanese','lc-latin','lc-physical-education','lc-physics','jc-business','jc-modern-foreign-languages','jc-music','jc-science']);
+/** Every request needs the official specification, so a format without one
+ * would fail only after the student pressed Create exam. */
+export function hasSpecification(paper:PaperDocument){
+ if(archivedSpec(paper))return true;
+ const id=officialExamCurriculumId(paper);
+ return !!id&&onlineCurricula.has(id);
+}
 /** Pick the newest usable template for each level and written component, not a particular year selected by the student. */
 export function subjectExamTemplates(docs:readonly PaperDocument[],subject:string){
  const groups=new Map<string,PaperDocument>();
  const candidates=docs.filter(d=>d.subjectId===subject&&!d.generated&&d.kind==='paper'&&d.level!=='unknown'&&!/\b(aural|listening|practical|oral|performance|source paper|map|illustration)\b/i.test(d.label)).sort((a,b)=>b.year-a.year||a.id.localeCompare(b.id));
  for(const paper of candidates){
   const key=paper.level+'|'+paper.language+'|'+compatibleLabel(paper.label);
-  if(groups.has(key))continue;
+  if(groups.has(key)||!hasSpecification(paper))continue;
   try{examReferencePairs(paper,docs,undefined,technologyBooklet(paper)?1:2);groups.set(key,paper);}catch{/* Find an earlier valid pair rather than requiring users to pick a past paper. */}
  }
  if(!groups.size){
@@ -150,6 +159,7 @@ export function unavailableExamReason(docs:readonly PaperDocument[],subject:stri
  const atLevel=papers.filter(d=>!level||d.level===level);
  if(!atLevel.length)return 'The archive has no written question paper for '+name+' at this level.';
  if(new Set(atLevel.map(d=>d.year)).size<2)return 'No practice paper can be created for '+name+' at this level yet: it needs two years of question papers with marking schemes and the archive has one.';
+ if(!atLevel.some(hasSpecification))return 'No practice paper can be created for '+name+' yet: the official specification for it has not been added.';
  return 'No matching written examination format is available for '+name+' at the selected level and language.';
 }
 async function extract(pdf:RenderedPdf,signal:AbortSignal){
