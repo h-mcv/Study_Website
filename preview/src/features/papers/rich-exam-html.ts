@@ -1,7 +1,7 @@
 import {examNotation,typesetScripts,plainText,SCRIPT} from './exam-notation.ts';
 import {sanitizedExamSvg} from './exam-svg.ts';
 import {missingReference,missingNotice,marksShortfall,officialBranding,type QuestionContent} from './exam-checks.ts';
-import {lcBooklet,bookletTotal,checkBookletIds} from './lc-booklet.ts';
+import {lcBooklet,bookletTotal,checkBookletIds,repeatsSection} from './lc-booklet.ts';
 import type {LayoutText} from './whole-exam-layout.ts';
 import {layoutTextRows} from './whole-exam-layout.ts';
 import {examGraph} from './exam-graph.ts';
@@ -90,6 +90,15 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   for(const heading of headings)questionHeadings.add(heading);
   let offset=0;
   for(const group of booklet.groups){starts.set(headings[offset]!,group);offset+=group[1];}
+  // The reply often writes its own "Section A" heading. Print that one with
+  // the candidate rule, not a second heading straight after it.
+  const outline=Array.from(template.content.querySelectorAll('article[data-lc-booklet] :is(h1,h2,h3,h4)'));
+  for(const [heading,group] of Array.from(starts)){
+   let own:Element|undefined;
+   for(let i=outline.indexOf(heading)-1;i>=0&&!questionHeadings.has(outline[i]!);i--)
+    if(upper(outline[i]!)!=='H4'&&repeatsSection(cleanText(outline[i]!),group[0]))own=outline[i];
+   if(own){starts.delete(heading);starts.set(own,group);}
+  }
   // Read each question's content, in document order. A figure printed under a
   // section heading is shared by the questions that follow it.
   const contents=new Map<Element,QuestionContent>();
@@ -331,7 +340,9 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
    const group=starts.get(el);
    if(group){
     if(y>margin+85)next();
-    heading(()=>{rule();paragraph(group[0],{size:16,bold:true,gap:9});paragraph(group[3],{bold:true,gap:10});rule();});
+    const own=!questionHeadings.has(el);
+    heading(()=>{rule();paragraph(own?cleanText(el):group[0],{size:16,bold:true,gap:9});paragraph(group[3],{bold:true,gap:10});rule();});
+    if(own)return;
    }
    if(visual&&!scheme&&tag==='H2'&&classes.contains('section-heading')){
     const section=/^Section\s+([AB])\b/i.exec(cleanText(el))?.[1]?.toUpperCase();
