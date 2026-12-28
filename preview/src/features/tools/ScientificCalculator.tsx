@@ -2,7 +2,7 @@ import { useContext,useState } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {NativeInput} from '../../ui/native-controls';
 import { Button, Segmented, TextInput } from '../../ui/controls';
-import { evaluateScientific, displayScientific, type AngleMode } from './scientific-calculator';
+import { evaluateScientific, displayScientific, pressKey, type AngleMode } from './scientific-calculator';
 import { gtx, cw } from './scientific-keys';
 const inverses:Record<string,string>={'sin(':'asin(','cos(':'acos(','tan(':'atan(','log(':'10^(','ln(':'exp('};
 export function ScientificCalculator(){
@@ -21,8 +21,7 @@ export function ScientificCalculator(){
   if(['mode','home','settings','up','optn','tools'].includes(key)){if(parity)setShift(v=>!v);else setMode(v=>v==='DEG'?'RAD':'DEG');return;}
   if(shift&&Object.hasOwn(inverses,key)){key=inverses[key]!;setShift(false);}
   if(key==='neg')key='-';if(key==='fraction')key='/';if(key==='ans')key='Ans';
-  const startsNew=/^(?:\d|\.|Ans|pi|e|[a-z]+\(|\()/.test(key);
-  setExpr(old=>((evaluated&&startsNew?'':old)+key).slice(0,500));setResult('');setEvaluated(false);
+  setExpr(old=>pressKey(old,key,evaluated));setResult('');setEvaluated(false);
  }
  const keys=model==='cw'?cw:gtx;
  if(parity)return <div className="parity-tool-page"><div className="page-header"><div><h1>Scientific Calculator</h1><p className="muted">Choose the calculator layout and use the keys or your keyboard.</p></div></div><div className="sl-row parity-scientific-select"><Segmented label="Calculator layout" options={[{id:'gtx',label:'Casio fx-85GTX'},{id:'cw',label:'Casio fx-85GT CW'}]} value={model} onChange={setModel}/><Button variant="outline" aria-label="Angle mode" onClick={()=>setMode(value=>value==='DEG'?'RAD':'DEG')}>{mode} mode</Button></div>

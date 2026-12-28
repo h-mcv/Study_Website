@@ -52,7 +52,9 @@ export function hubHostRedirects(){
   {source:'/:page('+publicPages.join('|')+')',destination:sites.lc.origin+'/:page'},
   {source:'/:section(tools|practice)/:tool',destination:sites.lc.origin+'/:section/:tool'},
   // Exact paths: an unused capture could be appended to the destination.
-  ...accountPages.map(slug=>({source:'/'+slug,destination:'/'}))
+  ...accountPages.map(slug=>({source:'/'+slug,destination:'/'})),
+  // The original chooser file. cleanUrls turns /hub.html into /hub first.
+  {source:'/hub',destination:'/'}
  ].map(({source,destination})=>({source,has,destination,permanent:true}));
 }
 

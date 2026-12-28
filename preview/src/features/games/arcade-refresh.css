@@ -113,3 +113,15 @@
 .arcade-refresh .arcade-solitaire-piece[aria-pressed=true]{box-shadow:0 0 0 2px #ffcf70,0 4px 10px #0003}
 .arcade-refresh .arcade-connections-board button{transition:background 120ms,box-shadow 120ms}
 @media(prefers-reduced-motion:reduce){.arcade-refresh .arcade-line-clear{display:none}.arcade-refresh .arcade-snake-segment{transition:none!important}}
+/* Played noughts and crosses stay readable after their squares are disabled. */
+.arcade-refresh button.sl-button:disabled:has(.arcade-mark){opacity:1}
+.arcade-refresh .react-game-cell .arcade-mark{font-size:clamp(28px,9vw,48px);font-weight:800;line-height:1}
+/* Minesweeper: covered squares, numbers and mines must be easy to tell apart. */
+.arcade-refresh .react-mine-grid button.sl-button{font-weight:800;font-size:clamp(13px,3vw,18px)}
+.arcade-refresh .react-mine-grid button.sl-button:disabled{opacity:1}
+.arcade-refresh .react-mine-grid button.sl-button[data-variant=outline]{background:color-mix(in srgb,var(--arcade-accent) 24%,var(--sl-surface,var(--surface,#fff)));border-color:color-mix(in srgb,var(--arcade-accent) 45%,transparent)}
+.arcade-refresh .react-mine-grid button.sl-button[data-variant=ghost]{background:var(--sl-surface,var(--surface,#fff))}
+/* Disabled buttons that are really headings or pile labels stay readable. */
+.arcade-refresh .assoc-react-category button.sl-button:disabled,.arcade-refresh [aria-label="Foundations"] button.sl-button:disabled{opacity:.9}
+/* Board squares follow their column width, so they do not overlap on a phone. */
+.arcade-refresh .react-game-grid button.react-game-cell{min-height:0}

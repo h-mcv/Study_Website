@@ -102,13 +102,14 @@ export function solveMotion(values:MotionInput):MotionValues[]{
  if(!checked.length)throw Error('No consistent finite solution with non-negative time.');
  return checked.map(r=>({...r,t:Math.max(0,r.t)}));
 }
+// Exact defined factors: rounded ones showed 36 km/h as 10.000008 m/s.
 export const UNIT_CATEGORIES = {
                 length: { label: 'Length', units: { mm: 0.001, cm: 0.01, m: 1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 } },
-                mass: { label: 'Mass', units: { mg: 0.000001, g: 0.001, kg: 1, tonne: 1000, oz: 0.0283495, lb: 0.453592, stone: 6.35029 } },
-                volume: { label: 'Volume', units: { mL: 0.001, L: 1, 'm³': 1000, ukPint: 0.568261, ukGallon: 4.54609, ukFlOz: 0.0284131 } },
+                mass: { label: 'Mass', units: { mg: 0.000001, g: 0.001, kg: 1, tonne: 1000, oz: 0.028349523125, lb: 0.45359237, stone: 6.35029318 } },
+                volume: { label: 'Volume', units: { mL: 0.001, L: 1, 'm³': 1000, ukPint: 0.56826125, ukGallon: 4.54609, ukFlOz: 0.0284130625 } },
                 temperature: { label: 'Temperature', special: true },
                 time: { label: 'Time', units: { s: 1, min: 60, hr: 3600, day: 86400, week: 604800 } },
-                speed: { label: 'Speed', units: { 'm/s': 1, 'km/h': 0.277778, mph: 0.44704, knot: 0.514444 } },
+                speed: { label: 'Speed', units: { 'm/s': 1, 'km/h': 1 / 3.6, mph: 0.44704, knot: 1852 / 3600 } },
             };
             export const UNITS_DEFAULT_PAIR = { length: ['m', 'ft'], mass: ['kg', 'lb'], volume: ['L', 'ukPint'], temperature: ['C', 'F'], time: ['min', 'hr'], speed: ['km/h', 'mph'] };
 export type UnitCategory=keyof typeof UNIT_CATEGORIES;
@@ -269,9 +270,10 @@ function statisticsFromText(raw:string,skipInvalid:boolean){
 export function significantFigures(raw:string,sig:number){
  const n=numberValue(raw);
  if(!Number.isInteger(sig)||sig<1||sig>15)throw Error('Choose 1–15 significant figures.');
- const rounded=n.toPrecision(sig);
  const [mantissa,exponent]=n.toExponential(sig-1).split('e');
- return {rounded,mantissa:mantissa!,exponent:Number(exponent)};
+ // 100 to 1 s.f. is "100", not "1e+2": write the number out in full, as the original tool did.
+ const power=Number(exponent),rounded=power<21&&power>-21?Number(n.toPrecision(sig)).toFixed(Math.max(0,sig-1-power)):n.toPrecision(sig);
+ return {rounded,mantissa:mantissa!,exponent:power};
 }
 export type TriangleInput={opp:number|null;adj:number|null;hyp:number|null;angle:number|null};
 export function solveTriangle(values:TriangleInput){
@@ -312,6 +314,14 @@ const approximate=(a:Fraction)=>Number(a.n)/Number(a.d);
 function decimal(raw:string){const s=raw.trim();if(s.length>24||!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))throw Error('Use a decimal or fraction with at most 24 characters per part.');const [whole='',part='']=s.replace(/^[+-]/,'').split('.');return f(BigInt((whole||'0')+part)*(s.startsWith('-')?-1n:1n),10n**BigInt(part.length));}
 export function coefficient(raw:string){const parts=raw.split('/');if(parts.length>2)throw Error('Use a single fraction bar.');return parts.length===2?div(decimal(parts[0]!),decimal(parts[1]!)):decimal(parts[0]!);}
 function sqrtInt(n:bigint){if(n<2n)return n;let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const next=(x+n/x)/2n;if(next>=x)return x;x=next;}}
+/** √|d| ÷ |den| as a simplified surd, e.g. √40 ÷ 4 is √10/2. Square factors are
+ * only searched up to a bound, which covers every exam-sized coefficient. */
+function surd(d:Fraction,den:Fraction){
+ let radicand=abs(d.n)*d.d,outside=1n;
+ for(let k=2n;k<=10000n&&k*k<=radicand;k++)while(radicand%(k*k)===0n){radicand/=k*k;outside*=k;}
+ const size=div(f(outside,d.d),f(abs(den.n),den.d));
+ return (size.n===1n?'':String(size.n))+'√'+radicand+(size.d===1n?'':'/'+size.d);
+}
 export function quadratic(aRaw:string,bRaw:string,cRaw:string){
  const a=coefficient(aRaw),b=coefficient(bRaw),c=coefficient(cRaw);
  const coefficients=[a,b,c].map(approximate);
@@ -323,12 +333,13 @@ export function quadratic(aRaw:string,bRaw:string,cRaw:string){
  const real=approximate(r),delta=Math.sqrt(Math.abs(approximate(d)))/approximate(den);
  let exact:string[],numeric:string[];
  if(d.n<0n){
-  const imag=root?label(f(abs(root.n),root.d)):'√('+label(f(abs(d.n),d.d))+') / '+label(f(abs(den.n),den.d));
-  exact=[label(r)+' ± '+imag+' i'];numeric=[real+' ± '+Math.abs(delta)+' i'];
+  const imag=root?(abs(root.n)===1n&&root.d===1n?'':label(f(abs(root.n),root.d))+' '):surd(d,den)+' ';
+  exact=r.n?[label(r)+' ± '+imag+'i']:[imag+'i','-'+imag+'i'];numeric=[real+' ± '+Math.abs(delta)+' i'];
  }else if(root){
   exact=[label(add(r,root)),label(sub(r,root))];numeric=[String(real+delta),String(real-delta)];
  }else{
-  exact=[label(r)+' ± √('+label(d)+') / ('+label(den)+')'];numeric=[String(real+delta),String(real-delta)];
+  const term=surd(d,den);
+  exact=r.n?[label(r)+' + '+term,label(r)+' − '+term]:[term,'−'+term];numeric=[String(real+delta),String(real-delta)];
  }
  return {kind:d.n<0n?'complex':d.n===0n?'repeated':'quadratic',exact:[...new Set(exact)],approximate:[...new Set(numeric)],coefficients,discriminant:label(d)};
 }

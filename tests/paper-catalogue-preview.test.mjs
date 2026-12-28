@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {readPaperCatalogue,schemeCandidates,schemeMatches,suggestedScheme,documentUrl,archiveRoot} from '../preview/src/features/papers/paper-catalogue.ts';
+import {browseSubjectId,readPaperCatalogue,schemeCandidates,schemeMatches,suggestedScheme,documentUrl,archiveRoot} from '../preview/src/features/papers/paper-catalogue.ts';
 const base={level:'lc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Higher Level, Paper 1',language:'english-version',file:'lc/maths/2025/paper-one.pdf',bytes:1000};
 test('catalogue validates paths, separates cycles and preserves distinct paper/scheme identities',()=>{
  const scheme={...base,label:'Marking Scheme - Higher Level',file:'lc/maths/2025/sec-marking-schemes/scheme.pdf'};
@@ -75,4 +75,10 @@ test('a shared unnumbered scheme remains a manual choice when several same-editi
  const paper=documents.find(d=>d.id===base.file);
  assert.equal(schemeCandidates(paper,documents).length,1);
  assert.equal(suggestedScheme(paper,documents),null);
+});
+
+test('Mandarin Chinese browses as one subject without changing archive IDs',()=>{
+ assert.equal(browseSubjectId('mandarin-chinese'),'mandarin');
+ assert.equal(browseSubjectId('mandarin'),'mandarin');
+ assert.equal(browseSubjectId('history----later-modern'),'history----later-modern');
 });
