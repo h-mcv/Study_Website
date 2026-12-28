@@ -49,6 +49,8 @@ LANGUAGE = {'Letters and emails':'e-?mail|letter|courriel|brief an|lettre|litir|
 ENGLISH = {'Drama':'shakespeare|drama|playwright', 'Film studies':'film|cinema', 'Poetry':'poetry|poem', 'Visual literacy':'visual|photograph|poster', 'Fiction':'character|setting|story|novel', 'Writing':'writ|creat|imagin', 'Language analysis':'language|analys'}
 HISTORY = {'The Great Famine':'famine', 'Home Rule':'home rule', 'The Easter Rising':'1916|easter rising', 'The Anglo-Irish Treaty':'treaty', 'The Civil War':'civil war', 'Civil rights':'civil rights|montgomery', 'The Cold War':'cold war|berlin|cuba', 'Vietnam':'vietnam', 'The Second World War':'second world war|world war ii', 'Nazi Germany':'hitler|nazi', 'The Soviet Union':'stalin|soviet', 'Decolonisation':'independence|decolonis', 'Migration':'emigra|immigra'}
 
+CORRECTIONS = Path(__file__).with_name('topic-corrections.json')
+
 def match(rules, text):
     return next((name for name, pattern in rules.items() if re.search(pattern, text, re.I)), '')
 
@@ -82,6 +84,8 @@ def main(root, index):
     result = {}
     for row in json.loads(index.read_text()):
         result[row['id']] = classify(row, scopes[row['paper'],row['key']])
+    # Labels checked by hand against the question itself replace the keyword guess.
+    result.update((key, value) for key, value in json.loads(CORRECTIONS.read_text()).items() if key in result)
     out = Path(__file__).resolve().parents[2]/'preview/src/features/papers/chapters.json'
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1)+'\n')
     print(len(result), 'questions,', sum(any(t.values()) for t in result.values()), 'with subtopics')
