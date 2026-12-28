@@ -367,7 +367,7 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
   // Nothing follows the last question in the run, so numbering that starts
   // again (another paper section, or notes per question) also ends it.
   const restart=next?undefined:word.find(c=>c.index>candidate.index&&c.number<number&&Math.abs(c.x-candidate.x)<=.03&&word.some(o=>o.index===candidate.index));
-  const closing=lines.findIndex((other,i)=>i>candidate.index&&i<(next?.index??lines.length)&&closes(other.text,section,!next));
+  const closing=lines.findIndex((other,i)=>i>candidate.index&&i<(next?.index??lines.length)&&closes(other.text,section,!next||!wanted.has(next.number)));
   const until=restart&&(closing<0||restart.index<closing)?restart.index:closing;
   const stop=until>=0?lines[until]:next&&lines[next.index];
   const region={start:{page:line.page,y:Math.max(0,line.y-.008)},end:stop?{page:stop.page,y:Math.max(0,stop.y-.008)}:end};
