@@ -49,7 +49,13 @@ export function linesFromItems(page:number,items:readonly unknown[],view:View):T
 
 type Candidate={index:number;number:number;x:number};
 type Style='word'|'dot'|'bare';
-function candidates(lines:readonly TextLine[],style:Style):Candidate[]{
+/** Some schemes head each page of a table "P1 Q4 Model Solution". A heading for
+ * the other paper is left as it is, so it is not read as a heading. */
+const tableHeading=(text:string,paper:number|null)=>{
+ const match=/^P\s?([12])\s+(?=Q\s?\d{1,2}\s+Model Solution)/.exec(text);
+ return match&&(paper===null||Number(match[1])===paper)?text.slice(match[0].length):text;
+};
+function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null):Candidate[]{
  const found=lines.flatMap((line,index):Candidate[]=>{
   let match:RegExpExecArray|null=null;
   // Page numbers and footers are not headings.
@@ -58,10 +64,13 @@ function candidates(lines:readonly TextLine[],style:Style):Candidate[]{
    // Scheme headings are often centred; only a bare heading counts there.
    if(line.x>.25&&!(line.x<=.55&&/^question\s*\d\s?\d?(\s*\(continued\))?$/i.test(line.text)))return [];
    // PDF text sometimes splits "12" into two runs.
-   const joined=line.text.replace(/^(question\s*)(\d) (\d)(?=$|\s*\(|\s+[A-Z])/i,'$1$2$3');
+   // "Question 1 6 marks" is Question 1 worth 6 marks, so only a bare pair or
+   // one followed by a title or a mark total is joined.
+   const joined=tableHeading(line.text,paper).replace(/^([Qq]uestion\s*|QUESTION\s*)(\d) (\d)(?=$|\s*\((?:\d{1,3}\s*marks?|continued)|\s+[A-Z])/,'$1$2$3');
    match=/^(?:[Qq]uestion|QUESTION|[Cc]eist|CEIST|Q\.?)\s*(\d{1,2})(?!\d|\.\d)(.*)$/.exec(joined);
    // A sentence that merely mentions a question is not a heading.
-   if(match&&!/^\s*($|[.:(\-–—]|[A-ZÁÉÍÓÚ\d])/.test(match[2]!))return [];
+   // "Question 1b" heads one part of Question 1.
+   if(match&&!/^\s*($|[.:(\-–—]|[A-ZÁÉÍÓÚ\d])|^[a-h](?![A-Za-z])/.test(match[2]!))return [];
   }else if(style==='dot'){
    if(line.x>.2)return [];
    match=/^(\d{1,2})\s?\.(?!\d)/.exec(line.text);
@@ -72,7 +81,13 @@ function candidates(lines:readonly TextLine[],style:Style):Candidate[]{
   const number=match?Number(match[1]):0;
   return number>=1&&number<=40?[{index,number,x:line.x}]:[];
  });
- if(style==='word'||!found.length)return found;
+ if(style==='word'){
+  // Table headings repeat on every page of a question, so the first is its start.
+  // Where a scheme has them, "Q1:" for a quartile and the like are not headings.
+  const headed=found.filter(c=>/^Q\s?\d{1,2}\s+Model Solution/.test(tableHeading(lines[c.index]!.text,paper)));
+  return headed.length<2?found:headed.filter((c,i)=>headed[i-1]?.number!==c.number);
+ }
+ if(!found.length)return found;
  // Numbered lists inside a question are indented further than question numbers.
  const sorted=found.map(c=>c.x).sort((a,b)=>a-b);
  const left=sorted.find(x=>found.filter(c=>Math.abs(c.x-x)<=.02).length>=3)??sorted[0]!;
@@ -176,19 +191,24 @@ export function sharedWording(question:string,block:string):number{
  return shared/wanted.size;
 }
 const largestBlock=30_000,expectedWording=.45;
+/** The mark total a scheme heading states, as in "Question 2 (10 marks)". */
+const statedMarks=(text:string)=>{
+ const found=/^(?:P\s?[12]\s+)?(?:question|ceist|Q\.?)\s*\d{1,2}(?!\d)\s*(?:model solution)?\s*[–—:-]?\s*\(?\s*(\d{1,3})\s*marks?\b/i.exec(text);
+ return found?Number(found[1]):null;
+};
 
 /** Find each paper question inside its scheme, in the paper's order. A block is
  * returned only when the heading is explicit or the wording agrees; a wrong
  * scheme is worse than none. `whole` is all of the scheme that belongs to this
  * paper, for short schemes that cannot be divided. */
-export function segmentScheme(input:readonly TextLine[],pageCount:number,questions:readonly {number:number;text:string}[],part:PaperPart|null):{blocks:(SchemeBlock|null)[];whole:string}{
+export function segmentScheme(input:readonly TextLine[],pageCount:number,questions:readonly {number:number;text:string;max?:number|null}[],part:PaperPart|null):{blocks:(SchemeBlock|null)[];whole:string}{
  const numbers=questions.map(q=>q.number);
  let lines=[...input].sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
  let end:Position={page:pageCount+1,y:0};
  if(part){
   // Combined schemes print divider pages or headers for each paper.
   const divider=(line:TextLine)=>{
-   const m=(part.word==='paper'?/^(?:.*[–—-]\s*)?paper\s+(one|two|1|2)$/i:/^part\s+(one|two|1|2)(?:\s*[–—:-].*)?$/i).exec(line.text);
+   const m=(part.word==='paper'?/^(?:.*[–—-]\s*)?paper\s+(one|two|1|2)(?:\s*:\s*marking scheme)?$/i:/^part\s+(one|two|1|2)(?:\s*[–—:-].*)?$/i).exec(line.text);
    return m&&line.y<.89?/^(one|1)$/i.test(m[1]!)?1:2:null;
   };
   let from=lines.findIndex(line=>divider(line)===part.number);
@@ -207,7 +227,7 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
   }
  }
  const whole=lines.map(line=>line.text).join('\n');
- const word=candidates(lines,'word'),dot=candidates(lines,'dot'),bare=candidates(lines,'bare');
+ const word=candidates(lines,'word',part?.word==='paper'?part.number:null),dot=candidates(lines,'dot'),bare=candidates(lines,'bare');
  const combined=[...word,...dot,...bare].sort((a,b)=>a.index-b.index);
  const wanted=new Set(numbers),first=numbers[0];
  // The text a chain would give each paper question it names.
@@ -233,6 +253,14 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
   if(!restart.length)break;
   chain=[...chain,...restart];
  }
+ // Another section of the same scheme also has a Question 1. When most of the
+ // stated totals disagree with the paper, this is the wrong run of headings.
+ // One or two misprinted totals are left alone.
+ const totals=chain.flatMap(c=>{
+  const max=questions.find(q=>q.number===c.number)?.max,stated=statedMarks(lines[c.index]!.text);
+  return max&&stated?[max===stated]:[];
+ });
+ if(totals.filter(same=>!same).length*2>totals.length)chain=[];
  const used=new Set<Candidate>();
  const blocks=numbers.map(number=>{
   const candidate=chain.find(c=>c.number===number&&!used.has(c));

@@ -37,6 +37,24 @@ test('numbered marking notes are not mistaken for questions',()=>{
  const notes=[line(1,.1,'1. Read the whole answer before awarding anything.'),line(1,.2,'2. Accept any reasonable alternative.'),line(1,.3,'3. Cancelled work may still earn credit.')];
  assert.deepEqual(segmentScheme(notes,1,questions,null).blocks,[null,null,null]);
 });
+test('a mark total or a part letter after a question number stays out of the number',()=>{
+ const run=texts=>segmentScheme(texts.flatMap((text,i)=>[line(i+1,.1,text),line(i+1,.2,'Differentiate polynomial marbles circumcircle.')]),3,questions,null).blocks.map(b=>b?.start.page);
+ assert.deepEqual(run(['Question 1 30 marks','Question 2 30(15,15) marks','Question 3 30 marks']),[1,2,3]);
+ assert.deepEqual(run(['Question 1a Marks','Question 2b Marks','Question 3a Marks']),[1,2,3]);
+});
+test('table headings mark the start of each question in the right paper',()=>{
+ const table=(page,paper,n)=>[line(page,.05,'P'+paper+' Q'+n+' Model Solution – 30 Marks Marking Notes'),line(page,.3,'Q1: halfway between the values')];
+ const scheme=[...table(1,1,1),...table(2,1,2),...table(3,1,3),line(4,.05,'Structure of the marking scheme – Paper 2'),...table(5,2,1),...table(6,2,1),...table(7,2,2),...table(8,2,3)];
+ const {blocks}=segmentScheme(scheme,8,questions,{word:'paper',number:2});
+ assert.deepEqual(blocks.map(b=>b?.start.page),[5,7,8]);
+});
+test('headings from another section with different mark totals are not used',()=>{
+ const scheme=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n+' (10 marks)'),line(n,.2,'Listening excerpt.')]);
+ assert.deepEqual(segmentScheme(scheme,3,questions,null).blocks,[null,null,null]);
+ // A single misprinted total does not throw the rest away.
+ const typo=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n+' ('+(n===2?40:30)+' marks)'),line(n,.2,'Answer.')]);
+ assert.ok(segmentScheme(typo,3,questions,null).blocks.every(Boolean));
+});
 test('a scheme filed under the wrong year, level or subject is refused',()=>{
  const paper={subjectName:'Mathematics',year:2025,level:'higher',language:'english-version'};
  const cover=(...text)=>text.map((t,i)=>line(1,.1+i*.05,t));
