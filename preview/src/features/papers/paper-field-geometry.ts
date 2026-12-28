@@ -7,7 +7,7 @@ type AnswerRect=Rect&{indent?:number;rowH?:number|null};
 type Edge={a1:number;a2:number;p:number;wd:number;dashed?:boolean};
 type TextRect={x:number;y:number;w:number;h:number;str:string;size?:number};
 type TextLine={left:number;right:number;top:number;bottom:number;cy:number;chars:number;text:string};
-type Geometry={H:Edge[];V:Edge[];images:Rect[];curves:Rect[];smallShapes:Rect[];diags:Rect[]};
+type Geometry={H:Edge[];V:Edge[];images:Rect[];curves:Rect[];smallShapes:Rect[];diags:Rect[];icons:Rect[]};
 type FrameContext={textRects:TextRect[];images:Rect[];curves:Rect[];pageW:number;pageH:number;H:Edge[];V:Edge[];diags:Rect[];frames:Rect[]};
 type FrameResult={kind:'reject'}|{kind:'container';drawing?:boolean}|{kind:'check';box:Rect}|{kind:'composite';kids:Rect[]}|{kind:'text';boxes:AnswerRect[];empty:boolean;field:boolean;drawBox:Rect|null};
 type Viewport={width:number;height:number;scale:number;transform:Matrix;convertToViewportPoint(x:number,y:number):unknown};
@@ -143,7 +143,7 @@ async function examPaperReadPageGeometry(page:PdfGeometryPage, viewport:Viewport
     const stack:{ctm:Matrix;dashed:boolean;lineW:number;fillWhite:boolean;strokeWhite:boolean}[] = [];
     const save = () => stack.push({ ctm: [...ctm], dashed, lineW, fillWhite, strokeWhite });
     const restore = () => { const s = stack.pop(); if (s) ({ ctm, dashed, lineW, fillWhite, strokeWhite } = s); };
-    const rawH:Edge[] = [], rawV:Edge[] = [], images:Rect[] = [], curves:Rect[] = [], smallShapes:Rect[] = [], diags:Rect[] = [];
+    const rawH:Edge[] = [], rawV:Edge[] = [], images:Rect[] = [], curves:Rect[] = [], smallShapes:Rect[] = [], diags:Rect[] = [], icons:Rect[] = [];
     let path:Path[] = [];
     let cur:PathStroke|null = null;
     const whiteAreas:Rect[] = [];
@@ -243,6 +243,9 @@ async function examPaperReadPageGeometry(page:PdfGeometryPage, viewport:Viewport
         if (stencil && whiteAreas.some(w => Math.abs(w.x0 - b.x0) < 2 && Math.abs(w.y0 - b.y0) < 2 && Math.abs(w.x1 - b.x1) < 2 && Math.abs(w.y1 - b.y1) < 2)) return;
         // pictures only: very thin strips are line/shadow graphics, not artwork
         if (b.x1 - b.x0 >= 30 && b.y1 - b.y0 >= 30) images.push(b);
+        // a small square picture may be a printed tick box
+        const w = b.x1 - b.x0, h = b.y1 - b.y0;
+        if (w >= 17 && w <= 42 && h >= 17 && h <= 42 && Math.max(w, h) <= Math.min(w, h) * 1.2) icons.push(b);
     };
 
     for (let i = 0; i < fnArray.length; i++) {
@@ -313,7 +316,7 @@ async function examPaperReadPageGeometry(page:PdfGeometryPage, viewport:Viewport
     return {
         H: examPaperMergeEdges(rawH, 6),
         V: examPaperMergeEdges(rawV, 6),
-        images, curves, smallShapes, diags
+        images, curves, smallShapes, diags, icons
     };
 }
 
@@ -933,7 +936,9 @@ function examPaperLineBlanks(H:Edge[], textRects:TextRect[], existing:Rect[], pa
 function examPaperNotForAnswers(textRects:TextRect[]) {
     const words = textRects.map(t => t.str).join(' ').replace(/\s+/g, ' ');
     if (/State Examinations Commission|Coimisi\u00fan na Scr\u00faduithe St\u00e1it/i.test(words) && /Examination Number|Centre Stamp|Stampa an Ionaid|Scr\u00faduimhir/i.test(words)) return true;
-    return words.length < 400 && /no examination material|leave this page blank|page (is )?intentionally (left )?blank|do not write (on|in) this page|do not hand this up|section \w+ begins on page/i.test(words);
+    // some covers print "Examination Number" in a font that reads as gibberish
+    if (/State Examinations Commission/i.test(words) && /\b(Morning|Afternoon|Maidin|Tr\u00e1thn\u00f3na|Iarn\u00f3in)\b/i.test(words) && /\b(marks|marc)\b/i.test(words)) return true;
+    return words.length < 400 && /noexaminationmaterial|leavethispageblank|page(is)?intentionally(left)?blank|donotwrite(on|in)thispage|donothandthisup|section\w+beginsonpage/i.test(words.replace(/\s+/g, ''));
 }
 
 // A printed graph: a grid with numbered axes. It is drawn on, never typed into, and its
@@ -1102,7 +1107,7 @@ function examPaperAnalysePage(page:Geometry, textRects:TextRect[], pageW:number,
     }
     // tick boxes printed as a character (☐ □ ❏ ...)
     for (const t of textRects) {
-        if (!/^[\s\p{Cc}]*[\u2610\u25A1\u25A2\u274F\u2750\u2751\u2752\u2B1C\u25FB\u0DB4][\s\p{Cc}]*$/u.test(t.str) || !t.size) continue;
+        if (!/^[\s\p{Cc}]*[\u2610\u25A1\u25A2\u274F\u2750\u2751\u2752\u2B1C\u25FB\u0DB4\uF06F\uF071\uF0A8][\s\p{Cc}]*$/u.test(t.str) || !t.size) continue;
         // measured on real papers: the visible square is ~0.75 x the glyph's advance width,
         // centred horizontally, with its bottom edge on the text baseline
         // a control character after the glyph adds its advance to the width
@@ -1169,19 +1174,43 @@ function examPaperAnalysePage(page:Geometry, textRects:TextRect[], pageW:number,
         }
     }
     // the examiner's "previous page / running" score strip is not for the candidate
-    const artwork=[...geo.images,...drawings];
+    // French written papers print each answer rectangle as a picture
+    const inside = (r:Rect) => textRects.some(t => t.x + t.w / 2 > r.x0 && t.x + t.w / 2 < r.x1 && t.y + t.h / 2 > r.y0 && t.y + t.h / 2 < r.y1);
+    // (a strip of a drawing is crossed by its lines or laid over other pictures)
+    const lone = (r:Rect) => !geo.images.some(o => o !== r && Math.min(o.x1, r.x1) - Math.max(o.x0, r.x0) > 1 && Math.min(o.y1, r.y1) - Math.max(o.y0, r.y0) > 1) &&
+        !geo.V.some(e => e.p > r.x0 + 5 && e.p < r.x1 - 5 && Math.min(e.a2, r.y1) - Math.max(e.a1, r.y0) > 4) &&
+        ![...geo.diags, ...geo.curves].some(o => Math.min(o.x1, r.x1) - Math.max(o.x0, r.x0) > 4 && Math.min(o.y1, r.y1) - Math.max(o.y0, r.y0) > 4);
+    const worded = (r:Rect) => textRects.some(t => !/^\s*\d?[.)]?\s*$/.test(t.str) && t.x + t.w / 2 > r.x0 && t.x + t.w / 2 < r.x1 && t.y + t.h / 2 > r.y0 && t.y + t.h / 2 < r.y1);
+    const slim = geo.images.filter(im => im.x1 - im.x0 >= pageW * .6 && im.y1 - im.y0 >= 28 && im.y1 - im.y0 <= 100 && !worded(im) && lone(im));
+    // one question after another: printed words between one slot and the next
+    const asked = (top:number, bottom:number) => textRects.some(t => t.str.trim().length >= 12 && t.y + t.h / 2 > top && t.y + t.h / 2 < bottom);
+    const slots = slim.filter(a => slim.some(b => b !== a && Math.abs(a.x0 - b.x0) < 6 && Math.abs(a.x1 - b.x1) < 6 && (b.y0 - a.y1 >= 8 && asked(a.y1, b.y0) || a.y0 - b.y1 >= 8 && asked(b.y1, a.y0))));
+    for (const a of slots) if (!uniqueBoxes.some(b => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 2 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2))
+        uniqueBoxes.push({ x0: a.x0 + 3, y0: a.y0 + 3, x1: a.x1 - 3, y1: a.y1 - 3 });
+    const artwork=[...geo.images.filter(im => !slots.includes(im)),...drawings];
     for(const previous of textRects.filter(t=>/^\s*previous\s*$/i.test(t.str)&&t.y>pageH*.85)){
         const running=textRects.find(t=>/^\s*running\s*$/i.test(t.str)&&Math.abs(t.y-previous.y)<6&&t.x>previous.x);
         if(running)artwork.push({x0:previous.x-20,y0:previous.y-6,x1:running.x+running.w+20,y1:previous.y+48});
     }
-    const outside=(b:Rect)=>!artwork.some(a=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>2 &&
-        Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>2) &&
-        // on a stave only a drawn box round it, or a whole frame of blank manuscript, takes an answer
-        !staves.some(t=>Math.min(t.x1,b.x1)-Math.max(t.x0,b.x0)>2 && Math.min(t.y1,b.y1)-Math.max(t.y0,b.y0)>2 &&
-            !(b.y0<=t.y0+1 && b.y1>=t.y1-1 && (b.x1-b.x0<=60 || b.y1-b.y0>=150)));
+    const shared=(a:Rect,b:Rect)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));
+    const touches=(a:Rect,b:Rect)=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>2 && Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>2;
+    // on a stave only a drawn box round it, or a whole frame of blank manuscript, takes an answer
+    const offStave=(b:Rect)=>!staves.some(t=>touches(t,b) && !(b.y0<=t.y0+1 && b.y1>=t.y1-1 && (b.x1-b.x0<=60 || b.y1-b.y0>=150)));
+    const outside=(b:Rect)=>!artwork.some(a=>touches(a,b)) && offStave(b);
+    // a tick box often sits right against the picture it is for: only one mostly inside is part of it
+    const clear=(c:Rect)=>!geo.images.some(a=>!slots.includes(a) && shared(a,c) > .5*(c.x1-c.x0)*(c.y1-c.y0)) && !drawings.some(a=>touches(a,c)) && offStave(c);
     // a small lone box in the bottom margin is a mark or page-number stamp
     const margin=(b:Rect)=>b.y0>pageH*.9&&b.x1-b.x0<pageW*.2&&!textRects.some(t=>t.y<b.y1&&t.y+t.h>b.y0&&t.x<b.x1+60&&t.x+t.w>b.x0-60);
-    return { texts: uniqueBoxes.filter(outside).filter(b=>!margin(b)), checks: finalChecks.filter(outside) };
+    const ticks = finalChecks.filter(clear);
+    // tick squares placed as small pictures: alone, blank of text, and not the key to a map or chart
+    if (/\btick\b|\u2713|\u2714|\uF0FC|cuir tic/i.test(textRects.map(t => t.str).join(' '))) for (const icon of geo.icons) {
+        const near = { x0: icon.x0 - 6, y0: icon.y0 - 6, x1: icon.x1 + 6, y1: icon.y1 + 6 };
+        if (inside(icon) || [...geo.images, ...geo.icons].some(o => !(Math.abs(o.x0 - icon.x0) < 2 && Math.abs(o.y0 - icon.y0) < 2) && shared(o, near) > 0)) continue;
+        if (textRects.some(t => t.x > icon.x1 - 2 && t.x < icon.x1 + 14 && t.y < icon.y1 && t.y + t.h > icon.y0 ||
+            t.y > icon.y1 - 2 && t.y < icon.y1 + 14 && t.x < icon.x1 && t.x + t.w > icon.x0)) continue;
+        if (!ticks.some(c => shared(c, icon) > 0)) ticks.push(icon);
+    }
+    return { texts: uniqueBoxes.filter(outside).filter(b=>!margin(b)), checks: ticks };
 }
 
 
