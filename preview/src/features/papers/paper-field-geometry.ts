@@ -670,7 +670,12 @@ function examPaperClassifyFrame(f:Rect, ctx:FrameContext):FrameResult {
         const ix = Math.min(im.x1, f.x1) - Math.max(im.x0, f.x0), iy = Math.min(im.y1, f.y1) - Math.max(im.y0, f.y0);
         return s + (ix > 0 && iy > 0 ? ix * iy : 0);
     }, 0);
-    if (imgArea > fw * fh * 0.12) return { kind: 'container' };
+    // a picture's blank margin often laps over the end of a one-line answer frame
+    const oneLine = fh >= 28 && fh < 60 && fw >= 150;
+    // the same goes for a sheet of ruled lines, which carry on under the margin of the picture
+    const ruledSheet = fw >= 150 && (ctx.H || []).filter(h => h.p > f.y0 + 4 && h.p < f.y1 - 4 && h.a1 <= f.x0 + 4 && h.a2 >= f.x1 - 4).length >= 2;
+    const lapping = oneLine || ruledSheet;
+    if (imgArea > fw * fh * (lapping ? 0.3 : 0.12)) return { kind: 'container' };
     // Sloped lines and big curves are drawn artwork. Artwork covering much of the frame = a graph/diagram
     // (nothing to type into); a small drawing in a corner just shrinks the writing space around it.
     const inF = (c:Rect) => c.x0 >= f.x0 - 2 && c.x1 <= f.x1 + 2 && c.y0 >= f.y0 - 2 && c.y1 <= f.y1 + 2;
@@ -694,6 +699,7 @@ function examPaperClassifyFrame(f:Rect, ctx:FrameContext):FrameResult {
     }
     for (const im of images) {
         if (im.x1 < f.x0 + 2 || im.x0 > f.x1 - 2 || im.y1 < f.y0 + 2 || im.y0 > f.y1 - 2) continue;
+        if (lapping && (im.x0 > f.x0 + fw * .6 || im.x1 < f.x0 + fw * .1)) continue;
         blocks.push({ top: Math.max(f.y0, im.y0), bottom: Math.min(f.y1, im.y1), left: im.x0, right: im.x1, chars: 99, text: '' });
     }
     if (drawBox) blocks.push({ top: Math.max(f.y0, drawBox.y0), bottom: Math.min(f.y1, drawBox.y1), left: drawBox.x0, right: drawBox.x1, chars: 99, text: '' });
@@ -1198,7 +1204,8 @@ function examPaperAnalysePage(page:Geometry, textRects:TextRect[], pageW:number,
     const touches=(a:Rect,b:Rect)=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>2 && Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>2;
     // on a stave only a drawn box round it, or a whole frame of blank manuscript, takes an answer
     const offStave=(b:Rect)=>!staves.some(t=>touches(t,b) && !(b.y0<=t.y0+1 && b.y1>=t.y1-1 && (b.x1-b.x0<=60 || b.y1-b.y0>=150)));
-    const outside=(b:Rect)=>!artwork.some(a=>touches(a,b)) && offStave(b);
+    const lapped=(a:Rect,b:AnswerRect)=>b.y1-b.y0>=24 && (b.y1-b.y0<50 || !!b.rowH) && b.x1-b.x0>=150 && shared(a,b) < .3*(b.x1-b.x0)*(b.y1-b.y0) && (a.x0 > b.x0+(b.x1-b.x0)*.6 || a.x1 < b.x0+(b.x1-b.x0)*.1);
+    const outside=(b:AnswerRect)=>!artwork.some(a=>touches(a,b) && !(geo.images.includes(a) && lapped(a,b))) && offStave(b);
     // a tick box often sits right against the picture it is for: only one mostly inside is part of it
     const clear=(c:Rect)=>!geo.images.some(a=>!slots.includes(a) && shared(a,c) > .5*(c.x1-c.x0)*(c.y1-c.y0)) && !drawings.some(a=>touches(a,c)) && offStave(c);
     // a small lone box in the bottom margin is a mark or page-number stamp
@@ -1218,6 +1225,22 @@ function examPaperAnalysePage(page:Geometry, textRects:TextRect[], pageW:number,
 
 /** Return ordinary legacy-compatible field geometry, without generating IDs or
  * modifying any draft. Any unsupported/oversized page fails independently. */
+// Ruled lines of one answer can come through as a stack of one-line frames: type them as one area.
+function examPaperJoinLines(texts:AnswerRect[], words:TextRect[]) {
+    const out:AnswerRect[] = [], line = (r:AnswerRect) => r.y1 - r.y0 <= 50, lines = new Map<AnswerRect,number>();
+    // words printed level with a box, to either side, make it a table row of its own
+    const beside = (r:Rect) => words.some(w => w.str.trim() && (w.x + w.w <= r.x0 + 2 || w.x >= r.x1 - 2) && w.y + w.h / 2 > r.y0 && w.y + w.h / 2 < r.y1);
+    for (const t of [...texts].sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0)) {
+        const up = !t.indent && !t.rowH && line(t) && !beside(t) && out.find(o => lines.has(o) && !beside({ x0: o.x0, x1: o.x1, y0: o.y1 - (o.y1 - o.y0) / lines.get(o)!, y1: o.y1 }) && Math.abs(o.x0 - t.x0) < 3 && Math.abs(o.x1 - t.x1) < 3 && t.y0 - o.y1 > -2 && t.y0 - o.y1 <= 8 &&
+            !words.some(w => w.str.trim() && w.x + w.w > o.x0 && w.x < o.x1 && w.y + w.h / 2 > o.y1 - 6 && w.y + w.h / 2 < t.y1));
+        if (up) { up.y1 = t.y1; lines.set(up, lines.get(up)! + 1); up.rowH = (up.y1 - up.y0) / lines.get(up)!; continue; }
+        const copy = { ...t };
+        out.push(copy);
+        if (!t.rowH && line(t)) lines.set(copy, 1);
+    }
+    return out;
+}
+
 // Only one of two overlapping suggestions is ever placed, so make room for both: a small
 // tick inside a writing area goes, and writing areas are trimmed until they clear each other.
 function examPaperSeparate(checks:Rect[], texts:AnswerRect[]) {
@@ -1278,7 +1301,7 @@ export async function detectPageFields(rawPage:unknown, OPS:Operators, pageNumbe
         if (type === 'text' && finite(rect.rowH) && rect.rowH > 0) field.lh = Math.min(100, round2(rect.rowH / (y1 - y0) * 100));
         fields.push(field);
     };
-    const separated = examPaperSeparate(found.checks, found.texts);
+    const separated = examPaperSeparate(found.checks, examPaperJoinLines(found.texts, text));
     for (const rect of separated.checks) add('checkbox', rect);
     for (const rect of separated.texts) add('text', rect);
     if (fields.length > 500) throw Error('Too many candidate answer fields.');
