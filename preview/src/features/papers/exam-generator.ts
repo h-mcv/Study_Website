@@ -153,7 +153,7 @@ export function unavailableExamReason(docs:readonly PaperDocument[],subject:stri
  const name=(own[0]?.subjectName??'This subject').replace(/\s+/g,' ');
  // Marking schemes for these two are filed apart from their question papers.
  const home=subject==='history----later-modern'?'history':subject==='mandarin-chinese'?'mandarin':'';
- if(home&&docs.some(d=>d.subjectId===home&&d.kind==='paper'))return 'These are marking schemes only. Create the practice paper under '+(home==='history'?'History':'Mandarin Chinese (the entry with question papers)')+'.';
+ if(home&&docs.some(d=>d.subjectId===home&&d.kind==='paper'&&hasSpecification(d)))return 'These are marking schemes only. Create the practice paper under '+(home==='history'?'History':'Mandarin Chinese (the entry with question papers)')+'.';
  const papers=own.filter(d=>d.kind==='paper');
  if(!papers.length)return 'No practice paper can be created for '+name+': the archive has its marking schemes but no written question paper to copy the format from.';
  const atLevel=papers.filter(d=>!level||d.level===level);

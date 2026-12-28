@@ -117,3 +117,8 @@ test('booklets the archive names only by level can be told apart and paired',()=
  assert.deepEqual(subjectExamTemplates(docs,'geography').map(p=>p.label),['Part 1 / Ordinary Level','Part 2 / Ordinary Level']);
  assert.deepEqual(subjectExamTemplates(docs,'history').map(p=>p.level),['ordinary']);
 });
+
+test('a marking-scheme entry only points to a subject that can create a paper',()=>{
+ const doc=(subjectId,subjectName,kind)=>({cycle:'jc',subjectId,subjectName,kind,level:'higher',year:2026,label:'Higher Level',language:'english-version'});
+ assert.match(unavailableExamReason([doc('history----later-modern','History Later Modern','scheme'),doc('history','History','paper')],'history----later-modern'),/no written question paper/);
+});
