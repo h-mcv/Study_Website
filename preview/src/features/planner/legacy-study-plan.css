@@ -17,3 +17,4 @@
 .parity-surface .legacy-custom-block-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
 .parity-surface .legacy-custom-allocation { display:grid; grid-template-columns:minmax(0,1fr) minmax(56px,84px) auto auto; align-items:center; gap:8px; margin-top:8px; }
 .parity-surface .legacy-custom-block > .button { margin-top:8px; }
+.parity-surface .parity-study .card.section { padding: 19px; }

@@ -72,7 +72,7 @@ export function relatedCourses(course:UniversityCourse,courses:readonly Universi
 }
 const specialLabels:Record<string,string>={assessment_marked_score:'Assessment score',hpat_combined:'CAO + HPAT',gamsat:'GAMSAT',all_qualified_applicants:'All qualified applicants',assessment_required_no_numeric_score:'Additional assessment required',gamsat_required_score_unspecified:'GAMSAT required',unknown:'Not published'};
 export function scoreLabel(c:UniversityCourse,round:1|2=1){
- const points=round===1?c.points:c.round2,type=round===1?c.scoreType:c.scoreType2,raw=round===1?c.score:c.score2;
+ const points=round===1?c.points:c.round2,type=round===1?c.scoreType:c.scoreType2,raw=(round===1?c.score:c.score2)?.replace(/^,/,'');
  if(type==='cao_points'&&points!==null)return String(points)+((round===1&&c.tie||raw?.includes('*'))?'*':'');
  const label=specialLabels[type]??'Not published';
  return raw&&type!=='all_qualified_applicants'&&type!=='unknown'?raw+' · '+label:label;

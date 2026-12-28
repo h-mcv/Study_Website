@@ -17,7 +17,8 @@ const dayNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const scale=.6;
 function ExamGrid({snapshot,assessment,days,open}:{snapshot:LegacyStudySnapshot;assessment:Assessment;days:ReturnType<typeof examScheduleDays>;open:(segment:Segment,sitting?:Sitting)=>void}){
  const ref=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(ref.current)ref.current.scrollTop=6*60*scale;},[]);
+ // The dialog opens in its parent's effect, after this one; scrolling a closed dialog does nothing.
+ useEffect(()=>{const frame=requestAnimationFrame(()=>{if(ref.current)ref.current.scrollTop=6*60*scale;});return()=>cancelAnimationFrame(frame);},[]);
  const today=todayInIreland();
  const out=(date:string)=>!assessment.start||!assessment.end||date<assessment.start||date>assessment.end;
  const hourLines=(withLabels:boolean)=>Array.from({length:25},(_,hour)=><div key={hour} className="hour-line" style={{top:hour*60*scale}}>{withLabels&&<span className="hour-label">{assessmentTime(hour*60)}</span>}</div>);

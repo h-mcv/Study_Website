@@ -79,3 +79,12 @@ test('exam timetable events retain their parent scope, dates and editable schedu
  assert.ok(applyPlannerCommand(changed.snapshot,{kind:'delete-event',id:linked.id,examPeriodId:'other'},today).error);
  assert.ok(!applyPlannerCommand(changed.snapshot,{kind:'delete-event',id:linked.id,examPeriodId:examId},today).snapshot.events.some(event=>event.id===linked.id));
 });
+
+test('clashingSitting finds an overlap on the same day only', async () => {
+  const {clashingSitting}=await import('../preview/src/features/assessments/exam-setup-model.ts');
+  const row=(date,start,end)=>({subjectId:'s',customName:'',date,start,end,notes:'',topicIds:[],topicsUnknown:false});
+  const maths=row('2027-02-08','09:00','11:30');
+  assert.equal(clashingSitting(row('2027-02-08','09:00','11:30'),[maths]),maths);
+  assert.equal(clashingSitting(row('2027-02-08','11:30','13:00'),[maths]),undefined);
+  assert.equal(clashingSitting(row('2027-02-09','09:00','11:30'),[maths]),undefined);
+});

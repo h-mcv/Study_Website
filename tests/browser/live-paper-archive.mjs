@@ -66,11 +66,13 @@ try{
   await editor.getByRole('group',{name:'Paper tool',exact:true}).getByRole('button',{name:'Select',exact:true}).click();
   await firstPage.getByRole('textbox',{name:'Positioned answer box '+(before+1),exact:true}).fill('Public archive smoke fixture');
   await editor.getByText('Saved',{exact:true}).waitFor();
+  // Fetched again here: the browser may have discarded the body it downloaded earlier.
+  const download=async url=>{const response=await fetch(url);assert.ok(response.ok,url);return Buffer.from(await response.arrayBuffer());};
   const localArchive=path.join(temporary,variant+'-local');
   const localPaper=path.join(localArchive,...file.split('/'));
   await mkdir(path.dirname(localPaper),{recursive:true});
-  await writeFile(localPaper,await responses.get(archive+file).body());
-  await writeFile(path.join(localArchive,'manifest.json'),await responses.get(archive+'manifest.json').body());
+  await writeFile(localPaper,await download(archive+file));
+  await writeFile(path.join(localArchive,'manifest.json'),await download(archive+'manifest.json'));
   blockArchive=true;
   await page.reload();
   await workspace.getByRole('alert').getByText(/could not be loaded/).waitFor();

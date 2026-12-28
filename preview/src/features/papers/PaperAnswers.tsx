@@ -98,7 +98,7 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate,controls}:{draft:
    {preview.length>0&&<polyline points={line(preview)} stroke={inkColor} strokeWidth=".4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>}
   </svg>
    {positioned&&boxes.map((box,i)=>{
-    const layout=paperAnswerLayout(box),{x,y,fitted,lineHeight,indent}=layout,edit=activeTool==='select';
+    const layout=paperAnswerLayout(box),{x,y,fitted,lineHeight,indent}=layout,edit=activeTool!=='ink'&&activeTool!=='erase';
     const resizing=resizePreview?.id===box.id?resizePreview:null,width=resizing?.width??layout.width,height=resizing?.height??layout.height;
     const sized=height!==null&&width!==null;
     return <div key={String(box.id)} data-paper-field={box.type} data-paper-fitted={fitted?'true':'false'} style={{position:'absolute',left:x+'%',top:y+'%',width:width===null?'auto':width+'%',height:height===null?'auto':height+'%',maxWidth:(100-x)+'%',maxHeight:(100-y)+'%',containerType:sized?'size':undefined,pointerEvents:edit?'auto':'none',opacity:edit?1:.8}}>

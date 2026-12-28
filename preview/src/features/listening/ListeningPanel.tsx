@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {site} from '../../site';
 import {Button,SelectField} from '../../ui/controls';
 import {NativeInput} from '../../ui/native-controls';
 import {isRecord} from '../../data/legacy-snapshot';
@@ -84,7 +85,7 @@ function Listening({paper,note,children}:{paper:PaperDocument;note:string;childr
  return <div className="listening" onPointerDownCapture={touch} onKeyDownCapture={touch}>
   <section className="listening-setup sl-card sl-stack" aria-label="Listening practice">
    <h2 className="sl-card-heading">Listening practice</h2>
-   <p>{note} The recording is not included in StudyLC. If you have it, from the <a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a> or your school, choose the file and play it while you answer. It stays on this device.</p>
+   <p>{note} The recording is not included in {site.brand}. If you have it, from the <a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a> or your school, choose the file and play it while you answer. It stays on this device.</p>
    <div className="sl-row">
     <label className="listening-file sl-button" data-variant="outline">{audio?'Change audio file':'Choose audio file'}
      <NativeInput unstyled className="listening-file-input" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" onChange={event=>{void choose(event.currentTarget.files?.[0]);event.currentTarget.value='';}}/></label>

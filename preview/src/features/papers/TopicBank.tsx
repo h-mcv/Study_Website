@@ -2,7 +2,7 @@ import {attachFields,sourceFields} from './source-fields';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '../../ui/controls';
 import {NativeSelect,NativeInput} from '../../ui/native-controls';
-import {loadBank,paperLabel,snippet,title,urlFor,type Entry} from './topic-data';
+import {filterPool,fullPaperUrl,materialNote,openingFilters,loadBank,paperLabel,snippet,title,urlFor,type Entry} from './topic-data';
 import {BankEditor,Preview,Scheme,workFor,type Work,type Services} from './BankEditor';
 import {groupSearchResults,type PaperDocument} from './paper-catalogue';
 import './topic-bank.css';
@@ -44,7 +44,8 @@ type Props={cycle:string;subject?:string;topic?:string;services:Services};
 export function TopicBank({cycle,subject='',topic='',services}:Props){
  const [rows,setRows]=useState<Question[]>([]),[error,setError]=useState(''),[retry,reload]=useState(0);
  const [limit,setLimit]=useState(6),[query,search]=useState('');
- const [filters,setFilters]=useState({cycle,subject:({maths:'mathematics','physics-chemistry':'physics and chemistry'} as Record<string,string>)[subject]??subject.replaceAll('-',' '),topic,detail:'',level:'',year:''});
+ const [filters,setFilters]=useState({cycle,subject:'',topic:'',detail:'',level:'',year:''});
+ const [missing,setMissing]=useState('');
  const [work,setWork]=useState<Work[]>(),[busy,status]=useState('');
  const job=useRef<AbortController|null>(null);
  useEffect(()=>{
@@ -53,8 +54,8 @@ export function TopicBank({cycle,subject='',topic='',services}:Props){
    const index:Chapters=module.default;
    const data=entries.map(r=>({...r,chapters:index[r.id]??Object.fromEntries(r.topics.map(t=>[t,'']))}));
    if(controller.signal.aborted)return;
-   setRows(data);
-   setFilters(f=>({...f,subject:data.some(r=>r.subject===f.subject)?f.subject:'',topic:data.some(r=>Object.hasOwn(r.chapters,f.topic))?f.topic:Object.keys(data.find(r=>r.topics.includes(f.topic))?.chapters??{})[0]??''}));
+   const opening=openingFilters(data,cycle,subject,topic);
+   setRows(data);setFilters(opening.filters);setMissing(opening.missing);
   }).catch(()=>{if(!controller.signal.aborted)setError('Could not load questions.');});
   return ()=>{controller.abort();job.current?.abort();};
  },[retry]);
@@ -92,18 +93,19 @@ export function TopicBank({cycle,subject='',topic='',services}:Props){
   </div>
   <div className="bank-filters"><label>Search<NativeInput type="search" value={query} placeholder="Topic or question" onChange={e=>{search(e.target.value);setLimit(6);}}/></label>
   {keys.map(k=>{
-   const pool=(k==='topic'||k==='detail')&&filters.subject?rows.filter(r=>r.subject===filters.subject):rows;
-   const options=unique([...pool.flatMap(r=>values(r,k)),...(filters[k]?[filters[k]]:[])]);
+   const options=unique([...filterPool(rows,filters,k).flatMap(r=>values(r,k)),...(filters[k]?[filters[k]]:[])]);
    if(k==='detail'&&!options.length)return null;
-   return <Filter key={k} label={fields[k]} values={k==='year'?options.reverse():options} value={filters[k]} change={v=>{setFilters({...filters,...(k==='subject'?{topic:'',detail:''}:k==='topic'?{detail:''}:{}),[k]:v});setLimit(6);}}/>;
+   return <Filter key={k} label={fields[k]} values={k==='year'?options.reverse():options} value={filters[k]} change={v=>{setFilters({...filters,...(k==='cycle'?{subject:'',topic:'',detail:'',level:'',year:''}:k==='subject'?{topic:'',detail:''}:k==='topic'?{detail:''}:{}),[k]:v});setLimit(6);}}/>;
   })}</div>
   <small>{filters.topic?'Worksheet includes every matching question, followed by the schemes.':'Choose a topic to create a worksheet.'} Topics are suggestions.</small></div>
+  {missing&&!filters.subject&&<p role="status">No {title(missing)} questions are sorted by topic yet. Showing other subjects.</p>}
   {busy&&<div role="status">{busy} <Button variant="outline" onClick={()=>job.current?.abort()}>Cancel</Button></div>}
   {error&&<p role="alert">{error}</p>}
   {!matches.length&&<p>No matches. Clear a filter or reset to see all questions.</p>}
   {matches.slice(0,limit).map(r=><article key={r.id} className="bank-card">
-   <header><div><strong>{paperLabel(r)}</strong><small>{title(r.subject)} · {title(r.level)} · {describe(r).join(' · ')}</small></div>
+   <header><div><strong>{paperLabel(r)}</strong><small>{title(r.subject)} · {title(r.level)} · {describe(r).join(' · ')}</small>{materialNote(r)&&<small>{materialNote(r)}</small>}</div>
     <a href={urlFor(r)} target="_blank" rel="noopener noreferrer">Question PDF</a>
+    <a href={fullPaperUrl(r)} target="_blank" rel="noopener noreferrer">Full paper</a>
     <Button disabled={!!busy} onClick={()=>void run(async signal=>workFor(r,attachFields(new File([new Uint8Array(await snippet(r,false,signal))],'question.pdf',{type:'application/pdf'}),await sourceFields(r.id))))}>Answer online</Button>
    </header>
    <Preview row={r}/><Scheme row={r}/>

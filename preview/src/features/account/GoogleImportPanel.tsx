@@ -77,7 +77,7 @@ export function GoogleImportPanel({services=all,disabled=false,onImport}:{servic
   catch{if(live.current)setMessage('Import could not be confirmed. Review your saved data before retrying.');}
   finally{pending.current=false;if(live.current)setBusy(false);}
  }
- return <section className="settings-stack" aria-label="Google imports" style={{width:'100%',textAlign:'left'}}>
+ return <section className="settings-stack" aria-label="Google imports" style={{width:'100%',textAlign:'left',marginTop:14}}>
   <strong>Import from Google</strong>
   <p className="small">Optional. Choose a Google account and review exactly what is added. Only selected information is saved; access tokens are not stored.</p>
   {!googleClientId?<p className="small">Google imports are not yet configured on this deployment.</p>:!ready?<NativeButton type="button" disabled={disabled||busy} onClick={()=>void enable()}>{busy?'Loading Google…':'Enable Google imports'}</NativeButton>:<div className="study-actions">

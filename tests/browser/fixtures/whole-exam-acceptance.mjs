@@ -31,26 +31,30 @@ export async function renderSemanticAndStore(raw,source,scope){
  const decoded=readSemanticExam(raw);if(!decoded.value)throw Error(decoded.issues.join('; '));
  return renderAndStore(composeInBrowser(decoded.value),source,scope);
 }
-async function archive(){
+async function archive(cycle='lc'){
  const response=await fetch('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json',{credentials:'omit'});
  if(!response.ok)throw Error('Official reference archive unavailable.');
- return readPaperCatalogue(await response.json(),'lc').documents;
+ return readPaperCatalogue(await response.json(),cycle).documents;
 }
 const slug=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-/** Every Higher Level written format the app offers, keyed for the local test
- * tool. The first format of a subject keeps the plain subject ID. */
-export async function listFormats(allPapers){
- const documents=await archive(),out=[];
+/** Every written format the app offers, keyed for the local test tool: Higher
+ * Level unless all levels are asked for. The first format of a subject keeps
+ * the plain subject ID. */
+export async function listFormats(allPapers,allLevels,cycle='lc'){
+ const documents=await archive(cycle),out=[],prefix=cycle==='jc'?'jc-':'';
  for(const subjectId of [...new Set(documents.map(d=>d.subjectId))].sort()){
-  const formats=subjectExamTemplates(documents,subjectId).filter(d=>d.level==='higher'||d.level==='common');
-  if(!formats.length){out.push({key:subjectId,subjectId,unavailable:unavailableExamReason(documents,subjectId)});continue;}
-  for(const [i,d] of (allPapers?formats:formats.slice(0,1)).entries())
-   out.push({key:i?subjectId+'-'+slug(d.label.split('/')[0]):subjectId,subjectId,id:d.id,subject:d.subjectName,label:d.label,year:d.year});
+  const offered=subjectExamTemplates(documents,subjectId);
+  const formats=allLevels?offered:offered.filter(d=>d.level==='higher'||d.level==='common');
+  if(!formats.length){out.push({key:prefix+subjectId,subjectId,unavailable:unavailableExamReason(documents,subjectId)});continue;}
+  for(const [i,d] of (allPapers||allLevels?formats:formats.slice(0,1)).entries()){
+   const level=d.level==='higher'||d.level==='common'?'':'-'+d.level,part=slug(d.label.split('/')[0]);
+   out.push({key:prefix+(i?subjectId+'-'+part+(part.includes(level.slice(1))?'':level):subjectId+level),subjectId,id:d.id,subject:d.subjectName,label:d.label,year:d.year});
+  }
  }
  return out;
 }
 async function template(subjectId,id){
- const documents=await archive();
+ const documents=await archive(id?.startsWith('jc/')?'jc':'lc');
  const formats=subjectExamTemplates(documents,subjectId);
  const source=id?formats.find(d=>d.id===id):formats.find(d=>d.level==='higher'||d.level==='common');
  if(!source)throw Error(unavailableExamReason(documents,subjectId));

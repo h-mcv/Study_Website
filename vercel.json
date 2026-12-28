@@ -479,6 +479,17 @@
       "permanent": true
     },
     {
+      "source": "/hub",
+      "has": [
+        {
+          "type": "host",
+          "value": "speedystudy\\.vercel\\.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/practice",
       "destination": "/tools",
       "permanent": true

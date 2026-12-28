@@ -6,6 +6,8 @@ test('references preserve supplied metadata and distinguish missing values',()=>
   const book=formatReference(base);
   assert.equal(book.bibliography,'Murphy, A. (2024) A study guide. Example Press.');
   assert.equal(book.inText,'(Murphy, 2024)');
+  assert.equal(formatReference({...base,author:'Joyce, James',citationAuthor:''}).inText,'(Joyce, 2024)');
+  assert.equal(formatReference({...base,author:'Central Statistics Office',citationAuthor:''}).inText,'(Central Statistics Office, 2024)');
   const missing=formatReference({...base,author:'',citationAuthor:'',year:'',publisher:''});
   assert.equal(missing.bibliography,'A study guide (n.d.).');
   assert.equal(missing.inText,'(A study guide, n.d.)');

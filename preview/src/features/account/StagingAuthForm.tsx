@@ -52,7 +52,7 @@ export function StagingAuthForm({client,mobile,onBusy,production=false,beforeSes
   return <div className="parity-landing"><section className="auth-page">
    <div className="brand-mark">✦</div><h1>{signup?'Create your account':mode==='signin'?'Welcome back':mode==='forgot'?'Reset your password':'Resend confirmation'}</h1>
    <p className="small">{signup?'Free — takes less than a minute.':mode==='signin'?'Sign in to pick up where you left off.':'Enter your email address.'}</p>
-   {message&&<div className="auth-notice" role="status">{message}</div>}
+   {message&&<div className={/^(Check your email|If )/.test(message)?'auth-notice':'auth-error'} role="status">{message}</div>}
    {credentials&&<><NativeButton type="button" className="button" style={{width:'100%'}} disabled={busy} onClick={google}>Continue with Google</NativeButton><div className="auth-divider">or</div></>}
    <form key={mode} onSubmit={submit}>
     <div className="form-grid one">

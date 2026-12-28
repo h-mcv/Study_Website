@@ -6,7 +6,7 @@ import {linkedPaper} from '../listening/listening-papers';
 import {ParityContext} from '../../parity/presentation';
 import {NativeButton,NativeInput} from '../../ui/native-controls';
 import { Button, SelectField, TextInput, Segmented } from '../../ui/controls';
-import { documentUrl, manifestUrl, readPaperCatalogue, schemeMatches, suggestedScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
+import { browseSubjectId, documentUrl, manifestUrl, readPaperCatalogue, schemeMatches, suggestedScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
 import {createGuestPaperService,type LegacyPaperReadPort,type LegacyPaperRecentsPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService } from '../../data/paper-answer-service';
 import { QuestionFinder } from './QuestionFinder';
@@ -131,11 +131,11 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const [generationFormat,setGenerationFormat]=useState('');
  const eligibleFormats=examTemplates.filter(d=>(!level||d.level===level)&&(!language||d.language===language));
  const generatorTemplate=eligibleFormats.find(d=>d.id===generationFormat)??eligibleFormats[0];
- const subjects=[...new Map(allDocs.map(doc=>[doc.subjectId,doc.subjectName]))].sort((a,b)=>a[1].localeCompare(b[1]));
- const years=[...new Set(browseDocs.filter(doc=>!subject||doc.subjectId===subject).map(doc=>doc.year))].sort((a,b)=>b-a);
+ const subjects=[...new Map(allDocs.map(doc=>[browseSubjectId(doc.subjectId),doc.subjectName]))].sort((a,b)=>a[1].localeCompare(b[1]));
+ const years=[...new Set(browseDocs.filter(doc=>!subject||browseSubjectId(doc.subjectId)===subject).map(doc=>doc.year))].sort((a,b)=>b-a);
  const languages=[...new Set(browseDocs.map(doc=>doc.language))].sort();
  const q=query.trim().toLowerCase();
- const results=browseDocs.filter(doc=>(!subject||doc.subjectId===subject)&&(!year||String(doc.year)===year)&&(!level||doc.level===level)&&(!language||doc.language===language)&&(!kind||doc.kind===kind)&&(!q||(doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language).toLowerCase().includes(q)));
+ const results=browseDocs.filter(doc=>(!subject||browseSubjectId(doc.subjectId)===subject)&&(!year||String(doc.year)===year)&&(!level||doc.level===level)&&(!language||doc.language===language)&&(!kind||doc.kind===kind)&&(!q||(doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language).toLowerCase().includes(q)));
  const matches=paper?schemeMatches(paper,allDocs):[];
  const candidates=matches.map(match=>match.document);
  const suggestion=paper?suggestedScheme(paper,allDocs):null;
@@ -171,7 +171,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   if(followedLink.current||state.status!=='ready')return;
   followedLink.current=true;
   const linked=linkedPaper(location.search,state.documents);
-  if(linked){setSubject(linked.subjectId);open(linked);}
+  if(linked){setSubject(browseSubjectId(linked.subjectId));open(linked);}
  },[state]);
  const section=new URLSearchParams(location.search).get('section');
  function chooseSubject(next:string){setGenerationFormat('');setSubject(next);setYear('');setLevel('');setLanguage('');setKind('paper');setQuery('');clearPage();}
@@ -187,10 +187,10 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   setAiPapers(previous=>[row,...previous.filter(p=>p.id!==row.id)]);
   setAiMessage('New AI paper saved to '+row.paper.subjectName+(synced?' and synced to your account.':'. Browser copy retained; account sync will retry when you reopen Past Papers.')+(warnings.length?' '+(warnings.length===1?'1 item needs':warnings.length+' items need')+' checking: see the end of the marking scheme.':''));
   if(!canLeave())return;
-  setSubject(row.paper.subjectId);setPdfPage(undefined);setDraft(null);setPaper(row.paper);setScheme(null);setPdfFailed(false);setDirty(false);
+  setSubject(browseSubjectId(row.paper.subjectId));setPdfPage(undefined);setDraft(null);setPaper(row.paper);setScheme(null);setPdfFailed(false);setDirty(false);
  }
  const generationPanel=subject&&(generatorTemplate?<><div className="sl-stack">{eligibleFormats.length>1&&<SelectField label="AI paper format" options={eligibleFormats.map(d=>({id:d.id,label:d.label+' · '+d.language+' · '+d.year+' reference'}))} value={generatorTemplate.id} onChange={setGenerationFormat}/>}<ExamGenerator key={aiScope+':'+generatorTemplate.id} paper={generatorTemplate} docs={docs} folder={folder} request={markingRequest} scope={aiScope} cloud={aiPaperCloud} onSaved={savedAi}/></div></>:<p className="sl-help">{unavailableExamReason(docs,subject,level)}</p>);
- const aiList=(subjectId:string)=><section className="sl-stack" aria-label="AI papers"><h3>AI papers</h3>{aiMessage&&<p role="status">{aiMessage}</p>}{aiPapers.filter(row=>!subjectId||row.paper.subjectId===subjectId).map(row=><div key={row.id} className="exam-paper-row"><span>{row.paper.subjectName} · {row.paper.label}</span><div className="row"><Button variant="outline" onClick={()=>open(row.scheme)}>Marking scheme</Button><Button onClick={()=>open(row.paper)}>Open AI paper</Button></div></div>)}{!aiPapers.some(row=>!subjectId||row.paper.subjectId===subjectId)&&<p className="sl-help">No AI papers saved yet. Create a new practice paper above.</p>}</section>;
+ const aiList=(subjectId:string)=><section className="sl-stack" aria-label="AI papers"><h3>AI papers</h3>{aiMessage&&<p role="status">{aiMessage}</p>}{aiPapers.filter(row=>!subjectId||browseSubjectId(row.paper.subjectId)===subjectId).map(row=><div key={row.id} className="exam-paper-row"><span>{row.paper.subjectName} · {row.paper.label}</span><div className="row"><Button variant="outline" onClick={()=>open(row.scheme)}>Marking scheme</Button><Button onClick={()=>open(row.paper)}>Open AI paper</Button></div></div>)}{!aiPapers.some(row=>!subjectId||browseSubjectId(row.paper.subjectId)===subjectId)&&<p className="sl-help">No AI papers saved yet.{generatorTemplate?' Create a new practice paper above.':''}</p>}</section>;
  const paperActions=(paper?.kind==='paper'||paper?.generated)&&<div className="archive-viewer-actions row">{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{parity?(scheme?.id===suggestion.id?'Close Marking Scheme':'Marking Scheme'):(scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme')}</Button>}{paper.generated?<Button variant="outline" onClick={()=>{const file=fileFor(paper);if(!file)return;const url=URL.createObjectURL(file);const a=window.document.createElement('a');a.href=url;a.download='ai-paper.pdf';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),2000);}}>Download PDF</Button>:parity?<details><summary>Paper options</summary>{paperOptions}</details>:paperOptions}</div>;
  return <section className={parity?'parity-landing parity-papers sl-stack':'study-panel sl-stack'} aria-label="Past papers">
   {!parity&&<p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>}
@@ -217,7 +217,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
     {!subject&&legacyRecentsRead&&<details className="archive-history"><summary>Recent papers</summary>
      {visibleRecents.length>0&&<section aria-label="Recently opened documents"><div className="exam-year-list">{visibleRecents.slice(0,5).map(recent=>{const doc=allDocs.find(d=>d.id===recent.file)!;return <div className="exam-paper-row" key={doc.id}><span>{doc.subjectName} — {doc.label} ({doc.year})</span><NativeButton type="button" className="button" onClick={()=>open(doc)}>Continue</NativeButton></div>;})}</div></section>}
      <Button variant="outline" onClick={recoverRecents}>Restore original recent papers</Button>{recentsMessage&&<p role="status">{recentsMessage}</p>}</details>}
-    {!subject?<div className="class-grid exam-subject-grid">{subjectsShown.map(([id,label])=><NativeButton unstyled type="button" key={id} className="class-tile" onClick={()=>chooseSubject(id)}><strong>{label}</strong><span className="class-tile-count">{browseDocs.filter(d=>d.subjectId===id&&d.kind==='paper').length} papers</span></NativeButton>)}{!subjectsShown.length&&<p className="empty">No subjects match your search.</p>}</div>:<>
+    {!subject?<div className="class-grid exam-subject-grid">{subjectsShown.map(([id,label])=><NativeButton unstyled type="button" key={id} className="class-tile" onClick={()=>{chooseSubject(id);window.scrollTo(0,0);}}><strong>{label}</strong><span className="class-tile-count">{browseDocs.filter(d=>browseSubjectId(d.subjectId)===id&&d.kind==='paper').length} papers</span></NativeButton>)}{!subjectsShown.length&&<p className="empty">No subjects match your search.</p>}</div>:<>
     {!paper&&generationPanel}
     {aiList(subject)}
     <div className="exam-year-list">{archiveYears.length?archiveYears.map(y=><section className="exam-year-group" key={y} aria-label={'Papers for '+y}><h3>{y}</h3>{results.filter(doc=>doc.year===y).map(doc=>{const paired=suggestedScheme(doc,docs);return <div className="exam-paper-row" key={doc.id}><span>{doc.label}</span><div className="row">{paired&&<NativeButton unstyled type="button" className="button primary paper-scheme-button" onClick={()=>open(paired)}>Open marking scheme</NativeButton>}<NativeButton unstyled type="button" className="button primary" aria-label={'Open '+doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language} onClick={()=>open(doc)}>Open</NativeButton></div></div>;})}</section>):<p className="empty">No matching papers.</p>}</div>

@@ -104,3 +104,41 @@ test('a file the CDN refuses is fetched from the same revision on GitHub',async 
 });
 
 import {snippet} from '../preview/src/features/papers/topic-data.ts';
+
+test('filters only offer choices that the earlier filters can match',()=>{
+ const rows=[{cycle:'lc',subject:'mathematics'},{cycle:'lc',subject:'irish'},{cycle:'jc',subject:'irish'}];
+ const pool=(filters,key)=>filterPool(rows,filters,key).map(r=>r.cycle+' '+r.subject);
+ assert.deepEqual(pool({cycle:'jc',subject:''},'subject'),['jc irish']);
+ assert.deepEqual(pool({cycle:'lc',subject:'irish'},'topic'),['lc irish']);
+ assert.deepEqual(pool({cycle:'jc',subject:'irish'},'cycle').length,3);
+});
+import {filterPool} from '../preview/src/features/papers/topic-data.ts';
+
+test('a link or subject page opens on its own subject and topic, or says there are none',()=>{
+ const row=(cycle,subject,chapters,topics=Object.keys(chapters))=>({cycle,subject,chapters,topics});
+ const rows=[row('lc','mathematics',{Algebra:''}),row('lc','economics',{Markets:'Elasticity'}),row('jc','irish',{Reading:''},['Section A'])];
+ const open=(subject,topic,cycle='lc')=>openingFilters(rows,cycle,subject,topic);
+ assert.equal(open('maths','Algebra').filters.subject,'mathematics');
+ assert.deepEqual([open('economics','Elasticity').filters.topic,open('economics','Elasticity').filters.detail],['Markets','Elasticity']);
+ assert.equal(open('maths','Markets').filters.topic,'');
+ assert.equal(open('irish-t1','Section A','jc').filters.topic,'Reading');
+ assert.deepEqual([open('geography','Algebra').missing,open('geography','Algebra').filters.topic],['geography','']);
+ assert.deepEqual([open('maths','Algebra','jc').filters.subject,open('maths','','jc').missing],['','mathematics']);
+ assert.equal(open('','').missing,'');
+});
+import {openingFilters} from '../preview/src/features/papers/topic-data.ts';
+
+import {fullPaperUrl,materialNote} from '../preview/src/features/papers/topic-data.ts';
+import chapters from '../preview/src/features/papers/chapters.json' with {type:'json'};
+import corrections from '../scripts/exam-crops/topic-corrections.json' with {type:'json'};
+test('hand-checked topic labels are the ones shown',()=>{
+ for(const [id,labels] of Object.entries(corrections))assert.deepEqual(chapters[id],labels,id);
+});
+test('a question links to its page in the full paper and says when something is missing',()=>{
+ const row={id:'a'.repeat(24),cycle:'lc',subject:'spanish',key:'Q2A',paper:'lc/spanish/2025/paper-higher-level.pdf',questionPages:[14,15]};
+ assert.equal(fullPaperUrl(row),'https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/lc/spanish/2025/paper-higher-level.pdf#page=14');
+ assert.ok(!fullPaperUrl({...row,questionPages:undefined}).includes('#'));
+ assert.match(materialNote(row),/separate sheet/);
+ assert.equal(materialNote({...row,key:'Q2E'}),'');
+ assert.equal(materialNote({...row,cycle:'jc'}),'');
+});

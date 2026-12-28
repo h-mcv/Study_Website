@@ -120,11 +120,13 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .planner-form { display: grid; gap: 0.75rem; margin-block: 0.75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.5rem; }
 .planner-form h4,.planner-form p { margin: 0; }
 .planner-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.study-panel .planner-check { display: flex; align-items: center; gap: 0.5rem; }
+.study-panel .planner-check,.planner-form .planner-check { display: flex; align-items: center; gap: 0.5rem; }
 .planner-weekdays { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .planner-workspace .planner-list button { justify-self: start; }
 
 .matrix-form { display: grid; gap: 1rem; justify-items: start; }
+/* Single fields are only as wide as their label otherwise, which cuts off what is typed. */
+.matrix-form > .sl-field { width: min(100%, 26rem); }
 .matrix-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; width: 100%; }
 .matrix-inputs [hidden] { display: none; }
 .matrix-inputs textarea { resize: vertical; font-family: ui-monospace, monospace; }
@@ -249,3 +251,7 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 /* A verified student's focus preference applies only during an active study session. */
 .app-shell[data-study-focus=true] .preview-header,.app-shell[data-study-focus=true] .account-sidebar-frame,.app-shell[data-study-focus=true] .workspace-nav,.app-shell[data-study-focus=true] nav[aria-label='Mobile navigation']{display:none!important;}
 .app-shell[data-study-focus=true] .app-body{display:block;}
+/* Fun page: keep the closet disclosure from touching the headings around it. */
+.preview-content > details.card.section { margin: .6rem 0 1.4rem; }
+/* "Best score: 0" stays on one line beside a long game description. */
+.parity-games .page-header > .small { white-space: nowrap; }

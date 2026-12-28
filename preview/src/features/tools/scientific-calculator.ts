@@ -27,11 +27,15 @@ const precedence:Record<string,number>={'+':10,'-':10,'*':20,'/':20,mod:20,'^':3
 export function evaluateScientific(source:string,mode:AngleMode,ans=0):number{
  if(!['DEG','RAD'].includes(mode)||!Number.isFinite(ans))throw Error('Invalid calculator state.');
  const tokens=tokenize(source);let at=0;
+ // As on the real calculator, brackets still open at the end are closed for you.
+ for(let open=tokens.filter(t=>t.value==='(').length-tokens.filter(t=>t.value===')').length;open>0;open--)tokens.push({kind:'op',value:')'});
  const peek=()=>tokens[at],take=()=>tokens[at++];
  const angle=(x:number)=>mode==='DEG'?x*Math.PI/180:x;
  const inverse=(x:number)=>mode==='DEG'?x*180/Math.PI:x;
+ // sin 180° is 0, not the 1.2e-16 left over from an inexact π.
+ const snap=(value:number,x:number)=>Math.abs(value)<1e-12&&Math.abs(x)>1e-6?0:value;
  const constants:Record<string,number>={pi:Math.PI,e:Math.E,ans,phi:(1+Math.sqrt(5))/2};
- const functions:Record<string,(...args:number[])=>number>={sin:x=>Math.sin(angle(x)),cos:x=>Math.cos(angle(x)),tan:x=>Math.tan(angle(x)),asin:x=>inverse(Math.asin(x)),acos:x=>inverse(Math.acos(x)),atan:x=>inverse(Math.atan(x)),sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,ln:Math.log,log:(x,b=10)=>Math.log(x)/Math.log(b),log10:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,round:Math.round,ncr:combination,npr:permutation,min:Math.min,max:Math.max,mod:(a,b)=>a%b,root:(n,x)=>{if(n===0||x<0&&(!Number.isInteger(n)||Math.abs(n)%2===0))throw Error('No real root.');return Math.sign(x)*Math.abs(x)**(1/n);},pow:Math.pow};
+ const functions:Record<string,(...args:number[])=>number>={sin:x=>snap(Math.sin(angle(x)),x),cos:x=>snap(Math.cos(angle(x)),x),tan:x=>{if(!snap(Math.cos(angle(x)),x))throw Error('tan is undefined at this angle.');return snap(Math.tan(angle(x)),x);},asin:x=>inverse(Math.asin(x)),acos:x=>inverse(Math.acos(x)),atan:x=>inverse(Math.atan(x)),sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,ln:Math.log,log:(x,b=10)=>Math.log(x)/Math.log(b),log10:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,round:Math.round,ncr:combination,npr:permutation,min:Math.min,max:Math.max,mod:(a,b)=>a%b,root:(n,x)=>{if(n===0||x<0&&(!Number.isInteger(n)||Math.abs(n)%2===0))throw Error('No real root.');return Math.sign(x)*Math.abs(x)**(1/n);},pow:Math.pow};
  function primary():number{
   const t=take();if(!t)throw Error('Incomplete expression.');
   if(t.kind==='number')return t.value;
@@ -68,5 +72,15 @@ export function evaluateScientific(source:string,mode:AngleMode,ans=0):number{
  if(at!==tokens.length)throw Error('Unexpected remaining expression.');
  if(!Number.isFinite(value))throw Error('No finite real-number result.');
  return value;
+}
+/** The expression after a keypad press. x⁻¹ and 10ˣ follow what is already typed, as on the calculator. */
+export function pressKey(expr:string,key:string,evaluated:boolean):string{
+ const operand=/(?:[\d.)!%]|pi|Ans|e)$/.test(expr);
+ if(key==='1/('&&operand)key='^-1';
+ if(evaluated&&/^(?:\d|\.|Ans|pi|e|[a-z]+\(|\()/.test(key))return key;
+ if(operand&&(key==='10^('||key==='e'&&/[\d.]$/.test(expr)))key='*'+key;
+ // A negative answer is one number: its square is positive.
+ const base=evaluated&&/^-.*/.test(expr)&&/^(?:\^|!)/.test(key)?'('+expr+')':expr;
+ return (base+key).slice(0,500);
 }
 export function displayScientific(value:number){return Number(value.toPrecision(12)).toString();}

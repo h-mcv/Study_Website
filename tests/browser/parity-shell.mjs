@@ -469,7 +469,7 @@ try{
   await guided.getByRole('button',{name:'Take a break, then next task',exact:true}).click();
   await guided.getByRole('heading',{name:'Take a breather',exact:true}).waitFor();
   await guided.getByText('Get up and stretch, or step outside for a minute of fresh air.',{exact:true}).waitFor();
-  await guided.getByText('1 tasks finished.',{exact:true}).waitFor();
+  await guided.getByText('1 task finished.',{exact:true}).waitFor();
   await guided.getByRole('button',{name:'Play a quick game',exact:true}).click();
   const breakGames=guided.getByRole('region',{name:'Study break games',exact:true});
   await breakGames.getByRole('button',{name:'Tic-Tac-Toe',exact:true}).click();

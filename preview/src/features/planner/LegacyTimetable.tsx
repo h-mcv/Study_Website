@@ -4,7 +4,7 @@ import {LegacyWeekGrid} from '../../parity/LegacyDashboard';
 import {ParityContext} from '../../parity/presentation';
 import {dateKey} from '../exam-prep/prep-model';
 import {weeklyTimetable} from './planner-calendar';
-import {addDays,weekday,type PlannerData,type Segment} from './planner-model';
+import {addDays,deleteTimeQuestion,weekday,type PlannerData,type Segment} from './planner-model';
 import type {SavePlanner} from './PlannerWorkspace';
 import {LegacySchoolPeriodBuilder} from './LegacySchoolPeriodBuilder';
 import {schedulePrint,type SchedulePrintMode} from './schedule-print';
@@ -72,7 +72,7 @@ function TimetableEventDetails({slot,date,data,save,edit,editManaged,close}:{slo
  const [busy,setBusy]=useState(false);
  const start=time?.start??slot.start,end=time?.end??slot.end;
  async function remove(slotId?:string){
-  if(!save||busy||!window.confirm(slotId?'Delete only this scheduled time for '+slot.title+'?':'Delete the entire series for '+slot.title+'?'))return;
+  if(!save||busy||!window.confirm(slotId?deleteTimeQuestion(slot.title,timetableClock(start)+' – '+timetableClock(end),time?.days??[],hasMany):'Delete the entire series for '+slot.title+'?'))return;
   setBusy(true);
   try{if(await save({kind:'delete-event',id:event.id,...(slotId?{slotId}:{})}))close();}
   finally{setBusy(false);}

@@ -11,7 +11,7 @@ export type FollowUp={id:string;subjectId:string;subject:string;subjectKey:strin
 export type TopicStatus='needs-work'|'developing'|'demonstrated'|'unproven';
 export type TopicEvidence={subjectId:string;subject:string;subjectKey:string;topic:string;score:number|null;answers:number;
  status:TopicStatus;ticked:boolean;classTopicId:string;lastOn:string};
-export type StudySignals={followUps:FollowUp[];topics:TopicEvidence[];exams:{subjectId:string;date:string}[]};
+export type StudySignals={followUps:FollowUp[];topics:TopicEvidence[];exams:{subjectId:string;date:string;subject?:string}[]};
 
 export const emptySignals:StudySignals={followUps:[],topics:[],exams:[]};
 /** Sustained marked work is needed before a topic counts as demonstrated. */
@@ -46,9 +46,10 @@ export function readStudySignals(snapshot:LegacyStudySnapshot,now=Date.now(),cyc
  const exams:StudySignals['exams']=[];
  for(const period of Array.isArray(snapshot.exams)?snapshot.exams:[]){
   if(!isRecord(period)||period.historical===true||!Array.isArray(period.sittings))continue;
-  for(const sitting of period.sittings)if(isRecord(sitting)&&typeof sitting.subjectId==='string'&&typeof sitting.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sitting.date))exams.push({subjectId:sitting.subjectId,date:sitting.date});
+  for(const sitting of period.sittings)if(isRecord(sitting)&&typeof sitting.subjectId==='string'&&typeof sitting.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(sitting.date))
+   exams.push({subjectId:sitting.subjectId,date:sitting.date,subject:subjects.find(s=>s.id===sitting.subjectId)?.name??(typeof sitting.subjectName==='string'?sitting.subjectName.slice(0,150):'')});
  }
- for(const row of officialExams(cycle,year)){const subject=byKey.get(row.subject);if(subject)exams.push({subjectId:subject.id,date:row.date});}
+ for(const row of officialExams(cycle,year)){const subject=byKey.get(row.subject);if(subject)exams.push({subjectId:subject.id,date:row.date,subject:subject.name});}
  return {followUps,topics:evidence,exams};
 }
 
@@ -89,7 +90,7 @@ export function studyToday(signals:StudySignals,date:string,subjectIds?:Readonly
  for(const exam of signals.exams){
   const days=examIn(exam.subjectId);
   if(!soon(days)||covered.has(exam.subjectId)||out.some(s=>s.id==='exam:'+exam.subjectId))continue;
-  const name=signals.topics.find(t=>t.subjectId===exam.subjectId)?.subject??'';
+  const name=exam.subject??'';
   out.push({id:'exam:'+exam.subjectId,kind:'exam',subjectId:exam.subjectId,subject:name,title:'Try a past paper question'+(name?' in '+name:''),minutes:25,
    reasons:[...examReason(days),'No marked work for this subject yet'],href:'/past-papers',priority:60+boost(days),days});
  }

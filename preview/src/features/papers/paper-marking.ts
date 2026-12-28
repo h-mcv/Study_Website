@@ -66,6 +66,8 @@ export const subjectBlock=(subjectId:string)=>subjectId==='english'?'English is 
 /** Why one question cannot be marked. A scheme is never cut short to fit. */
 export function schemeBlock(scheme:string):string|null{
  if(!scheme.trim())return 'The marking scheme could not be divided for this question. Check it yourself, or choose its pages below.';
+ // History essays are listed with a mark split and nothing about the answer.
+ if(/^\d\s?\.\s*Max\.?\s*CM\s*=/.test(scheme))return 'The marking scheme gives only the mark split for this essay, not what a good answer says, so it cannot be marked here.';
  if(schemeChunks(scheme).some(chunk=>chunk.truncated))return 'The marking scheme for this question is too long to send in full. Choose a smaller range of pages below.';
  return null;
 }

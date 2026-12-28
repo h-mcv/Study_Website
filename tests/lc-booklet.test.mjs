@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bookletTotal,lcBooklet,checkBookletIds,languageReferences} from '../preview/src/features/papers/lc-booklet.ts';
+import {bookletTotal,lcBooklet,checkBookletIds,languageReferences,repeatsSection} from '../preview/src/features/papers/lc-booklet.ts';
 import {examNotation} from '../preview/src/features/papers/exam-notation.ts';
 
 const paper={cycle:'lc',kind:'paper',year:2026,subjectId:'maths',language:'english-version',level:'higher',label:'Paper One'};
@@ -39,3 +39,10 @@ test('Technology practice sends one reference pair even when an earlier year exi
 });
 
 import {loadWholeExamSources} from '../preview/src/features/papers/whole-exam-generator.ts';
+
+test('a section heading the reply already wrote is not printed a second time',()=>{
+ for(const [heading,title] of [['Section A · Today’s world','A · Today’s world'],['SECTION 1 (120 marks)','1 · Financial accounting'],['Section B : Production Écrite Obligatoire (60 points)','B · Production écrite obligatoire'],['Cuid II · An Cheapadóireacht (100 marc)','II · An Cheapadóireacht'],['Part one · Short answers','Part one · Short answers']])
+  assert.equal(repeatsSection(heading,title),true,heading);
+ for(const [heading,title] of [['Section A (100 marks)','B · Extended questions'],['Part 1: People in Business','1 · Short questions'],['Curriculum Evidence Appendix','A'],['(a) System Architecture','A · Short questions'],['Section Aims','A'],['','Translation']])
+  assert.equal(repeatsSection(heading,title),false,heading);
+});

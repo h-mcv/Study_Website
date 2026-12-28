@@ -111,6 +111,7 @@
 
 /* A short setup, then an immersive task screen on both guest and account workspaces. */
 .parity-surface .parity-dialog:has(.sl-study-start){width:min(560px,calc(100% - 32px));max-width:calc(100% - 32px);border-radius:20px;padding:24px;}
+.sl-study-review .sl-guided-fieldset{border:0;margin:0;padding:0;min-width:0;}
 .sl-study-start .sl-guided-fieldset{border:0;margin:0;padding:0;min-width:0;gap:14px;}
 .sl-study-intro{color:var(--muted,var(--sl-muted));margin:0;line-height:1.5;}
 .sl-study-duration{display:flex;flex-wrap:wrap;gap:8px;}.sl-study-duration>button{flex:1;white-space:nowrap;}
@@ -244,8 +245,8 @@
 .study-session-footer-progress progress{width:min(180px,30vw);margin:0}
 .study-session-activity-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto}
 .study-session-footer .study-session-activity-controls button{font-size:13px;font-weight:600;min-height:38px;white-space:nowrap;margin:0}
-.study-session-footer .study-footer-finish{border:1px solid var(--line,var(--sl-border));background:transparent;color:var(--text,var(--sl-text))}
-.study-session-footer .study-footer-skip{color:var(--muted,var(--sl-muted))}
+.study-session-footer .study-footer-finish,.parity-surface .study-session-footer .button.ghost.study-footer-finish{border:1px solid var(--line,var(--sl-border));background:transparent;color:var(--text,var(--sl-text))}
+.study-session-footer .study-footer-skip,.parity-surface .study-session-footer .button.ghost.study-footer-skip{color:var(--muted,var(--sl-muted))}
 .study-session-footer .study-footer-finish:hover,.study-session-footer .study-footer-skip:hover{background:var(--surface-2,var(--sl-raised));color:var(--text,var(--sl-text))}
 .parity-surface .study-session-task .study-question-player textarea{min-height:clamp(140px,24dvh,260px)}
 .study-question-player .study-question-complete{margin-top:4px}

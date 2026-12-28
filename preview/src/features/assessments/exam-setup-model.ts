@@ -12,6 +12,16 @@ export type ExamSittingDraft={priorSubjectId?:string;hasResults?:boolean;newTopi
 export type SupervisedDraft={existingEventId?:string;date:string;start:string;end:string};
 export type ExamSetupCommand={officialImport?:{cycle:OfficialCycle;year:number};existingId?:string;kind:ExamKind;name:string;start:string;end:string;sittings:ExamSittingDraft[];supervised:SupervisedDraft[]};
 /** The legacy setup assigned one study time to multiple selected dates. */
+/** The first sitting that clashes, so the wizard can say so while it can still be changed. */
+export function clashingSitting(sitting:ExamSittingDraft,others:readonly ExamSittingDraft[]){
+ const from=readTime(sitting.start),to=readTime(sitting.end);
+ if(from===null||to===null)return undefined;
+ return others.find(other=>{
+  const start=readTime(other.start),end=readTime(other.end);
+  return other.date===sitting.date&&start!==null&&end!==null&&start<to&&from<end;
+ });
+}
+
 export function supervisedDateChoices(start:string,end:string):string[]{
  if(!readDate(start)||!readDate(end)||start>end)return [];
  const result:string[]=[];

@@ -119,7 +119,8 @@
 .notes-workspace-top .notes-workspace-close.notes-delete { color:#a34c5b; }
 .notes-workspace-top .notes-workspace-close.notes-toggle { flex:0 0 auto; width:36px; height:36px; padding:0; font-size:17px; }
 .notes-workspace-status { flex:none; margin:0; padding:6px 12px; background:#fff3e7; color:#5f2d10; }
-.notes-note-empty { grid-column:1 / -1; }
+.notes-note-empty { grid-column:1 / -1; padding:19px; }
+.notes-note-empty .empty { margin:0; padding:17px 0; font-size:13px; color:var(--muted); text-align:center; }
 .notes-section-help { margin:12px 4px 2px; }
 .notes-workspace-unsupported,.notes-workspace-recovery { margin:12px; }
 .notes-canvas-host.notes-canvas-scroll { overflow:auto; }
