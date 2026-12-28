@@ -32,9 +32,10 @@ const coverLabels:Record<string,string>={
  // The whole Foundation examination, not a first paper.
  'lc/irish/2026/paper-paper-one-foundation-level-iv.pdf':'Foundation Level'
 };
-/** The archive files Mandarin Chinese schemes under a second slug. Browsing
- * shows one subject; document IDs and scheme matching keep the archive's slug. */
-export const browseSubjectId=(subjectId:string)=>subjectId==='mandarin-chinese'?'mandarin':subjectId;
+/** The archive files some schemes under a second slug. Browsing shows one
+ * subject; document IDs and scheme matching keep the archive's slug. */
+const secondSlugs:Record<string,string>={'mandarin-chinese':'mandarin','history--early-modern':'history-early-modern'};
+export const browseSubjectId=(subjectId:string)=>secondSlugs[subjectId]??subjectId;
 export function readPaperCatalogue(raw:unknown,cycle:ExamCycle){
  if(!Array.isArray(raw)||raw.length>20000)throw Error('The exam archive manifest is unavailable or too large.');
  const papers:PaperDocument[]=[],seen=new Set<string>();
@@ -54,6 +55,13 @@ export function readPaperCatalogue(raw:unknown,cycle:ExamCycle){
   const displayLabel=coverLabels[item.file]??item.label;
   papers.push({id:item.file,cycle,subjectId:item.subjectId,subjectName:item.subjectName,year:item.year,label:displayLabel,language:item.language,kind,level,bytes:item.bytes,...(schemeFile?{schemeFile}:{})});
  }
+ // Later uploads spell some subjects differently ("Home Economics S & S"). One
+ // subject keeps one name: the spelling most of its documents already use.
+ const spellings=new Map<string,Map<string,number>>();
+ for(const paper of papers){const counts=spellings.get(paper.subjectId)??new Map<string,number>();counts.set(paper.subjectName,(counts.get(paper.subjectName)??0)+1);spellings.set(paper.subjectId,counts);}
+ // Business has long shown as "Business Studies", so it keeps that.
+ for(const paper of papers)paper.subjectName=paper.subjectId==='business'&&spellings.get('business')!.has('Business Studies')?'Business Studies'
+  :[...spellings.get(paper.subjectId)!].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]![0];
  return {documents:papers.sort((a,b)=>a.subjectName.localeCompare(b.subjectName)||b.year-a.year||a.label.localeCompare(b.label)||a.id.localeCompare(b.id)),skipped};
 }
 // The archive uses both "Paper One" and "Paper 1", as well as shared,
@@ -75,6 +83,7 @@ function component(label:string):string|null {
  if(/\bpicture\/illustration\b/.test(value))return 'illustration';
  return null;
 }
+const wholeSubjectScheme=/\/sec-marking-schemes\/[A-Z]{2}\d{3}[A-Z]{3}000[A-Z]{2}\.pdf$/i;
 export type SchemeMatch={document:PaperDocument;part:'same-component'|'unnumbered'|'unconfirmed-component';sameLanguage:boolean;specialCode:boolean;explicit:boolean};
 export function schemeMatches(document:PaperDocument,catalogue:readonly PaperDocument[]):SchemeMatch[]{
  if(document.kind!=='paper'||document.level==='unknown')return [];
@@ -105,7 +114,12 @@ export function suggestedScheme(document:PaperDocument,catalogue:readonly PaperD
  // Only suggest a unique best metadata match; duplicate archives and
  // ambiguous SEC codes must remain an explicit student choice.
  if(matches.filter(m=>m.part===first.part).length!==1)return null;
- if(first.part==='unnumbered'&&catalogue.filter(item=>!item.generated&&item.kind==='paper'&&item.cycle===document.cycle&&item.subjectId===document.subjectId&&item.year===document.year&&item.level===document.level&&item.language===document.language).length!==1)return null;
+ // SEC component code 000 is the one scheme for the whole subject at that level,
+ // so it still applies when the subject sits more than one paper. Not for
+ // listening, aural or elective booklets: marking cannot find their section in
+ // it and would read another paper's answers.
+ const wholeSubject=wholeSubjectScheme.test(first.document.id)&&!/\b(aural|listening|elective)\b/i.test(document.label);
+ if(first.part==='unnumbered'&&!wholeSubject&&catalogue.filter(item=>!item.generated&&item.kind==='paper'&&item.cycle===document.cycle&&item.subjectId===document.subjectId&&item.year===document.year&&item.level===document.level&&item.language===document.language).length!==1)return null;
  return first.document;
 }
 
