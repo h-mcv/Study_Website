@@ -4,7 +4,7 @@ const base='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@'+revision+
 // The CDN sometimes refuses a file it has not cached yet. GitHub serves the same
 // pinned revision.
 const mirror='https://raw.githubusercontent.com/h-mcv/sec-exam-papers-public/'+revision+'/questions-v1/';
-export type Entry={id:string;cycle:'jc'|'lc';subject:string;level:string;year:number;key:string;topics:string[];paper:string};
+export type Entry={id:string;cycle:'jc'|'lc';subject:string;level:string;year:number;key:string;topics:string[];paper:string;questionPages?:number[]};
 export function valid(row:unknown):row is Entry{
  if(!row||typeof row!=='object')return false;
  const r=row as Partial<Entry>;
@@ -39,6 +39,21 @@ export function openingFilters(rows:readonly (Entry&{chapters:Record<string,stri
  return {filters,missing:known?'':wanted};
 }
 export const urlFor=(entry:Entry,scheme=false)=>base+entry.id.slice(0,2)+'/'+entry.id+'/'+(scheme?'scheme':'question')+'.pdf';
+/** The paper a question was cut from, opened at its page. Parts often rely on
+ * figures or data given earlier in the question. */
+export function fullPaperUrl(r:Entry){
+ const page=r.questionPages?.[0];
+ return 'https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'+r.paper+(Number.isInteger(page)&&page!>0?'#page='+page:'');
+}
+// Crops known to leave out something the question cannot be answered without.
+const earlierPage:Record<string,string>={
+ '869e59eeeca4262c0be16ffe':'This uses a graph printed on the previous page. Open the full paper.',
+ bc8991ef9deae07af22f1b22:'This uses a table printed on the previous page. Open the full paper.'
+};
+export function materialNote(r:Entry){
+ if(r.cycle==='lc'&&r.subject==='spanish'&&/^Q2[A-D]$/.test(r.key))return 'The reading passage was printed on a separate sheet, which is not in the archive.';
+ return earlierPage[r.id]??'';
+}
 export const paperLabel=(r:Entry)=>r.year+(r.paper.includes('paper-one')?' · Paper 1':r.paper.includes('paper-two')?' · Paper 2':'')+' · '+r.key;
 export const title=(v:string)=>v==='lc'?'Leaving Certificate':v==='jc'?'Junior Cycle':v.charAt(0).toUpperCase()+v.slice(1);
 export async function loadBank(signal:AbortSignal){

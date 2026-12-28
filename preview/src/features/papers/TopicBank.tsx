@@ -2,7 +2,7 @@ import {attachFields,sourceFields} from './source-fields';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '../../ui/controls';
 import {NativeSelect,NativeInput} from '../../ui/native-controls';
-import {filterPool,openingFilters,loadBank,paperLabel,snippet,title,urlFor,type Entry} from './topic-data';
+import {filterPool,fullPaperUrl,materialNote,openingFilters,loadBank,paperLabel,snippet,title,urlFor,type Entry} from './topic-data';
 import {BankEditor,Preview,Scheme,workFor,type Work,type Services} from './BankEditor';
 import {groupSearchResults,type PaperDocument} from './paper-catalogue';
 import './topic-bank.css';
@@ -103,8 +103,9 @@ export function TopicBank({cycle,subject='',topic='',services}:Props){
   {error&&<p role="alert">{error}</p>}
   {!matches.length&&<p>No matches. Clear a filter or reset to see all questions.</p>}
   {matches.slice(0,limit).map(r=><article key={r.id} className="bank-card">
-   <header><div><strong>{paperLabel(r)}</strong><small>{title(r.subject)} · {title(r.level)} · {describe(r).join(' · ')}</small></div>
+   <header><div><strong>{paperLabel(r)}</strong><small>{title(r.subject)} · {title(r.level)} · {describe(r).join(' · ')}</small>{materialNote(r)&&<small>{materialNote(r)}</small>}</div>
     <a href={urlFor(r)} target="_blank" rel="noopener noreferrer">Question PDF</a>
+    <a href={fullPaperUrl(r)} target="_blank" rel="noopener noreferrer">Full paper</a>
     <Button disabled={!!busy} onClick={()=>void run(async signal=>workFor(r,attachFields(new File([new Uint8Array(await snippet(r,false,signal))],'question.pdf',{type:'application/pdf'}),await sourceFields(r.id))))}>Answer online</Button>
    </header>
    <Preview row={r}/><Scheme row={r}/>
