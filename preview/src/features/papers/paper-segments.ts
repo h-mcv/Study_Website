@@ -60,7 +60,7 @@ const tableHeading=(text:string,paper:number|null)=>{
 const partHeading=(text:string)=>/^(?:\D{0,12}?)\d{1,2}(?:\s*\.?\s*\((?:[a-h]|i{1,3}|iv|vi{0,3})\)|[a-hA-H](?![A-Za-z]))|continued|contd/.test(text);
 /** Only the first of a run of headings for one question starts it. */
 const starts=(found:Candidate[],lines:readonly TextLine[])=>found.filter((c,i)=>found[i-1]?.number!==c.number||!partHeading(lines[c.index]!.text));
-function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null):Candidate[]{
+function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null,answerLines=false):Candidate[]{
  const found=lines.flatMap((line,index):Candidate[]=>{
   let match:RegExpExecArray|null=null;
   // Page numbers and footers are not headings.
@@ -96,7 +96,9 @@ function candidates(lines:readonly TextLine[],style:Style,paper:number|null=null
  // Numbered lists inside a question are indented further than question numbers.
  const sorted=found.map(c=>c.x).sort((a,b)=>a-b);
  const left=sorted.find(x=>found.filter(c=>Math.abs(c.x-x)<=.02).length>=3)??sorted[0]!;
- return starts(found.filter(c=>c.x<=left+.035),lines);
+ // Numbered answer lines in a paper repeat question numbers with nothing after.
+ const inset=found.filter(c=>c.x<=left+.035),blank=(c:Candidate)=>/^\d{1,2}\s?\.$/.test(lines[c.index]!.text);
+ return starts(answerLines?inset.filter(c=>!blank(c)||!inset.some(o=>o.number===c.number&&!blank(o))):inset,lines);
 }
 
 /** Follow consecutive numbers from one starting point, allowing a heading or
@@ -141,12 +143,15 @@ export function paperPart(label:string):PaperPart|null{
 
 export function segmentPaper(input:readonly TextLine[],pageCount:number):PaperStructure{
  const lines=[...input].sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
- const styles=(['word','dot','bare'] as const).map(style=>candidates(lines,style));
+ const styles=(['word','dot','bare'] as const).map(style=>candidates(lines,style,null,true));
  // Explicit "Question N" headings are trusted when there are at least two.
  let chain=bestChain(styles[0]!,()=>true);
+ // The numbers down the side of a program listing are not questions, so a lone
+ // "Question 16" keeps everything printed under it.
+ const only=chain.length===1&&chain[0]!.number>=10&&/^question\s*\d\d$/i.test(lines[chain[0]!.index]!.text)?chain[0]!.index:Infinity;
  if(chain.length<2){
   const other=[bestChain(styles[1]!,()=>true),bestChain(styles[2]!,()=>true)].sort((a,b)=>b.length-a.length)[0]!;
-  if(other.length>chain.length)chain=other;
+  if(other.length>chain.length&&other[0]!.index<only)chain=other;
  }
  // Some papers restart at 1 in a later section.
  const pool=styles.find(list=>chain.length&&list.includes(chain[0]!))??[];
@@ -157,6 +162,15 @@ export function segmentPaper(input:readonly TextLine[],pageCount:number):PaperSt
   chain=[...chain,...restart];
  }
  const sectionLines=lines.flatMap((line,index)=>sectionOf(line)?[{index,section:sectionOf(line)}]:[]);
+ // Where each section numbers from 1 again, the longest run may be a middle
+ // section. Runs found section by section are used when they only add to it.
+ const bySection=sectionLines.flatMap((heading,i)=>{
+  if(sectionLines[i-1]?.section===heading.section)return [];
+  const next=sectionLines.find(s=>s.index>heading.index&&s.section!==heading.section)?.index??lines.length;
+  const run=bestChain(pool.filter(c=>c.index>heading.index&&c.index<next),c=>c.number===1);
+  return run.length>1?run:[];
+ });
+ if(bySection.length>chain.length&&chain.every(c=>bySection.includes(c))&&bySection.filter(c=>c.number===1).length>1)chain=bySection;
  const rules:Record<string,number>={},totals:Record<string,number>={};
  let section='';
  for(const line of lines){
@@ -207,13 +221,16 @@ const statedMarks=(text:string)=>{
 
 /** The letter or number a scheme section heading opens, or ''. */
 const schemeSection=(text:string)=>
- /^(?:SECTION|Section|ROINN|Roinn)\s+([A-E])(?![A-Za-z0-9])\s*(?:$|[:–—-]|\(?\d{2,3}\s*(?:marks|MARKS)|[A-ZÁÉÍÓÚ]{4}|.{0,60}\s\d{2,3}\s*(?:marks|marc)$)/.exec(text)?.[1]
+ /^(?:SECTION|Section|ROINN|Roinn)\s+([A-E])(?![A-Za-z0-9])\s*(?:$|[:–—-]|\(?\d{2,3}\s*(?:marks|Marks|MARKS|marc|Marc|MARC)|[A-ZÁÉÍÓÚ]{4}|.{0,60}\s\d{2,3}\s*(?:marks|marc)$)/.exec(text)?.[1]
  ??/^(?:Cuid|Part)\s+([B-E])\s*\(\s*\d{1,3}\s*(?:mharc|marc|marks)/.exec(text)?.[1]
  ??/^(?:SECTION|ROINN)\s+([1-9])\s*(?:$|[:–—-])/.exec(text)?.[1]??'';
+/** The words of a listening test, printed after the answers. */
+const transcript=(text:string)=>/^(?:(?:cd|tape|listening)\s*)?(?:transcript|script cd|cd script)\b/i.test(text);
+
 /** A later section, an appendix or the Irish bonus tables: nothing from there
  * on belongs to the question above, which sits in section `own`. */
 const closes=(text:string,own:string)=>{
- if(/^(appendix\b|APPENDIX\b|marcanna breise)/i.test(text))return true;
+ if(/^(appendix\b|aguisín\b|marcanna breise|(?:listening|aural) comprehension\s*\()/i.test(text)||transcript(text))return true;
  const next=schemeSection(text);
  if(!next)return false;
  return /\d/.test(next)?!own||/\d/.test(own)&&next>own:next>(/\d/.test(own)?'A':own||'A');
@@ -227,18 +244,21 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
  const numbers=questions.map(q=>q.number);
  let lines=[...input].sort((a,b)=>a.page-b.page||a.y-b.y||a.x-b.x);
  let end:Position={page:pageCount+1,y:0};
+ const spoken=lines.findIndex(line=>line.page>3&&transcript(line.text));
+ if(spoken>0){end={page:lines[spoken]!.page,y:lines[spoken]!.y};lines=lines.slice(0,spoken);}
  if(part&&part.word!=='section'){
   // Combined schemes print divider pages or headers for each paper.
   const divider=(line:TextLine)=>{
-   const m=(part.word==='paper'?/^(?:.*[–—-]\s*)?paper\s+(one|two|1|2)(?:\s*:\s*marking scheme)?$/i:/^part\s+(one|two|1|2)(?:\s*[–—:-].*)?$/i).exec(line.text);
-   return m&&line.y<.89?/^(one|1)$/i.test(m[1]!)?1:2:null;
+   const m=(part.word==='paper'?/^(?:.*[–—-]\s*)?(?:paper|páipéar)\s+(one|two|1|2|a haon|a dó)(?:\s*:\s*marking scheme)?$/i
+    :/^(?:part|cuid)\s+(one|two|1|2|a haon|a dó)(?:\s*[–—:-].*)?$/i).exec(line.text);
+   return m&&line.y<.89?/^(one|1|a haon)$/i.test(m[1]!)?1:2:null;
   };
   let from=lines.findIndex(line=>divider(line)===part.number);
   let to=lines.findIndex((line,i)=>i>from&&divider(line)!==null&&divider(line)!==part.number);
   if(part.word==='part'){
    // Some schemes head Part One only; Part Two then starts at Section 1.
    const one=lines.findIndex(line=>divider(line)===1);
-   const next=one<0?-1:lines.findIndex((line,i)=>i>one&&(divider(line)===2||/^section\s+(1|a)\b/i.test(line.text)));
+   const next=one<0?-1:lines.findIndex((line,i)=>i>one&&(divider(line)===2||/^(?:section|roinn)\s+(1|a)\b/i.test(line.text)));
    if(one>=0&&next>=0){
     if(part.number===1){from=one;to=next;}else if(from<0){from=next;to=-1;}
    }
@@ -264,13 +284,14 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
  // heading; before it are another section's answers. Summaries repeat the
  // heading, so each occurrence is tried.
  // Each run ends where the scheme goes back to an earlier section.
- const headed=(line:TextLine)=>/^(?:section|roinn)\s+([A-E1-9])(?![a-z0-9])/i.exec(line.text)?.[1]?.toUpperCase();
+ const headed=(line:TextLine)=>/^(?:section|roinn)\s+([A-E1-9]|IV|III|II|I)(?![a-z0-9])/i.exec(line.text)?.[1]?.toUpperCase();
  const spans:[number,number][]=part?.word==='section'&&first===1
   ?lines.flatMap((line,index):[number,number][]=>{
     if(headed(line)!==part.name)return [];
     const back=lines.findIndex((other,i)=>i>index&&(headed(other)??part.name)<part.name);
     return [[index,back<0?lines.length:back]];
    }):[[-1,lines.length]];
+ const sectionLetters=[...new Set(questions.map(q=>q.section??''))];
  let chain:Candidate[]=[],score=0,explicit=false;
  // Summaries come first, so the last run holding most of the paper is used.
  for(const [start,stop] of [...spans].reverse()){
@@ -306,9 +327,34 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
   return max&&stated?[max===stated]:[];
  });
  if(totals.filter(same=>!same).length*2>totals.length)chain=[];
+ // Where the paper numbers each section from 1 and the scheme heads the same
+ // sections, each section's answers are looked for under its own heading.
+ let bySection:(Candidate|undefined)[]|null=null;
+ if(sectionLetters.length>1&&sectionLetters.every(Boolean)&&wanted.size<numbers.length){
+  const found=new Map<string,Candidate[]>();
+  for(const section of sectionLetters){
+   const own=questions.filter(q=>(q.section??'')===section);
+   let most=0;
+   lines.forEach((line,from)=>{
+    if(headed(line)!==section)return;
+    let to=lines.findIndex((other,i)=>i>from&&(headed(other)??section)!==section);
+    if(to<0)to=lines.length;
+    for(const list of [word,dot,bare,combined]){
+     const run=bestChain(list.filter(c=>c.index>from&&c.index<to),c=>c.number===own[0]!.number).filter(c=>own.some(q=>q.number===c.number));
+     const wording=run.reduce((sum,c,i)=>sum+sharedWording(own.find(q=>q.number===c.number)!.text,
+      lines.slice(c.index,Math.min(run[i+1]?.index??to,c.index+400)).map(l=>l.text).join(' ')),0);
+     const worth=run.length&&run.length+wording/run.length;
+     if(worth>=most&&worth>0){most=worth;found.set(section,run);}
+    }
+   });
+  }
+  const assigned=questions.map(q=>found.get(q.section??'')?.find(c=>c.number===q.number));
+  const count=assigned.filter(Boolean).length;
+  if(count*10>=numbers.length*7&&count>=matched(chain)){bySection=assigned;chain=assigned.filter((c):c is Candidate=>!!c).sort((a,b)=>a.index-b.index);}
+ }
  const used=new Set<Candidate>();
  const blocks=numbers.map((number,order)=>{
-  const candidate=chain.find(c=>c.number===number&&!used.has(c));
+  const candidate=bySection?bySection[order]:chain.find(c=>c.number===number&&!used.has(c));
   if(!candidate)return null;
   used.add(candidate);
   const line=lines[candidate.index]!,next=chain[chain.indexOf(candidate)+1];
@@ -322,6 +368,11 @@ export function segmentScheme(input:readonly TextLine[],pageCount:number,questio
   const stop=until>=0?lines[until]:next&&lines[next.index];
   const region={start:{page:line.page,y:Math.max(0,line.y-.008)},end:stop?{page:stop.page,y:Math.max(0,stop.y-.008)}:end};
   const text=textBetween(lines,region);
+  // Some writing schemes only print each title again: there is nothing to mark by.
+  const plain=(value:string)=>value.toLowerCase().replace(/\s+/g,' ').trim(),asked=plain(questions[order]!.text);
+  // Longer blocks stay: a chosen option may be marked in bold on the page.
+  const printed=text.split('\n');
+  if(printed.length<=2&&printed.every(line=>asked.includes(plain(line))))return null;
   return text.length>largestBlock?null:{...region,number,text};
  });
  return {blocks,whole};
