@@ -51,3 +51,22 @@ test('underlined words, blank pages and the cover are not answer fields',async()
  assert.deepEqual(await native(ruled(frame,[printed('State Examinations Commission',150,100),printed('Examination Number',60,295)]),OPS,1),[]);
  assert.equal((await native(ruled(frame),OPS,1)).length,1);
 });
+test('white fills are page background, not rules or boxes',async()=>{
+ const fill=(colour)=>page([59,91],[[colour],[22,[packed(80,200,440,120)],null]]);
+ assert.deepEqual(await native(fill('#ffffff'),{...OPS,setFillRGBColor:59},1),[]);
+});
+test('a tick table takes one tick box per empty cell',async()=>{
+ const table=ruled([...rows(100,500,100,40,4),...[100,380,440,500].map(x=>line(x,100,x,220))],
+  [printed('Put a tick in the correct box.',100,70),printed('True',390,125),printed('False',450,125),
+   printed('First statement',110,165),printed('Second statement',110,205)]);
+ const fields=await native(table,OPS,1);
+ assert.equal(fields.length,4);
+ assert.ok(fields.every(f=>f.type==='checkbox'));
+});
+test('empty ruled rows in a headed table type as one box per column',async()=>{
+ const table=ruled([...rows(100,500,100,34,6),...[100,300,500].map(x=>line(x,100,x,270))],
+  [printed('Advantage',110,122),printed('Disadvantage',310,122)]);
+ const fields=await native(table,OPS,1);
+ assert.equal(fields.length,2);
+ assert.ok(fields.every(f=>f.type==='text'&&f.h>15&&f.lh>0));
+});
