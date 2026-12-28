@@ -11,6 +11,27 @@ export function documentUrl(document:PaperDocument){
  if(!validPath(document.id))throw Error('Invalid archive path.');
  return archiveRoot+document.id;
 }
+// The archive gives these editions only a level, or the wrong component. Each
+// label is taken from the file's own cover, so the two booklets of a subject
+// can be told apart.
+const coverLabels:Record<string,string>={
+ 'lc/english/2026/paper-official-lc002alp200ev.pdf':'Paper Two / Higher Level',
+ 'lc/english/2026/paper-official-lc002glp200ev.pdf':'Paper Two / Ordinary Level',
+ 'lc/geography/2026/paper-official-lc005glp042ev.pdf':'Part 1 / Ordinary Level',
+ 'lc/geography/2026/paper-official-lc005glp043ev.pdf':'Part 2 / Ordinary Level',
+ 'lc/geography/2026/paper-official-lc005clp003ev.pdf':'Map / Common Level',
+ 'lc/french/2026/paper-official-lc010glpa00bv.pdf':'Aural Paper / Ordinary Level',
+ 'lc/computer-science/2026/paper-official-lc219glp040ev.pdf':'Section C / Ordinary Level',
+ 'lc/technology/2026/paper-official-lc065alp014ev.pdf':'Section A / Higher Level',
+ 'lc/technology/2026/paper-official-lc065glp014ev.pdf':'Section A / Ordinary Level',
+ 'lc/technology/2026/paper-official-lc065alp039ev.pdf':'Sections B & C / Higher Level',
+ 'lc/technology/2026/paper-official-lc065glp039ev.pdf':'Sections B & C / Ordinary Level',
+ 'lc/business/2026/paper-official-lc033alp041ev.pdf':'Sections 2 & 3 / Higher Level',
+ 'lc/business/2026/paper-official-lc033glp032ev.pdf':'Section 1 / Ordinary Level',
+ 'lc/business/2026/paper-official-lc033glp033ev.pdf':'Sections 2 & 3 / Ordinary Level',
+ // The whole Foundation examination, not a first paper.
+ 'lc/irish/2026/paper-paper-one-foundation-level-iv.pdf':'Foundation Level'
+};
 export function readPaperCatalogue(raw:unknown,cycle:ExamCycle){
  if(!Array.isArray(raw)||raw.length>20000)throw Error('The exam archive manifest is unavailable or too large.');
  const papers:PaperDocument[]=[],seen=new Set<string>();
@@ -27,9 +48,7 @@ export function readPaperCatalogue(raw:unknown,cycle:ExamCycle){
   const kind=/marking.?scheme/i.test(item.label)||/marking.?scheme/i.test(item.file)?'scheme':'paper';
   const explicit=typeof item.markingSchemeFile==='string'?item.markingSchemeFile:typeof item.markingSchemeUrl==='string'&&item.markingSchemeUrl.startsWith(archiveRoot)?item.markingSchemeUrl.slice(archiveRoot.length):null;
   const schemeFile=kind==='paper'&&explicit&&validPath(explicit)&&explicit.startsWith(cycle+'/'+item.subjectId+'/'+item.year+'/')&&explicit!==item.file?explicit:null;
-  // The archive gives this edition only a level label. The actual cover
-  // identifies English Higher Level Paper 2 (2026.M.12).
-  const displayLabel=item.file==='lc/english/2026/paper-official-lc002alp200ev.pdf'?'Paper Two / Higher Level':item.file==='lc/english/2026/paper-official-lc002glp200ev.pdf'?'Paper Two / Ordinary Level':item.label;
+  const displayLabel=coverLabels[item.file]??item.label;
   papers.push({id:item.file,cycle,subjectId:item.subjectId,subjectName:item.subjectName,year:item.year,label:displayLabel,language:item.language,kind,level,bytes:item.bytes,...(schemeFile?{schemeFile}:{})});
  }
  return {documents:papers.sort((a,b)=>a.subjectName.localeCompare(b.subjectName)||b.year-a.year||a.label.localeCompare(b.label)||a.id.localeCompare(b.id)),skipped};

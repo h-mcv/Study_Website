@@ -101,7 +101,8 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
    await add(label+' question paper',paperBytes);
    if(extract){
     const companion:Record<string,string>={technology:'paper-official-lc065alp039ev.pdf',biology:'paper-section-c-higher-level-ev.pdf','computer-science':'paper-section-c-higher-level-ev.pdf',geography:'paper-part-2-higher-level-ev.pdf',dcg:'paper-section-b-c-higher-level-ev.pdf',business:'paper-official-lc033alp041ev.pdf'};
-    const file=companion[paper.subjectId];
+    // Those are Leaving Certificate Higher Level booklets.
+    const file=paper.cycle==='lc'&&paper.level==='higher'?companion[paper.subjectId]:undefined;
     if(file){
      const id='lc/'+paper.subjectId+'/'+pair.paper.year+'/'+file;
      const other=input.docs.find(d=>d.id===id&&d.kind==='paper'&&!d.generated&&d.language===paper.language&&d.level===paper.level);
@@ -118,7 +119,7 @@ export async function loadWholeExamSources(input:WholeExamInputs,referenceCount:
   }catch(error){if(i===2&&!signal.aborted)break;throw error;}
  }
  await add('Official course specification',specBytes);
- const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:paper.label,referenceYears:years,...(technologyBooklet(paper)?{references:"technology-2026"}:{})});
+ const identity=JSON.stringify({subject:paper.subjectName,cycle:paper.cycle,level:paper.level,language:paper.language,year:paper.year,component:technologyBooklet(paper)?'Higher Level':paper.label,referenceYears:years,...(technologyBooklet(paper)?{references:"technology-2026"}:{})});
  return {sources,identity};
 }
 export async function generateWholeExam(input:WholeExamInputs):Promise<WholeExam>{

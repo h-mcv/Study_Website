@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {examNotation,typesetScripts,scriptRuns,styledWidth,SCRIPT} from '../preview/src/features/papers/exam-notation.ts';
+import {readPaperCatalogue} from '../preview/src/features/papers/paper-catalogue.ts';
 import {readFileSync} from 'node:fs';
 import {unavailableExamReason,newSpecificationNotice,subjectExamTemplates,onlineCurricula} from '../preview/src/features/papers/exam-generator.ts';
 import {lcBooklet} from '../preview/src/features/papers/lc-booklet.ts';
@@ -101,4 +102,18 @@ test('no format is offered without a specification the server can supply',async(
  assert.equal(subjectExamTemplates(docs,'science').length,1);
  assert.deepEqual(subjectExamTemplates(docs,'english'),[]);
  assert.match(unavailableExamReason(docs,'english'),/official specification for it has not been added/);
+});
+
+test('booklets the archive names only by level can be told apart and paired',()=>{
+ const entry=(subjectId,year,file,label='Ordinary Level',subjectName='Geography',level='ordinary')=>({level:'lc',subjectId,subjectName,year,label,language:'english-version',file:'lc/'+subjectId+'/'+year+'/'+file,bytes:1000});
+ const scheme=(subjectId,year,code,subjectName)=>entry(subjectId,year,'sec-marking-schemes/'+code+'.pdf','Marking Scheme - Ordinary Level',subjectName);
+ const docs=readPaperCatalogue([
+  entry('geography',2026,'paper-official-lc005glp042ev.pdf'),entry('geography',2026,'paper-official-lc005glp043ev.pdf'),
+  entry('geography',2024,'paper-part-1-ordinary-level-ev.pdf','Part 1 / Ordinary Level'),entry('geography',2024,'paper-part-2-ordinary-level-ev.pdf','Part 2 / Ordinary Level'),
+  scheme('geography',2026,'LC005GLP000EV','Geography'),scheme('geography',2024,'LC005GLP000EV','Geography'),
+  entry('history',2026,'paper-ordinary-level-ev.pdf','Ordinary Level','History'),entry('history',2025,'paper-ordinary-level-ev.pdf','Ordinary Level','History'),
+  scheme('history----later-modern',2026,'LC004GLP000EV','History - Later Modern'),scheme('history----later-modern',2025,'LC004GLP000EV','History - Later Modern')
+ ],'lc').documents;
+ assert.deepEqual(subjectExamTemplates(docs,'geography').map(p=>p.label),['Part 1 / Ordinary Level','Part 2 / Ordinary Level']);
+ assert.deepEqual(subjectExamTemplates(docs,'history').map(p=>p.level),['ordinary']);
 });

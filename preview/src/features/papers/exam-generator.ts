@@ -87,9 +87,9 @@ export function examReferencePairs(paper:PaperDocument,docs:readonly PaperDocume
   // The manifest separates schemes from these two subject slugs.
   // Limit aliases to editions identified on both original covers.
   const alias=p.subjectId==='history'?'history----later-modern':p.subjectId==='mandarin'?'mandarin-chinese':'';
-  if(!candidates.length&&alias&&p.cycle==='lc'&&p.level==='higher'&&p.language==='english-version'&&[2025,2026].includes(p.year)){
+  if(!candidates.length&&alias&&p.cycle==='lc'&&(p.level==='higher'||p.level==='ordinary'&&p.subjectId==='history')&&p.language==='english-version'&&[2025,2026].includes(p.year)){
    const code=p.subjectId==='history'?'004':'566';
-   const shared=docs.find(d=>!d.generated&&d.kind==='scheme'&&d.level===p.level&&d.language===p.language&&d.id==='lc/'+alias+'/'+p.year+'/sec-marking-schemes/LC'+code+'ALP000EV.pdf');
+   const shared=docs.find(d=>!d.generated&&d.kind==='scheme'&&d.level===p.level&&d.language===p.language&&d.id==='lc/'+alias+'/'+p.year+'/sec-marking-schemes/LC'+code+(p.level==='higher'?'A':'G')+'LP000EV.pdf');
    if(shared)return {paper:p,scheme:shared};
   }
   const canonical=candidates.filter(m=>p.cycle==='lc'&&m.part==='unnumbered'&&/\/sec-marking-schemes\/LC\d{3}[A-Z]LP000(?:E|I)V\.pdf$/i.test(m.document.id));
