@@ -6,6 +6,12 @@ test('exact quadratic and simultaneous roots including fractions and degenerate 
  assert.deepEqual(quadratic('0','1/2','-1').exact,['2']);
  assert.equal(quadratic('1','0','1').kind,'complex');
  assert.equal(quadratic('0','0','0').kind,'all');
+ assert.deepEqual(quadratic('2','-4','-3').exact,['1 + √10/2','1 − √10/2']);
+ assert.deepEqual(quadratic('1','0','-2').exact,['√2','−√2']);
+ assert.deepEqual(quadratic('1','-1','-1').exact,['1/2 + √5/2','1/2 − √5/2']);
+ assert.deepEqual(quadratic('1','2','5').exact,['-1 ± 2 i']);
+ assert.deepEqual(quadratic('1','0','1').exact,['i','-i']);
+ assert.deepEqual(quadratic('1','0','2').exact,['√2 i','-√2 i']);
  assert.deepEqual(simultaneous(['2','1','5','1','3','5']).exact,['2','1']);
  assert.equal(simultaneous(['0','0','1','0','0','0']).kind,'none');
  assert.equal(simultaneous(['1','2','3','2','4','6']).kind,'infinite');
@@ -23,6 +29,7 @@ test('unit conversion, significant figures and chemistry preserve basic cases',(
  assert.throws(()=>convertUnits(-1,'temperature','K','C'));
  assert.equal(significantFigures('12345.6',3).mantissa,'1.23');
  assert.equal(significantFigures('1.2',3).mantissa,'1.20');
+ for(const [value,digits,rounded] of [['100',1,'100'],['123456',3,'123000'],['1500',2,'1500'],['99.96',3,'100'],['0.004821',2,'0.0048'],['1.2',3,'1.20']])assert.equal(significantFigures(value,digits).rounded,rounded);
  assert.equal(acidity('ph',7).h,1e-7);
  assert.deepEqual(molarity(null,2,1),{c:.5,v:2,n:1});
 });
