@@ -295,7 +295,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  {!breakGames?<Button variant="outline" onClick={()=>setBreakGames(true)}>Play a quick game</Button>:<Suspense fallback={<p role="status">Loading break games…</p>}><BreakGamePicker close={()=>setBreakGames(false)}/></Suspense>}
  </>:null}
  </div><footer className="study-session-footer">
-  <div className="study-session-footer-progress"><p aria-live="polite">{session.completedTasks} tasks finished.</p>
+  <div className="study-session-footer-progress"><p aria-live="polite">{session.completedTasks} {session.completedTasks===1?'task':'tasks'} finished.</p>
    {session.plannedItems.length>0&&<progress className="sl-progress" aria-label="Planned study activities finished" max={session.plannedItems.length} value={Math.min(session.completedTasks,session.plannedItems.length)}/>}</div>
   {session.phase==='task'&&<div className="study-session-activity-controls" role="group" aria-label="Activity controls">
    {session.adaptive&&<NativeButton unstyled={parity} className={parity?'button ghost study-footer-skip':'study-footer-skip'} type="button" onClick={()=>action('skip-task')}>Skip activity</NativeButton>}
