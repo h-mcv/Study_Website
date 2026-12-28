@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Button,Segmented,SelectField,TextArea,TextInput} from '../../ui/controls';
-import {variant} from '../../site';
+import {site,variant} from '../../site';
 import {PracticeLog,useActiveTime,usePracticeStore} from '../practice/practice';
 import {Recorder} from './Recorder';
 import {findOralLanguage,mixedPrompts,oralLanguages,type OralPrompt} from './oral-model';
@@ -113,7 +113,7 @@ function Feedback({language,speech,part,question,onFollowUp}:{language:string;sp
   <TextArea label="What you said" value={answer} maxLength={MAX_ORAL_ANSWER} showCount lang={speech} onChange={event=>setAnswer(event.target.value)}/>
   {ai?<><p className="sl-help">Only this typed text and the question are sent to an AI service. Your recordings are never sent, so it cannot judge pronunciation.</p>
     <div className="sl-row"><Button disabled={busy||!answer.trim()} onClick={()=>void ask()}>{busy?'Checking…':'Get feedback'}</Button></div></>
-   :<p className="sl-help">Sign in to StudyLC to get written feedback. Recording and playback work without it.</p>}
+   :<p className="sl-help">Sign in to {site.brand} to get written feedback. Recording and playback work without it.</p>}
   {message&&<p role="alert" className="sl-error">{message}</p>}
   {result&&<div className="sl-card sl-stack" role="region" aria-label="Written feedback">
    <p>{result.summary}</p>

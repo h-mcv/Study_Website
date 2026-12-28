@@ -1,6 +1,7 @@
 import {type readLegacyInsights} from './legacy-insights';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {assessmentSubjectColor} from '../assessments/legacy-assessment-display';
+import {variant} from '../../site';
 
 type Point={x:number;y:number;label?:string};
 type Series={label:string;color:string;points:Point[]};
@@ -47,10 +48,11 @@ export function LegacyResultsInsights({result,snapshot}:{result:Insights|null;sn
  const pairs=recent.filter(point=>point.source==='exam'&&point.loggedMinutes!==null).map(point=>({x:point.loggedMinutes!,y:point.percent,label:point.subject+' · '+point.percent+'%'}));
  return <section className="parity-landing parity-insights sl-stack" aria-label="Saved study insights">
   <div className="page-header"><p className="muted">Trends from your own logged data — the more you use the app, the more useful this becomes.</p></div>
-  <section className="card section"><h2>CAO trajectory over time</h2>{cao.length>=2?<>
+  {/* CAO points are Leaving Cert only. */}
+  {variant==='lc'&&<section className="card section"><h2>CAO trajectory over time</h2>{cao.length>=2?<>
    <ResultsChart label="CAO trajectory over time" height={200} maximum={625} series={[{label:'CAO',color:'#2D9B6C',points:cao.map((row,index)=>({x:index,y:row.points,label:row.label+' · '+row.points+' points'}))}]}/>
    <p className="small">{cao.map(row=>row.label).join(' → ')}</p>
-  </>:<p className="empty">Log complete results from at least 2 mocks/exams to see this.</p>}</section>
+  </>:<p className="empty">Log complete results from at least 2 mocks/exams to see this.</p>}</section>}
   <section className="card section"><h2>Subject results over time</h2>{subjects.length?<>
    <ResultsChart label="Subject results over time" height={240} series={subjects}/>
    <div className="pie-legend" style={{marginTop:8}}>{subjects.map((row,index)=><span key={index}><i style={{background:row.color}}/>{row.label}</span>)}</div>
