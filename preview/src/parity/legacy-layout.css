@@ -1294,6 +1294,8 @@
         }
 .parity-surface .parity-dashboard .day-head.holiday {
             background: var(--surface-2);
+        }
+.parity-surface .parity-dashboard .day-head.holiday > * {
             opacity: .7;
         }
 .parity-surface .parity-dashboard .day-body.holiday {
