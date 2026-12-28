@@ -4,6 +4,9 @@
 .parity-surface .parity-timetable .timetable-scroll.timetable { max-height: 640px; }
 .parity-surface .parity-timetable .tt-print-control { margin: 14px 0 16px; text-align: center; }
 .parity-surface .parity-timetable .tt-dates { margin-top: 18px; padding: 17px; }
+.parity-surface .parity-timetable .tt-dates .section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.parity-surface .parity-timetable .tt-dates .section-title h2 { margin: 0; }
+.parity-surface .parity-timetable .tt-dates .section-title .button.icon.sl-button { justify-content: center; flex: none; width: 37px; height: 37px; min-height: 37px; padding: 0; }
 .parity-surface .parity-timetable .tt-holidays { display: grid; gap: 8px; }
 .parity-surface .parity-timetable .tt-holiday { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); }
 .parity-surface .parity-timetable .tt-holiday strong { display: block; font-size: 13px; margin-bottom: 2px; }
@@ -66,7 +69,8 @@
 .parity-surface .tt-time-preview { padding: 6px 0 14px; text-align: center; color: var(--primary); font-size: 22px; font-weight: 800; }
 .parity-surface .tt-set-time { width: 100%; margin-top: 12px; justify-content: center; }
 .parity-surface .tt-calendar-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; }
-.parity-surface .tt-calendar-head .sl-input { padding: 5px 6px; min-width: 62px; font-size: 12px; font-weight: 700; }
+.parity-surface .tt-calendar-head strong { flex: 1; white-space: nowrap; }
+.parity-surface .tt-calendar-head .sl-input { width: auto; flex: none; padding: 5px 6px; min-width: 76px; font-size: 12px; font-weight: 700; }
 .parity-surface .tt-calendar-head button,
 .parity-surface .tt-calendar-days button { background: var(--surface-2); color: var(--text); border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
 .parity-surface .tt-calendar-head button { width: 28px; height: 28px; flex: none; }

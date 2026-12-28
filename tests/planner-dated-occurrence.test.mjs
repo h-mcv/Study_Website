@@ -35,3 +35,9 @@ test('historical replacement does not permanently lock later recurring times',()
  assert.ok(result.snapshot,result.error);
  assert.deepEqual(result.snapshot.events[1],moved.events[1]);
 });
+
+test('the delete-time question names every day that goes and says when it is the whole entry', async () => {
+ const {deleteTimeQuestion}=await import('../preview/src/features/planner/planner-model.ts');
+ assert.equal(deleteTimeQuestion('Maths','09:00 – 10:00',[2,0],false),'Delete the 09:00 – 10:00 time for Maths (Monday, Wednesday)? It is the only time, so this removes the whole entry.');
+ assert.equal(deleteTimeQuestion('Maths','09:00 – 10:00',[4],true),'Delete the 09:00 – 10:00 time for Maths (Friday)?');
+});
