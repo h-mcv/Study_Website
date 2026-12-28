@@ -96,7 +96,7 @@ export function composeRichExamHtml(html:string,measure:Measure,scheme:boolean,s
   for(const [heading,group] of Array.from(starts)){
    let own:Element|undefined;
    for(let i=outline.indexOf(heading)-1;i>=0&&!questionHeadings.has(outline[i]!);i--)
-    if(upper(outline[i]!)!=='H4'&&repeatsSection(cleanText(outline[i]!),group[0]))own=outline[i];
+    if(repeatsSection(cleanText(outline[i]!),group[0]))own=outline[i];
    if(own){starts.delete(heading);starts.set(own,group);}
   }
   // Read each question's content, in document order. A figure printed under a
