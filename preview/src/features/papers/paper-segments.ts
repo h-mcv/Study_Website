@@ -231,6 +231,8 @@ const transcript=(text:string)=>/^(?:(?:cd|tape|listening)\s*)?(?:transcript|scr
  * on belongs to the question above, which sits in section `own`. */
 const closes=(text:string,own:string,last:boolean)=>{
  if(/^(appendix\b|aguisín\b|marcanna breise|(?:section\s+[a-e]\s+)?(?:reading|listening|aural) comprehension\s*[-–—(]\s*\d{2,3}\s*marks?\b|schriftliche produktion|triail chluastuisceana|léamhthuiscint\b.*\d marc)/i.test(text)||transcript(text))return true;
+ // "Cuid II ... 100 marc" after the last question heads the next part.
+ if(last&&/^(?:cuid|part)\s+(?:II|III|IV)\b.*\d{2,3}\s*(?:marc|marks)/i.test(text))return true;
  const next=schemeSection(text);
  if(!next)return false;
  // After the last question, an earlier letter starts something else too.
