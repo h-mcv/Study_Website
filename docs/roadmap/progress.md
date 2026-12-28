@@ -9,6 +9,16 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Overnight testing and fixes · 2026-12-28
+
+- Answer boxes: tables read cell by cell, dotted form lines found, ticks no longer cost writing areas, charts and code listings skipped. By script over 9,835 pages against the live rules: 169 pages gained their first boxes, 133 lost all, pages with overlapping boxes 77 to 18. Most changed pages were not looked at. Known worse: LC geography 2023 part one higher p10, LC music manuscript pages, JC science 2022 p24 graph grid, JC technology 2024 p15.
+- Marking: more scheme layouts split. By script over 633 pairs (before the last heading fix): full or whole 264 to 387, partial 119 to 70, not split 184 to 110. Spot-checked only; real AI marking not run.
+- Exam builder: formats without a specification are no longer offered, large reference PDFs are sent as text, Ordinary and Foundation formats added where the archive supports them.
+- Questions by topic: only usable filters are offered and 356 topic labels corrected. Bad crops in the published bank remain.
+- Click-through fixes to planner, timetable, lessons, listening, tools, games, past papers and phone layouts.
+- Checks on the combined code: typecheck, lint, 1,289 unit tests, lc/jc/hub builds, preview build and browser suite, parity-shell, study-cycle, exam-builder, whole-exam-acceptance and github-pages passed. live-paper-archive failed 1 of 3 runs on a discarded response body; the test now fetches the file again and passed 3 of 3.
+- Not done: signed-in testing, real devices, a full visual pass of every paper, the live AI exam run (in progress).
+
 ## Finishing the unfinished exam, study and search work · 2026-12-27
 
 - Answer boxes: detection runs by itself on papers, snippets, worksheets, practice and saved attempts. Across 8,922 pages, pages with overlapping boxes fell from 1,792 to 37; of 48 sampled pages, 41 were fully correct (was 22). Still missed: some answer grids, sketch areas and table rows.
