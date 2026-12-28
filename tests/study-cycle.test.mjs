@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {linesFromItems,segmentPaper,segmentScheme,schemeMismatch,assignAnswers} from '../preview/src/features/papers/paper-segments.ts';
+import {linesFromItems,segmentPaper,segmentScheme,schemeMismatch,assignAnswers,paperPart} from '../preview/src/features/papers/paper-segments.ts';
 import {decodeQuestionMark,markQuestion,overallResult,requestHelp,runMarking,schemeBlock,schemeChunks,subjectBlock} from '../preview/src/features/papers/paper-marking.ts';
 import {applyExamPrepCommand,readExamPrepHistory} from '../preview/src/features/exam-prep/exam-prep-history.ts';
 import {readPaperMarks} from '../preview/src/features/exam-prep/paper-marks.ts';
@@ -36,6 +36,64 @@ test('scheme blocks follow explicit headings and stay with their own question',(
 test('numbered marking notes are not mistaken for questions',()=>{
  const notes=[line(1,.1,'1. Read the whole answer before awarding anything.'),line(1,.2,'2. Accept any reasonable alternative.'),line(1,.3,'3. Cancelled work may still earn credit.')];
  assert.deepEqual(segmentScheme(notes,1,questions,null).blocks,[null,null,null]);
+});
+test('a mark total or a part letter after a question number stays out of the number',()=>{
+ const run=texts=>segmentScheme(texts.flatMap((text,i)=>[line(i+1,.1,text),line(i+1,.2,'Differentiate polynomial marbles circumcircle.')]),3,questions,null).blocks.map(b=>b?.start.page);
+ assert.deepEqual(run(['Question 1 30 marks','Question 2 30(15,15) marks','Question 3 30 marks']),[1,2,3]);
+ assert.deepEqual(run(['Question 1a Marks','Question 2b Marks','Question 3a Marks']),[1,2,3]);
+});
+test('table headings mark the start of each question in the right paper',()=>{
+ const table=(page,paper,n)=>[line(page,.05,'P'+paper+' Q'+n+' Model Solution – 30 Marks Marking Notes'),line(page,.3,'Q1: halfway between the values')];
+ const scheme=[...table(1,1,1),...table(2,1,2),...table(3,1,3),line(4,.05,'Structure of the marking scheme – Paper 2'),...table(5,2,1),...table(6,2,1),...table(7,2,2),...table(8,2,3)];
+ const {blocks}=segmentScheme(scheme,8,questions,{word:'paper',number:2});
+ assert.deepEqual(blocks.map(b=>b?.start.page),[5,7,8]);
+});
+test('headings from another section with different mark totals are not used',()=>{
+ const scheme=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n+' (10 marks)'),line(n,.2,'Listening excerpt.')]);
+ assert.deepEqual(segmentScheme(scheme,3,questions,null).blocks,[null,null,null]);
+ // A single misprinted total does not throw the rest away.
+ const typo=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n+' ('+(n===2?40:30)+' marks)'),line(n,.2,'Answer.')]);
+ assert.ok(segmentScheme(typo,3,questions,null).blocks.every(Boolean));
+});
+test('a long answers-only scheme headed by part, like "3(a) (i)", is split at the first part',()=>{
+ const asked=Array.from({length:8},(_,i)=>({number:i+1,text:'Question about pulleys and inclined planes',max:null,section:''}));
+ const scheme=asked.flatMap(q=>[line(q.number,.1,q.number+'(a) (i)'),line(q.number,.3,'v = 5'),line(q.number,.5,q.number+'(a) (ii)'),line(q.number,.7,'t = 2')]);
+ const {blocks}=segmentScheme(scheme,8,asked,null);
+ assert.deepEqual(blocks.map(b=>[b.start.page,b.start.y<.2]),asked.map(q=>[q.number,true]));
+ // A scheme that numbers from 1 again for another section is left to the wording check.
+ const twice=[...scheme,line(9,.1,'1(a) (i)'),line(9,.3,'oui')];
+ assert.ok(segmentScheme(twice,9,asked,null).blocks.every(b=>!b));
+});
+test('the last question stops at the next section, an appendix or numbering that starts again',()=>{
+ const scheme=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n),line(n,.2,'Differentiate polynomial marbles circumcircle.')]);
+ for(const heading of ['Section B Europe and the wider world 50 marks','APPENDIX 1','Question 1']){
+  const {blocks}=segmentScheme([...scheme,line(4,.1,heading),line(4,.2,'Material from somewhere else.')],4,questions,null);
+  assert.doesNotMatch(blocks[2].text,/somewhere else/,heading);
+ }
+});
+test('a later section that numbers from 1 again is looked for after its own heading',()=>{
+ const block=(page,section,heading)=>[line(page,.05,section),line(page,.1,heading),line(page,.3,'Differentiate polynomial marbles circumcircle.')];
+ // A summary table comes first, then the answers for each section.
+ const summary=[line(1,.1,'SECTION 1 100 marks'),line(1,.3,'SECTION 2 – 300 MARKS'),line(1,.4,'Question 1'),line(1,.5,'Question 2'),line(1,.6,'Question 3')];
+ const scheme=[...summary,...[1,2,3].flatMap(n=>block(n+1,'SECTION 1','Question '+n)),...[1,2,3].flatMap(n=>block(n+4,'SECTION 2','QUESTION '+n))];
+ assert.deepEqual(paperPart('Section 2 / Ordinary Level'),{word:'section',name:'2'});
+ assert.deepEqual(segmentScheme(scheme,7,questions,paperPart('Section 2 / Ordinary Level')).blocks.map(b=>b?.start.page),[5,6,7]);
+ assert.deepEqual(segmentScheme(scheme.filter(l=>l.text!=='SECTION 2 – 300 MARKS'&&l.text!=='SECTION 2'),7,questions,paperPart('Section 2')).blocks,[null,null,null]);
+});
+test('sections that each number from 1 are matched under their own headings',()=>{
+ const asked=['A','A','B','B'].map((section,i)=>({number:i%2+1,section,text:'Question about the interview',max:null}));
+ const block=(page,heading,answer)=>[line(page,.1,heading),line(page,.3,answer)];
+ const scheme=[line(1,.05,'Section A (25 Marks)'),...block(1,'1. (a)','Vilnius'),...block(2,'2. (a)','Amber'),line(3,.05,'Section B (27 Marks)'),...block(3,'1. (a)','Piano'),...block(4,'2. (a)','Nine'),line(5,.1,'CD Script'),line(5,.3,'1. Spoken words')];
+ const {blocks}=segmentScheme(scheme,5,asked,null);
+ assert.deepEqual(blocks.map(b=>b?.start.page),[1,2,3,4]);
+ assert.doesNotMatch(blocks[3].text,/Spoken/);
+});
+test('program line numbers, lone titles and essay mark splits are not used',()=>{
+ const code=[line(4,.14,'Question 16'),line(4,.2,'Open the program.'),...['1 # setup','2','3','4'].map((text,i)=>({page:4,x:.1,y:.3+i*.05,text}))];
+ assert.deepEqual(segmentPaper(code,4).questions.map(q=>q.number),[16]);
+ const titles=[1,2,3].flatMap(n=>[line(n,.1,'Question '+n),line(n,.2,'Differentiate polynomial marbles')]);
+ assert.deepEqual(segmentScheme(titles.map(l=>({...l,text:l.text.startsWith('Question')?l.text:'polynomial marbles'})),3,questions.map(q=>({...q,text:'Question '+q.number+'\npolynomial marbles'})),null).blocks,[null,null,null]);
+ assert.match(schemeBlock('1. Max. CM = 60 Max. OE = 40'),/mark split/);
 });
 test('a scheme filed under the wrong year, level or subject is refused',()=>{
  const paper={subjectName:'Mathematics',year:2025,level:'higher',language:'english-version'};
