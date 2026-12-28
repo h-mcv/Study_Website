@@ -125,6 +125,8 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .planner-workspace .planner-list button { justify-self: start; }
 
 .matrix-form { display: grid; gap: 1rem; justify-items: start; }
+/* Single fields are only as wide as their label otherwise, which cuts off what is typed. */
+.matrix-form > .sl-field { width: min(100%, 26rem); }
 .matrix-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; width: 100%; }
 .matrix-inputs [hidden] { display: none; }
 .matrix-inputs textarea { resize: vertical; font-family: ui-monospace, monospace; }

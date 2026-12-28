@@ -42,7 +42,9 @@ export function formatReference(input:ReferenceInput):Reference{
   }else if(publisher)bibliography+=' '+fullStop(publisher);
   if(input.type==='video')bibliography+=' [Video].';
   if(url)bibliography+=' Available at: '+url+(accessed?' (Accessed: '+dayLabel(accessed)+')':'')+'.';
-  return {bibliography,inText:'('+(citationAuthor||head)+', '+year+')',sortKey:head.toLocaleLowerCase('en-IE')};
+  // Harvard cites "Joyce, James" as (Joyce, 1914). Only a single "Surname, Name" is shortened.
+  const surname=author.split(',').length===2?author.split(',')[0]!.trim():'';
+  return {bibliography,inText:'('+(citationAuthor||surname||head)+', '+year+')',sortKey:head.toLocaleLowerCase('en-IE')};
 }
 
 export function bibliographyText(references:readonly Reference[]){
