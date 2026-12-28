@@ -582,7 +582,8 @@
             display: grid;
             gap: 5px;
         }
-.parity-surface .parity-landing input,
+/* Checkboxes and radios keep their own size, or their label is squeezed to one letter wide. :where() leaves the specificity unchanged. */
+.parity-surface .parity-landing input:where(:not([type=checkbox],[type=radio])),
 .parity-surface .parity-landing select,
 .parity-surface .parity-landing textarea{
             width: 100%;
@@ -1833,6 +1834,10 @@
 /* Original tool page cards, live result statistics and element tiles. */
 .parity-surface .parity-tool-page { display:grid; gap:14px; min-width:0; }
 .parity-surface .parity-tool-page .page-header { margin-bottom:0; }
+/* The original tool cards were padded; without this their text touches the border. */
+.parity-surface .parity-standalone-tool .card.section { padding:19px; min-width:0; }
+.parity-surface .parity-landing .sl-input-shell { background:var(--surface); }
+.parity-surface .parity-standalone-tool .empty { color:var(--muted); font-size:13px; margin:0; text-align:center; }
 .parity-surface .parity-standalone-tool .subject-page-back { display:inline-flex; margin-bottom:14px; color:var(--primary); text-decoration:none; font-weight:700; }
 .parity-surface .parity-tool-formula { padding:18px 12px; font-size:clamp(18px,3vw,26px); text-align:center; font-weight:700; color:var(--text); background:var(--surface-2); border-radius:12px; }
 .parity-surface .parity-tool-page .parity-tool-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; }
