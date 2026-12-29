@@ -9,6 +9,12 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Site-wide motion · 2026-12-29
+
+- Owner request: considered transitions across the whole site, with a settings switch. Added a central motion system to the React app ([motion](../motion.md)): directional screen entrances, list glide/enter/exit, travelling selection highlight, pop-up and menu entrances and exits, accordions, press and hover feedback. Device-only "Animations" switch; reduce-motion wins. No new dependency, no data or account changes.
+- Passed: typecheck, lint, npm test (1,298), lc/jc/hub builds, build-github-pages, and browser suites preview, parity-shell, production-parity-shell, github-pages, mobile-workspace, notebook-games, planner-parity, guest-fallbacks, desktop-flashcard-editor and desktop-flashcard-adaptive. setup-assistant fails the same way on unchanged main (1ae2ecdc). Guest screens inspected in headless Chromium.
+- Not tested: a signed-in live account, Safari, Firefox, real phones. Next: owner review, then approval to merge and release.
+
 ## Smart Test resumes in the background · 2026-12-28
 - Owner request: a closed Smart Test is no longer listed. Removed the desktop "Continue studying" cards and adaptive rows in "Saved study sessions"; the test screen button is now "Close". Starting the same scope and mode reopens the saved session (typed answer, drawing and order kept; a marked answer is stepped past). Study Mode guided sessions and fixed saved tests are unchanged.
 - Older copies of the same test are cleared on reopening or replacing, and the oldest hidden reviews are retired at the 20-session limit. Review history and schedules are untouched.

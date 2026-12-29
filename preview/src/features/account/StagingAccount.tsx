@@ -13,6 +13,7 @@ import {SettingsHelp} from './SettingsHelp';
 import {folderSubjects} from '../flashcards/folder-commands';
 import {SettingsProfile,StudyPreferencesSettings,StudyPreferencesDialog,settingsProfileForm} from './SettingsProfile';
 import {SettingsDialog} from './SettingsDialog';
+import {MotionSetting} from '../../motion/MotionSetting';
 import {SettingsSection} from './SettingsSection';
 import {createAccountActivity,accountViewEvent,plannerViewEvent,plannerSaveEvent} from '../../data/account-activity';
 import {SocialNotifications,emptySocialBadges,type SocialBadgeState} from './SocialNotifications';
@@ -652,6 +653,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     grouped between={<>{schoolChoice}{studySettings}</>}/>:<><SettingsSection title="School and study settings">{schoolChoice}{studySettings}</SettingsSection>
    {cloud&&!mobile&&<AccountPreferencesPanel onPendingChange={setAppearancePending} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
    </>}
+   {!mobile&&account&&<MotionSetting/>}
    {cloud&&!mobile&&connectionSettings}
    {cloud&&!mobile&&helpSettings}
    <SettingsSection title="Data and privacy">
