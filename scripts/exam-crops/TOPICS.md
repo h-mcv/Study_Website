@@ -22,6 +22,19 @@ node --test ../../tests/topic-worksheet.test.mjs
 Set `revision` in `preview/src/features/papers/bank-pdf.ts` to an archive commit
 that contains every paper in the bank. Positions are only right for those files.
 
+## Splitting into parts
+
+The first pass (`blind_pilot.py`, then `refine.py`) finds the parts of most
+Leaving Certificate papers. `split.py` then divides the layouts it leaves whole:
+lettered Junior Cycle questions, and the 2A, 2B, 2C questions in Leaving
+Certificate geography. It splits only when every label runs in order on the
+paper and is found again in the scheme; anything else stays one part. `extract`
+prints how many were left whole, and why.
+
+To add another subject with the same layout, add it to `SPLIT` in `split.py`,
+then look at its parts beside their schemes before shipping. New parts need
+topics, which `todo` will list.
+
 ## Choosing topics
 
 Topics come from reading the question, not from keywords. The names allowed for

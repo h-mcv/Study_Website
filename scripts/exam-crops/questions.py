@@ -15,6 +15,7 @@ Run with -B from this folder. See TOPICS.md.
 import collections
 import hashlib
 import json
+import os.path
 import re
 import sys
 import unicodedata
@@ -95,6 +96,29 @@ def trim(doc, regions, cache):
     return out
 
 
+def whole_pictures(doc, own):
+    """Side pictures that a part's own band shows only a piece of.
+
+    Parts are cut in horizontal bands, so a tall drawing beside two parts is
+    sliced. The part also gets the whole drawing, at its own width."""
+    out = []
+    for number, _, top, _, bottom in own:
+        page = doc[number - 1]
+        if page.rotation:
+            continue
+        w, h = page.rect.width, page.rect.height
+        for image in page.get_image_info():
+            x0, y0, x1, y1 = image['bbox']
+            x0, y0, x1, y1 = x0 / w * 100, y0 / h * 100, x1 / w * 100, y1 / h * 100
+            tall = y1 - y0
+            shown = min(bottom, y1) - max(top, y0)
+            if tall > 6 and x1 - x0 < 60 and 2 < shown < tall - 3:
+                region = [number, round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)]
+                if region not in out:
+                    out.append(region)
+    return out
+
+
 def question_title(label):
     label = norm(label)
     found = re.match(r'^(?:Question|Ceist)\s*(\d+)|^(\d+)\.', label)
@@ -123,6 +147,7 @@ def extract(bank, archive):
     import fitz
     from blind_pilot import inspect, text_for
     from refine import refine
+    from split import SPLIT, before_next_intro, divide
 
     manifest = json.loads((archive / 'manifest.json').read_text())
     public = {}
@@ -131,6 +156,7 @@ def extract(bank, archive):
         if path.is_file():
             public.setdefault(hashlib.sha256(path.read_bytes()).hexdigest(), item['file'])
     questions, skipped = [], collections.Counter()
+    unsplit = collections.Counter()
     for pair in json.loads((bank / 'inventory.json').read_text()):
         if pair.get('reason') or pair.get('duplicate'):
             continue
@@ -165,7 +191,7 @@ def extract(bank, archive):
                         stack.extend(reversed(node['children']))
                     else:
                         leaves.append(node)
-                parts = []
+                found = []
                 for leaf in leaves:
                     own, context, answer = regions[leaf['key']]
                     if not own:
@@ -174,17 +200,45 @@ def extract(bank, archive):
                     while node['parent']:
                         chain.append(part_label(node['printedLabel']))
                         node = nodes[node['parent']]
+                    found.append(dict(leaf=leaf, key=leaf['key'], label=''.join(reversed(chain)), own=own,
+                                      context=context, answer=answer, shared=False))
+                # Layouts the first pass leaves whole are divided here.
+                if len(found) == 1 and (cycle, subject) in SPLIT:
+                    one = found[0]
+                    divided = divide(pp, sp, whole, marking, subject, cycle, question_title(root['printedLabel']))
+                    if isinstance(divided, str):
+                        unsplit[cycle, subject, divided] += 1
+                    else:
+                        found = [dict(d, leaf=one['leaf'], key=one['key'] + d['suffix'], whole=one['key'],
+                                      context=one['context'] + d['context']) for d in divided]
+                # A scheme reprints what opens the next part; that is not this part's answer.
+                for one, after in zip(found, found[1:]):
+                    before, later = text_for(pp, one['context']), text_for(pp, after['context'])
+                    if one['answer']:
+                        same = len(os.path.commonprefix([before, later]))
+                        if same < len(before) and later[same:same + 1] != '\n':
+                            same = later.rfind('\n', 0, same) + 1  # they differ part way along a line
+                        one['answer'] = before_next_intro(sp, one['answer'], later[same:])
+                parts = []
+                for one in found:
+                    leaf, own, context = one['leaf'], one['own'], one['context']
                     flags = ' '.join(leaf['flags'])
                     text = norm(text_for(pp, own))
                     needs_earlier = bool(leaf['externalDependencies']) or 'standalone-prerequisite' in flags \
                         or bool(re.search(r'\bhence\b|your (?:answer|graph|value|result|table)s?\b|'
                                           r'\b(?:in )?part \([a-z]\)|\b(?:calculated|found|drawn) (?:above|in)\b', text, re.I))
-                    parts.append(dict(
-                        id=uid(pair['paper'], leaf['key']), key=leaf['key'], label=''.join(reversed(chain)),
-                        regions=trim(pd, merged(compact(context) + compact(own)), paper_marks), own=compact(own),
-                        scheme=trim(sd, compact(answer), scheme_marks), text=text, context=norm(text_for(pp, context)) if context else '',
+                    part = dict(
+                        id=uid(pair['paper'], one['key']), key=one['key'], label=one['label'],
+                        regions=trim(pd, merged(compact(context)
+                                                + (whole_pictures(pd, compact(own)) if 'whole' in one else [])
+                                                + compact(own)), paper_marks), own=compact(own),
+                        scheme=trim(sd, compact(one['answer']), scheme_marks), text=text,
+                        context=norm(text_for(pp, context)) if context else '',
                         audio='requires-listening-audio' in flags, needs=needs_earlier,
-                        shared='shared-marking-unit' in flags))
+                        shared=one['shared'] or 'shared-marking-unit' in flags)
+                    if 'whole' in one:
+                        part['whole'] = uid(pair['paper'], one['whole'])
+                    parts.append(part)
                 flags = ' '.join(f for s in [root, *leaves] for f in s['flags'])
                 text = norm(text_for(pp, whole))
                 marks = re.search(r'\((\d{1,3})\s*(?:marks?|marc|mharc)\)', norm(root['printedLabel'] + ' ' + text[:300]), re.I)
@@ -199,6 +253,8 @@ def extract(bank, archive):
     WORK.parent.mkdir(parents=True, exist_ok=True)
     WORK.write_text(json.dumps(questions, ensure_ascii=False, separators=(',', ':')))
     print(len(questions), 'questions,', sum(len(q['parts']) for q in questions), 'parts', dict(skipped))
+    for (cycle, subject, reason), count in sorted(unsplit.items()):
+        print(f'  left whole: {count:3} {cycle} {subject}: {reason}')
 
 
 def lists_for(question, lists):
