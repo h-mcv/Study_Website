@@ -1,93 +1,71 @@
-import {attachFields,sourceFields,placeFields} from './source-fields.ts';
+import {PDFDocument} from 'pdf-lib';
+import {compose,placeFields,scanFields,type Block} from './bank-pdf.ts';
+import {attachFields} from './source-fields.ts';
+import type {BankItem} from './topic-data.ts';
 import type {DetectedPaperField} from './paper-field-geometry.ts';
-import {PDFDocument,StandardFonts,rgb} from 'pdf-lib';
-import {snippet,type Entry,paperLabel} from './topic-data.ts';
-export async function worksheet(rows:Entry[],signal:AbortSignal,progress:(n:number)=>void){
- if(!rows.length)throw Error('Choose a topic');
- const output=await PDFDocument.create();
- const font=await output.embedFont(StandardFonts.HelveticaBold);
- let done=0;
- // Download several PDFs at once. A large topic has hundreds, and one slow
- // response should be retried rather than losing the whole worksheet.
- const downloads=new Map<string,Uint8Array>();
- const queue=[false,true].flatMap(scheme=>rows.map(row=>({row,scheme})));
- let next=0,failed=false;
- // The first failure stops the other downloads and their progress reports.
- const stop=new AbortController(),active=AbortSignal.any([signal,stop.signal]);
- await Promise.all(Array.from({length:6},async()=>{
-  for(let job=queue[next++];job&&!failed;job=queue[next++]){
-   try{
-    active.throwIfAborted();
-    const bytes=await snippet(job.row,job.scheme,active).catch(()=>{active.throwIfAborted();return snippet(job!.row,job!.scheme,active);});
-    downloads.set(job.scheme+job.row.id,bytes);
-    if(!failed)progress(++done);
-   }catch(error){
-    failed=true;stop.abort();
-    signal.throwIfAborted();
-    if(!(error instanceof Error)||error.name!=='TimeoutError')throw error;
-    throw new Error('Downloading '+paperLabel(job.row)+' took too long. Check your connection and try again.',{cause:error});
-   }
-  }
- }));
- const options={updateFieldAppearances:false,useObjectStreams:true};
- const questions:File[]=[];
- const fields:DetectedPaperField[]=[];
- // Saved answers are tied to page positions. Without printed answer areas the
- // pages match earlier worksheets, so those answers keep their identity.
- // Which rows lose the writing box is part of the identity, so improved field
- // data starts a new worksheet instead of moving answers on an old one.
- const printed=rows.map(()=>0);
+
+const options={updateFieldAppearances:false,useObjectStreams:true};
+const pdfFile=(bytes:Uint8Array,name:string)=>new File([new Uint8Array(bytes)],name,{type:'application/pdf'});
+const block=(item:BankItem,scheme:boolean,label?:string):Block=>({path:scheme?item.scheme:item.paper,regions:scheme?item.s:item.r,...(label?{label}:{})});
+
+/** Saved answers are tied to page positions, so the name changes with anything
+ * that moves them. */
+async function identity(parts:readonly string[]){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(['bank-v2',...parts].join('|')));
+ return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+}
+export async function schemeBytes(item:BankItem,signal:AbortSignal){
+ return new Uint8Array(await (await compose([block(item,true,item.label)],signal)).document.save(options));
+}
+export async function previewBytes(item:BankItem,scheme:boolean,signal:AbortSignal){
+ return new Uint8Array(await (await compose([block(item,scheme,item.label)],signal)).document.save(options));
+}
+
+async function questionPdf(items:readonly BankItem[],labels:boolean,signal:AbortSignal,progress?:(done:number,total:number)=>void){
+ const plain=items.map((item,i)=>block(item,false,labels?(i+1)+'.  '+item.label:undefined));
+ const fields=await scanFields(plain,signal);
+ // Questions with printed answer spaces already have somewhere to write. Only
+ // the rest (essays and the like) get an added writing box.
+ const spaces=plain.map(b=>b.regions.some(([page,x0,y0,x1,y1])=>fields(b.path,page!).some(f=>f.x+f.w>x0!&&f.x<x1!&&f.y+f.h>y0!&&f.y<y1!)));
+ const blocks=plain.map((b,i)=>spaces[i]?b:{...b,answer:labels?90:260});
+ const made=await compose(blocks,signal,{a4:labels,...(progress?{progress}:{})});
+ const all:DetectedPaperField[]=[...placeFields(made.placed,made.pageHeights,fields),...made.answers];
+ return {...made,fields:all,layout:spaces.map(Number).join('')};
+}
+
+/** One question or part, ready to be answered in the editor. */
+export async function answerFile(item:BankItem,signal:AbortSignal){
+ const made=await questionPdf([item],false,signal);
+ const id=await identity([item.id,made.layout]);
+ const file=pdfFile(await made.document.save(options),'question.pdf');
+ return {id,file:attachFields(file,made.fields)};
+}
+
+export async function worksheet(items:readonly BankItem[],signal:AbortSignal,progress:(done:number,total:number)=>void=()=>{}){
+ if(!items.length)throw Error('Add some questions first.');
+ const made=await questionPdf(items,true,signal,progress);
+ const schemes=await compose(items.map((item,i)=>block(item,true,(i+1)+'.  '+item.label)),signal,{a4:true,progress});
+ const id=await identity([...items.map(item=>item.id),made.layout]);
  // Keep online volumes within the editor's size and field detection limits.
- // Print output always includes every page in one file.
+ // The printed worksheet is always one file.
+ const volumes:File[]=[];
  async function volume(indices:number[]){
   signal.throwIfAborted();
   const part=await PDFDocument.create();
-  for(const copy of await part.copyPages(output,indices))part.addPage(copy);
-  const bytes=new Uint8Array(await part.save(options));
+  for(const page of await part.copyPages(made.document,indices))part.addPage(page);
+  const bytes=await part.save(options);
   if(bytes.length>32*1024*1024&&indices.length>1){
    const mid=Math.ceil(indices.length/2);
    await volume(indices.slice(0,mid));await volume(indices.slice(mid));
-  }else{
-   const file=new File([bytes],'worksheet-'+(questions.length+1)+'.pdf',{type:'application/pdf'});
-   const local=indices.flatMap((original,i)=>fields.filter(f=>f.page==='pdf-'+(original+1)).map(f=>({...f,page:'pdf-'+(i+1)})));
-   questions.push(attachFields(file,local));
+   return;
   }
+  const local=indices.flatMap((original,i)=>made.fields.filter(f=>f.page==='pdf-'+(original+1)).map(f=>({...f,page:'pdf-'+(i+1)})));
+  volumes.push(attachFields(pdfFile(bytes,'worksheet-'+(volumes.length+1)+'.pdf'),local));
  }
- for(const scheme of [false,true]){
-  let sheet=output.addPage([595,842]),top=800;
-  for(const [index,r] of rows.entries()){
-   signal.throwIfAborted();
-   const src=await PDFDocument.load(downloads.get(scheme+r.id)!);
-   const mapped=scheme?[]:await sourceFields(r.id);
-   if(mapped.length)printed[index]=1;
-   for(const [part,page] of src.getPages().entries()){
-    const embedded=await output.embedPage(page);
-    // Questions with printed answer areas already have fields. Only the rest
-    // (essays and the like) need an added writing box.
-    const answer=!scheme&&!mapped.length&&part===src.getPageCount()-1?66:0;
-    const scale=Math.min(515/embedded.width,(708-answer)/embedded.height);
-    const height=embedded.height*scale;
-    if(top-height-answer<75){sheet=output.addPage([595,842]);top=800;}
-    const label=(scheme?'Marking scheme ':'Question ')+(index+1)+'   |   '+paperLabel(r)+'   |   '+r.level+(part?' (continued)':'');
-    sheet.drawText(label,{x:40,y:top-11,size:10,font,color:rgb(.05,.3,.34)});
-    top-=height+22;
-    sheet.drawPage(embedded,{x:40,y:top,xScale:scale,yScale:scale});
-    if(!scheme)fields.push(...placeFields(mapped,part+1,output.getPageCount(),40,top,embedded.width*scale,height));
-    if(answer){
-     top-=answer;
-     fields.push({type:'text',page:'pdf-'+output.getPageCount(),x:4200/595,y:100*(842-top-answer+10)/842,w:51100/595,h:100*(answer-12)/842});
-     sheet.drawRectangle({x:40,y:top,width:515,height:answer-8,borderWidth:0.8,borderColor:rgb(.55,.58,.64)});
-    }
-    top-=26;
-   }
-  }
-  if(!scheme){
-   await output.flush();
-   const indices=output.getPageIndices();
-   for(let i=0;i<indices.length;i+=50)await volume(indices.slice(i,i+50));
-  }
- }
- const combined=new File([new Uint8Array(await output.save(options))],'worksheet-with-schemes.pdf',{type:'application/pdf'});
- const layout=printed.includes(1)?'worksheet-v3:'+printed.join(''):'worksheet-v2';
- return {combined,questions,layout};
+ const indices=made.document.getPageIndices();
+ for(let i=0;i<indices.length;i+=50)await volume(indices.slice(i,i+50));
+ const print=pdfFile(await made.document.save(options),'worksheet.pdf');
+ const answers=pdfFile(await schemes.document.save(options),'worksheet-marking-schemes.pdf');
+ signal.throwIfAborted();
+ return {id,volumes,print,schemes:answers};
 }

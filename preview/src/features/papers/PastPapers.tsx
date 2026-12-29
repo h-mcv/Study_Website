@@ -201,7 +201,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
      onClick={()=>{if(workspace!==tab&&canLeave()){setDirty(false);setWorkspace(tab);}}}>{tab==='papers'?'Paper archive':'Questions by topic'}</NativeButton>)}
    </nav>
    {state.status==='ready'&&<div hidden={workspace!=='papers'}><ArchiveSearch docs={state.searchable} open={open}/></div>}
-   {workspace==='questions'&&<TopicBank cycle={cycle} services={{account:answerStore,deviceOnly:!!guestAnswers,request:markingRequest,onDirty:setDirty,snapshot,save:savePracticeResult}}
+   {workspace==='questions'&&<TopicBank cycle={cycle} services={{account:answerStore,deviceOnly:!!guestAnswers,request:markingRequest,onDirty:setDirty,snapshot,save:savePracticeResult,scope:recentScope}}
     subject={subject||new URLSearchParams(location.search).get('subject')||''} topic={new URLSearchParams(location.search).get('topic')||''}/>}
   </>}
   {!liveRelease&&section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&section!=='ai-marking'&&section!=='results'&&<div className="sl-notice" data-tone="info">This section isn't available in the paper workspace. <a href="/past-papers">Browse papers</a></div>}

@@ -125,7 +125,7 @@ import {applyPaperResult} from '../papers/paper-results.ts';
 import type {PracticeSection} from '../../workspace-navigation';
 import {readLegacyPaperDevice,readLegacyPaperRecents} from '../../data/legacy-paper-device';
 import {applyPrepProjectCommand} from '../exam-prep/prep-projects';
-import {applyExamPrepCommand} from '../exam-prep/exam-prep-history.ts';
+import {applyExamPrepCommand,type ExamPrepCommand} from '../exam-prep/exam-prep-history.ts';
 import {applyMockCommand} from '../papers/mock-commands.ts';
 import { PastPapers } from '../papers/PastPapers';
 import {PracticeStoreReportContext} from '../practice/practice';
@@ -669,7 +669,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const signedIn = snapshot.status === 'account' || snapshot.status === 'account-offline'
     || snapshot.status === 'account-loading' || snapshot.status === 'password-recovery';
   return (
-    <PracticeServices.Provider value={{account:paperAnswers,request:plannerAiRequest}}>
+    <PracticeServices.Provider value={{account:paperAnswers,request:plannerAiRequest,...(account&&cloud?{scope:account.accountId,snapshot:cloud.snapshot,save:(command:ExamPrepCommand)=>saveStudy(cloud.revision,current=>applyExamPrepCommand(current,command))}:{})}}>
       {message && <p role="status">{message}</p>}
       {settingsDialog&&account&&presentation?.onCloseSettings&&<SettingsDialog close={presentation.onCloseSettings} busy={busy||studyBusy||appearancePending} pending={protectedPending} form={profileInSettings?settingsProfileForm:undefined} formBlocked={!!settingsBlocked||settingsPanelPending}>{accountSettings}{message&&<p role="status">{message}</p>}</SettingsDialog>}
       {!mobile&&(snapshot.status==='guest'||account)&&<Announcements key={'announcements:' + (account?.accountId??'guest')} session={snapshot} reader={announcementReader} settings={cloud?.snapshot.settings??(snapshot.status==='guest'&&snapshot.local.status==='ready'?snapshot.local.snapshot.settings:{})} blocked={busy||studyBusy||protectedPending||Boolean(studyStatus?.reload)} canPopup={snapshot.status==='guest'||cloud?.snapshot.settings.onboarded===true} onDismiss={cloud? id=>saveStudy(cloud.revision,current=>dismissAnnouncement(current,id)):undefined} onApply={cloud?(item,index)=>saveStudy(cloud.revision,current=>applyAnnouncementAction(current,item,index)):undefined}/>}

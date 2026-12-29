@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm,mkdir} from 'node:fs/promises';
 import os from 'node:os';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {chromium} from 'playwright';
 import {PDFDocument,StandardFonts} from 'pdf-lib';
@@ -22,7 +23,14 @@ const schemeFile='lc/maths/2025/sec-marking-schemes/LC003ALP000EV.pdf';
 // cannot be divided between questions.
 const englishFile='lc/english/2025/paper-one.pdf',englishScheme='lc/english/2025/scheme.pdf';
 const physicsFile='lc/physics/2025/paper.pdf',physicsScheme='lc/physics/2025/scheme.pdf';
-const bankId='0123456789abcdef01234567',bankFile='lc/maths/2025/bank-'+bankId+'.pdf';
+// The first higher maths question on one topic, and the identity its saved
+// answer has when the paper shows no printed answer spaces.
+const bankTopic='Algebra - Cubics';
+const maths=JSON.parse(await readFile('preview/src/features/papers/bank/lc-mathematics.json','utf8'));
+const bankQuestion=maths.questions.find(q=>q.level==='higher'&&q.parts.some(p=>p.t.includes(maths.topics.indexOf(bankTopic))));
+const bankId=bankQuestion.id,bankDocument=createHash('sha256').update(['bank-v2',bankId,'0'].join('|')).digest('hex');
+const bankFile='lc/maths/'+bankQuestion.year+'/bank-'+bankDocument+'.pdf';
+const bankTopics=[...new Set(bankQuestion.parts.flatMap(p=>p.t.map(i=>maths.topics[i])))];
 const user={id:'88a77c20-9564-4a60-9127-c403a26f0bcb',aud:'authenticated',role:'authenticated',email:'synthetic@example.test',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
 const exp=Math.floor(Date.now()/1000)+3600;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
@@ -48,7 +56,8 @@ async function documents(){
 const docs=await documents();
 const notes=await syntheticPdf(Array.from({length:6},()=>Array.from({length:30},(_,i)=>'General note '+(i+1)+': credit any reasonable response that is relevant.')));
 const plain=await syntheticPdf([['Question 1                 (50 marks)','Describe the experiment that you carried out.'],['Question 2                 (50 marks)','State the law and give one application.']]);
-const snippetPdf=await syntheticPdf([['Q4','Solve the equation 3x - 9 = 0.']]),snippetScheme=await syntheticPdf([['Q4 marking scheme','x = 3 (10 marks)']]);
+// Stands in for any pinned source paper or scheme the bank cuts from.
+const sourcePdf=await syntheticPdf(Array.from({length:80},(_,i)=>['Source page '+(i+1),'Solve the equation 3x - 9 = 0.']));
 const extra={[englishFile]:plain,[englishScheme]:notes,[physicsFile]:plain,[physicsScheme]:notes};
 const typedRow=(file,pages,boxes,strokes=[])=>({user_id:user.id,exam_file:file,updated_at:'2026-01-01T10:00:00.000Z',answers:{pageOrder:Array.from({length:pages},(_,i)=>'pdf-'+(i+1)),boxes,strokes}});
 
@@ -89,7 +98,7 @@ try{
  let state=fixture,revision='2026-01-01T10:00:00.123456+00:00',saves=0,failSaves=false;
  const box=(value)=>({id:'only',type:'text',page:'pdf-1',x:14,y:40,w:60,value,auto:false});
  const rows=new Map([[paperFile,{user_id:user.id,exam_file:paperFile,answers,updated_at:'2026-01-01T10:00:00.000Z'}],
-  [physicsFile,typedRow(physicsFile,2,[box('The law of the lever.')])],[bankFile,typedRow(bankFile,1,[box('x = 2')])]]);
+  [physicsFile,typedRow(physicsFile,2,[box('The law of the lever.')])],[bankFile,typedRow(bankFile,2,[box('x = 2')])]]);
  const aiCalls=[];let aiMode='normal';const seen={};
  const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
  await ctx.route('**/*',async route=>{
@@ -103,11 +112,7 @@ try{
   if(url.href===archive+paperFile||url.href===archive+schemeFile)return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/pdf',body:url.href===archive+schemeFile?docs.scheme:docs.paper});
   const other=Object.keys(extra).find(file=>url.href===archive+file);
   if(other)return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/pdf',body:extra[other]});
-  if(url.pathname.includes('/questions-v1/')){
-   const headers={'access-control-allow-origin':'*'};
-   if(url.pathname.endsWith('/index.json'))return route.fulfill({headers,json:[{id:bankId,cycle:'lc',subject:'mathematics',level:'higher',year:2025,key:'Q4',topics:['Algebra'],paper:paperFile}]});
-   return route.fulfill({headers,contentType:'application/pdf',body:url.pathname.endsWith('/scheme.pdf')?snippetScheme:snippetPdf});
-  }
+  if(url.href.includes('sec-exam-papers-public@c9ed614'))return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/pdf',body:sourcePdf});
   if(url.href.startsWith('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/'))return route.continue();
   if(url.origin!==project)return route.abort();
   if(method==='OPTIONS')return route.fulfill({status:204,headers});
@@ -291,8 +296,8 @@ try{
  await shot('10-plan-a-session');
 
  // --- Topic bank: a checked score becomes study evidence once ----------------
- await page.goto(origin+'/past-papers?section=questions&subject=maths&topic=Algebra');
- await page.getByRole('button',{name:'Answer online'}).click();
+ await page.goto(origin+'/past-papers?section=questions&subject=maths&topic='+encodeURIComponent(bankTopic));
+ await page.getByRole('button',{name:'Answer online'}).first().click();
  const markBank=page.getByRole('button',{name:'Mark with AI'});
  await page.getByRole('textbox',{name:/answer box 1/i}).first().waitFor({timeout:60000});
  const slots=Object.keys(state.examPrep.markings).length,had=state.examPrep.attempts.length;
@@ -301,7 +306,7 @@ try{
  await page.getByText('Saved to your records.').waitFor();
  assert.equal(state.examPrep.attempts.length,had+1);
  assert.equal(state.examPrep.attempts.at(-1).score,.3);
- assert.ok(state.examPrep.mistakes.some(m=>m.markKey==='paper:bank:'+bankId+'#'+bankId&&m.topic==='Algebra'));
+ assert.ok(state.examPrep.mistakes.some(m=>m.markKey==='paper:bank:'+bankId+'#'+bankId&&m.topic===bankTopics[0]));
  assert.equal(Object.keys(state.examPrep.markings).length,slots,'bank marks take no marked-paper slot');
  await markBank.click();
  await page.getByText('Saved to your records.').waitFor({timeout:60000});

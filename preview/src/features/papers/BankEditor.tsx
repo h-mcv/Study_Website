@@ -7,16 +7,16 @@ import type {PaperAnswerService} from '../../data/paper-answer-service';
 import {markSnippet,type Marker,type SnippetMark} from './snippet-marking';
 import {defaultPrepYear,prepSubjects,type ExamPrepSave} from '../exam-prep/exam-prep-history';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
-import {type Entry,paperLabel,snippet,urlFor} from './topic-data';
+import {type BankItem,fullPaperUrl,title} from './topic-data';
 import {openPdfData,type RenderedPdf} from './pdf-renderer';
 import {PositionedPdfPage,type PageRenderState} from './PositionedPdfPage';
 
-export type Services={account?:PaperAnswerService|undefined;request?:Marker|undefined;deviceOnly?:boolean;onDirty?:(value:boolean)=>void;snapshot?:LegacyStudySnapshot|undefined;save?:ExamPrepSave|undefined};
-export type Work={file:File;doc:PaperDocument;row?:Entry;combined?:File};
-export function workFor(row:Entry,file:File,id=row.id,combined?:File):Work{
+export type Services={account?:PaperAnswerService|undefined;request?:Marker|undefined;deviceOnly?:boolean;onDirty?:(value:boolean)=>void;snapshot?:LegacyStudySnapshot|undefined;save?:ExamPrepSave|undefined;scope?:string|undefined};
+export type Work={file:File;doc:PaperDocument;row?:BankItem;downloads?:{label:string;file:File}[]};
+export function workFor(row:BankItem,file:File,id:string,downloads?:Work['downloads']):Work{
  const subjectId=row.paper.split('/')[1]!;
- const doc:PaperDocument={id:[row.cycle,subjectId,row.year,'bank-'+id+'.pdf'].join('/'),cycle:row.cycle,subjectId,subjectName:row.subject,year:row.year,label:combined?'Worksheet':paperLabel(row),language:'english-version',kind:'paper',level:row.level as PaperDocument['level'],bytes:file.size,generated:true};
- return combined?{file,doc,combined}:{file,doc,row};
+ const doc:PaperDocument={id:[row.cycle,subjectId,row.year,'bank-'+id+'.pdf'].join('/'),cycle:row.cycle,subjectId,subjectName:row.subject,year:row.year,label:downloads?'Worksheet':row.label,language:'english-version',kind:'paper',level:row.level as PaperDocument['level'],bytes:file.size,generated:true};
+ return downloads?{file,doc,downloads}:{file,doc,row};
 }
 function Sheet({pdf,n}:{pdf:RenderedPdf;n:number}){
  const [state,set]=useState<PageRenderState>({status:'loading'});
@@ -24,9 +24,10 @@ function Sheet({pdf,n}:{pdf:RenderedPdf;n:number}){
   {state.status==='error'?<p role="alert">{state.message}</p>:<PositionedPdfPage pdf={pdf} number={n} onState={set}/>}
  </div>;
 }
-export function Preview({row,scheme=false}:{row:Entry;scheme?:boolean}){
+export function Preview({row,scheme=false}:{row:BankItem;scheme?:boolean}){
  const [pdf,set]=useState<RenderedPdf>();
  const [failed,fail]=useState(false);
+ const [attempt,retry]=useState(0);
  const [node,ref]=useState<HTMLDivElement|null>(null);
  useEffect(()=>{
   if(!node)return;
@@ -36,19 +37,20 @@ export function Preview({row,scheme=false}:{row:Entry;scheme?:boolean}){
    if(controller)return;
    controller=new AbortController();
    const {signal}=controller;
-   void snippet(row,scheme,signal).then(data=>openPdfData(data,signal)).then(result=>{
+   void import('./worksheet').then(m=>m.previewBytes(row,scheme,signal)).then(data=>openPdfData(data,signal)).then(result=>{
     if(signal.aborted){void result.destroy();return;}
     opened=result;set(result);
    }).catch(()=>{if(!signal.aborted)fail(true);});
   },{rootMargin:'800px'});
   observer.observe(node);
   return ()=>{observer.disconnect();controller?.abort();void opened?.destroy();};
- },[node,row,scheme]);
+ // The item is rebuilt on each render; its identity is its ID.
+ },[node,row.id,scheme,attempt]);
  return <div className="bank-pdf" ref={ref}>
-  {pdf?Array.from({length:pdf.numPages},(_,i)=><Sheet key={i} pdf={pdf} n={i+1}/>):failed?<a href={urlFor(row,scheme)} target="_blank" rel="noopener noreferrer">Open original snippet</a>:<p>Loading PDF…</p>}
+  {pdf?Array.from({length:pdf.numPages},(_,i)=><Sheet key={i} pdf={pdf} n={i+1}/>):failed?<p role="alert">This {scheme?'marking scheme':'question'} could not be shown. <Button variant="outline" onClick={()=>{fail(false);retry(attempt+1);}}>Try again</Button> <a href={fullPaperUrl(scheme?row.scheme:row.paper,scheme?row.s:row.r)} target="_blank" rel="noopener noreferrer">Open the full {scheme?'marking scheme':'paper'}</a></p>:<p>Loading {scheme?'marking scheme':'question'}…</p>}
  </div>;
 }
-export function Scheme({row}:{row:Entry}){
+export function Scheme({row}:{row:BankItem}){
  const [show,set]=useState(false);
  return <div className="bank-scheme"><Button variant="outline" aria-expanded={show} onClick={()=>set(!show)}>{show?'Hide marking scheme':'Marking scheme'}</Button>
  {show&&<Preview row={row} scheme/>}</div>;
@@ -69,23 +71,27 @@ function Volume({work,services,close,index,count,go}:{work:Work;services:Service
  // Read at call time: a slow reply or a retry must not use an old revision.
  const latest=useRef(services);latest.current=services;
  // A checked score counts towards topic evidence and follow-ups.
- async function keepMark(row:Entry,value:SnippetMark,at:number){
+ async function keepMark(row:BankItem,value:SnippetMark,at:number){
   const {snapshot,save}=latest.current;
   if(!save||!snapshot||value.score===null||value.total===null)return;
   const subjectId=row.paper.split('/')[1]!,subject=prepSubjects(snapshot).find(s=>s.key===subjectId);
-  if(!subject){setRecord({text:'Add '+row.subject+' to your subjects to save this mark to your records.'});return;}
+  if(!subject){setRecord({text:'Add '+title(row.subject)+' to your subjects to save this mark to your records.'});return;}
   // Evidence holds whole marks out of at most 400.
   if(!Number.isInteger(value.total)||value.total>400){setRecord({text:'This score could not be added to your records.'});return;}
   setRecord({text:'Saving this mark…'});
   const ok=await save({kind:'record-paper-marks',subjectId:subject.id,year:defaultPrepYear(snapshot),keepResults:false,
-   paper:{id:'bank:'+row.id,label:row.subject+' '+paperLabel(row)},
-   results:[{question:row.topics.join(', '),result:{key:row.id,label:row.key,section:'',earned:value.score,max:value.total,
-    points:[{criterion:row.key,available:value.total,awarded:value.score,feedback:value.feedback.slice(0,400)}],
-    summary:value.feedback.slice(0,900),next:'Retry this question later.',mistakeType:'other',topic:row.topics[0]!.slice(0,100),cards:[],at,hash:'',notes:[]}}]}).catch(()=>false);
+   paper:{id:'bank:'+row.id,label:(title(row.subject)+' '+row.label).slice(0,200)},
+   results:[{question:(row.topics.join(', ')||row.ref).slice(0,200),result:{key:row.id,label:row.ref,section:'',earned:value.score,max:value.total,
+    points:[{criterion:row.ref,available:value.total,awarded:value.score,feedback:value.feedback.slice(0,400)}],
+    summary:value.feedback.slice(0,900),next:'Retry this question later.',mistakeType:'other',topic:(row.topics[0]??title(row.subject)).slice(0,100),cards:[],at,hash:'',notes:[]}}]}).catch(()=>false);
   setRecord(ok?{text:'Saved to your records.'}:{text:'This mark was not saved to your account.',retry:()=>void keepMark(row,value,at)});
  }
- const [url,setUrl]=useState('');
- useEffect(()=>{if(work.combined){const href=URL.createObjectURL(work.combined);setUrl(href);return()=>URL.revokeObjectURL(href);}},[work]);
+ const [links,setLinks]=useState<{label:string;name:string;href:string}[]>([]);
+ useEffect(()=>{
+  const made=(work.downloads??[]).map(({label,file})=>({label,name:file.name,href:URL.createObjectURL(file)}));
+  setLinks(made);
+  return()=>made.forEach(link=>URL.revokeObjectURL(link.href));
+ },[work]);
  useEffect(()=>{setFeedback('');setRecord(undefined);},[draft]);
  useEffect(()=>()=>pending?.abort(),[pending,draft]);
  async function mark(){
@@ -101,7 +107,7 @@ function Volume({work,services,close,index,count,go}:{work:Work;services:Service
  }
  return <section ref={editor} className="sl-stack parity-papers" style={{scrollMarginTop:80}}>
   <div className="sl-row"><Button variant="outline" onClick={()=>{if(!dirty||window.confirm('Close this draft? Unsaved edits will be lost.')){services.onDirty?.(false);close();}}}>Back to questions</Button>
-  <strong>{work.doc.label}</strong>{url&&<a href={url} download="worksheet-with-schemes.pdf">Download worksheet and schemes</a>}</div>
+  <strong>{work.doc.label}</strong>{links.map(link=><a key={link.name} href={link.href} download={link.name}>{link.label}</a>)}</div>
   {count>1&&<div className="sl-row"><Button disabled={!index||dirty} onClick={()=>go(index-1)}>Previous part</Button>
    <span>Online part {index+1} of {count}{dirty?' · Save before switching':''}</span>
    <Button disabled={index+1===count||dirty} onClick={()=>go(index+1)}>Next part</Button></div>}
