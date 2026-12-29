@@ -529,3 +529,17 @@ Final verified checkpoint `105e79b`: [48664338954](https://github.com/h-mcv/Stud
 
 - Regression runs 51141607005 and 51141638170 failed the same two checks. The foundation fixture now serves Vite's entry and its emitted modules from the isolated fixture origin. Placed the topic disclosure after AccountStudySessions to restore the original flashcard panel position without changing the two-pixel assertion.
 - With Playwright's pinned Chromium, node tests/browser/planner-parity.mjs passed LC, JC and the notification fixture. STUDY_REFERENCE_ORIGIN=http://127.0.0.1:8766 STUDY_CAPTURE=/tmp/fc129ci node tests/browser/desktop-flashcard-adaptive.mjs passed against 9e5a0911 after running independently of concurrent builds. Installed Chrome displayed an extra legacy notification banner. npm run typecheck, npm run lint, npm test (1,184 passed), SITE_VARIANT=lc, jc and hub npm run build, and git diff --check passed. Next confirm both hosted jobs and the Pages manifest.
+
+## Questions by topic rebuild (29 December 2026)
+
+Branch `claude/topics-rebuild`. Draft PR. Not merged or deployed.
+
+- Browsing, search and worksheets now use whole questions: 2,005 questions from 35 subjects, cut in the browser from the original SEC papers at archive commit `c9ed614`. No new PDFs are published. Questions that are only listening parts are left out.
+- Topics come from one fixed list per subject and level, assigned by reading each question, replacing keyword rules. Spot-checked, not fully reviewed. How to correct or add them: `scripts/exam-crops/TOPICS.md`.
+- Old course papers are labelled. A course filter appears once a subject has new course papers; there are none yet.
+- Study mode and Smart Test offer one question part on the current topic, unseen parts first, then the lowest saved score. 4,165 of 5,021 parts can be asked alone.
+- Saved answers made on the old crops do not carry over to the new pages. Saved marks are kept. The legacy `study-prep` page still reads the old crops.
+- The installed mobile app now precaches the bank, about 0.5 MB more when compressed.
+- Checks: typecheck, lint, `npm test` (1,302), LC, JC and hub builds and previews, the design model check, and the browser suites. Real SEC papers were viewed in a local build for questions, schemes, worksheets, answer fields, phone width and dark mode. No live AI, signed-in account, Safari or real phone check.
+- `tests/browser/study-cycle.mjs` now waits for answer fields before marking. Marking pressed while a PDF is still loading is dropped without a message; that predates this change.
+- Next: owner review of the look and a sample of topics, then approval to merge.

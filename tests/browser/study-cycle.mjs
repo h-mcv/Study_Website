@@ -301,6 +301,8 @@ try{
  const markBank=page.getByRole('button',{name:'Mark with AI'});
  await page.getByRole('textbox',{name:/answer box 1/i}).first().waitFor({timeout:60000});
  const slots=Object.keys(state.examPrep.markings).length,had=state.examPrep.attempts.length;
+ // Marking is dropped if the draft changes, so let the answer fields settle.
+ await page.getByText(/Automatically detected|cover the detected fields/).first().waitFor({timeout:60000});
  await markBank.click();
  await page.getByText('3 / 10 — The last step is wrong. Divide 9 by 3.').waitFor({timeout:60000});
  await page.getByText('Saved to your records.').waitFor();
