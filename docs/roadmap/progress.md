@@ -9,6 +9,12 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Fancy animations · 2026-12-29
+
+- Owner request: the Animations switch is now None / Normal / Fancy (an earlier "off" stays None), with more feedback on buttons, switches and other controls. Fancy adds the effects listed in [motion](../motion.md). Normal is the default. Device-only; no data or account changes. On phones the choice is hidden while studying.
+- Passed: typecheck, lint, npm test (1,298), lc/jc/hub builds, build-github-pages, github-pages, preview, parity-shell, production-parity-shell and desktop-flashcard-adaptive. With Fancy forced as the default, those and planner-parity, notebook-games, mobile-workspace, desktop-flashcard-editor and guest-fallbacks also passed. Effects inspected in headless Chromium with synthetic data.
+- Found, not changed: signed out, choosing Dark under Settings saves but the page stays light (same on the released build). Not tested: a real signed-in account, Safari, Firefox, real phones. Sparky's answer reveal and the Insights chart drawing were not watched. Next: owner review, then approval to merge.
+
 ## Site-wide motion · 2026-12-29
 
 - Owner request: considered transitions across the whole site, with a settings switch. Added a central motion system to the React app ([motion](../motion.md)): directional screen entrances, list glide/enter/exit, travelling selection highlight, pop-up and menu entrances and exits, accordions, press and hover feedback. Device-only "Animations" switch; reduce-motion wins. No new dependency, no data or account changes.

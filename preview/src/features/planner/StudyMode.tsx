@@ -28,6 +28,7 @@ import {StudySpotifyEmbed} from './StudySpotifyEmbed';
 import {calendarSegments} from './planner-calendar';
 import {plannerClock} from './self-study-automation';
 import {timeLabel,type PlannerData} from './planner-model';
+import {Celebrate,CountUp,RollingText,TimeRing,useFancy} from '../../motion/react';
 import {advanceStudyMode,observeStudyMode,canTakeBreak,createStudyMode,resolveGuidedNextTask,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
 import type {SavePlanner} from './PlannerWorkspace';
 import './study-mode.css';
@@ -61,6 +62,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  const [breakGames,setBreakGames]=useState(false),[scheduleNow,setScheduleNow]=useState(()=>new Date());
  const saveInFlight=useRef(false);
  const phase=session?.phase;
+ const fancy=useFancy();
  const finalLog=useMemo(()=>finalSessionActivities(activityLog,session,activity,reviewId,handled),[activityLog,session,activity,reviewId,handled]);
  useEffect(()=>{if(phase!=='break'||!visible||minimized)setBreakGames(false);},[phase,visible,minimized]);
  const activeSession=!!session;
@@ -255,8 +257,8 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  {automatic&&<details className="sl-disclosure sl-study-setup"><summary>Manage study materials and class progress</summary><div className="sl-stack"><ClassCoverageEditor data={data} review={review} save={save} request={request}/><StudyMaterialsEditor data={data} save={save} request={request} ownerKey={checkpointKey}/></div></details>}</div>}</>:session.phase==='review'?<>
  {endedDraft?.response&&<details className="sl-disclosure"><summary>Copy remaining local answer before ending the session</summary><p className="sl-help">This is not a recorded practice result. Copy any text you want to keep before saving or discarding the session.</p><p style={{whiteSpace:'pre-wrap'}}>{endedDraft.response}</p></details>}
  {endMessage&&<p role="status">{endMessage}</p>}
- <h4>Session summary</h4>
- <div className="study-review-metrics"><div><strong>{clock(session.taskMs)}</strong><span>Focused study</span></div><div><strong>{session.completedTasks}</strong><span>Activities finished</span></div><div><strong>{clock(session.breakMs)}</strong><span>Breaks</span></div></div>
+ <Celebrate/><h4>Session summary</h4>
+ <div className="study-review-metrics"><div><strong>{clock(session.taskMs)}</strong><span>Focused study</span></div><div><strong><CountUp value={session.completedTasks}/></strong><span>Activities finished</span></div><div><strong>{clock(session.breakMs)}</strong><span>Breaks</span></div></div>
  {finalLog.length>0&&<section aria-label="Activities recorded"><h5>Activities</h5><ul className="study-review-activities">{finalLog.map((item,i)=><li key={i}><span>{item.title}{item.measurement&&<small> · {data.subjects.find(s=>s.id===item.measurement?.subjectId)?.name??'Study'} · {clock(item.measurement.observedMs)}</small>}</span><span>{item.interrupted?'Unfinished':item.outcome==='finished'?'Completed':'Skipped'}</span></li>)}</ul></section>}
  {summary&&summary.answers>0&&<p><strong>Smart Test:</strong> {summary.answers} answers recorded · {summary.correct} correct</p>}
  {summary&&summary.materialAttempts>0&&<p><strong>Question practice:</strong> {summary.materialAttempts} marked attempts · {summary.earned}/{summary.maximum} recorded marks</p>}
@@ -270,8 +272,8 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  {parity?<><header className="study-session-bar">
   <div className="study-session-brand"><strong>Study Mode</strong><span>Activity {session.completedTasks+1}</span></div>
   <div className="study-session-tools">
-   <div className="study-clock-control"><span aria-hidden="true">◷</span><output role="timer" aria-label="Overall guided study clock" className={showCountdown?'':'study-clock-hidden'}>{clock(time!.sessionTime)}</output><span className="study-clock-label">{session.endAt===null?'elapsed':'left'}</span><NativeButton unstyled type="button" className="study-clock-hit" aria-label="Show overall session clock" aria-pressed={showCountdown} title={showCountdown?'Hide session time':'Reveal session time'} onClick={()=>setShowCountdown(v=>!v)}/></div>
-   {session.phase==='task'&&<div className="study-clock-control"><output role="timer" aria-label="Current task elapsed" className={showTaskClock?'':'study-clock-hidden'}>{clock(time!.taskElapsed)}</output><span className="study-clock-label">task</span><NativeButton unstyled type="button" className="study-clock-hit" aria-label="Show current task elapsed" aria-pressed={showTaskClock} title={showTaskClock?'Hide activity time':'Reveal activity time'} onClick={()=>setShowTaskClock(v=>!v)}/></div>}
+   <div className="study-clock-control">{fancy&&showCountdown&&session.endAt!==null?<TimeRing fraction={time!.sessionTime/(session.endAt-session.startedAt)}/>:<span aria-hidden="true">◷</span>}<output role="timer" aria-label="Overall guided study clock" className={showCountdown?'':'study-clock-hidden'}><RollingText value={clock(time!.sessionTime)}/></output><span className="study-clock-label">{session.endAt===null?'elapsed':'left'}</span><NativeButton unstyled type="button" className="study-clock-hit" aria-label="Show overall session clock" aria-pressed={showCountdown} title={showCountdown?'Hide session time':'Reveal session time'} onClick={()=>setShowCountdown(v=>!v)}/></div>
+   {session.phase==='task'&&<div className="study-clock-control"><output role="timer" aria-label="Current task elapsed" className={showTaskClock?'':'study-clock-hidden'}><RollingText value={clock(time!.taskElapsed)}/></output><span className="study-clock-label">task</span><NativeButton unstyled type="button" className="study-clock-hit" aria-label="Show current task elapsed" aria-pressed={showTaskClock} title={showTaskClock?'Hide activity time':'Reveal activity time'} onClick={()=>setShowTaskClock(v=>!v)}/></div>}
    {session.phase==='task'&&<NativeButton unstyled type="button" className="study-session-icon" aria-label="Take a break" onClick={()=>action('take-break')}>Ⅱ <span>Take a break</span></NativeButton>}
    <NativeButton unstyled type="button" className="study-session-icon" aria-label="Study music" aria-expanded={musicOpen} title="Study music" onClick={()=>setMusicOpen(v=>!v)}>♫ <span>Music</span></NativeButton>
    <NativeButton unstyled type="button" className="study-session-icon" aria-label="Minimise guided study" title="Minimise study" onClick={requestMinimise}>↘ <span>Minimise</span></NativeButton>
@@ -290,7 +292,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  {session.adaptive&&<Button variant={session.taskMs-sinceBreak>=2700000?'outline':'primary'} onClick={()=>action('next-task')}>Continue studying</Button>}{canTakeBreak(session)&&<Button variant={session.adaptive&&session.taskMs-sinceBreak<2700000?'outline':'primary'} onClick={()=>action('take-break')}>{session.adaptive&&session.taskMs-sinceBreak>=2700000?'Recommended: take a break':'Take a break, then next task'}</Button>}
  <Button variant="outline" onClick={()=>action('finish')}>Finish session</Button>
  </>:session.phase==='break'?<>
- <h4>Take a breather</h4><p>{suggestions[Math.max(0,session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
+ <h4>Take a breather</h4><p>{suggestions[Math.max(0,session.completedTasks-1)%suggestions.length]}</p>{(()=>{const left=<output role="timer" aria-label="Suggested break remaining"><RollingText value={time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}/></output>;return fancy?<div className="motion-breathe"><TimeRing size={150} fraction={1-time!.breakElapsed/300000}>{left}</TimeRing></div>:left;})()}
  <Button onClick={()=>action('next-task')}>{session.pausedTaskMs!==undefined?'Resume activity':session.adaptive?'Continue studying':'Start Task '+(session.completedTasks+1)}</Button>
  {!breakGames?<Button variant="outline" onClick={()=>setBreakGames(true)}>Play a quick game</Button>:<Suspense fallback={<p role="status">Loading break games…</p>}><BreakGamePicker close={()=>setBreakGames(false)}/></Suspense>}
  </>:null}

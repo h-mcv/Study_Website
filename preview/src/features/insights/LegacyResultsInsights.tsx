@@ -22,7 +22,7 @@ function ResultsChart({label,series,height,maximum=100,scatter=false}:{label:str
     <text x={left-4} y={y(value)+3} textAnchor="end" fill="var(--muted)">{Math.round(value)}{scatter?'%':''}</text></g>;
   })}
   {series.map(row=><g key={row.label} fill={row.color}>
-   {!scatter&&row.points.length>1&&<polyline points={row.points.map(point=>x(point.x)+','+y(point.y)).join(' ')} fill="none" stroke={row.color} strokeWidth={2}/>}
+   {!scatter&&row.points.length>1&&<polyline pathLength={1} points={row.points.map(point=>x(point.x)+','+y(point.y)).join(' ')} fill="none" stroke={row.color} strokeWidth={2}/>}
    {row.points.map((point,index)=><circle cx={x(point.x)} cy={y(point.y)} r={scatter?4:3} opacity={scatter?.7:1} key={index}>{point.label&&<title>{point.label}</title>}</circle>)}
   </g>)}
   {scatter&&<text x={width/2} y={height-4} textAnchor="middle" fill="var(--muted)">Minutes studied (3 weeks before)</text>}

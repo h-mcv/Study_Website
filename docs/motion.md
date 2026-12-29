@@ -10,6 +10,7 @@ One system for the React app, in `preview/src/motion/`. It should not draw atten
 - A refresh or data update is not an arrival and must not replay an entrance.
 - Screen-filling views and embedded frames only fade.
 - Off means immediate. The device's reduce-motion setting always wins.
+- Settings offers None, Normal (the default) and Fancy. Normal stays quiet; anything celebratory or decorative is Fancy only.
 
 ## Where each behaviour lives
 
@@ -22,7 +23,18 @@ One system for the React app, in `preview/src/motion/`. It should not draw atten
 | Collapsible sections open and close by height | `engine.ts` `toggleDetails` |
 | Changing numbers, ticking a box, a rejected field, appearance changes | `engine.ts` |
 | Press, hover, pop-up entrances, messages, progress | `motion.css` |
-| The switch (device-only, `localStorage` key `study-motion-v1`) | `preference.ts`, `MotionSetting.tsx` |
+| The choice (device-only, `localStorage` key `study-motion-v1`) | `preference.ts`, `MotionSetting.tsx` |
+
+## Fancy only
+
+| What you see | Where |
+| --- | --- |
+| Tiles open into their page and fold back; task tick and strike-through; button ripples; tick sparks; flashcard tilt and swipe-away; Smart Test verdicts; answers writing in; unlocking a reward; theme sweep | `fancy.ts` |
+| Score ring, Study Mode rings and breathing break, rolling digits, counting numbers, confetti on finishing, loading placeholders, coin balance | `react.tsx` |
+| Confetti, sparks, ripples and coins themselves | `effects.ts` |
+| Charts drawing, hover sheen, thinking shimmer | `fancy.css` |
+
+A screen uses `useFancy()` (or a component from `react.tsx`) so that None and Normal render exactly what they did before.
 
 Screens need no animation code. To keep the engine out of an area that animates itself, add `data-motion-skip` to it.
 

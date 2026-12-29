@@ -9,6 +9,7 @@ import { isWorkspaceRoute } from './workspace-routes';
 import { isPreviewTool, toolAvailable } from './tools';
 import './styles.css';
 import './motion/motion.css';
+import './motion/fancy.css';
 import {installMotion} from './motion/engine';
 const StandaloneOpenKrillion=lazy(()=>import('./features/games/StandaloneOpenKrillion').then(module=>({default:module.StandaloneOpenKrillion})));
 const ReferencePage=lazy(()=>import('./features/exam-prep/ReferencePage').then(module=>({default:module.ReferencePage})));
