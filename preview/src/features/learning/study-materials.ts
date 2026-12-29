@@ -118,7 +118,10 @@ function decode(value:unknown):StudyMaterials|null{
 export function readStudyMaterials(snapshot:LegacyStudySnapshot){return decode(snapshot.settings.studyMaterialsV1);}
 export function materialSectionKey(ids:readonly string[]){return JSON.stringify([...ids].sort());}
 export function materialQuestionEligible(q:SourceQuestion,m:Material,coverage:ClassCoverage|null|undefined){
- if(!coverage||!q.sectionIds.length)return false;
+ if(!coverage)return false;
+ // A question the student added without linking a chapter is still theirs to
+ // practise. Archive selections keep the stricter rule.
+ if(!q.sectionIds.length)return !q.archive&&!q.referenceOnly&&!q.objectiveTask&&!q.rubric;
  const sections=coverage.chapters.filter(c=>c.subjectId===m.subjectId).flatMap(c=>c.sections);
  return q.sectionIds.every(id=>sections.some(s=>s.id===id&&s.status==='covered'));
 }

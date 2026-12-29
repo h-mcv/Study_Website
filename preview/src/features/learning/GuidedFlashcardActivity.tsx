@@ -41,10 +41,10 @@ export function GuidedFlashcardActivity({snapshot,revision,scope,save,owner,bran
  if(!guidedEditorAllowed(snapshot,scope))return <p role="status">This chapter or private deck is no longer available for guided editing. Review class progress or use the full editor.</p>;
  const target=decks.find(d=>d.raw.id===confirmDeck),stamp=deckCoverageStamp(target?.raw);
  return <section className="sl-card sl-stack" aria-label="Flashcard editing within Study Mode">
-  <p>{scope.kind==='flashcard-create'?'Build your own cards from the taught material, using the existing editor.':'Review and improve the existing cards only when needed. You do not need to create a replacement deck.'}</p>
+  <p>{scope.kind==='flashcard-create'?'1. Make a deck or choose one. 2. Write one clear question per card. 3. Tick the sections it covers so it can be tested later.':'Fix any unclear or missing cards, then confirm the sections this deck covers.'}</p>
   <AccountFlashcardEditor snapshot={snapshot} revision={revision} save={save} guidedScope={scope} guidedTopic={section?.title.slice(0,120)} draftOwner={owner} {...(brand?{draftBrand:brand}:{})}/>
   {decks.length>0&&<><SelectField label="Deck to confirm after editing" value={confirmDeck} options={[{id:'',label:'Choose the deck'},...decks.map(d=>({id:d.raw.id,label:String(d.raw.topic??'Untitled deck')}))]} onChange={setConfirmDeck}/>
   {target&&<ConfirmScope key={JSON.stringify([confirmDeck,stamp,coverage?.chapters,coverage?.links.find(l=>l.deckId===confirmDeck)])} snapshot={snapshot} scope={scope} revision={revision} save={save} deckId={confirmDeck}/>}</>}
-  <p className="sl-help">Save your cards and confirm the deck’s scope before finishing.</p>
+  <p className="sl-help">Save your cards before finishing.</p>
  </section>;
 }

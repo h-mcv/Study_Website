@@ -9,6 +9,15 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Study Mode redesign and material library · 2026-12-29
+
+- Owner request: redesign Study Mode's screens and workflow, and use the existing learning features properly. Study Mode now opens on three tabs: Today (the plan the session will actually follow, removable items), Practise (school test mistakes, book and note questions, flashcard tests, card making, past paper parts) and Materials. The session shows done, now and next, one card per activity and a visible clock. Timer, scheduling and marking logic are unchanged.
+- New Material tab on subject pages: PDFs and photos become one PDF; chosen pages can have their questions copied out, new test questions written or flashcards made (AI), or numbered questions split without AI. Everything is reviewed before saving. File records are in `settings.studyMaterialFilesV1`; files are kept on the device and, once the bucket exists, in private storage.
+- Behaviour changes: a question with no chapter link is now practised (it was silently never offered); a deck the student picks can always be flipped through, even when a marked test is not possible; past paper parts can appear in the automatic plan for subjects with something recorded as studied.
+- Builds on the question-bank work in PR #139, which this branch includes.
+- Needs approval: merge and release; `supabase/migrations/20261229120000_study_material_files.sql` (not applied; copied to the owner's SQL folder). Deleting an account does not remove its stored files, as with music audio.
+- Not tested: a signed-in live account, real AI responses, a real bucket, Safari, Firefox, real phones.
+
 ## Site-wide motion · 2026-12-29
 
 - Owner request: considered transitions across the whole site, with a settings switch. Added a central motion system to the React app ([motion](../motion.md)): directional screen entrances, list glide/enter/exit, travelling selection highlight, pop-up and menu entrances and exits, accordions, press and hover feedback. Device-only "Animations" switch; reduce-motion wins. No new dependency, no data or account changes.

@@ -47,6 +47,11 @@ test('recovered material questions require the same reviewed version and exact s
  assert.equal(checkpointActivityMatches(old,{...a,materialScopeKey:'["a"]'}),false);
  assert.equal(checkpointActivityMatches({...old,materialIdentity:undefined},a),false);
  assert.equal(checkpointActivityMatches(fixture(),{id:'deck:d',kind:'flashcard-review'}),true);
- for(const scopeKey of ['["b","a"]','["a","a"]','[]','bad','[null]'])assert.equal(decodeStudyCheckpoint({...old,materialIdentity:{reviewedAt:wall,scopeKey}}),null);
+  // A student's own question with no chapter link has an empty scope, and only matches an empty one.
+ const own={...old,materialIdentity:{reviewedAt:wall,scopeKey:'[]'}};
+ assert.ok(decodeStudyCheckpoint(own));
+ assert.equal(checkpointActivityMatches(own,{...a,materialScopeKey:'[]'}),true);
+ assert.equal(checkpointActivityMatches(own,a),false);
+ for(const scopeKey of ['["b","a"]','["a","a"]','bad','[null]'])assert.equal(decodeStudyCheckpoint({...old,materialIdentity:{reviewedAt:wall,scopeKey}}),null);
  assert.equal(decodeStudyCheckpoint({...old,activityId:'deck:d'}),null);
 });

@@ -17,9 +17,12 @@ import {type CourseSpecReader} from '../classes/course-spec-reader.ts';
 import {type ReadRecording} from '../flashcards/MusicRecording';
 import {readReviewSummary} from '../flashcards/review-summary';
 import {embeddedDeckAllowed} from './class-coverage.ts';
+import {QuickCardTest} from '../study/QuickCardTest';
+import {readStudyDecks} from '../flashcards/backup-decks';
+import '../study/study-hub.css';
 
-export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId,questionId,save,request,courseReader,readRecording,autoStart=false,onExitWarning}:{onExitWarning?:((warning:string|undefined)=>void)|undefined;autoStart?:boolean;snapshot:LegacyStudySnapshot;revision:string;deckId:string;subjectId:string;reviewId:string;questionId?:string;save:SaveAccountChange;request?:ReturnType<typeof createStudyAiJson>|undefined;courseReader?:CourseSpecReader|undefined;readRecording?:ReadRecording|undefined}){
- const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[open,setOpen]=useState(true);
+export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId,questionId,save,request,courseReader,readRecording,autoStart=false,onExitWarning,chosen=false}:{chosen?:boolean|undefined;onExitWarning?:((warning:string|undefined)=>void)|undefined;autoStart?:boolean;snapshot:LegacyStudySnapshot;revision:string;deckId:string;subjectId:string;reviewId:string;questionId?:string;save:SaveAccountChange;request?:ReturnType<typeof createStudyAiJson>|undefined;courseReader?:CourseSpecReader|undefined;readRecording?:ReadRecording|undefined}){
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[open,setOpen]=useState(true),[quick,setQuick]=useState(false);
  const pending=useRef<AbortController|null>(null),autoAttempted=useRef(false);
  useEffect(()=>()=>{pending.current?.abort();pending.current=null;},[]);
  const read=useMemo(()=>readLegacyReviewSessions(snapshot),[snapshot]);
@@ -57,6 +60,13 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
   }catch{if(!controller.signal.aborted)setMessage('Review start was not confirmed.');}finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
  useEffect(()=>{if(!autoStart||autoAttempted.current||!allowed||entry||damaged||finished||!readyBank&&!nativeExact&&!canGenerate)return;const id=window.setTimeout(()=>{if(autoAttempted.current)return;autoAttempted.current=true;void start();},0);return()=>window.clearTimeout(id);},[autoStart,allowed,entry,damaged,finished,readyBank,nativeExact,canGenerate,revision]);
+ // A deck the student picked can always be flipped through, even when a marked
+ // test is not possible (no confirmed chapter, or no questions and no AI).
+ const markedPossible=allowed&&!damaged&&!!(entry||readyBank||nativeExact||canGenerate);
+ if(chosen&&(quick||!markedPossible)){
+  const library=readStudyDecks(snapshot),cards=library.status==='ready'?library.decks.find(d=>d.id===deckId)?.cards??[]:[];
+  if(cards.length)return <QuickCardTest cards={cards} marked={markedPossible?()=>setQuick(false):undefined}/>;
+ }
  if(!allowed)return <p role="status">This deck's current covered-content scope cannot be confirmed. Skip the activity or review its chapter mapping.</p>;
  if(finished)return <p role="status">Smart Test complete. Your answers are saved.</p>;
  if(damaged||entry&&!validEntry)return <p role="status">The saved review has an incompatible or damaged scope. No questions were changed.</p>;
@@ -67,6 +77,7 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
  const subjectLevel=subjectRow?readSubjectProfile({...subjectRow,id:subjectId}).level:'';
  return <section className={autoStart?'sl-stack study-smart-test':'sl-card sl-stack'} aria-label="Smart Test within Study Mode">
   <ExamPartPractice subject={prepSubjects(snapshot).find(s=>s.id===subjectId)?.key} level={subjectLevel} hints={deckName?[deckName]:[]} onDirty={dirty=>onExitWarning?.(dirty?'Save or export the exam answer before leaving.':undefined)}/>
+  {chosen&&<Button variant="ghost" size="sm" onClick={()=>setQuick(true)}>Just flip through the cards instead</Button>}
   {!entry?<>{autoStart&&(busy||!autoAttempted.current)&&(readyBank||nativeExact||canGenerate)?<p role="status">Preparing your questions…</p>:<Button disabled={busy||!readyBank&&!nativeExact&&!canGenerate} onClick={()=>void start()}>{busy?'Preparing Smart Test…':readyBank?'Start Smart Test for this deck':nativeExact?'Start approved answer practice':'Generate questions and start Smart Test'}</Button>}{!readyBank&&!nativeExact&&!canGenerate&&<p>No questions available right now. Choose another activity.</p>}{busy&&<Button variant="outline" onClick={()=>pending.current?.abort()}>Cancel preparation</Button>}{message&&<p role="status">{message}</p>}</>:!open?<><p>Review paused. Saved responses remain in your account.</p><Button onClick={()=>setOpen(true)}>Resume this Smart Test</Button></>:<AccountStudySessions snapshot={snapshot} revision={revision} selected={reviewId} select={id=>setOpen(id===reviewId)} save={guardedSave} request={request} courseReader={courseReader} readRecording={readRecording} onExitWarning={onExitWarning} embedded/>}
   
   

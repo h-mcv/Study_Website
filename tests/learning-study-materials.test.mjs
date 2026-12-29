@@ -35,7 +35,9 @@ test('reviewed questions require authorised source, consistent marks, and valid 
  const saved=write(s,command),q=readStudyMaterials(saved).questions[0];
  assert.equal(q.originalWorkings,'Previous working');
  assert.equal(materialQuestionEligible(q,m,readClassCoverage(saved)),true);
- assert.equal(materialQuestionEligible({...q,sectionIds:[]},m,readClassCoverage(saved)),false);
+ // A student's own question with no chapter link can still be practised; unreadable coverage cannot.
+ assert.equal(materialQuestionEligible({...q,sectionIds:[]},m,readClassCoverage(saved)),true);
+ assert.equal(materialQuestionEligible({...q,sectionIds:[]},m,null),false);
  assert.equal(materialQuestionEligible({...q,sectionIds:c.sections.map(s=>s.id)},m,readClassCoverage(saved)),false);
  const rows=studyActivityCandidates(readPlannerData(saved),undefined,{date:today});
  assert.ok(rows.some(a=>a.materialQuestionId===q.id));
