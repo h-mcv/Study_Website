@@ -1,5 +1,6 @@
 import {SettingsHelp} from './SettingsHelp';
 import {MotionSetting} from '../../motion/MotionSetting';
+import {DesignSetting} from '../../designs/DesignSetting';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {NativeButton} from '../../ui/native-controls';
 import {SettingsSection} from './SettingsSection';
@@ -52,6 +53,7 @@ export function GuestSettings({repository,onSaved,onPendingChange,onSignIn}:{rep
   downloadStudyBackup(JSON.stringify(source.review.snapshot,null,2),'study-original-browser-copy.json');
  }
  return <section className="parity-settings parity-landing sl-stack" aria-label="Browser settings"><div className="card section sl-stack"><div className="settings-title"><h2>Settings on this device</h2><SettingsHelp label="Settings on this device">Guest settings apply only to the browser planner. Sign in to sync settings across devices.</SettingsHelp></div><NativeButton type="button" className="button primary" disabled={pending} onClick={onSignIn}>Sign in to sync across devices</NativeButton></div>
+ <DesignSetting/>
  <MotionSetting/>
 
  {!loaded?<p role="status">Loading browser settings…</p>:loaded.status!=='ready'?<div className="card section"><p role="status">The browser planner is unavailable or needs recovery. Nothing has been changed.</p><NativeButton type="button" onClick={()=>setRefresh(value=>value+1)}>Retry</NativeButton></div>:<>

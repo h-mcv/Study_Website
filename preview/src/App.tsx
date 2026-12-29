@@ -48,7 +48,7 @@ import { createBrowserPlannerStorage, createLocalPlannerRepository } from './fea
 
 import { site, studySites, variant, liveRelease, parityShell, type Surface } from './site';
 import {LegacyLanding,LegacyPrivacy,type LandingAuthMode} from './parity/LegacyLanding';
-import {LegacyNavigation} from './parity/LegacyNavigation';
+import {DesignNavigation} from './designs/DesignNavigation';
 import {ParityContext,initialIdentity,type ParityIdentity,type ParitySocialBadges} from './parity/presentation';
 import './parity/legacy-layout.css';
 import {accountColourTokens,readAccountAppearance,type AccountAppearance} from './features/account/account-appearance';
@@ -122,6 +122,7 @@ const FormulaBook=variant==='lc'?lazy(()=>import('./features/formula/FormulaBook
 import { resolveAccountConfig } from './data/account-config';
 import {PublicAnnouncements} from './features/account/PublicAnnouncements';
 import {MotionSetting} from './motion/MotionSetting';
+import {DesignSetting} from './designs/DesignSetting';
 declare const __STUDY_PRODUCTION_CANDIDATE__: boolean;
 declare const __STUDY_PRODUCTION_PUBLIC_KEY__: string;
 export const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__,pagesBase,pathname:window.location.pathname});
@@ -404,7 +405,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     {parityMarketing&&(privacy?<LegacyPrivacy onBack={()=>setPrivacy(false)}/>:<LegacyLanding onAuth={openAuth} onPrivacy={()=>{setPrivacy(true);window.scrollTo(0,0);}}/>)}
     {parityLoading&&<div className="parity-landing" role="status" style={{padding:30}}>Loading your data…</div>}
     <div hidden={parityMarketing||parityLoading} className={parityShell?'app-body parity-shell-frame '+(mobile?'parity-mobile ':'')+'sidebar-mode-'+sidebarMode+(parityAuth?' parity-auth':'')+(studyFocus&&parityAccount?' focus-mode':''):hub||mobile?'app-body app-hub':'app-body'} data-sidebar-mode={appearance?.sidebarMode??'expanded'}>
-      {parityDesktop&&!parityAuth&&<LegacyNavigation workspace={workspace} tool={tool} account={parityAccount} socialBadges={parityAccount?socialBadges:undefined} helloUnread={helloUnread} yearGroup={identity.yearGroup} mode={sidebarMode} onNavigate={navigate} onSettings={openSettings} {...(parityAccount||guestStudy?{onSearch:openSearch}:{})} onAdmin={()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}/>}
+      {parityDesktop&&!parityAuth&&<DesignNavigation workspace={workspace} tool={tool} account={parityAccount} socialBadges={parityAccount?socialBadges:undefined} helloUnread={helloUnread} yearGroup={identity.yearGroup} mode={sidebarMode} onNavigate={navigate} onSettings={openSettings} {...(parityAccount||guestStudy?{onSearch:openSearch}:{})} onAdmin={()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}/>}
       {!parityDesktop&&!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
@@ -446,7 +447,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
         {!mobile&&(showLocal||navigation.plannerOpened)&&<div className="app-persistent-panel" hidden={!showLocal}>{localPanel}</div>}
         {navigation.backupOpened&&<div className="app-persistent-panel" hidden={!showBackup}>{backup}</div>}
        </>}
-       {mobile&&<MotionSetting/>}
+       {mobile&&<><DesignSetting/><MotionSetting/></>}
       </main>
     </div>
    </div>

@@ -98,7 +98,7 @@ export function LegacyDashboard({data,save,refreshProposal,openRecommended,openC
  </div>;
 }
 
-function DashboardEvent({data,entry,save,close,openCalendar,openTask}:{data:PlannerData;entry:{day:TimetableDay;slot:Segment};save:SavePlanner|undefined;close:()=>void;openCalendar:(date:string)=>void;openTask:(task:PlannerTask)=>void}){
+export function DashboardEvent({data,entry,save,close,openCalendar,openTask}:{data:PlannerData;entry:{day:TimetableDay;slot:Segment};save:SavePlanner|undefined;close:()=>void;openCalendar:(date:string)=>void;openTask:(task:PlannerTask)=>void}){
  const {day,slot}=entry,event=slot.event,date=day.date??slot.sourceDate;
  const subject=data.subjects.find(item=>item.id===event.subjectId);
  const [text,setText]=useState(''),[important,setImportant]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');

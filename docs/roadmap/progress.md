@@ -9,6 +9,12 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Three switchable designs, first pass · 2026-12-30
+
+- Owner request: three completely different UI designs, switchable in Settings, logic unchanged, every feature kept, enough to click around and judge. Added Departures, Exam Paper and Summit beside Classic, which stays the default ([designs](../designs.md)). Device-only setting; no data, account, database or dependency changes. Fonts are self-hosted.
+- Passed: typecheck, lint, npm test (1,298), parity-shell, production-parity-shell, github-pages. Headless Chromium with demo and synthetic-account data: switching, menus, search, dialogs, timetable controls, task tick and undo, deck study, dark mode, 390px width. Classic dashboard, tasks and tools were pixel-identical to before the change.
+- Not tested: a live account, Safari, Firefox, real phones, the custom colour theme, keyboard and screen reader use of the new layouts. Next: owner picks a direction; nothing is merged or deployed.
+
 ## Site-wide motion · 2026-12-29
 
 - Owner request: considered transitions across the whole site, with a settings switch. Added a central motion system to the React app ([motion](../motion.md)): directional screen entrances, list glide/enter/exit, travelling selection highlight, pop-up and menu entrances and exits, accordions, press and hover feedback. Device-only "Animations" switch; reduce-motion wins. No new dependency, no data or account changes.

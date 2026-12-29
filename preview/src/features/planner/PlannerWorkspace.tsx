@@ -17,7 +17,7 @@ import type {SaveAccountChange} from '../flashcards/AccountFlashcardEditor';
 import { PlannerOverview } from './PlannerOverview.tsx';
 import {useContext} from 'react';
 import {ParityContext} from '../../parity/presentation';
-import {LegacyDashboard} from '../../parity/LegacyDashboard';
+import {Dashboard} from '../../designs/Dashboard';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
 const views = ['Overview', 'Study plan', 'Recommended study', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Printable timetable', 'Planner settings'] as const;
@@ -148,7 +148,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
       {feedback && <p role="status">{feedback}</p>}
       {conflict && <><p className="sl-help">Saving is paused. Cancel or copy your open form before reloading the latest planner.</p><NativeButton type="button" disabled={draftPending||busy} onClick={reload}>Reload planner</NativeButton></>}
       <fieldset className="planner-workspace" disabled={busy} aria-label={view}>
-        {view==='Overview'&&parity&&<LegacyDashboard data={data} save={commands} refreshProposal={refreshProposal} onTaskPendingChange={setDraftPending} openRecommended={()=>setView('Recommended study')} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}}/>}
+        {view==='Overview'&&parity&&<Dashboard data={data} save={commands} refreshProposal={refreshProposal} onTaskPendingChange={setDraftPending} openRecommended={()=>setView('Recommended study')} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}}/>}
         {view === 'Overview' && !parity && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
         {view==='Study plan'&&(parity
           ?<LegacyStudyPlan data={data} save={commands} openGuided={openInlineStudyMode??(()=>setView('Focus timer'))} openTimetable={()=>{setOpenStudyEvent(true);setView('Timetable');}} onPendingChange={setDraftPending} projectStudyDay={read.projectStudyDay} openTopic={onOpenStudyTopic}/>
