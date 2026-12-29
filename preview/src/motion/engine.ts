@@ -134,8 +134,15 @@ function ghost(source:HTMLElement,parent:Element|null,rect:{left:number;top:numb
  // Copying a frame, player or custom element would start a second one.
  const live='iframe,video,audio,study-revision,study-practice';
  if(source.matches(live)||source.querySelector(live)||source.getElementsByTagName('*').length>400)return;
- const copy=source.cloneNode(true) as HTMLElement;
- [copy,...copy.querySelectorAll<HTMLElement>('*')].forEach(node=>{node.removeAttribute('id');node.removeAttribute('name');node.removeAttribute('autofocus');});
+ let copy=source.cloneNode(true) as HTMLElement;
+ // A copy must be a plain box: the app must never mistake it for a pop-up that is still open.
+ if(copy instanceof HTMLDialogElement){
+  const box=document.createElement('div');
+  for(const {name,value} of copy.attributes)if(name!=='open')box.setAttribute(name,value);
+  box.append(...copy.childNodes);copy=box;
+ }
+ [copy,...copy.querySelectorAll<HTMLElement>('*')].forEach(node=>{for(const name of ['id','name','autofocus','role','aria-modal'])node.removeAttribute(name);});
+ copy.querySelectorAll('dialog[open]').forEach(nested=>nested.removeAttribute('open'));
  // Recreate the ancestors' classes without their boxes, so the copy is styled the same.
  const root=document.createElement('div');
  root.setAttribute('data-motion-ghost','');root.setAttribute('aria-hidden','true');root.inert=true;
@@ -151,7 +158,6 @@ function ghost(source:HTMLElement,parent:Element|null,rect:{left:number;top:numb
   shell.style.setProperty('display','contents','important');
   inner.append(shell);inner=shell;
  }
- if(copy instanceof HTMLDialogElement)copy.setAttribute('open','');
  Object.assign(copy.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',right:'auto',bottom:'auto',margin:'0',boxSizing:'border-box',pointerEvents:'none',zIndex:'2147483000',animation:'none'});
  inner.append(copy);document.body.append(root);
  const done=()=>root.remove();
