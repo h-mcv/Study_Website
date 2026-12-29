@@ -1,5 +1,6 @@
 import {duration,ease,stagger,springEasing} from './tokens';
 import {motionEnabled,startMotionPreference} from './preference';
+import {celebrateRow,flowAnswer,installFancy,justCompleted,landVerdict,openOrClose,revealPurchase,sendOff,sendOffHold} from './fancy';
 
 /**
  * Site-wide choreography. It watches what React has just put on screen (before
@@ -133,7 +134,7 @@ function isSurface(element:HTMLElement,main:HTMLElement){
 function ghost(source:HTMLElement,parent:Element|null,rect:{left:number;top:number;width:number;height:number},frames:Keyframe[],time:number){
  // Copying a frame, player or custom element would start a second one.
  const live='iframe,video,audio,study-revision,study-practice';
- if(source.matches(live)||source.querySelector(live)||source.getElementsByTagName('*').length>400)return;
+ if(source.matches(live)||source.querySelector(live)||source.getElementsByTagName('*').length>400)return null;
  let copy=source.cloneNode(true) as HTMLElement;
  // A copy must be a plain box: the app must never mistake it for a pop-up that is still open.
  if(copy instanceof HTMLDialogElement){
@@ -162,6 +163,7 @@ function ghost(source:HTMLElement,parent:Element|null,rect:{left:number;top:numb
  inner.append(copy);document.body.append(root);
  const done=()=>root.remove();
  play(copy,frames,{duration:time,easing:ease.in,fill:'forwards'}).finished.then(done,done);
+ return copy;
 }
 
 function closeOverlay(element:HTMLElement,parent:Element){
@@ -190,8 +192,25 @@ function isItem(element:HTMLElement,siblings:HTMLElement[]){
  return /^(LI|TR|ARTICLE)$/.test(element.tagName)||itemName.test(element.className)||siblings.some(other=>other!==element&&sameKind(other,element));
 }
 
+/**
+ * A finished task is shown ticked off before anything closes up over it, so its
+ * card keeps its height until the row goes. Returns how long others should wait.
+ */
+function holdForSendOff(removedByParent:Map<HTMLElement,HTMLElement[]>){
+ for(const [parent,removed] of removedByParent){
+  if(!removed.some(justCompleted))continue;
+  const card=parent.closest<HTMLElement>('.card'),before=card&&boxes.get(card);
+  if(card&&before&&before.height>card.offsetHeight){
+   const time=sendOffHold+duration.enter;
+   card.animate([{height:before.height+'px'},{height:before.height+'px',offset:sendOffHold/time},{height:card.offsetHeight+'px'}],{duration:time,easing:'ease-out'});
+  }
+  return sendOffHold;
+ }
+ return 0;
+}
+
 /** Rows that stay glide to their new place, new ones grow in, old ones shrink away. */
-function settleList(parent:HTMLElement,added:Set<Node>,removed:HTMLElement[]){
+function settleList(parent:HTMLElement,added:Set<Node>,removed:HTMLElement[],hold:number){
  const children=[...parent.children].filter((child):child is HTMLElement=>animatable(child)&&visible(child));
  if(children.length>150||parent.matches('main,.preview-shell,.app-body,body'))return;
  // Only things that are repeated count as a list.
@@ -205,7 +224,7 @@ function settleList(parent:HTMLElement,added:Set<Node>,removed:HTMLElement[]){
    if(isItem(child,children)&&child.offsetHeight<420&&!child.matches('dialog,p[role="status"]'))play(child,[{opacity:0,scale:.97,translate:'0 6px'},{opacity:1,scale:1,translate:'0 0'}],{duration:duration.enter,delay:Math.min(arriving++*25,150)});
   }else if(before&&isItem(child,children)){
    const x=before.x-now.x,y=before.y-now.y;
-   if((Math.abs(x)>1||Math.abs(y)>1)&&Math.abs(y)<innerHeight)play(child,[{translate:x+'px '+y+'px'},{translate:'0 0'}],{duration:duration.enter});
+   if((Math.abs(x)>1||Math.abs(y)>1)&&Math.abs(y)<innerHeight)play(child,[{translate:x+'px '+y+'px'},{translate:'0 0'}],{duration:duration.enter,delay:hold});
   }
   boxes.set(child,now);
  }
@@ -214,8 +233,14 @@ function settleList(parent:HTMLElement,added:Set<Node>,removed:HTMLElement[]){
  for(const child of removed){
   const box=boxes.get(child);
   // Only a row leaving a list that stays gets a send-off. Cleared or swapped content goes at once.
-  if(!box||child.matches(overlays+',p,[role="status"],[role="alert"]')||!children.some(other=>!added.has(other)&&sameKind(other,child)))continue;
-  ghost(child,parent,{left:frame.left+box.x,top:frame.top+box.y,width:box.width,height:box.height},[{opacity:1,scale:1},{opacity:0,scale:.96}],duration.exit);
+  const finished=justCompleted(child);
+  if(!box||child.matches(overlays+',p,[role="status"],[role="alert"]')||!finished&&!children.some(other=>!added.has(other)&&sameKind(other,child)))continue;
+  const at={left:frame.left+box.x,top:frame.top+box.y,width:box.width,height:box.height};
+  if(finished){
+   const time=sendOffHold+240;
+   const copy=ghost(child,parent,at,[{opacity:1,translate:'0 0'},{opacity:1,translate:'0 0',offset:sendOffHold/time},{opacity:0,translate:'70px 0'}],time);
+   if(copy)sendOff(copy);
+  }else ghost(child,parent,at,[{opacity:1,scale:1},{opacity:0,scale:.96}],duration.exit);
  }
 }
 
@@ -279,6 +304,7 @@ let themeTimer:ReturnType<typeof setTimeout>|undefined;
 /** Cross-fade colours when the appearance changes, instead of flashing. */
 function blendTheme(){
  const root=document.documentElement;
+ if(root.classList.contains('motion-sweeping'))return;
  root.classList.add('motion-theming');
  clearTimeout(themeTimer);
  themeTimer=setTimeout(()=>root.classList.remove('motion-theming'),360);
@@ -298,7 +324,10 @@ function observe(records:MutationRecord[]){
    const element=target as HTMLElement;
    if(record.attributeName==='hidden'){if(!element.hidden&&record.oldValue!==null&&animatable(element))shown.push(element);}
    else if(record.attributeName==='data-theme'){if(record.oldValue!==element.getAttribute('data-theme'))blendTheme();}
-   else{const group=element.parentElement;if(group?.matches(selectionGroups))groups.add(group);}
+   else{
+    const group=element.parentElement;if(group?.matches(selectionGroups))groups.add(group);
+    if(element.matches('.task-row.done')&&record.oldValue&&!record.oldValue.split(' ').includes('done')&&justCompleted(element))celebrateRow(element);
+   }
    continue;
   }
   const parent=target instanceof HTMLElement?target:null;
@@ -335,15 +364,21 @@ function observe(records:MutationRecord[]){
    revealed.push(surface);reveal(surface);
   }
  }
+ if(main&&revealed.length)openOrClose(main);
  const inRevealed=(element:Element)=>revealed.some(surface=>surface===element||surface.contains(element));
 
+ const hold=holdForSendOff(removedByParent);
  for(const parent of changedParents){
   if(!parent.isConnected||inRevealed(parent))continue;
   const fresh=[...parent.children].some(child=>revealed.includes(child as HTMLElement));
-  if(!fresh)settleList(parent,added,removedByParent.get(parent)??[]);
+  if(!fresh)settleList(parent,added,removedByParent.get(parent)??[],hold);
  }
  for(const node of added)if(node instanceof HTMLElement&&node.isConnected){
   node.querySelectorAll(selectionGroups).forEach(registerGroup);
+  revealPurchase(node);
+  if(!inRevealed(node))flowAnswer(node);
+  // A verdict card is large enough to count as a screen, and still deserves its own landing.
+  landVerdict(node);
  }
  groups.forEach(glide);
  texts.forEach(textChanged);
@@ -382,6 +417,11 @@ function toggleDetails(event:MouseEvent,summary:Element){
 export function installMotion(){
  if(typeof document==='undefined'||typeof Element.prototype.animate!=='function')return;
  startMotionPreference();
+ // A thrown flashcard leaves from where the finger let it go.
+ installFancy((scene,from,to)=>{
+  const rect=scene.getBoundingClientRect();
+  ghost(scene,scene.parentElement,rect,[{transform:from,opacity:1},{transform:to,opacity:0}],duration.sheet);
+ });
  new MutationObserver(observe).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','class','aria-current','aria-selected','aria-pressed','data-theme']});
 
  document.addEventListener('pointerdown',remember,{capture:true,passive:true});

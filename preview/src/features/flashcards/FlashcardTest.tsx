@@ -1,4 +1,5 @@
 import { NativeButton, NativeInput, NativeTextArea } from '../../ui/native-controls';
+import {ScoreRing} from '../../motion/react';
 import { useState } from 'react';
 import { startTimeline, type StudyCard } from './backup-decks.ts';
 import { scoreList, scoreTimeline } from './card-test-scoring.ts';
@@ -124,6 +125,7 @@ export function FlashcardTest({ cards, readRecording }: { cards: (StudyCard&{sou
   return (
     <div className="fc-wrap narrow fc-done" aria-live="polite">
       <div className="fc-done-emoji" aria-hidden="true">🎉</div><h2>Test results</h2>
+      <ScoreRing percent={average}/>
       <p>{average}% overall · {queue.length - missed.length} of {queue.length} cards learned this round</p>
       <ul>{queue.map((item, index) => <li key={item.id}>{item.front} · {Math.round((scores[index] ?? 0) * 100)}%</li>)}</ul>
       {missed.length > 0 && (

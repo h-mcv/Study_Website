@@ -224,7 +224,7 @@ export default function MathsHelper({initialCourse,request,originalUrl,initialDr
    {equation&&<Equation value={equation} display/>}
    <div className="sl-row"><Button variant="outline" disabled={busy} onClick={()=>setEquation('')}>Clear equation</Button><Button disabled={busy||!equation.trim()||question.length+equation.trim().length+6>6000} onClick={()=>{setQuestion(old=>(old?old+' ':'')+'\\('+equation.trim()+'\\)');setEquation('');setEquationOpen(false);}}>Insert into question</Button></div>
   </section>}
-  {busy&&<p role="status">Working through the question…</p>}{error&&<p role="alert">{error}</p>}
+  {busy&&<p role="status" className="motion-thinking">Working through the question…</p>}{error&&<p role="alert">{error}</p>}
   <Button variant="outline" onClick={()=>{if(!history.length||window.confirm('Clear this conversation?'))clear();}}>Clear conversation</Button>
   <p className="sl-help">AI answers may contain mistakes. Check solutions independently. Automatic reference-document ingestion remains in the original editor for now.</p>
  </section>;

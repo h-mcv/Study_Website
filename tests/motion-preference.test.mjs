@@ -11,27 +11,33 @@ globalThis.window={
 };
 const motion=await import('../preview/src/motion/preference.ts');
 
-test('animations are on until switched off, and the choice is remembered on the device only',()=>{
+test('animations start at normal, and the choice is remembered on the device only',()=>{
  motion.startMotionPreference();
- assert.equal(motion.motionEnabled(),true);
+ assert.equal(motion.motionLevel(),'normal');
  assert.equal(document.documentElement.dataset.motion,'on');
- motion.setMotionChoice(false);
+ motion.setMotionChoice('none');
  assert.equal(document.documentElement.dataset.motion,'off');
  assert.deepEqual([...stored],[['study-motion-v1','off']]);
- motion.setMotionChoice(true);
+ motion.setMotionChoice('fancy');
+ assert.equal(document.documentElement.dataset.motionLevel,'fancy');
+ assert.equal(motion.fancyEnabled(),true);
+ motion.setMotionChoice('normal');
+ assert.equal(motion.fancyEnabled(),false);
  assert.equal(stored.size,0);
 });
 
-test('the device reduce-motion setting always wins over the switch',()=>{
+test('the device reduce-motion setting always wins over the choice',()=>{
+ motion.setMotionChoice('fancy');
  reduced=true;watchers.forEach(watcher=>watcher({key:'unrelated'}));
- assert.equal(motion.motionChoice(),true);
- assert.equal(motion.motionEnabled(),false);
+ assert.equal(motion.motionChoice(),'fancy');
+ assert.equal(motion.motionLevel(),'none');
+ assert.equal(motion.fancyEnabled(),false);
  assert.equal(document.documentElement.dataset.motion,'off');
  reduced=false;
 });
 
-test('a choice made in another tab is picked up',()=>{
+test('a choice made in another tab, or by the earlier on/off switch, is picked up',()=>{
  stored.set('study-motion-v1','off');watchers.forEach(watcher=>watcher({key:'study-motion-v1'}));
- assert.equal(motion.motionEnabled(),false);
- assert.equal(document.documentElement.dataset.motion,'off');
+ assert.equal(motion.motionChoice(),'none');
+ assert.equal(document.documentElement.dataset.motionLevel,'none');
 });

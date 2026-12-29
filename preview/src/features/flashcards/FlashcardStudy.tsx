@@ -11,6 +11,7 @@ import './legacy-flip.css';
 import {DeckDiagramStudy} from './DeckDiagramStudy';
 import {speakLocalTerm,speakLocalVisible,visibleCardSpeech} from './card-speech';
 import { useMobileCardSwipe } from '../mobile/card-swipe';
+import {Celebrate} from '../../motion/react';
 import { MobileDeckLibrary } from '../mobile/MobileDeckLibrary';
 import { mobileDeckLibrary } from '../mobile/mobile-library-model.ts';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
@@ -112,7 +113,7 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
        {!mobile&&<NativeButton type="button" className="button round primary" aria-label={index===cards.length-1?'Finish':'Next card'} onClick={()=>move(index+1)}>{index===cards.length-1?'✓':'→'}</NativeButton>}
       </div>
       {!mobile&&<div className="fc-tools">{speechEnabled&&visible&&!!visibleSpeech&&<NativeButton type="button" className="button ghost" onClick={()=>setSpeechStatus(readVisible()?'':'Speech is unavailable for this text.')}>🔊 Listen</NativeButton>}{onShuffle&&<NativeButton type="button" className="button ghost" disabled={!!leaving} onClick={onShuffle}>🔀 Shuffle</NativeButton>}</div>}
-      {!mobile&&<p className="fc-kbd">Space flips · ← → move through the deck</p>}{speechStatus&&<p role="status">{speechStatus}</p>}</>:<div className="fc-done"><div className="fc-done-emoji" aria-hidden="true">🎉</div><h2>You went through all {cards.length} cards</h2><p>Lock it in by testing yourself next.</p><div className="fc-controls"><NativeButton type="button" onClick={()=>move(0)}>↺ Go again</NativeButton>{onTest&&<NativeButton type="button" onClick={onTest}>🧠 Test yourself</NativeButton>}<NativeButton type="button" onClick={close}>Back to deck</NativeButton></div></div>}
+      {!mobile&&<p className="fc-kbd">Space flips · ← → move through the deck</p>}{speechStatus&&<p role="status">{speechStatus}</p>}</>:<div className="fc-done"><Celebrate/><div className="fc-done-emoji" aria-hidden="true">🎉</div><h2>You went through all {cards.length} cards</h2><p>Lock it in by testing yourself next.</p><div className="fc-controls"><NativeButton type="button" onClick={()=>move(0)}>↺ Go again</NativeButton>{onTest&&<NativeButton type="button" onClick={onTest}>🧠 Test yourself</NativeButton>}<NativeButton type="button" onClick={close}>Back to deck</NativeButton></div></div>}
     </div>;
   if (!card) return (
     <div aria-live="polite">

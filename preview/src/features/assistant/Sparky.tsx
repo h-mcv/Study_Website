@@ -143,7 +143,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
   {request&&!source&&<p className="sl-help">Verified planner data is unavailable, so Sparky can answer general questions but cannot make account changes.</p>}
   <div className="sl-stack" aria-label="Sparky conversation">
    {!history.length&&<p>What would you like help with today?</p>}
-   {history.map((exchange,index)=><article className="sl-card sl-stack" key={index}><h3>You</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.question}</p><h3>Sparky</h3>{exchange.sharedContext&&<span className="sl-help">Used your selected planner summary</span>}<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.answer.reply}</p></article>)}
+   {history.map((exchange,index)=><article className="sl-card sl-stack" key={index}><h3>You</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.question}</p><h3>Sparky</h3>{exchange.sharedContext&&<span className="sl-help">Used your selected planner summary</span>}<p className="motion-reply" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.answer.reply}</p></article>)}
   </div>
   {proposalCard}{toolCard}
   {(request||importPending)&&<TimetableImport {...(source?{source}:{})} {...(request?{request}:{})} onPendingChange={setImportPending} disabled={busy||saving||!!proposal||!!toolProposal}/>}
@@ -151,7 +151,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
    <TextArea label="Ask Sparky" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={5000} rows={4} disabled={busy||saving||importPending} showCount/>
    <div className="sl-row"><Button type="submit" disabled={!request||busy||saving||importPending||!question.trim()}>{busy?'Thinking…':'Send'}</Button>{busy&&<Button variant="outline" onClick={cancel}>Cancel request</Button>}<Button variant="outline" disabled={saving} onClick={()=>{if(!history.length||window.confirm('Clear this conversation?'))clear();}}>Clear conversation</Button></div>
   </form>
-  {busy&&<p role="status">Sparky is thinking…</p>}{saving&&<p role="status">Confirming the task save…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
+  {busy&&<p role="status" className="motion-thinking">Sparky is thinking…</p>}{saving&&<p role="status">Confirming the task save…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
   <p className="sl-help">With shared study context, Sparky can propose targeted changes to tasks, reminders, timetable, holidays, subjects, exams, study plans, private flashcard decks, notebooks, wordbanks, topics and CAO choices. Review each action before saving. Timetable photo imports remain available.</p>
  </section>;
 }

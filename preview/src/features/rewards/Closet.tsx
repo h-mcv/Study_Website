@@ -1,5 +1,6 @@
 import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import {useContext,useState} from 'react';
+import {CoinBalance} from '../../motion/react';
 import {ParityContext} from '../../parity/presentation';
 import {NativeButton} from '../../ui/native-controls';
 import {Button} from '../../ui/controls';
@@ -23,7 +24,7 @@ export function Closet({snapshot,save}:{snapshot:LegacyStudySnapshot;save:(comma
  }
  if(!state)return <p role="status">Saved rewards need recovery before editing.</p>;
  if(parity)return <section className="parity-landing parity-closet" aria-label="Sparky’s Closet">
-  <div className="page-header"><p className="muted">Earn coins by logging study time, then spend them on new looks for Sparky.</p><span className="pill good parity-coin-balance">🪙 {state.coins} coins</span></div>
+  <div className="page-header"><p className="muted">Earn coins by logging study time, then spend them on new looks for Sparky.</p><span className="pill good parity-coin-balance">🪙 <CoinBalance value={state.coins}/> coins</span></div>
   <div className="parity-closet-preview"><img src={closetArt[state.pose]} alt="Current Sparky preview" width={140} style={{filter:state.color.filter+' drop-shadow(0 10px 18px rgba(20,40,95,.25))'}}/></div>
   {message&&<p role="status">{message}</p>}
   {(['Expressions','Subject expressions'] as const).map(group=><section className="parity-closet-section" key={group}><h2>{group==='Subject expressions'?'Subject Expressions':group}</h2>{group==='Subject expressions'&&<p className="small">Buy your favourite subject's own Sparky.</p>}<div className="closet-grid">{closetExpressions.filter(e=>e.group===group).map(e=>{
