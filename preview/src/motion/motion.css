@@ -1,0 +1,109 @@
+/*
+ * Everything here applies only while data-motion="on" on <html> (the setting is
+ * on and the device has not asked for reduced motion). The scale matches
+ * tokens.ts: arrive slower than you leave, travel a little, overshoot rarely.
+ */
+:root{
+ --motion-press:100ms;--motion-hover-in:120ms;--motion-fast:220ms;--motion-enter:300ms;--motion-sheet:420ms;
+ --motion-out:cubic-bezier(.22,1,.36,1);
+ --motion-sheet-ease:cubic-bezier(.32,.72,0,1);
+ --motion-spring:cubic-bezier(.34,1.36,.64,1);
+}
+
+/* Off: changes are immediate. A near-zero time, so "finished" events still fire. */
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{
+ transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important;
+}
+
+/* ---------- Touch and hover: quick to answer, gentle to let go ---------- */
+html[data-motion="on"] :is(button,.button,.sl-button,summary,.class-tile,.app-tool-tile,.type-option,.sidebar .nav a,.sidebar-footer button,.subject-page-back):not(.fc-legacy-card,.parity-game-holder *,.timetable-grid *,[data-motion-skip] *){
+ transition:background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,color var(--motion-fast) ease,
+  box-shadow var(--motion-enter) var(--motion-out),opacity var(--motion-fast) ease,
+  translate var(--motion-enter) var(--motion-out),scale var(--motion-enter) var(--motion-spring);
+}
+html[data-motion="on"] :is(button,.button,.sl-button,.class-tile,.app-tool-tile,.type-option,.sidebar .nav a):not(.fc-legacy-card,.parity-game-holder *,.timetable-grid *,[data-motion-skip] *):hover{
+ transition-duration:var(--motion-hover-in),var(--motion-hover-in),var(--motion-hover-in),var(--motion-fast),var(--motion-hover-in),var(--motion-fast),var(--motion-fast);
+}
+html[data-motion="on"] :is(button,.button,.sl-button,summary,.type-option,.sidebar .nav a):not(:disabled,.fc-legacy-card,.class-tile,.parity-game-holder *,.timetable-grid *,[data-motion-skip] *):active{
+ scale:.97;transition-duration:var(--motion-press);
+}
+/* Large surfaces give less, so they feel heavier than small ones. */
+html[data-motion="on"] :is(.class-tile,.app-tool-tile,.fc-deck):not(:disabled):active{scale:.985;transition-duration:var(--motion-press);}
+
+@media (hover:hover) and (pointer:fine){
+ /* Things that open something lift towards the pointer. */
+ html[data-motion="on"] :is(.class-tile,.app-tool-tile,.fc-deck):is(a,button,[role="button"],.fc-deck):not(:disabled):hover{
+  translate:0 -3px;box-shadow:0 10px 24px rgb(20 20 50/.1);
+ }
+ html[data-motion="on"] .button.primary:not(:disabled):hover{translate:0 -1px;}
+ /* Sidebar icons lean in the direction they will take you. */
+ html[data-motion="on"] .sidebar :is(.nav a b,.sidebar-footer button svg){transition:translate var(--motion-fast) var(--motion-out),rotate var(--motion-sheet) var(--motion-out);}
+ html[data-motion="on"] .sidebar .nav a:not(.active):hover b{translate:2px 0;}
+ html[data-motion="on"] .sidebar-footer button[aria-label="Settings"]:hover svg{rotate:45deg;}
+ html[data-motion="on"] .subject-page-back:hover{translate:-3px 0;}
+}
+
+/* The icon of the page you land on answers once. */
+html[data-motion="on"] .sidebar .nav a.active b{animation:motion-pop-icon .42s var(--motion-out) .12s;}
+
+/* ---------- One highlight that travels between choices (engine.ts) ---------- */
+html[data-motion="on"] :is(.sidebar .nav,.bank-tabs,.fc-chips,.fc-curriculum-tabs,.language-tabs,.mh-equation-tabs,.fc-quizlet-tabs,.legacy-admin-tabs,.legacy-chem-tabs,.type-picker,.tt-type-picker,[role="tablist"],.sl-segmented)>*{
+ position:relative;isolation:isolate;z-index:1;
+}
+html[data-motion="on"] :is(.sidebar .nav,.bank-tabs,.fc-chips,.fc-curriculum-tabs,.language-tabs,.mh-equation-tabs,.fc-quizlet-tabs,.legacy-admin-tabs,.legacy-chem-tabs,.type-picker,.tt-type-picker,[role="tablist"],.sl-segmented)>:is(.active,.selected,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]){
+ z-index:0;
+}
+html[data-motion="on"] :is(.sidebar .nav,.bank-tabs,.fc-chips,.fc-curriculum-tabs,.language-tabs,.mh-equation-tabs,.fc-quizlet-tabs,.legacy-admin-tabs,.legacy-chem-tabs,.type-picker,.tt-type-picker,[role="tablist"],.sl-segmented)>*::before{
+ content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;
+}
+
+/* ---------- Pop-ups, sheets and menus ---------- */
+html[data-motion="on"] dialog[open]{animation:motion-dialog var(--motion-enter) var(--motion-out);}
+/* A full-screen view only fades: moving it would show gaps at the edges. */
+html[data-motion="on"] dialog.parity-dialog-fullscreen[open]{animation-name:motion-fade;}
+html[data-motion="on"] dialog[open]::backdrop{animation:motion-fade var(--motion-fast) ease;}
+html[data-motion="on"] .parity-search{animation:motion-fade var(--motion-fast) ease;}
+html[data-motion="on"] .parity-search-panel{animation:motion-drop var(--motion-enter) var(--motion-out);}
+html[data-motion="on"] .settings-help-content{animation:motion-menu var(--motion-fast) var(--motion-out);transform-origin:top left;}
+html[data-motion="on"] .settings-school-dropdown{animation:motion-menu var(--motion-fast) var(--motion-out);transform-origin:top center;}
+html[data-motion="on"] .chat-mention-dropdown{animation:motion-menu var(--motion-fast) var(--motion-out);transform-origin:bottom left;}
+
+/* ---------- Messages, badges and progress ---------- */
+/* Delayed a beat, so a "Loading…" that resolves at once never flickers. */
+html[data-motion="on"] p[role="status"]{animation:motion-status var(--motion-enter) var(--motion-out) .12s backwards;}
+html[data-motion="on"] [role="alert"]{animation:motion-shake .36s ease-out;}
+html[data-motion="on"] .nav-activity-badge{animation:motion-badge .5s var(--motion-spring) backwards;}
+html[data-motion="on"] .fc-progressbar>i{transition:width .5s var(--motion-out);}
+html[data-motion="on"] progress::-webkit-progress-value{transition:width .5s var(--motion-out);}
+
+/* ---------- Fields and switches ---------- */
+html[data-motion="on"] :is(input,select,textarea):not([type="range"],[type="checkbox"],[type="radio"]){
+ transition:border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,background-color var(--motion-fast) ease;
+}
+html[data-motion="on"] .sl-ui .sl-switch-track,html[data-motion="on"] .sl-switch-track{transition:background-color var(--motion-fast) ease;}
+html[data-motion="on"] .sl-ui .sl-switch-track::before{transition:transform .34s var(--motion-spring);}
+
+/* ---------- Sidebar ---------- */
+html[data-motion="on"] .parity-surface .parity-shell-frame .sidebar{transition:width .28s var(--motion-out),padding .28s var(--motion-out);}
+
+/* ---------- Appearance change: cross-fade instead of flash ---------- */
+html[data-motion="on"].motion-theming *{
+ transition:background-color .32s ease,color .32s ease,border-color .32s ease,fill .32s ease,stroke .32s ease!important;
+}
+
+/* Exit copies are pictures of what just left; they must not animate as arrivals. */
+[data-motion-ghost] *{animation:none!important;transition:none!important;}
+
+@keyframes motion-fade{from{opacity:0;}}
+@keyframes motion-dialog{from{opacity:0;translate:0 14px;scale:.96;}}
+@keyframes motion-drop{from{opacity:0;translate:0 -12px;scale:.98;}}
+@keyframes motion-menu{from{opacity:0;scale:.95;}}
+@keyframes motion-status{from{opacity:0;translate:0 -4px;}}
+@keyframes motion-shake{20%{translate:-6px;}40%{translate:5px;}60%{translate:-3px;}80%{translate:2px;}}
+@keyframes motion-badge{from{scale:0;}}
+@keyframes motion-pop-icon{45%{scale:1.22;}}
+
+@media (max-width:599px){
+ html[data-motion="on"] dialog[open]:not(.parity-dialog-fullscreen){animation:motion-sheet var(--motion-sheet) var(--motion-sheet-ease);}
+}
+@keyframes motion-sheet{from{opacity:0;translate:0 48px;}}
