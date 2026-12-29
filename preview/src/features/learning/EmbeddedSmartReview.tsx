@@ -1,4 +1,5 @@
-import {TopicPractice} from '../papers/TopicPractice';
+import {ExamPartPractice} from '../papers/TopicPractice';
+import {readSubjectProfile} from '../../data/subject-profile';
 import {prepSubjects} from '../exam-prep/exam-prep-history.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Button} from '../../ui/controls';
@@ -59,8 +60,13 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
  if(!allowed)return <p role="status">This deck's current covered-content scope cannot be confirmed. Skip the activity or review its chapter mapping.</p>;
  if(finished)return <p role="status">Smart Test complete. Your answers are saved.</p>;
  if(damaged||entry&&!validEntry)return <p role="status">The saved review has an incompatible or damaged scope. No questions were changed.</p>;
+ // The deck and subject level suggest which past question part to ask.
+ const deck=Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks.filter(isRecord).find(d=>d.id===deckId):undefined;
+ const deckName=typeof deck?.name==='string'?deck.name:typeof deck?.title==='string'?deck.title:'';
+ const subjectRow=Array.isArray(snapshot.subjects)?snapshot.subjects.filter(isRecord).find(s=>s.id===subjectId):undefined;
+ const subjectLevel=subjectRow?readSubjectProfile({...subjectRow,id:subjectId}).level:'';
  return <section className={autoStart?'sl-stack study-smart-test':'sl-card sl-stack'} aria-label="Smart Test within Study Mode">
-  <TopicPractice subject={prepSubjects(snapshot).find(s=>s.id===subjectId)?.key} onDirty={dirty=>onExitWarning?.(dirty?'Save or export the exam answer before leaving.':undefined)}/>
+  <ExamPartPractice subject={prepSubjects(snapshot).find(s=>s.id===subjectId)?.key} level={subjectLevel} hints={deckName?[deckName]:[]} onDirty={dirty=>onExitWarning?.(dirty?'Save or export the exam answer before leaving.':undefined)}/>
   {!entry?<>{autoStart&&(busy||!autoAttempted.current)&&(readyBank||nativeExact||canGenerate)?<p role="status">Preparing your questions…</p>:<Button disabled={busy||!readyBank&&!nativeExact&&!canGenerate} onClick={()=>void start()}>{busy?'Preparing Smart Test…':readyBank?'Start Smart Test for this deck':nativeExact?'Start approved answer practice':'Generate questions and start Smart Test'}</Button>}{!readyBank&&!nativeExact&&!canGenerate&&<p>No questions available right now. Choose another activity.</p>}{busy&&<Button variant="outline" onClick={()=>pending.current?.abort()}>Cancel preparation</Button>}{message&&<p role="status">{message}</p>}</>:!open?<><p>Review paused. Saved responses remain in your account.</p><Button onClick={()=>setOpen(true)}>Resume this Smart Test</Button></>:<AccountStudySessions snapshot={snapshot} revision={revision} selected={reviewId} select={id=>setOpen(id===reviewId)} save={guardedSave} request={request} courseReader={courseReader} readRecording={readRecording} onExitWarning={onExitWarning} embedded/>}
   
   
