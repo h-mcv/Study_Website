@@ -31,7 +31,8 @@
 
 /* Keep the original recall position and make room for the sidebar controls above it. */
 .parity-surface:has(.setup-assistant-recall) .parity-shell-frame .sidebar-footer {
-  margin-bottom: 48px;
+  /* The button stays put while the sidebar's padding tightens on short windows. */
+  margin-bottom: calc(70px - var(--side-pad-y, 22px));
 }
 
 .parity-surface .setup-assistant-widget {

@@ -9,6 +9,11 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Sidebar fits short windows · 2026-12-29
+
+- Owner report: on desktop, Settings was below the screen until the browser was zoomed. Cause: the fixed sidebar needed 852px of height (900px with the setup assistant button) and scrolled as a whole. The menu now tightens its spacing at 910px and 710px of window height, and only the page list scrolls, so Search and Settings stay visible.
+- Passed: typecheck, lint, npm test (1,298), build-github-pages, tests/browser/github-pages.mjs, and a Chromium sweep of the built StudyLC guest sidebar at 11 window sizes (1440x1000 to 1280x420) in expanded, collapsed and hover modes, with and without the setup assistant button. Not tested: a signed-in account, Safari, Firefox. Next: owner approval to merge and release.
+
 ## Site-wide motion · 2026-12-29
 
 - Owner request: considered transitions across the whole site, with a settings switch. Added a central motion system to the React app ([motion](../motion.md)): directional screen entrances, list glide/enter/exit, travelling selection highlight, pop-up and menu entrances and exits, accordions, press and hover feedback. Device-only "Animations" switch; reduce-motion wins. No new dependency, no data or account changes.

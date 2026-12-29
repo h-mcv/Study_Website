@@ -723,19 +723,28 @@
             top: 0;
             left: 0;
             width: 236px;
+            --side-pad-y: 22px;
+            --side-gap: 24px;
+            --nav-gap: 5px;
+            --nav-row: 40px;
+            --nav-pad: 11px;
+            --foot-top: 14px;
+            --foot-gap: 6px;
+            --foot-pad: 9px;
             height: 100vh;
-            padding: 22px 14px;
+            height: 100dvh;
+            padding: var(--side-pad-y) 14px;
             border-right: 1px solid var(--line);
             background: var(--surface);
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: var(--side-gap);
             z-index: 10;
             overflow: hidden;
         }
 .parity-surface .parity-shell-frame .sidebar.collapsed{
             width: 60px;
-            padding: 22px 10px;
+            padding: var(--side-pad-y) 10px;
         }
 .parity-surface .parity-shell-frame > main{
             margin-left: 236px;
@@ -746,13 +755,13 @@
         }
 .parity-surface .parity-shell-frame.sidebar-mode-hover .sidebar{
             width: 60px;
-            padding: 22px 10px;
+            padding: var(--side-pad-y) 10px;
             white-space: nowrap;
             transition: width 0.16s ease, padding 0.16s ease;
         }
 .parity-surface .parity-shell-frame.sidebar-mode-hover .sidebar:hover{
             width: 236px;
-            padding: 22px 14px;
+            padding: var(--side-pad-y) 14px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, .22);
         }
 .parity-surface .parity-shell-frame.sidebar-mode-hover .sidebar:not(:hover) .brand .brand-label,
@@ -814,13 +823,19 @@
         }
 .parity-surface .parity-shell-frame .nav{
             display: grid;
-            gap: 5px;
+            align-content: start;
+            gap: var(--nav-gap);
+            flex: 0 1 auto;
+            min-height: 0;
+            overflow: hidden auto;
+            margin: -5px;
+            padding: 5px;
         }
 .parity-surface .parity-shell-frame .nav a{
             border: 0;
             background: transparent;
             color: var(--muted);
-            padding: 11px 12px;
+            padding: var(--nav-pad) 12px;
             display: flex;
             align-items: center;
             gap: 11px;
@@ -838,20 +853,21 @@
         }
 .parity-surface .parity-shell-frame .sidebar.collapsed .nav a{
             justify-content: center;
-            padding: 11px 10px;
+            padding: var(--nav-pad) 10px;
         }
 .parity-surface .parity-shell-frame .sidebar-footer{
             margin-top: auto;
             border-top: 1px solid var(--line);
-            padding-top: 14px;
+            padding-top: var(--foot-top);
             display: grid;
-            gap: 6px;
+            flex-shrink: 0;
+            gap: var(--foot-gap);
         }
 .parity-surface .parity-shell-frame .sidebar-footer button{
             border: 0;
             background: transparent;
             color: var(--muted);
-            padding: 9px 12px;
+            padding: var(--foot-pad) 12px;
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -864,7 +880,7 @@
         }
 .parity-surface .parity-shell-frame .sidebar.collapsed .sidebar-footer button{
             justify-content: center;
-            padding: 9px 10px;
+            padding: var(--foot-pad) 10px;
         }
 .parity-surface .parity-shell-frame > main{
             padding: 30px 0 52px;
@@ -1036,11 +1052,19 @@
 
 .parity-surface .parity-shell-frame.app-body{display:block;min-height:100dvh;}
 .parity-surface .parity-shell-frame>.sidebar{overflow-y:auto;overflow-x:hidden;}
-.parity-surface .parity-shell-frame .nav a{text-decoration:none;flex-shrink:0;min-height:40px;}
+.parity-surface .parity-shell-frame .nav a{text-decoration:none;flex-shrink:0;min-height:var(--nav-row);}
+/* Keep Search and Settings on screen: tighten the menu on short windows. The
+   breakpoints leave room for the setup assistant button under the footer. */
+@media (max-height:910px){
+.parity-surface .parity-shell-frame .sidebar{--side-pad-y:13px;--side-gap:12px;--nav-gap:2px;--nav-row:36px;--nav-pad:7px;--foot-top:8px;--foot-gap:2px;--foot-pad:6px;}
+}
+@media (max-height:710px){
+.parity-surface .parity-shell-frame .sidebar{--side-pad-y:10px;--side-gap:8px;--nav-gap:1px;--nav-row:30px;--nav-pad:4px;--foot-top:6px;--foot-pad:4px;}
+}
 .parity-surface .parity-shell-frame .nav a b{flex:none;}
 .parity-surface .parity-shell-frame>.preview-content{width:auto;max-width:none;padding:30px var(--main-px) 52px;}
 .parity-surface .parity-shell-frame>.preview-content h1{font-size:clamp(28px,3.2vw,38px);letter-spacing:-.055em;line-height:1.08;font-weight:700;}
-.parity-surface .parity-shell-frame.sidebar-mode-hover .sidebar:focus-within{width:236px;padding:22px 14px;box-shadow:0 20px 50px rgba(0,0,0,.22);}
+.parity-surface .parity-shell-frame.sidebar-mode-hover .sidebar:focus-within{width:236px;padding:var(--side-pad-y) 14px;box-shadow:0 20px 50px rgba(0,0,0,.22);}
 .parity-surface .parity-shell-frame.sidebar-mode-hover .sidebar:focus-within :is(.brand-label,.nav span,.sidebar-footer span){display:initial;}
 .parity-surface .parity-shell-frame .study-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);}
 .parity-surface .parity-shell-frame.parity-auth>.preview-content{margin:0 auto;padding:40px var(--main-px);max-width:480px;}
