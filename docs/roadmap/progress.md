@@ -16,7 +16,11 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 - Behaviour changes: a question with no chapter link is now practised (it was silently never offered); a deck the student picks can always be flipped through, even when a marked test is not possible; past paper parts can appear in the automatic plan for subjects with something recorded as studied.
 - Builds on the question-bank work in PR #139, which this branch includes.
 - Needs approval: merge and release; `supabase/migrations/20261229120000_study_material_files.sql` (not applied; copied to the owner's SQL folder). Deleting an account does not remove its stored files, as with music audio.
-- Not tested: a signed-in live account, real AI responses, a real bucket, Safari, Firefox, real phones.
+- Second pass (2026-12-31): the question screen and the card-writing screen were rebuilt (`question.css`, `CardWriter.tsx`; the full card editor stays under More options). Fixed: uploads failed in Safari private windows (files are now cached as bytes), dropdowns drew unstyled in Safari, a replaced upload kept the first file's name, raw PDF errors reached the student.
+- Checks on 2026-12-31: `npm test` 1313/1313, typecheck, lint, lc/jc/hub builds and preview builds, `check-ui.sh`, and the browser suites preview, production-account-candidate, practice-history, assistant-folders, community-recovery, guest-fallbacks, legacy-guest-recovery, draft-reader, design-system, planner-parity, notebook-games, mobile-workspace, mobile-upgrade, parity-shell, production-parity-shell, poker, desktop-flashcard-editor, desktop-flashcard-adaptive and github-pages all passed. `setup-assistant` (not in CI) fails on `main` the same way (no "Need Sparky?" button).
+- Driven by hand in Chromium and Playwright WebKit with a synthetic account and scripted AI replies: desktop, 320 and 390 px widths, dark mode, failed saves, failed AI, bad uploads, reload mid-card and an empty account.
+- Not tested: a signed-in live account, real AI responses, a real bucket, real Safari, Firefox, real phones. The installed `/mobile/` app is flashcards only and does not include Study Mode.
+- Next: owner review of the demo videos; then merge #139 followed by #143, and decide on the storage migration.
 
 ## Site-wide motion · 2026-12-29
 

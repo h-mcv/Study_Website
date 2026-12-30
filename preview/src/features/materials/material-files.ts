@@ -12,6 +12,8 @@ export type MaterialFileStore={
  remove(ids:readonly string[]):Promise<void>;
 };
 const database='study-material-files',store='files';
+/* Bytes, not Blobs: Safari's private windows refuse to store a Blob. */
+const readCached=(value:unknown)=>value instanceof ArrayBuffer?new Blob([value],{type:'application/pdf'}):null;
 function open():Promise<IDBDatabase>{
  return new Promise((resolve,reject)=>{
   const request=indexedDB.open(database,1);
@@ -35,17 +37,17 @@ export function createMaterialFileStore(owner:string,storage?:ObjectStorage):Mat
  return {
   async put(id,file){
    let device=true,cloud=false;
-   try{await run('readwrite',files=>files.put(file,key(id)));}catch{device=false;}
+   try{const bytes=await file.arrayBuffer();await run('readwrite',files=>files.put(bytes,key(id)));}catch{device=false;}
    try{cloud=!!storage&&!(await storage.from(materialBucket).upload(path(id),file,{contentType:'application/pdf'})).error;}catch{cloud=false;}
    return {device,cloud};
   },
   async get(id){
-   try{const local=await run('readonly',files=>files.get(key(id)));if(local instanceof Blob)return local;}catch{/* Fall back to the account copy. */}
+   try{const local=readCached(await run('readonly',files=>files.get(key(id))));if(local)return local;}catch{/* Fall back to the account copy. */}
    if(!storage)return null;
    try{
     const {data,error}=await storage.from(materialBucket).download(path(id));
     if(error||!data)return null;
-    try{await run('readwrite',files=>files.put(data,key(id)));}catch{/* Caching is optional. */}
+    try{const bytes=await data.arrayBuffer();await run('readwrite',files=>files.put(bytes,key(id)));}catch{/* Caching is optional. */}
     return data;
    }catch{return null;}
   },

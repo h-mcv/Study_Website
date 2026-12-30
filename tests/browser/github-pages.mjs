@@ -200,7 +200,7 @@ try{
  const uploaded=review.getByRole('region',{name:'Interactive uploaded exam paper'});
  await uploaded.getByText('Solve 2x + 5 = 13.',{exact:true}).waitFor();
  await uploaded.getByText(/Complete this question on paper/).waitFor();
- await uploaded.getByRole('button',{name:'Type answer instead',exact:true}).click();
+ await uploaded.getByRole('button',{name:'Type it',exact:true}).click();
  const firstAnswer=uploaded.getByRole('textbox',{name:'Answer and workings',exact:true});
  await firstAnswer.fill('x = 4');
  await uploaded.getByRole('button',{name:'Next question',exact:true}).click();

@@ -37,13 +37,15 @@ export async function runLibraryCommand(services:MaterialServices,command:Librar
 function AddMaterial({services,subjectId,done,cancel}:{services:MaterialServices;subjectId?:string|undefined;done:(materialId:string,note:string)=>void;cancel:()=>void}){
  const subjects=subjectList(services.snapshot);
  const [files,setFiles]=useState<File[]>([]),[kind,setKind]=useState<MaterialKind>('notes'),[title,setTitle]=useState(''),[subject,setSubject]=useState(subjectId??''),[allowed,setAllowed]=useState(false),[over,setOver]=useState(false),[busy,setBusy]=useState(''),[error,setError]=useState('');
+ const typed=useRef(false);
  const job=useRef<AbortController|null>(null),latest=useRef(services);latest.current=services;
  useEffect(()=>()=>job.current?.abort(),[]);
  function choose(list:FileList|null){
   const next=Array.from(list??[]);
   if(!next.length)return;
   setFiles(next);setError('');
-  if(!title)setTitle(next[0]!.name.replace(/\.[^.]+$/,'').slice(0,200));
+  // The name follows the file until the student types their own.
+  if(!typed.current||!title.trim())setTitle(next[0]!.name.replace(/\.[^.]+$/,'').slice(0,200));
  }
  function drop(event:DragEvent){event.preventDefault();setOver(false);if(!busy)choose(event.dataTransfer.files);}
  async function add(event:FormEvent){
@@ -60,7 +62,8 @@ function AddMaterial({services,subjectId,done,cancel}:{services:MaterialServices
    const result=await runLibraryCommand(latest.current,{kind:'add-material-upload',subjectId:subject,title:title.trim(),materialKind:kind,file:{id,pages:prepared.pageCount,bytes:prepared.pdf.size,cloud:kept.cloud}});
    if('error' in result){await services.store.remove([id]);throw Error(result.error);}
    done(result.materialId!,kept.cloud?'':'Saved on this device. It will not appear on your other devices yet.');
-  }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'That file could not be added.');}
+  }catch(e){if(!controller.signal.aborted){const why=e instanceof Error?e.message:'';
+   setError(/password/i.test(why)?'That PDF is locked with a password. Save an unlocked copy, or photograph the pages.':/PDF structure|invalid pdf|missing pdf/i.test(why)?'That PDF could not be opened. It may be damaged. Try saving it again, or photograph the pages.':why||'That file could not be added.');}}
   finally{job.current=null;setBusy('');}
  }
  return <form className="lib-add" onSubmit={add}>
@@ -71,7 +74,7 @@ function AddMaterial({services,subjectId,done,cancel}:{services:MaterialServices
   </label>
   <div className="lib-kinds" role="group" aria-label="What is it?">{materialKinds.map(k=><NativeButton unstyled type="button" key={k.id} className="lib-kind" aria-pressed={kind===k.id} disabled={!!busy} onClick={()=>setKind(k.id)}><strong>{k.label}</strong><span>{k.hint}</span></NativeButton>)}</div>
   <div className="lib-fields">
-   <TextInput label="Name" value={title} maxLength={200} required disabled={!!busy} onChange={e=>setTitle(e.target.value)}/>
+   <TextInput label="Name" value={title} maxLength={200} required disabled={!!busy} onChange={e=>{typed.current=true;setTitle(e.target.value);}}/>
    {!subjectId&&<SelectField label="Subject" value={subject} disabled={!!busy} options={[{id:'',label:'Choose a subject'},...subjects.map(s=>({id:s.id,label:s.name}))]} onChange={setSubject}/>}
   </div>
   <Checkbox label="This is for my own study, and I have covered up any names" checked={allowed} disabled={!!busy} onChange={setAllowed}/>
