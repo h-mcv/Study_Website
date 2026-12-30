@@ -3,7 +3,7 @@
 import {degrees,PDFDocument,StandardFonts,rgb,type PDFEmbeddedPage,type PDFPage} from 'pdf-lib';
 import {getPdfOperatorCodes,openPdfData,readPdfResponse} from './pdf-renderer.ts';
 import {scanSourcePage} from './scan-source-page.ts';
-import {HEIGHT,MARGIN,WIDTH,layout,type Size} from './bank-layout.ts';
+import {HEIGHT,MARGIN,WIDTH,layout,span,type Size} from './bank-layout.ts';
 import {validPath,validRegion,type Region} from './topic-data.ts';
 import type {DetectedPaperField} from './paper-field-geometry.ts';
 
@@ -91,7 +91,7 @@ export async function compose(blocks:readonly Block[],signal:AbortSignal,{a4=fal
   const boxes=wanted.map((w,i)=>cropBox(pages[i]!,w.region));
   // One call per paper, so its fonts and pictures are stored once.
   const embedded=await output.embedPages(pages,boxes.map(b=>b.box));
-  wanted.forEach((w,i)=>{cuts[w.block]![w.i]={embedded:embedded[i]!,angle:boxes[i]!.angle,size:boxes[i]!.size};});
+  wanted.forEach((w,i)=>{cuts[w.block]![w.i]={embedded:embedded[i]!,angle:boxes[i]!.angle,size:{...boxes[i]!.size,span:span(w.region)}};});
  }
  const plan=layout(blocks.map((b,i)=>({sizes:cuts[i]!.map(c=>c.size),label:!!b.label&&a4,answer:b.answer??0})));
  const pages=plan.heights.map(height=>output.addPage([WIDTH,a4?HEIGHT:Math.min(HEIGHT,height)]));

@@ -45,6 +45,14 @@ To add another subject with the same layout, add it to `SPLIT` in `split.py`,
 then look at its parts beside their schemes before shipping. New parts need
 topics, which `todo` will list.
 
+## Pictures
+
+`figures.py` shows an image picture whole or not at all. A picture that starts
+beside a crop's words, or just under a lead-in that points to it, is shown once
+and complete. One that only spills in from a neighbour is cut out of the strip,
+never at the cost of a word. Drawings made of lines are not moved, because they
+cannot be told from tables and answer boxes reliably.
+
 ## Choosing topics
 
 Topics come from reading the question, not from keywords. The names allowed for
