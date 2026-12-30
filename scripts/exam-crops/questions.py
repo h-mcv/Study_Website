@@ -96,43 +96,6 @@ def trim(doc, regions, cache):
     return out
 
 
-PICTURED = re.compile(r'\b(?:diagram|picture|image|photo(?:graph)?|figure|graph|map|drawing|shown|right)s?\b', re.I)
-
-
-def whole_pictures(doc, own, wording, cache):
-    """Side pictures that a part's own band shows only a piece of.
-
-    Parts are cut in horizontal bands, so a tall drawing beside two parts is
-    sliced. A part that shows most of it, or speaks of a picture, also gets the
-    whole drawing at its own width. A sliver that only spills in is left alone."""
-    out = []
-    for number, _, top, _, bottom in own:
-        page = doc[number - 1]
-        if page.rotation:
-            continue
-        w, h = page.rect.width, page.rect.height
-        boxes = []
-        if number not in cache:
-            # Slow to read, and every part of a question asks for the same page.
-            cache[number] = page.get_image_info()
-        for image in sorted(cache[number], key=lambda i: i['bbox'][0]):
-            x0, y0, x1, y1 = image['bbox']
-            box = [x0 / w * 100, y0 / h * 100, x1 / w * 100, y1 / h * 100]
-            # Pictures standing side by side are one drawing.
-            for other in boxes:
-                if box[1] < other[3] and box[3] > other[1] and box[0] - other[2] < 8:
-                    other[:] = [min(other[0], box[0]), min(other[1], box[1]), max(other[2], box[2]), max(other[3], box[3])]
-                    break
-            else:
-                boxes.append(box)
-        for x0, y0, x1, y1 in boxes:
-            tall = y1 - y0
-            shown = min(bottom, y1) - max(top, y0)
-            if tall > 6 and x1 - x0 < 60 and 2 < shown < tall - 3 and (shown > tall * .5 or PICTURED.search(wording)):
-                region = [number, round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)]
-                if region not in out:
-                    out.append(region)
-    return out
 
 
 def question_title(label):
@@ -162,6 +125,7 @@ def section(paper):
 def extract(bank, archive):
     import fitz
     from blind_pilot import inspect, text_for
+    from figures import frame, survey
     from refine import refine
     from split import POETS, SPLIT, before_next_intro, divide
 
@@ -193,7 +157,15 @@ def extract(bank, archive):
             pp, sp = inspect(pd), inspect(sd)
             regions = refine(pp, sp, report['scopes'], report['subject'], cycle)
             nodes = {s['key']: s for s in report['scopes']}
-            paper_marks, scheme_marks, pictures = {}, {}, {}
+            paper_marks, scheme_marks, surveys = {}, {}, {}
+
+            def framed(crop, wording):
+                for number, *_ in crop:
+                    if number not in surveys:
+                        # Slow to read, and every part of a question asks for the same page.
+                        surveys[number] = survey(pd[number - 1])
+                return frame(surveys, crop, wording)
+
             for root in (s for s in report['scopes'] if not s['parent']):
                 key = root['key']
                 whole, _, marking = regions[key]
@@ -258,9 +230,8 @@ def extract(bank, archive):
                                           r'\b(?:in )?part \([a-z]\)|\b(?:calculated|found|drawn) (?:above|in)\b', text, re.I))
                     part = dict(
                         id=uid(pair['paper'], one['key']), key=one['key'], label=one['label'],
-                        regions=trim(pd, merged(compact(context)
-                                                + (whole_pictures(pd, compact(own), text, pictures) if 'whole' in one else [])
-                                                + compact(own)), paper_marks), own=compact(own),
+                        regions=trim(pd, framed(merged(compact(context) + compact(own)), text), paper_marks),
+                        own=compact(own),
                         scheme=trim(sd, compact(one['answer']), scheme_marks), text=text,
                         context=norm(text_for(pp, context)) if context else '',
                         audio='requires-listening-audio' in flags, needs=needs_earlier,
@@ -275,7 +246,7 @@ def extract(bank, archive):
                     id=uid(pair['paper'], key), cycle=cycle, subject=subject, year=int(year), level=level[1],
                     paper=paper, scheme=scheme, key=key, title=question_title(root['printedLabel']),
                     section=section(paper), marks=int(marks[1]) if marks else 0,
-                    regions=trim(pd, merged(compact(whole)), paper_marks),
+                    regions=trim(pd, framed(merged(compact(whole)), text), paper_marks),
                     schemeRegions=trim(sd, merged(compact(marking)), scheme_marks),
                     text=text, parts=parts,
                     material='map' if 'external-map' in flags else 'booklet' if 'source-booklet' in flags else ''))

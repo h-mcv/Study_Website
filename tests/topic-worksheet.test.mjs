@@ -160,6 +160,13 @@ test('printed answer spaces move with the cut, and a neighbour keeps its own',()
  assert.equal(moved.lh,20);
 });
 
+test('a strip narrowed from the left keeps the scale and edge of the strips around it',()=>{
+ const [full,narrow,picture]=layout([{sizes:[{width:595,height:100},{width:357,height:100,span:.6},{width:200,height:100}]}]).items;
+ assert.equal(narrow.scale,full.scale);
+ assert.equal(narrow.left,full.left);
+ assert.ok(picture.left>full.left,'a picture on its own stays centred');
+});
+
 test('page estimates and layout break between cuts, never inside one',()=>{
  assert.equal(estimatePages([]),0);
  const half={regions:[[1,0,0,100,45]]};

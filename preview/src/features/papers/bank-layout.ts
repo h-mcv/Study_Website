@@ -3,7 +3,8 @@
 import type {Region} from './topic-data.ts';
 
 export const WIDTH=595,HEIGHT=842,MARGIN=30;
-export type Size={width:number;height:number};
+/** `span` marks a strip narrowed from the left edge: its share of the page's width. */
+export type Size={width:number;height:number;span?:number|undefined};
 type Box={block:number;page:number;top:number;height:number};
 /** Where everything goes, measured from the top of each page. */
 export function layout(blocks:readonly {sizes:readonly Size[];label?:boolean;answer?:number}[]){
@@ -16,11 +17,13 @@ export function layout(blocks:readonly {sizes:readonly Size[];label?:boolean;ans
   if(block)top+=18;
   for(const [region,size] of sizes.entries()){
    const head=label&&!region?18:0;
-   const scale=Math.min(1,(WIDTH-2*MARGIN)/size.width,(HEIGHT-2*MARGIN-head)/size.height);
+   // A narrowed strip keeps the scale and left edge of the full strips around it.
+   const full=size.width/(size.span??1);
+   const scale=Math.min(1,(WIDTH-2*MARGIN)/full,(HEIGHT-2*MARGIN-head)/size.height);
    const width=size.width*scale,height=size.height*scale;
    room(height+head);
    if(head){labels.push({block,page,top,height:head});top+=head;}
-   items.push({block,region,page,top,height,left:(WIDTH-width)/2,width,scale});
+   items.push({block,region,page,top,height,left:(WIDTH-full*scale)/2,width,scale});
    top+=height+6;
   }
   if(answer){
@@ -33,8 +36,9 @@ export function layout(blocks:readonly {sizes:readonly Size[];label?:boolean;ans
  return {items,labels,answers,heights};
 }
 /** Pages a worksheet will take, before downloading anything. SEC papers are A4. */
+export const span=(r:Region)=>r[1]===0&&r[3]!<100?r[3]!/100:undefined;
 export function estimatePages(blocks:readonly {regions:readonly Region[]}[]){
- const sizes=blocks.map(b=>({label:true,sizes:b.regions.map(r=>({width:(r[3]!-r[1]!)/100*WIDTH,height:(r[4]!-r[2]!)/100*HEIGHT}))}));
+ const sizes=blocks.map(b=>({label:true,sizes:b.regions.map(r=>({width:(r[3]!-r[1]!)/100*WIDTH,height:(r[4]!-r[2]!)/100*HEIGHT,span:span(r)}))}));
  return blocks.length?layout(sizes).heights.length:0;
 }
 
