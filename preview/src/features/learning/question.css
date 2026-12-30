@@ -1,0 +1,62 @@
+/* One question at a time: the question reads like the paper, the answer
+   has one obvious next action, and checking puts the two side by side. */
+.study-question .study-question-paper{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid var(--sl-border);border-left:4px solid var(--sl-accent,var(--accent));border-radius:14px;background:var(--sl-surface)}
+.study-question .study-question-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.study-question .study-question-head h4{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sl-muted,var(--sl-secondary))}
+.study-question .study-question-marks{padding:3px 10px;border:1px solid var(--sl-border);border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.study-question .study-question-text{margin:0;font-size:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-question .study-question-note{margin:0;font-size:13px;color:var(--sl-muted,var(--sl-secondary))}
+.study-question .study-answer-mode{display:inline-flex;align-self:flex-start;gap:2px;padding:3px;border:1px solid var(--sl-border);border-radius:12px;background:var(--sl-surface)}
+.study-question .study-answer-mode button{min-height:36px;min-width:96px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--sl-muted,var(--sl-secondary));font:inherit;font-weight:650;cursor:pointer}
+.study-question .study-answer-mode button[aria-pressed="true"]{background:var(--sl-accent,var(--accent));color:var(--sl-on-accent,#fff)}
+.study-question .study-paper-answer{display:flex;flex-direction:column;gap:10px}
+.study-question .study-paper-answer p{margin:0}
+.study-question .study-answer-actions{display:flex;flex-wrap:wrap;gap:8px}
+.study-question .study-answer-actions button{width:auto;flex:0 0 auto}
+.study-question .study-question-privacy{margin:0}
+.study-question .study-question-cue{padding:12px 14px;border-radius:12px;background:var(--sl-surface)}
+.study-question .study-question-cue p,.study-question .study-question-cue ul{margin:0}
+.study-question details.study-stuck{border:0;padding:0}
+.study-question details.study-stuck summary{width:max-content;min-height:32px;cursor:pointer;font-weight:650;color:var(--sl-accent,var(--accent))}
+.study-question .study-result{display:flex;flex-direction:column;gap:10px}
+.study-question .study-result p{margin:0}
+.study-question .study-result-title{font-weight:650}
+.study-question .study-result-mark{display:flex;align-items:baseline;gap:10px}
+.study-question .study-result-mark strong{font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
+.study-question .study-result-mark span{color:var(--sl-muted,var(--sl-secondary));font-size:13px}
+.study-question .study-compare{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.study-question .study-compare>div{padding:14px 16px;border:1px solid var(--sl-border);border-radius:14px}
+.study-question .study-compare h5{margin:0 0 8px;font-size:13px}
+.study-question .study-compare p{margin:0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-question .study-compare .study-compare-solution{border-color:#1e9e6a;background:color-mix(in srgb,#1e9e6a 9%,transparent)}
+@media(min-width:720px){.study-question .study-compare.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .study-question .study-answer-mode{align-self:stretch}
+ .study-question .study-answer-mode button{flex:1;min-height:42px}
+ .study-question .study-answer-actions button{flex:1 1 100%}
+}
+
+/* Writing cards: pick a deck, two faces, add, see what is there. */
+.card-writer{display:flex;flex-direction:column;gap:16px}
+.card-writer h5{margin:0;font-size:14px}
+.card-writer p{margin:0}
+.card-decks{display:flex;flex-wrap:wrap;gap:8px}
+.card-decks button{min-height:38px;padding:7px 14px;border:1px solid var(--sl-border);border-radius:999px;background:transparent;color:var(--sl-text);font:inherit;font-weight:600;cursor:pointer}
+.card-decks button[aria-pressed="true"]{border-color:var(--sl-accent,var(--accent));background:var(--sl-accent,var(--accent));color:var(--sl-on-accent,#fff)}
+.card-form{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--sl-border);border-radius:16px;background:var(--sl-surface)}
+.card-faces{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.card-form textarea{width:100%;box-sizing:border-box;background:var(--sl-bg)}
+.card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.card-actions button{width:auto;flex:0 0 auto}
+.card-list{display:flex;flex-direction:column;gap:8px}
+.card-list ol{display:flex;flex-direction:column;gap:6px;max-height:280px;margin:0;padding:0;overflow:auto;list-style:none}
+.card-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--sl-border);border-radius:12px}
+.card-list li.editing{border-color:var(--sl-accent,var(--accent))}
+.card-list li>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.card-list li small{color:var(--sl-muted,var(--sl-secondary))}
+.card-list li button{width:auto;flex:none}
+.card-cover{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px;border:1px solid var(--sl-border);border-radius:14px}
+.card-sections{display:flex;flex-direction:column;gap:4px}
+.card-confirmed{font-weight:650;color:#1e9e6a}
+@media(min-width:720px){.card-faces{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.card-actions button,.card-cover>button{width:100%;flex:1 1 100%}}

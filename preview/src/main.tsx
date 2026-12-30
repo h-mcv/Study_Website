@@ -8,6 +8,8 @@ import { variant } from './site';
 import { isWorkspaceRoute } from './workspace-routes';
 import { isPreviewTool, toolAvailable } from './tools';
 import './styles.css';
+import './motion/motion.css';
+import {installMotion} from './motion/engine';
 const StandaloneOpenKrillion=lazy(()=>import('./features/games/StandaloneOpenKrillion').then(module=>({default:module.StandaloneOpenKrillion})));
 const ReferencePage=lazy(()=>import('./features/exam-prep/ReferencePage').then(module=>({default:module.ReferencePage})));
 
@@ -23,6 +25,8 @@ const workspace=variant!=='hub'&&isWorkspaceRoute(requestedTool)?requestedTool:n
 // the address bar before mounting the account or making provider requests.
 let spotifyReturn=readSpotifyReturn(window.location.href);
 if(spotifyReturn){try{window.history.replaceState(null,'',clearSpotifyReturn(window.location.href));}catch{spotifyReturn=null;}}
+
+installMotion();
 
 createRoot(mount).render(
   <StrictMode>

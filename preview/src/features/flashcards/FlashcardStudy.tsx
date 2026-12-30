@@ -1,3 +1,4 @@
+import {motionEnabled} from '../../motion/preference';
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { useContext,useEffect,useLayoutEffect,useMemo, useRef, useState } from 'react';
 import {ParityContext} from '../../parity/presentation';
@@ -70,7 +71,7 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
     if(to===index||to<0||to>cards.length||pendingMove.current!==null)return;
     const direction=to>index?"next":"previous";
     const go=()=>{pendingMove.current=null;setLeaving(null);setSlide(direction);setIndex(to);setFlipped(false);};
-    if(parity&&close&&to<cards.length&&card&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(parity&&close&&to<cards.length&&card&&motionEnabled()){
       setLeaving(direction);
       pendingMove.current=setTimeout(go,130);
     }else go();

@@ -18,7 +18,9 @@ export function TopicPractice({subject='',onDirty}:{subject?:string|undefined;on
  return <Panel summary="Questions by topic"><Bank cycle={cycle} subject={subject} services={onDirty?{...services,onDirty}:services}/></Panel>;
 }
 /** One part of a past question on what is being studied, for study sessions. */
-export function ExamPartPractice({subject,level,hints=[],onDirty}:{subject?:string|undefined;level?:string|undefined;hints?:readonly string[];onDirty?:(value:boolean)=>void}){
+export function ExamPartPractice({subject,level,hints=[],onDirty,open=false}:{subject?:string|undefined;level?:string|undefined;hints?:readonly string[];onDirty?:(value:boolean)=>void;open?:boolean}){
  const services=useContext(PracticeServices);
- return <Panel summary="Practise an exam question"><Part cycle={cycle} subject={subject} level={level} hints={hints} services={onDirty?{...services,onDirty}:services}/></Panel>;
+ const part=<Part cycle={cycle} subject={subject} level={level} hints={hints} services={onDirty?{...services,onDirty}:services}/>;
+ // A past paper activity is the question itself, so it is not tucked away.
+ return open?<Suspense fallback={<p>Loading exam questions…</p>}>{part}</Suspense>:<Panel summary="Practise an exam question">{part}</Panel>;
 }

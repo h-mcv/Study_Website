@@ -14,10 +14,11 @@ import {reviewedDifficultyPreferences} from './reviewed-difficulty.ts';
 import {materialScopeReadiness,synthesisPracticeReady} from './practice-readiness.ts';
 import {practiceContrastIndex,contrastingPractice,type PracticeContrast} from './practice-contrast.ts';
 import {rankChapterMethods} from './chapter-practice-policy.ts';
+import {pastPaperActivity,studiedTopics} from '../study/past-paper-activity.ts';
 import {recommendPracticeMethod,recommendGuidedPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;timingBaseMinutes?:number;timingLimited?:true;nonWrittenAssessment?:true;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceContrasts?:PracticeContrast[];synthesisReady?:true;difficultyPreference?:'entry'|'maintain'|'step-down'|'step-up';practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod;practiceReason?:string;assessment?:AssessmentTarget};
+export type StudyActivity={pastPaper?:{hints:string[]};id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;timingBaseMinutes?:number;timingLimited?:true;nonWrittenAssessment?:true;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceContrasts?:PracticeContrast[];synthesisReady?:true;difficultyPreference?:'entry'|'maintain'|'step-down'|'step-up';practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod;practiceReason?:string;assessment?:AssessmentTarget};
 /** Recheck the exact chapter/section identity before exposing an activity. */
 export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,subjectId:string,chapterId:string|undefined,sectionId:string|undefined){
  if(!chapterId||!sectionId)return undefined;
@@ -62,7 +63,9 @@ export function workedExampleForActivity(data:PlannerData,activity:StudyActivity
 }
 const dateKeyForExample=(at:number)=>{const d=new Date(at);return Number.isFinite(d.getTime())?dateKey(d):null;};
 
-export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
+export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean;
+ /** Subjects with sorted past paper questions. */
+ pastPaperSubjects?:ReadonlySet<string>};
 const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
 // Scheduling defaults, not measured learning-effect estimates. Keep deck
 // creation available for new topics without treating every chapter as a
@@ -179,6 +182,11 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   if(examSubjects.has(subjectId))continue;
   examSubjects.add(subjectId);
   add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,...(assessments.has(JSON.stringify(['exam',exam.periodId,exam.id]))?{assessment:assessments.get(JSON.stringify(['exam',exam.periodId,exam.id]))!}:{}),reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
+ }
+ for(const subjectId of context.pastPaperSubjects??[]){
+  const name=data.subjects.find(s=>s.id===subjectId)?.name,hints=studiedTopics(data,subjectId);
+  // Only ask about a subject once the student has recorded something studied in it.
+  if(name&&hints.length)add(pastPaperActivity(subjectId,name,hints));
  }
  const linkedScopes=new Map((coverage?.links??[]).filter(l=>{const c=coverage?.chapters.find(c=>c.id===l.chapterId);const d=decks.find(d=>d.deckId===l.deckId);return !!c&&!!d&&coverageAllowsDeck(coverage,c.subjectId,l.deckId,d.coverageStamp);}).map(l=>[l.deckId,l.sectionIds]));
  const dependencies=sectionDependencyPriorities(coverage,data.studyMaterials,context.date);

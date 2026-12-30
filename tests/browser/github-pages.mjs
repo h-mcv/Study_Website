@@ -200,7 +200,7 @@ try{
  const uploaded=review.getByRole('region',{name:'Interactive uploaded exam paper'});
  await uploaded.getByText('Solve 2x + 5 = 13.',{exact:true}).waitFor();
  await uploaded.getByText(/Complete this question on paper/).waitFor();
- await uploaded.getByRole('button',{name:'Type answer instead',exact:true}).click();
+ await uploaded.getByRole('button',{name:'Type it',exact:true}).click();
  const firstAnswer=uploaded.getByRole('textbox',{name:'Answer and workings',exact:true});
  await firstAnswer.fill('x = 4');
  await uploaded.getByRole('button',{name:'Next question',exact:true}).click();
@@ -220,7 +220,7 @@ try{
  const session=page.getByRole('dialog',{name:'Study Mode',exact:true});
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
  assert.ok(await session.evaluate(dialog=>dialog.classList.contains('parity-dialog-fullscreen')),'Guest study must open full screen');
- const taskClock=session.getByRole('button',{name:'Show current task elapsed',exact:true});assert.equal(await taskClock.getAttribute('aria-pressed'),'false');await taskClock.click();assert.equal(await taskClock.getAttribute('aria-pressed'),'true');await taskClock.click();assert.equal(await taskClock.getAttribute('aria-pressed'),'false');assert.notEqual(await session.getByRole('timer',{name:'Current task elapsed'}).evaluate(el=>getComputedStyle(el).filter),'none');
+ const taskClock=session.getByRole('button',{name:'Show current task elapsed',exact:true}),taskTime=session.getByRole('timer',{name:'Current task elapsed'}),blur=()=>taskTime.evaluate(el=>getComputedStyle(el).filter);assert.equal(await taskClock.getAttribute('aria-pressed'),'true','The activity clock shows by default');assert.equal(await blur(),'none');await taskClock.click();assert.equal(await taskClock.getAttribute('aria-pressed'),'false');assert.notEqual(await blur(),'none','and can be hidden');await taskClock.click();assert.equal(await taskClock.getAttribute('aria-pressed'),'true');
  await session.getByRole('button',{name:'Study music',exact:true}).click();const music=session.getByRole('region',{name:'Study music controls'});await music.getByRole('link',{name:/Open Spotify/}).waitFor();
  await page.route('https://open.spotify.com/embed/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<p>Spotify embed fixture</p>'}));
  await music.getByLabel('Spotify link',{exact:true}).fill('https://open.spotify.com/playlist/37i9dQZF1DZ06evO3eIivx?si=fixture');await music.getByRole('button',{name:'Load Spotify player'}).click();assert.equal(await music.locator('iframe').getAttribute('src'),'https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO3eIivx');await music.getByRole('button',{name:'Remove player'}).click();await session.getByRole('button',{name:'Close music panel',exact:true}).click();

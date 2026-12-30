@@ -25,6 +25,8 @@ import { variant } from '../../site';
 import {DuplicateClassReview} from './DuplicateClassReview';
 import type {DuplicateCleanupSave} from './duplicate-classes';
 import { SubjectOverview, SubjectPastPapers, SubjectTopics } from './SubjectPage';
+import {MaterialContext} from '../materials/MaterialServices';
+import {MaterialLibrary} from '../materials/MaterialLibrary';
 const FormulaBook=lazy(()=>import('../formula/FormulaBook'));
 
 const categoryLabels:Record<string,string>={stem:'STEM / problem-solving',language:'Language',humanities:'Humanities / essay-based',practical:'Practical',other:'Other'};
@@ -69,6 +71,7 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
 }
 export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplicateCleanup,courseSpecReader,courseSpecImporter,checkCoverage,wordbankRequest,saveEssay,savePaperResult,onPendingChange,onGradePendingChange,onCoursePendingChange,onLanguagePendingChange,mathsHandoff}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave;saveDuplicateCleanup?:DuplicateCleanupSave;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage;wordbankRequest?:ReturnType<typeof createStudyAiJson>;saveEssay?:EssaySave;savePaperResult?:PaperResultSave;onPendingChange?:((pending:boolean)=>void)|undefined;onGradePendingChange?:((pending:boolean)=>void)|undefined;onCoursePendingChange?:((pending:boolean)=>void)|undefined;onLanguagePendingChange?:((pending:boolean)=>void)|undefined;mathsHandoff?:NotebookMathsHandoff|undefined}){
  const presentation=useContext(ParityContext),parity=!!presentation;
+ const materials=useContext(MaterialContext);
  const classes=useMemo(()=>readClassRecords(snapshot),[snapshot]);
  const [selected,setSelected]=useState(()=>{
   const selected=classes.find(item=>item.id===presentation?.searchedSubject?.id);
@@ -84,13 +87,15 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplic
  const [notePending,setNotePending]=useState(false);
  const [languagePending,setLanguagePending]=useState(false);
  const reportLanguage=useCallback((pending:boolean)=>{setLanguagePending(pending);onLanguagePendingChange?.(pending);},[onLanguagePendingChange]);
+ const [materialPending,setMaterialPending]=useState(false);
+ const reportMaterial=useCallback((pending:boolean)=>{setMaterialPending(pending);onPendingChange?.(pending);},[onPendingChange]);
  const [gradePending,setGradePending]=useState(false);
  const [coursePending,setCoursePending]=useState(false);
  const reportCourse=useCallback((pending:boolean)=>{setCoursePending(pending);onCoursePendingChange?.(pending);},[onCoursePendingChange]);
  const reportGrade=useCallback((pending:boolean)=>{setGradePending(pending);onGradePendingChange?.(pending);},[onGradePendingChange]);
  const reportPending=useCallback((pending:boolean)=>{setNotePending(pending);onPendingChange?.(pending);},[onPendingChange]);
  const subject=classes.find(s=>s.id===selected);const filtered=classes.filter(s=>s.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
- const locked=notePending||gradePending||coursePending||languagePending;
+ const locked=notePending||gradePending||coursePending||languagePending||materialPending;
  if(parity){
   const search=new URLSearchParams(location.search);
   const subjectKey=search.get('subject');
@@ -121,7 +126,7 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplic
    </section>;
   }
   const subjectQuery=encodeURIComponent(subject.taxonomyId||subject.id);
-  const sections:readonly (readonly [string,string])[]=[['overview','Overview'],['topics','Topics'],['notes','Notes'],['past-papers','Past Papers'],['flashcards','Flashcards ↗'],...(subject.language?([['wordbank','Word Bank'],['essay','Essay Marking']] as const):[]),...(formulaSubjects.has(subject.taxonomyId)?([['formula','Formula Book']] as const):[]),...(lessonsFor(subject.taxonomyId).length?([['lessons','Interactive Lessons']] as const):[])];
+  const sections:readonly (readonly [string,string])[]=[['overview','Overview'],['topics','Topics'],['notes','Notes'],['past-papers','Past Papers'],...(materials?([['material','Material']] as const):[]),['flashcards','Flashcards ↗'],...(subject.language?([['wordbank','Word Bank'],['essay','Essay Marking']] as const):[]),...(formulaSubjects.has(subject.taxonomyId)?([['formula','Formula Book']] as const):[]),...(lessonsFor(subject.taxonomyId).length?([['lessons','Interactive Lessons']] as const):[])];
   return <section className="parity-landing parity-classes" aria-label="Saved classes">
    <NativeButton unstyled type="button" className="subject-page-back" disabled={locked} onClick={()=>setSelected('')}>← Back to Classes</NativeButton>
    <div className="page-header"><div><h1>{subject.name}</h1><p className="muted">{categoryLabels[subject.category]}{subject.exam?'':' · not an exam subject'}</p></div>
@@ -138,6 +143,7 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplic
      {tab==='past-papers'&&<SubjectPastPapers subject={subject} snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>}
      {tab==='wordbank'&&<Wordbank initialKind={wordbankKind} subject={subject} onPendingChange={reportLanguage} {...(saveWordbank?{save:saveWordbank}:{})} {...(wordbankRequest?{request:wordbankRequest}:{})}/>}
      {tab==='essay'&&<EssayMarking subject={subject} snapshot={snapshot} onPendingChange={reportLanguage} {...(wordbankRequest?{request:wordbankRequest}:{})} {...(saveEssay?{save:saveEssay}:{})}/>}
+     {tab==='material'&&<MaterialLibrary subjectId={subject.id} onDirty={reportMaterial}/>}
      {tab==='lessons'&&<Suspense fallback={<p role="status">Loading lessons…</p>}><SubjectLessons subject={subject}/></Suspense>}
      {tab==='formula'&&<><p className="small subject-paper-intro">The Formulae and Tables booklet allowed in the exam for this subject — browse the contents on the left, or search for what you need below.</p><Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook embedded {...(wordbankRequest?{request:wordbankRequest}:{})}/></Suspense></>}
     </div>
@@ -146,9 +152,9 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplic
  }
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved classes">
   {!parity&&<h3>Classes and learning records</h3>}<p className="sl-help">{saveTopic?'Topics, wordbanks and supported notebook edits save to your verified account. Unsupported notebook content is preserved. Available AI import tools require your review before saving.':'Read-only view of the opened study snapshot. Sign in to your account to edit saved class records.'}</p>
-  {subject?<><Button variant="ghost" disabled={notePending||gradePending||coursePending} onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
-   <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},...(subject.language?[{id:'essay',label:'Essay marking'}]:[]),{id:'notes',label:'Notes'},{id:'past-papers',label:'Past papers'},{id:'specification',label:'Course specification'}].map(option=>({...option,disabled:(notePending&&option.id!=='notes')||(gradePending&&option.id!=='past-papers')||(coursePending&&option.id!=='specification')}))} value={tab} onChange={value=>{if((!notePending||value==='notes')&&(!gradePending||value==='past-papers')&&(!coursePending||value==='specification'))setTab(value);}}>
-    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})} {...(wordbankRequest?{request:wordbankRequest}:{})}/>:tab==='essay'&&subject.language?<EssayMarking key={subject.id} subject={subject} snapshot={snapshot} {...(wordbankRequest?{request:wordbankRequest}:{})} {...(saveEssay?{save:saveEssay}:{})}/>:tab==='past-papers'?<PaperResults key={subject.id} subjectId={subject.id} snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} snapshot={snapshot} onPendingChange={reportPending} {...(mathsHandoff?{mathsHandoff}:{})} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject} snapshot={snapshot} onPendingChange={reportCourse} {...(saveTopic?{saveTopic}:{})} {...(courseSpecReader?{reader:courseSpecReader}:{})} {...(courseSpecImporter?{importer:courseSpecImporter}:{})} {...(checkCoverage?{checkCoverage}:{})}/>}
+  {subject?<><Button variant="ghost" disabled={notePending||gradePending||coursePending||materialPending} onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
+   <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},...(subject.language?[{id:'essay',label:'Essay marking'}]:[]),{id:'notes',label:'Notes'},{id:'past-papers',label:'Past papers'},...(materials?[{id:'material',label:'Material'}]:[]),{id:'specification',label:'Course specification'}].map(option=>({...option,disabled:(materialPending&&option.id!=='material')||(notePending&&option.id!=='notes')||(gradePending&&option.id!=='past-papers')||(coursePending&&option.id!=='specification')}))} value={tab} onChange={value=>{if((!notePending||value==='notes')&&(!gradePending||value==='past-papers')&&(!coursePending||value==='specification'))setTab(value);}}>
+    {tab==='material'?<MaterialLibrary key={subject.id} subjectId={subject.id} onDirty={reportMaterial}/>:tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})} {...(wordbankRequest?{request:wordbankRequest}:{})}/>:tab==='essay'&&subject.language?<EssayMarking key={subject.id} subject={subject} snapshot={snapshot} {...(wordbankRequest?{request:wordbankRequest}:{})} {...(saveEssay?{save:saveEssay}:{})}/>:tab==='past-papers'?<PaperResults key={subject.id} subjectId={subject.id} snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} snapshot={snapshot} onPendingChange={reportPending} {...(mathsHandoff?{mathsHandoff}:{})} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject} snapshot={snapshot} onPendingChange={reportCourse} {...(saveTopic?{saveTopic}:{})} {...(courseSpecReader?{reader:courseSpecReader}:{})} {...(courseSpecImporter?{importer:courseSpecImporter}:{})} {...(checkCoverage?{checkCoverage}:{})}/>}
    </Tabs></>:<>
     <TextInput label="Search subjects" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
     {([true,false] as const).map(exam=>{const group=filtered.filter(s=>s.exam===exam);return group.length>0&&<div className="sl-stack" key={String(exam)}><h4>{exam?'Exam subjects':'Non-exam subjects'}</h4><div className="sl-grid">{group.map(s=><Button key={s.id} variant="outline" onClick={()=>{setSelected(s.id);setTab('topics');}}>{s.name} · {s.topics.filter(t=>t.status==='learning').length} in progress</Button>)}</div></div>;})}

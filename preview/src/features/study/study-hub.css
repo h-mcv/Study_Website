@@ -1,0 +1,135 @@
+/* Study Mode hub and session. Tones name the kind of work. */
+.tone-cards{--tone:#7c5cff}.tone-question{--tone:#2b7fff}.tone-exam{--tone:#d98a00}
+.tone-mistake{--tone:#e0475b}.tone-work{--tone:#1e9e6a}.tone-learn{--tone:#0f9fb8}
+.study-kind{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+ color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,transparent)}
+
+/* ---------- Hub ---------- */
+.parity-surface .parity-dialog:has(.sl-study-start){width:min(820px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:min(92dvh,900px);overflow:auto;padding:clamp(16px,3vw,28px);border-radius:22px}
+[aria-label="Guided study mode"].sl-study-start .sl-guided-fieldset{display:flex;flex-direction:column;gap:16px}
+.hub-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hub-head h3,.hub-head h4{margin:0;font-size:22px;font-weight:800}
+.hub-head>button{flex:none;white-space:nowrap}
+.hub-head p{margin:4px 0 0;font-size:14px;color:var(--sl-muted,var(--sl-secondary))}
+.hub-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--sl-surface);border:1px solid var(--sl-border)}
+.hub-tabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--sl-muted,var(--sl-secondary));font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.hub-tabs button[aria-selected=true]{background:var(--sl-raised);color:var(--sl-text);box-shadow:0 1px 4px rgb(0 0 0 / .14)}
+.hub-time,.hub-plan{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hub-time h4,.hub-section-head h4{margin:0;font-size:15px}
+.hub-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.hub-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hub-section-head>span{font-size:13px;color:var(--sl-muted,var(--sl-secondary))}
+.hub-plan ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hub-plan li{display:grid;grid-template-columns:28px minmax(0,1fr) 32px;gap:12px;align-items:start;padding:12px;border:1px solid var(--sl-border);border-inline-start:4px solid var(--tone);border-radius:14px;background:var(--sl-raised)}
+.hub-plan li>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.hub-plan li strong{font-size:15px;overflow-wrap:anywhere}
+.hub-plan li small{font-size:12px;color:var(--sl-muted,var(--sl-secondary))}
+.hub-step{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sl-surface);font-size:13px;font-weight:800}
+.hub-plan li:first-child .hub-step{background:var(--tone);color:#fff}
+.hub-remove{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--sl-muted,var(--sl-secondary));font-size:20px;cursor:pointer}
+.hub-remove:hover{background:var(--sl-surface);color:var(--sl-text)}
+.hub-link{align-self:flex-start;padding:2px 0;border:0;background:none;color:var(--sl-accent,var(--accent));font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:start}
+.hub-empty{margin:0;padding:18px;border:1.5px dashed var(--sl-border);border-radius:14px;font-size:14px;color:var(--sl-muted,var(--sl-secondary))}
+.hub-start{display:flex;flex-direction:column;gap:8px}
+.hub-start .sl-row{display:flex;flex-wrap:wrap;gap:8px}
+.hub-start .sl-row>button{flex:1 1 180px;min-height:44px}
+.sl-study-start .lib-sticky{bottom:calc(-1 * clamp(16px,3vw,28px))}
+.sl-study-start .hub-start{position:sticky;bottom:calc(-1 * clamp(16px,3vw,28px));z-index:2;padding:10px 0;background:var(--sl-raised)}
+.hub-practise{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
+.hub-tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;padding:16px;border:1px solid var(--sl-border);border-top:4px solid var(--tone);border-radius:16px;background:var(--sl-raised)}
+.hub-tile:last-child:nth-child(odd){grid-column:1/-1}
+.hub-tile h4{margin:0;font-size:16px}
+.hub-tile>p{margin:-4px 0 0;font-size:13px;color:var(--sl-muted,var(--sl-secondary))}
+.hub-tile>details,.hub-tile>.parity-papers{width:100%;box-sizing:border-box}
+.hub-rows{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:6px}
+.hub-rows button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--sl-border);border-radius:10px;background:var(--sl-surface);color:inherit;font:inherit;text-align:start;cursor:pointer}
+.hub-rows button:hover{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 8%,var(--sl-raised))}
+.hub-rows button>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hub-rows strong{font-size:14px;overflow-wrap:anywhere}
+.hub-rows small{font-size:12px;color:var(--sl-muted,var(--sl-secondary))}
+.hub-rows button>span:last-child{color:var(--tone);font-size:12px}
+
+/* ---------- Session ---------- */
+.parity-surface .parity-dialog-fullscreen .study-session-shell > .study-session-content{padding:20px max(clamp(12px,3vw,32px),calc((100% - 1040px)/2)) 32px;gap:16px}
+.parity-surface .parity-dialog-fullscreen .study-session-shell > .study-session-transition{padding-inline:max(clamp(12px,3vw,32px),calc((100% - 720px)/2));justify-content:safe center;text-align:center}
+.study-session-transition{max-width:none}
+.study-plan-strip{list-style:none;display:flex;gap:8px;margin:0;padding:2px;overflow-x:auto;flex:none;scrollbar-width:thin;text-align:start}
+.study-plan-strip li{display:flex;align-items:center;gap:8px;flex:none;max-width:260px;padding:6px 12px 6px 6px;border:1px solid var(--sl-border);border-radius:999px;background:var(--sl-raised);font-size:12px;font-weight:600;color:var(--sl-muted,var(--sl-secondary))}
+.study-plan-strip li>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.study-plan-mark{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--sl-surface);font-size:11px;font-weight:800}
+.study-plan-strip li.done .study-plan-mark{background:#1e9e6a;color:#fff}
+.study-plan-strip li.current{border-color:var(--sl-accent,var(--accent));color:var(--sl-text);box-shadow:0 0 0 1px var(--sl-accent,var(--accent))}
+.study-plan-strip li.current .study-plan-mark{background:var(--sl-accent,var(--accent));color:var(--sl-on-accent,#fff)}
+.study-activity-card{display:flex;flex-direction:column;gap:18px;flex:none;min-width:0;padding:clamp(16px,2.4vw,28px);border:1px solid var(--sl-border);border-top:4px solid var(--tone);border-radius:18px;background:var(--sl-raised);box-shadow:var(--sl-shadow,0 8px 28px rgb(0 0 0 / .06));text-align:start}
+.study-activity-card .study-activity-heading{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--sl-border)}
+.study-activity-card .study-activity-heading>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.study-activity-heading .study-activity-subject{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--sl-text)}
+.study-why{margin:0;font-size:13px;color:var(--sl-muted,var(--sl-secondary))}
+.study-task-clock{flex:none;flex-direction:column;gap:0;min-width:64px;border:1px solid var(--sl-border)}
+.study-task-clock output{font-size:20px;font-weight:700}
+.study-clock-main output{font-size:18px;font-weight:700}
+.study-interval{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.study-interval h4{margin:0;font-size:28px}
+.study-interval p{margin:0;max-width:44ch;color:var(--sl-muted,var(--sl-secondary))}
+.study-interval output{font-size:clamp(48px,12vw,84px);font-weight:800;font-variant-numeric:tabular-nums;color:var(--sl-accent,var(--accent))}
+.study-interval .sl-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.study-interval>.sl-card{width:100%;text-align:start}
+.study-session-footer .study-session-activity-controls .study-footer-finish,.parity-surface .study-session-footer .button.study-footer-finish{min-width:130px;min-height:42px;border:1px solid transparent;background:var(--sl-accent,var(--accent));color:var(--sl-on-accent,#fff)}
+.study-session-footer .study-footer-finish:hover{filter:brightness(1.08)}
+
+/* Activities inside the card share one look. */
+.study-activity-workspace :is(textarea,input[type=text],input[type=number],select){font:inherit;border:1px solid var(--sl-border);border-radius:10px;background:var(--sl-surface);color:var(--sl-text);padding:10px 12px;box-sizing:border-box;max-width:100%}
+.study-activity-workspace textarea{width:100%;resize:vertical}
+.study-activity-workspace .sl-row{display:flex;flex-wrap:wrap;gap:8px}
+.study-activity-workspace details{border:1px solid var(--sl-border);border-radius:12px;padding:10px 14px}
+.study-activity-workspace details>summary{cursor:pointer;font-weight:650}
+.study-activity-workspace details[open]>summary{margin-bottom:10px}
+.study-activity-workspace fieldset{border:0;margin:0;padding:0}
+.study-activity-workspace .sl-card{border:1px solid var(--sl-border);border-radius:14px;background:transparent;box-shadow:none;padding:16px}
+.parity-surface .study-activity-workspace>.sl-card{border:0;padding:0}
+
+/* ---------- Summary ---------- */
+.parity-surface .parity-dialog:has(.sl-study-review){width:min(720px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:92dvh;overflow:auto;padding:clamp(16px,3vw,28px);border-radius:22px}
+.study-review{display:flex;flex-direction:column;gap:16px}
+.study-review h5{margin:0 0 6px;font-size:14px}
+.study-review .study-review-metrics{border:0;padding:0}
+.study-review .study-review-metrics>div{padding:14px;border:1px solid var(--sl-border);border-radius:14px;background:var(--sl-surface);text-align:center}
+.study-review .study-review-activities li>span:last-child{padding:2px 8px;border-radius:999px;background:var(--sl-surface);font-weight:700}
+.study-review .study-review-activities li>span.done{background:color-mix(in srgb,#1e9e6a 16%,transparent);color:#1e9e6a}
+
+@media(max-width:640px){
+ .parity-surface .parity-dialog-fullscreen .study-session-shell > .study-session-content{padding:14px 12px 24px}
+ .study-activity-card{padding:14px;border-radius:14px;gap:14px}
+ .study-activity-card .study-activity-heading{gap:10px}
+ .hub-plan li{grid-template-columns:24px minmax(0,1fr) 28px;gap:8px;padding:10px}
+ .hub-step{width:24px;height:24px}
+ .hub-practise{grid-template-columns:minmax(0,1fr)}
+ .hub-fields{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px}
+ /* Keep the plan in view: one full-width start, the other two side by side. */
+ .sl-study-start .hub-start .sl-row>button{flex:1 1 40%;min-height:42px;padding-inline:8px;font-size:13px}
+ .sl-study-start .hub-start .sl-row>button:first-child{flex-basis:100%;font-size:14px}
+ .sl-study-duration>button{padding-inline:4px;min-width:0}
+}
+
+/* ---------- Quick card test ---------- */
+.quick-test{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;text-align:center}
+.quick-progress{display:flex;align-items:center;gap:12px;width:100%;font-size:13px;color:var(--sl-muted,var(--sl-secondary))}
+.quick-progress progress{flex:1;height:6px}
+.quick-card{display:flex;flex-direction:column;justify-content:center;gap:16px;width:100%;box-sizing:border-box;min-height:220px;padding:24px;border:1px solid var(--sl-border);border-radius:16px;background:var(--sl-surface);overflow-wrap:anywhere}
+.quick-card p{margin:0;white-space:pre-wrap}
+.quick-front{font-size:clamp(20px,3vw,28px);font-weight:700;line-height:1.35}
+.quick-back{padding-top:16px;border-top:1px solid var(--sl-border);font-size:18px;line-height:1.5}
+.quick-hint,.quick-note,.quick-done p{color:var(--sl-muted,var(--sl-secondary));font-size:13px}
+.quick-note{margin:0}
+.quick-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.quick-actions button{min-width:140px;min-height:46px}
+.quick-done{display:flex;flex-direction:column;gap:10px;padding:24px}
+.quick-done strong{font-size:40px}
+
+/* Footer and header labels sit centred and evenly spaced. */
+.study-session-footer .study-session-activity-controls .study-footer-finish,.parity-surface .study-session-footer .button.study-footer-finish{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.study-session-shell .study-session-icon.study-session-finish{column-gap:.28em}
+
+/* Safari draws its own small dropdown unless told not to. The arrow is marked
+   important because field styles reset the background with a shorthand. */
+:is(.sl-study-start,.lib,.study-activity-workspace) select{-webkit-appearance:none;appearance:none;min-height:44px;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,#8a8a94 50%),linear-gradient(135deg,#8a8a94 50%,transparent 50%)!important;background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}

@@ -121,6 +121,7 @@ const MathsHelper=lazy(()=>import('./features/assistant/MathsHelper'));
 const FormulaBook=variant==='lc'?lazy(()=>import('./features/formula/FormulaBook')):null;
 import { resolveAccountConfig } from './data/account-config';
 import {PublicAnnouncements} from './features/account/PublicAnnouncements';
+import {MotionSetting} from './motion/MotionSetting';
 declare const __STUDY_PRODUCTION_CANDIDATE__: boolean;
 declare const __STUDY_PRODUCTION_PUBLIC_KEY__: string;
 export const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__,pagesBase,pathname:window.location.pathname});
@@ -445,6 +446,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
         {!mobile&&(showLocal||navigation.plannerOpened)&&<div className="app-persistent-panel" hidden={!showLocal}>{localPanel}</div>}
         {navigation.backupOpened&&<div className="app-persistent-panel" hidden={!showBackup}>{backup}</div>}
        </>}
+       {mobile&&<MotionSetting/>}
       </main>
     </div>
    </div>

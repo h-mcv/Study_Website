@@ -1,3 +1,4 @@
+import {motionEnabled} from '../../motion/preference';
 import {Poker} from './Poker';
 import './arcade-refresh.css';
 import {pokerDisplayName} from '../../../../supabase/functions/poker/identity.ts';
@@ -70,7 +71,7 @@ function TileGame(){
   if(!plan.changed)return;
   const next=move2048(old,direction),id=++serial.current;
   current.current=next;setState(next);setBest(v=>Math.max(v,next.score));
-  const effect={id,moves:plan.motions,merged:plan.merged,spawned:next.tiles.flatMap((v,i)=>v&&!plan.tiles[i]?[i]:[]),sliding:!window.matchMedia('(prefers-reduced-motion: reduce)').matches};
+  const effect={id,moves:plan.motions,merged:plan.merged,spawned:next.tiles.flatMap((v,i)=>v&&!plan.tiles[i]?[i]:[]),sliding:motionEnabled()};
   setMotion(effect);
   if(effect.sliding)timer.current=window.setTimeout(()=>{
    timer.current=null;setMotion(v=>v?.id===id?{...v,sliding:false}:v);
