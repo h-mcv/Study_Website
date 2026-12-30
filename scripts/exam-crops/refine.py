@@ -22,7 +22,7 @@ ASIDE = re.compile(r'^(?:answer (?:either )?\([a-z]\) or \([a-z]\)|this question
 SENTENCE = re.compile(r'(?:\b[a-z]{2,}\b\W+(?:\S+\W+){0,2}?){2}\b[a-z]{2,}\b')
 # Headings after which a paper holds no more question material.
 CLOSING = re.compile(r'^(?:Acknowledge?ments?|ACKNOWLEDGE?MENTS?|Images|Do not hand this up\.?|Copyright notice|'
-                     r'Additional writing space.*|Additional graph paper\.?|'
+                     r'Additional (?:writing|answer) space.*|Additional graph paper\.?|'
                      r'There is no examination material.*)$')
 BLANK = re.compile(r'^(?:blank page|leathanach b[aá]n)$', re.I)
 INSTRUCTIONS = re.compile(r'^Treoracha d[’\']iarrth[óo]ir[íi]$', re.I)

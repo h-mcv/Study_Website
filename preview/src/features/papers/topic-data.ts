@@ -48,7 +48,7 @@ export const matchingParts=(data:Pick<Subject,'topics'>,q:Question,topic:string)
 
 export function itemFor(data:Subject,q:Question,part?:Part):BankItem{
  const single=part&&q.parts.length>1?part:undefined;
- const suffix=single?' ('+single.label.replace(/^\(|\)$/g,'')+')':'';
+ const suffix=single?' ('+single.label.replace(/^\(|\)$|\.$/g,'')+')':'';
  return {id:part?part.id:q.id,cycle:data.cycle,subject:data.subject,year:q.year,level:q.level,paper:q.paper,scheme:q.scheme,
   label:questionLabel(q)+suffix,ref:(q.title+suffix).slice(0,100),
   topics:part?partTopics(data,part):questionTopics(data,q),r:part?part.r:q.r,s:part?part.s:q.s};
