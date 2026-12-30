@@ -25,5 +25,5 @@ createServer(async(req,res)=>{
  }catch{res.writeHead(404).end();}
 }).listen(port,'127.0.0.1',()=>{
  console.log('\nOpen one of these (the design can also be changed in Settings):');
- for(const design of ['classic','line','paper','summit'])console.log('  http://127.0.0.1:'+port+base+'study-planner/?design='+design);
+ for(const design of ['classic','next','day','subjects'])console.log('  http://127.0.0.1:'+port+base+'study-planner/?design='+design);
 });

@@ -11,10 +11,10 @@ import './styles.css';
 import './motion/motion.css';
 import {installMotion} from './motion/engine';
 import {startDesignPreference} from './designs/preference';
-import './designs/designs.css';
-import './designs/line/line.css';
-import './designs/paper/paper.css';
-import './designs/summit/summit.css';
+import './designs/shared.css';
+import './designs/next/next.css';
+import './designs/day/day.css';
+import './designs/subjects/subjects.css';
 const StandaloneOpenKrillion=lazy(()=>import('./features/games/StandaloneOpenKrillion').then(module=>({default:module.StandaloneOpenKrillion})));
 const ReferencePage=lazy(()=>import('./features/exam-prep/ReferencePage').then(module=>({default:module.ReferencePage})));
 

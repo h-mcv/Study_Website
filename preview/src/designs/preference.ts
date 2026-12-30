@@ -7,9 +7,9 @@ import {useSyncExternalStore} from 'react';
 
 export const designChoices=[
  {id:'classic',name:'Classic',summary:'The look you have now.'},
- {id:'line',name:'Departures',summary:'Your day as a station board, with a line map for a menu.'},
- {id:'paper',name:'Exam Paper',summary:'Today set out as an exam paper, with booklet tabs.'},
- {id:'summit',name:'Summit',summary:'A mountain map that climbs towards your first exam.'}
+ {id:'next',name:'Up Next',summary:'One thing to do now, with the rest lined up behind it.'},
+ {id:'day',name:'My Day',summary:'Classes, study and homework on one timeline.'},
+ {id:'subjects',name:'Subjects',summary:'Sorted by subject, whichever needs you first on top.'}
 ] as const;
 export type Design=typeof designChoices[number]['id'];
 const key='study-design-v1';

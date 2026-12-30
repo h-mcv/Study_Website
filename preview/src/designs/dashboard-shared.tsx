@@ -8,13 +8,17 @@ import {upcomingCaoDeadlines} from '../features/cao/cao-deadlines';
 import {calendarSegments,holidayOn} from '../features/planner/planner-calendar';
 import {studyStreak,workloadSummary,weekBreakdown} from '../features/planner/planner-summary';
 import {addDays,weekday,type PlannerTask,type Segment} from '../features/planner/planner-model';
-import type {TimetableDay} from '../features/planner/timetable-layout';
+import {validTimetableColor,type TimetableDay} from '../features/planner/timetable-layout';
 import {dateKey} from '../features/exam-prep/prep-model';
 import {taskCushions} from '../features/planner/planner-availability';
 import {LegacyTaskDialog} from '../features/planner/LegacyTaskDialog';
 import {SelfStudyAutomation} from '../features/planner/SelfStudyAutomation';
+import type {SavedStudyDay,SavedStudyItem} from '../features/planner/saved-study-plans';
 
-export type DashboardProps=ComponentProps<typeof LegacyDashboard>;
+export type DashboardProps=ComponentProps<typeof LegacyDashboard>&{
+ /** The study plan's own projection, so a home screen can list what a block holds. */
+ projectStudyDay?:((date:string)=>SavedStudyDay|null)|undefined;
+};
 export const categories={class:'#335CFF',study:'#2D9B6C',activity:'#E38A27',sleep:'#746B91',meal:'#FFC53D',travel:'#8B8D98',free:'#D1D0E0'};
 export const dayNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 export const mins=(value:number)=>{
@@ -73,6 +77,23 @@ export function useDashboardModel(props:DashboardProps){
  const dueTasks=data.tasks.filter(item=>item.due&&item.due<=horizon&&(!item.done||item.due>=today))
   .sort((a,b)=>String(a.due).localeCompare(String(b.due))||a.title.localeCompare(b.title));
 
+ async function setDone(item:PlannerTask,done:boolean){
+  if(!save||saving)return false;
+  setSaving(true);setStatus('');
+  try{const ok=await save({kind:'complete-task',id:item.id,done});if(!ok)setStatus('The change was not confirmed. Review the current revision before retrying.');return ok;}
+  catch{setStatus('The change could not be saved.');return false;}
+  finally{setSaving(false);}
+ }
+ /** What the study plan has put in one timetabled study block. */
+ function blockItems(date:string,slot:Segment):readonly SavedStudyItem[]{
+  const slotId=slot.event.slots.find(item=>item.index===slot.slotIndex)?.id;
+  const saved=data.studyDays?.find(day=>day.date===date);
+  const plan=data.studyDays!==null&&saved?.readable!==false?props.projectStudyDay?.(date)??saved:saved;
+  return plan?.blocks.find(block=>block.eventId===slot.event.id&&block.slotId===slotId)?.items??[];
+ }
+ const subjectColor=(id:string)=>validTimetableColor(data.subjectProfiles?.find(item=>item.id===id)?.color)?data.subjectProfiles!.find(item=>item.id===id)!.color:'#5b6472';
+ const subjectName=(id:string)=>data.subjects.find(item=>item.id===id)?.name??'';
+
  return {
   ...props,identity,now,today,monday,week,setWeek,zoom,setZoom,proposalOpen,selected,setSelected,task,setTask,workloadHelp,setWorkloadHelp,refreshing,status,setStatus,saving,
   streak,workload,cushion,breakdown,days,dayView,agenda,nextExam,dueTasks,
@@ -84,13 +105,7 @@ export function useDashboardModel(props:DashboardProps){
   streakValue:streak?streak.current+' day'+(streak.current===1?'':'s'):'—',
   streakDetail:streak?(streak.current?'Best: '+streak.best+' day'+(streak.best===1?'':'s'):'Log a session today to start one'):'Saved study history needs review.',
   deadlines:variant==='lc'&&identity?.yearGroup==='6th'?upcomingCaoDeadlines(today).slice(0,2):[],
-  async toggleTask(item:PlannerTask){
-   if(!save||saving)return;
-   setSaving(true);setStatus('');
-   try{if(!await save({kind:'complete-task',id:item.id,done:!item.done}))setStatus('The change was not confirmed. Review the current revision before retrying.');}
-   catch{setStatus('The change could not be saved.');}
-   finally{setSaving(false);}
-  },
+  setDone,blockItems,subjectColor,subjectName,
   async refresh(){
    setProposalOpen(true);setRefreshing(true);
    try{setStatus(await refreshProposal()?'Weekly proposal refreshed. Review it before applying changes.':'Could not refresh the current revision.');}
@@ -136,4 +151,19 @@ export function DashboardDialogs({m}:{m:DashboardModel}){
   {m.proposalOpen&&<div className="parity-proposal">{m.status&&<p role="status">{m.status}</p>}<SelfStudyAutomation data={data} save={save} refresh={m.refreshProposal}/></div>}
   {!m.proposalOpen&&m.status&&<p role="status">{m.status}</p>}
  </>;
+}
+
+/** Workload, streak and where the week's hours go: the classic dashboard's three tiles. */
+export function WeekFacts({m}:{m:DashboardModel}){
+ return <section className="week-facts" aria-label="Your week in numbers">
+  <div className={'fact cushion-'+m.cushion}><h2>Workload check <WorkloadHelpButton m={m}/></h2><strong>{m.cushionLabel}</strong><p>{m.workloadDetail}</p></div>
+  <div className="fact"><h2>Study streak</h2><strong>{m.streakValue}</strong><p>{m.streakDetail}</p></div>
+  <div className="fact fact-wide"><h2>Week breakdown</h2>
+   <div className="split" role="img" aria-label="Week time breakdown">{m.breakdown.filter(item=>item.n>0).map(item=><i key={item.label} style={{flexGrow:item.share,background:item.color}}/>)}</div>
+   <ul>{m.breakdown.map(item=><li key={item.label}><i style={{background:item.color}}/>{item.label} {mins(item.n)} ({Math.round(item.share*100)}%)</li>)}</ul></div>
+ </section>;
+}
+
+export function Tick({done}:{done?:boolean}){
+ return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-done={done||undefined}><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>;
 }

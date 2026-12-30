@@ -9,6 +9,12 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 | P2 · New features and enhancements | Deliver the required design system and component playground, website-authored StudyLC Interactive, ordinary Sparky services, shared platform data, exam and marking tools, personalisation, languages, coursework, planning, subject tools and wider adoption in dependency order. Requirements and acceptance criteria remain in the matrix. |
 | P3 · Optional refinements and non-critical edge cases | Batch presentation polish and rare cases that have a safe fallback. Extend backup inspection for unusually large exports and unusual shared-set pagination formats as evidence warrants. Track must-have parity under P0–P2. |
 
+## Three switchable designs, second set · 2026-12-31
+
+- Owner did not like the first set and asked for more, with more thought about audience, UI and UX. Replaced them with Up Next (one thing to do now), My Day (a timeline) and Subjects (sorted by subject) ([designs](../designs.md)). Classic stays the default. Device-only setting; no data, account, database or dependency changes. Queue and subject order are pure functions with tests.
+- Passed: typecheck, lint, npm test (1,303), lc/jc/hub builds, parity-shell, production-parity-shell, github-pages. Headless Chromium, demo data: every destination from every menu at 1440 and 390px without a reload, tick and undo, dialogs, timetable zoom. Synthetic signed-in account: home screens light and dark, subject deep links, switching designs from Settings, phone width, Sparky button clear of the tab bars, no writes on load.
+- Not tested: a live account, Safari, Firefox, real phones, the custom colour theme, keyboard and screen reader use of the new layouts. Next: owner picks a direction; nothing is merged or deployed.
+
 ## Three switchable designs, first pass · 2026-12-30
 
 - Owner request: three completely different UI designs, switchable in Settings, logic unchanged, every feature kept, enough to click around and judge. Added Departures, Exam Paper and Summit beside Classic, which stays the default ([designs](../designs.md)). Device-only setting; no data, account, database or dependency changes. Fonts are self-hosted.
